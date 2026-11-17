@@ -1077,21 +1077,17 @@ export class CloudRemoteConnection implements RemoteLink {
   async listSavedWorkspaceFiles(): Promise<
     import('@ridge/remote').SavedWorkspaceFile[]
   > {
-    try {
-      const raw = await this.bridge.invoke<
-        { name?: string; path?: string; mtime_secs?: number; mtimeSecs?: number }[]
-      >('list_saved_workspace_files');
-      if (!Array.isArray(raw)) return [];
-      return raw
-        .map((r) => ({
-          name: String(r?.name ?? ''),
-          path: String(r?.path ?? ''),
-          mtimeSecs: Number(r?.mtime_secs ?? r?.mtimeSecs ?? 0),
-        }))
-        .filter((e) => e.path.length > 0);
-    } catch {
-      return [];
-    }
+    const raw = await this.bridge.invoke<
+      { name?: string; path?: string; mtime_secs?: number; mtimeSecs?: number }[]
+    >('list_saved_workspace_files');
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .map((r) => ({
+        name: String(r?.name ?? ''),
+        path: String(r?.path ?? ''),
+        mtimeSecs: Number(r?.mtime_secs ?? r?.mtimeSecs ?? 0),
+      }))
+      .filter((e) => e.path.length > 0);
   }
 
   async openWorkspaceFromFile(path: string): Promise<string | null> {

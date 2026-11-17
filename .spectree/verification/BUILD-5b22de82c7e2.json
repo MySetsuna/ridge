@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "buildId": "BUILD-5b22de82c7e2",
+  "changeId": "CHG-139",
+  "specHash": "770653c9ea75ab6044a18ada79068e31547da8ed12a4ff67771921ab64498c4f",
+  "workspaceHash": "27e63c974e5d7656d83efd49c9548a5b6970f163558fee4d34fe104f71f2fa0f",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-REMOTE-WORKSPACE-CATALOG-READ-ISOLATION",
+      "checkId": "workspace-catalog-and-navigation",
+      "command": [
+        "node",
+        "scripts/remote-workspace-navigation-acceptance.mjs"
+      ],
+      "description": "真实 LAN/Cloud 目录读取、拒绝恢复、旧回包隔离及 CHG-138 全量工作区回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-REMOTE-WORKSPACE-CATALOG-READ-ISOLATION",
+      "checkId": "pane-navigation-regression",
+      "command": [
+        "node",
+        "scripts/remote-create-navigation-acceptance.mjs"
+      ],
+      "description": "完整 CHG-136 两传输 46 场回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-REMOTE-WORKSPACE-CATALOG-READ-ISOLATION",
+      "checkId": "mobile-build",
+      "command": [
+        "pnpm",
+        "exec",
+        "vite",
+        "build",
+        "--config",
+        "vite.remote.config.js",
+        "--outDir",
+        "../../artifacts/chg139/production-mobile"
+      ],
+      "description": "隔离移动生产构建，保留现有 remote-dist",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-REMOTE-WORKSPACE-CATALOG-READ-ISOLATION",
+      "checkId": "mobile-pwa",
+      "command": [
+        "node",
+        "--input-type=module",
+        "-e",
+        "process.env.RIDGE_REMOTE_DIST='artifacts/chg139/production-mobile'; await import('./scripts/verify-remote-pwa-build.mjs')"
+      ],
+      "description": "检查本轮隔离 PWA 产物",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-REMOTE-WORKSPACE-CATALOG-READ-ISOLATION",
+      "checkId": "lint",
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "description": "仓库 lint",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-REMOTE-WORKSPACE-CATALOG-READ-ISOLATION",
+      "checkId": "typecheck",
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "description": "仓库类型检查",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-17T11:23:09.009Z",
+  "diagnostics": [],
+  "eventId": "0bd97f6d-d454-4ef6-8041-d7baba845e9f"
+}

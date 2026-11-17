@@ -1226,7 +1226,7 @@ describe('CloudRemoteConnection bounded parity guards', () => {
     await expect(conn.setTeammateGroups('ws1', [], 3)).resolves.toEqual({groups:[],groupsRevision:4});
     expect(invokeMock).toHaveBeenCalledWith('set_teammate_groups',{workspaceId:'ws1',groups:[],expectedRevision:3});
     await expect(conn.resumeAgentSession('ws1', 'Codex', 's', '/repo')).rejects.toThrow('Restore the Agent in its terminal');
-    await expect(conn.listSavedWorkspaceFiles()).resolves.toEqual([]);
+    await expect(conn.listSavedWorkspaceFiles()).rejects.toThrow('saved unavailable');
     await expect(conn.openWorkspaceFromFile('missing.ridge')).rejects.toThrow('open unavailable');
     await expect(conn.closeWorkspace('ws1')).resolves.toBe(false);
     await expect(conn.switchWorkspace('ws2')).resolves.toBe(false);

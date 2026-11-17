@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "id": "0bd97f6d-d454-4ef6-8041-d7baba845e9f",
+  "at": "2026-11-17T11:23:09.012Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-139",
+  "buildId": "BUILD-5b22de82c7e2",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-5b22de82c7e2",
+    "changeId": "CHG-139",
+    "specHash": "770653c9ea75ab6044a18ada79068e31547da8ed12a4ff67771921ab64498c4f",
+    "workspaceHash": "27e63c974e5d7656d83efd49c9548a5b6970f163558fee4d34fe104f71f2fa0f",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-REMOTE-WORKSPACE-CATALOG-READ-ISOLATION",
+        "checkId": "workspace-catalog-and-navigation",
+        "command": [
+          "node",
+          "scripts/remote-workspace-navigation-acceptance.mjs"
+        ],
+        "description": "真实 LAN/Cloud 目录读取、拒绝恢复、旧回包隔离及 CHG-138 全量工作区回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-REMOTE-WORKSPACE-CATALOG-READ-ISOLATION",
+        "checkId": "pane-navigation-regression",
+        "command": [
+          "node",
+          "scripts/remote-create-navigation-acceptance.mjs"
+        ],
+        "description": "完整 CHG-136 两传输 46 场回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-REMOTE-WORKSPACE-CATALOG-READ-ISOLATION",
+        "checkId": "mobile-build",
+        "command": [
+          "pnpm",
+          "exec",
+          "vite",
+          "build",
+          "--config",
+          "vite.remote.config.js",
+          "--outDir",
+          "../../artifacts/chg139/production-mobile"
+        ],
+        "description": "隔离移动生产构建，保留现有 remote-dist",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-REMOTE-WORKSPACE-CATALOG-READ-ISOLATION",
+        "checkId": "mobile-pwa",
+        "command": [
+          "node",
+          "--input-type=module",
+          "-e",
+          "process.env.RIDGE_REMOTE_DIST='artifacts/chg139/production-mobile'; await import('./scripts/verify-remote-pwa-build.mjs')"
+        ],
+        "description": "检查本轮隔离 PWA 产物",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-REMOTE-WORKSPACE-CATALOG-READ-ISOLATION",
+        "checkId": "lint",
+        "command": [
+          "npm",
+          "run",
+          "lint"
+        ],
+        "description": "仓库 lint",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-REMOTE-WORKSPACE-CATALOG-READ-ISOLATION",
+        "checkId": "typecheck",
+        "command": [
+          "npm",
+          "run",
+          "typecheck"
+        ],
+        "description": "仓库类型检查",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-17T11:23:09.009Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "scripts/remote-create-navigation-acceptance.mjs",
+        "before": "05e10702f08cd02b278dddf9eb1f6c5229c0327029ded90b910e4aa5f0a65a36",
+        "after": "ade04d1295dd821f0fdb0cd13a2d1dd13ab2ac6e9e396f4c3565520c97abbb37"
+      },
+      {
+        "path": "scripts/remote-workspace-navigation-acceptance.mjs",
+        "before": "577c91fb1d26c113fb5e69e1ffd0b7ddc51b3bbbf44c75c4426f5509dda32774",
+        "after": "3d18ebc5729c5a0c4965b85084a0cc2012b77218129e6cb14df2ca584616c680"
+      },
+      {
+        "path": "specs/l4-remote-workspace-catalog-read-isolation.md",
+        "before": "4be58f4053056533ba147cf8543033206f62541ce611f7a34178fb1e74b9697c",
+        "after": "e33eb3b7ab4f159ec00c625b79e958806ffddd090d369c557d023cff3364d6a9"
+      },
+      {
+        "path": "src/remote/lib/WorkspaceTree.svelte",
+        "before": "c120851ce030999b691b6750e954d45d213da7acc7944ccb9d71f9d1d1eba3db",
+        "after": "b0844745d2fdd6e35b5dbfdc11c0e4a61e3939da4fdb6d464b8dbd9a1d662435"
+      },
+      {
+        "path": "src/remote/lib/cloudRemote.test.ts",
+        "before": "df3653c90bf04198d4385d101f0ed38123d4d7cc4ede6566fb783c081368380a",
+        "after": "c625d4f4bfd1280b67b596ac456191eed9c82b6352574ba3b86ff8bdbd1d56a9"
+      },
+      {
+        "path": "src/remote/lib/cloudRemote.ts",
+        "before": "428e0291fe7d72543a91aa39ce839b3819983b235eec339142b4ca08f01cc6b2",
+        "after": "a004309bdd2cea93eae87dbdeaec09ba181a9e700fdafcf1b07147a714b5cb07"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/0bd97f6d-d454-4ef6-8041-d7baba845e9f.log"
+  }
+}

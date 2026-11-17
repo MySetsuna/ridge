@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "0d88fdae-71f8-4d9c-9579-0a1dc8e2f99b",
+  "at": "2026-11-17T10:23:36.889Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-139",
+  "data": {
+    "changeId": "CHG-139",
+    "specHash": "0dd43c6a216214355da00bc1b68a0e29406a37ac2b40e965b2be1a94821630e4",
+    "approvedAt": "2026-11-17T10:23:36.878Z",
+    "source": "cli",
+    "actor": "user",
+    "confirmationRef": "User authorized all existing iterations; implement existing host-scoped read and generation contracts after preserved concrete reproductions",
+    "attributionVerified": false
+  }
+}

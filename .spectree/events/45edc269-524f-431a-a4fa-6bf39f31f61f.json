@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "45edc269-524f-431a-a4fa-6bf39f31f61f",
+  "at": "2026-11-17T11:26:26.211Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-139",
+  "buildId": "BUILD-fbc15037cd3d",
+  "data": {
+    "previousBuildId": "BUILD-5b22de82c7e2",
+    "testEvidence": {
+      "buildId": "BUILD-5b22de82c7e2",
+      "workspaceHash": "27e63c974e5d7656d83efd49c9548a5b6970f163558fee4d34fe104f71f2fa0f",
+      "verifiedAt": "2026-11-17T11:23:09.009Z",
+      "eventId": "0bd97f6d-d454-4ef6-8041-d7baba845e9f"
+    },
+    "absorbed": [
+      "changes/CHG-139.md",
+      "scripts/remote-create-navigation-acceptance.mjs",
+      "scripts/remote-workspace-navigation-acceptance.mjs",
+      "specs/l4-remote-workspace-catalog-read-isolation.md",
+      "src/remote/lib/WorkspaceTree.svelte",
+      "src/remote/lib/cloudRemote.test.ts",
+      "src/remote/lib/cloudRemote.ts"
+    ],
+    "activated": [
+      "L4-REMOTE-WORKSPACE-CATALOG-READ-ISOLATION"
+    ],
+    "archived": []
+  }
+}

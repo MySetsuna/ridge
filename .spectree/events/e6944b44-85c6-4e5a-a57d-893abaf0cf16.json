@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "e6944b44-85c6-4e5a-a57d-893abaf0cf16",
+  "at": "2026-11-17T11:26:26.196Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-139",
+  "data": {
+    "changeId": "CHG-139",
+    "specHash": "363e32a83b8307f12909a749a52e1d640a1ca6b67df24ac23374ff788a3e969b",
+    "approvedAt": "2026-11-17T11:26:26.194Z",
+    "source": "completion_derived",
+    "actor": "user",
+    "confirmationRef": "Existing user-authorized iteration and unchanged navigation assertions; provision an actually cwd-ready private parent for removal regression, preserve production startup gap for CHG-133",
+    "derivedFrom": {
+      "buildId": "BUILD-5b22de82c7e2",
+      "specHash": "770653c9ea75ab6044a18ada79068e31547da8ed12a4ff67771921ab64498c4f"
+    },
+    "attributionVerified": false
+  }
+}

@@ -1,6 +1,6 @@
 // Test instrumentation delays only real transport results; no pane IDs or replies are synthesized.
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
+import {createHash,randomUUID} from 'node:crypto';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -186,6 +186,17 @@ async function scenario({page,root,workspaceId,panes,command,request,evidence,tr
     const temporary=(await request('POST','/v1/domain/workspaces',{name:'Owned removable create source'})).workspace_id;
     const detail=await request('GET','/v1/domain/workspaces/'+temporary);const first=detail.panes[0];
     const started=await request('POST','/v1/domain/ptys',{pty_id:first,workspace_id:temporary,program:'cmd.exe',args:['/d','/q','/k'],cwd:root,env:{},role:'shell',cols:80,rows:24});assert.equal(started.ok,true);
+    const normalize=path=>path?.replaceAll('\\','/').replace(/\/+$/,'').toLowerCase();
+    const deadline=Date.now()+4000;
+    let observed,attempts=0;
+    do {
+      observed=await request('POST','/v1/domain/commands',{method:'get_pane_cwd',args:{workspaceId:temporary,paneId:first},native:true,roots:[],connectionId:randomUUID()});
+      attempts+=1;
+      if(observed.ok&&normalize(observed.value)===normalize(root))break;
+      await new Promise(done=>setTimeout(done,25));
+    } while(Date.now()<deadline);
+    (report.initializationObservations??=[]).push({entry,workspaceId:temporary,paneId:first,attempts,observed});
+    assert.ok(observed.ok&&normalize(observed.value)===normalize(root),'private parent cwd must be actually observable before testing creation/removal: '+JSON.stringify(observed));
     await select(temporary,first);
     const receipt=await begin(entry);assert.equal(receipt.error,null);
     await command('close_workspace',{workspaceId:temporary});

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "ce7ce3d7-4cbd-4756-86bf-633badac5b32",
+  "at": "2026-11-17T10:22:40.501Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-139",
+  "data": {
+    "title": "隔离工作区目录读取并保留真实失败和重试",
+    "implementation": "REQUIRED"
+  }
+}
