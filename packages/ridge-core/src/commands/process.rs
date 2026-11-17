@@ -88,21 +88,33 @@ pub fn get_foreground_process_name(shell_pid: u32) -> Option<String> {
 }
 
 #[cfg(windows)]
+fn current_child(
+    owner: &crate::process_identity::ProcessInstance,
+    pid: u32,
+) -> Option<crate::process_identity::ProcessInstance> {
+    let child = crate::process_identity::instance(pid).ok()?;
+    crate::process_identity::descendant(owner, &child)
+        .ok()?.then_some(child)
+}
+
+#[cfg(windows)]
 pub fn get_foreground_process_name(shell_pid: u32) -> Option<String> {
     use sysinfo::{ProcessesToUpdate, System};
 
+    let owner = crate::process_identity::instance(shell_pid).ok()?;
     let mut sys = System::new();
     sys.refresh_processes(ProcessesToUpdate::All);
 
     let shell_pid_sysinfo = sysinfo::Pid::from_u32(shell_pid);
 
     // Collect children of the shell process
-    let mut children: Vec<(sysinfo::Pid, String, u64)> = Vec::new();
+    let mut children = Vec::new();
     for (pid, process) in sys.processes() {
         if process.parent() == Some(shell_pid_sysinfo) && *pid != shell_pid_sysinfo {
+            let Some(child) = current_child(&owner, pid.as_u32()) else { continue; };
             let name = process.name().to_string_lossy().to_string();
             let start = process.start_time();
-            children.push((*pid, name, start));
+            children.push((child, name, start));
         }
     }
 
@@ -125,11 +137,10 @@ pub fn get_foreground_process_name(shell_pid: u32) -> Option<String> {
         children.iter().max_by_key(|(_, _, start)| *start)
     };
 
-    best.map(|(_, name, _)| {
-        // Strip .exe suffix for cleaner display
-        let n = name.trim_end_matches(".exe").trim_end_matches(".EXE");
-        n.to_string()
-    })
+    let (child, name, _) = best?;
+    crate::process_identity::validate(&owner).ok()?;
+    crate::process_identity::validate(child).ok()?;
+    Some(name.trim_end_matches(".exe").trim_end_matches(".EXE").to_owned())
 }
 
 #[cfg(not(any(unix, windows)))]
@@ -204,6 +215,7 @@ fn direct_child_pid(entry: std::fs::DirEntry, shell_pid: &str) -> Option<u32> {
 pub fn get_process_cwd(shell_pid: u32) -> Option<String> {
     use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
 
+    let owner = crate::process_identity::instance(shell_pid).ok()?;
     let mut sys = System::new();
     sys.refresh_processes_specifics(ProcessesToUpdate::All, ProcessRefreshKind::new().with_cwd(UpdateKind::Always));
     let shell_pid = sysinfo::Pid::from_u32(shell_pid);
@@ -213,22 +225,25 @@ pub fn get_process_cwd(shell_pid: u32) -> Option<String> {
         if process.parent() != Some(shell_pid) || *pid == shell_pid {
             continue;
         }
+        let Some(child) = current_child(&owner, pid.as_u32()) else { continue; };
         let name = process.name().to_string_lossy().to_lowercase();
         let base = name.trim_end_matches(".exe").trim_end_matches(".com");
         if shell_names.contains(&base) {
             continue;
         }
         children.push((
+            child,
             process.start_time(),
             process
                 .cwd()
                 .map(|path| path.to_string_lossy().into_owned()),
         ));
     }
+    crate::process_identity::validate(&owner).ok()?;
     children
         .into_iter()
-        .max_by_key(|(started, _)| *started)
-        .and_then(|(_, cwd)| cwd)
+        .max_by_key(|(_, started, _)| *started)
+        .and_then(|(child, _, cwd)| crate::process_identity::validate(&child).ok().and(cwd))
         .filter(|cwd| !cwd.is_empty())
         .or_else(|| {
             sys.process(shell_pid)
@@ -241,4 +256,43 @@ pub fn get_process_cwd(shell_pid: u32) -> Option<String> {
 #[cfg(not(any(unix, windows)))]
 pub fn get_process_cwd(_shell_pid: u32) -> Option<String> {
     None
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+    use std::{io::Read, os::windows::process::CommandExt, process::{Child, Command, Stdio}};
+
+    struct HeldChild(Child);
+    impl Drop for HeldChild {
+        fn drop(&mut self) { let _ = self.0.kill(); let _ = self.0.wait(); }
+    }
+
+    #[test]
+    #[ignore = "owned child fixture; only started by process observation test"]
+    fn held_child() { let mut input = Vec::new(); std::io::stdin().read_to_end(&mut input).unwrap(); }
+
+    #[test]
+    fn observes_only_children_of_the_current_parent_instance() {
+        let owner = crate::process_identity::instance(std::process::id()).unwrap();
+        let cwd = std::env::temp_dir().join(format!("ridge-cwd-instance-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&cwd).unwrap();
+        let executable = std::env::current_exe().unwrap();
+        let child = HeldChild(Command::new(&executable)
+            .args(["--exact", "commands::process::tests::held_child", "--ignored", "--nocapture"])
+            .current_dir(&cwd).stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null())
+            .creation_flags(0x08000000).spawn().unwrap());
+        let identity = current_child(&owner, child.0.id()).expect("real current child accepted");
+        assert!(current_child(&identity, owner.pid).is_none(), "older parent cannot be its child's descendant");
+        let mut stale_owner = owner.clone();
+        stale_owner.start_instance.push('0');
+        assert!(current_child(&stale_owner, child.0.id()).is_none(), "same PID with another start instance rejected");
+        let observed = get_process_cwd(owner.pid).unwrap();
+        assert_eq!(std::fs::canonicalize(observed).unwrap(), std::fs::canonicalize(&cwd).unwrap());
+        assert_eq!(get_foreground_process_name(owner.pid).as_deref(), executable.file_stem().and_then(|name| name.to_str()));
+        drop(child);
+        assert!(current_child(&owner, identity.pid).is_none(), "exited child rejected");
+        assert_eq!(std::fs::canonicalize(get_process_cwd(owner.pid).unwrap()).unwrap(), std::fs::canonicalize(std::env::current_dir().unwrap()).unwrap());
+        std::fs::remove_dir(cwd).unwrap();
+    }
 }

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "9f7d186f-7e9c-4e02-8106-b54295960743",
+  "at": "2026-11-17T12:19:47.399Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-140",
+  "data": {
+    "changeId": "CHG-140",
+    "specHash": "f26ee6fb575e1bbe5d3b4daa926f695bd58c44e22b589fc74f6e9ad3cf641625",
+    "approvedAt": "2026-11-17T12:19:47.396Z",
+    "source": "completion_derived",
+    "actor": "user",
+    "confirmationRef": "本会话全部授权通过；按已有规划继续迭代并修复 cwd 同步与目录边界缺陷",
+    "derivedFrom": {
+      "buildId": "BUILD-0cd877776465",
+      "specHash": "535218669b4701630ae54f50370c249d5d2d7317b0b73a2c99a04191159dd61e"
+    },
+    "attributionVerified": false
+  }
+}

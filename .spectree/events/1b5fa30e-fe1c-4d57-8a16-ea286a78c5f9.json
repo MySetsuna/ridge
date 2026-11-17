@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "1b5fa30e-fe1c-4d57-8a16-ea286a78c5f9",
+  "at": "2026-11-17T12:09:32.288Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-140",
+  "data": {
+    "title": "排除复用父 PID 的过期子进程目录与前台观察",
+    "implementation": "REQUIRED"
+  }
+}

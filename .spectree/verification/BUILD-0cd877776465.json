@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "buildId": "BUILD-0cd877776465",
+  "changeId": "CHG-140",
+  "specHash": "535218669b4701630ae54f50370c249d5d2d7317b0b73a2c99a04191159dd61e",
+  "workspaceHash": "8b912454921d14c1c018adeb1b4502fd2f1c2d00fb144e123b4c06d5e98dd5f1",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-PROCESS-OBSERVATION-PARENT-INSTANCE",
+      "checkId": "process-observation",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-core",
+        "commands::process::tests",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "真实 Windows 子进程归属、旧实例拒绝、CWD 与前台进程回退",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-PROCESS-OBSERVATION-PARENT-INSTANCE",
+      "checkId": "live-cwd-regression",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-kernel",
+        "--test",
+        "cwd_runtime",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "真实 shell CWD 事件、保存、快照与写回失败回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-PROCESS-OBSERVATION-PARENT-INSTANCE",
+      "checkId": "lint",
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "description": "仓库 lint",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-PROCESS-OBSERVATION-PARENT-INSTANCE",
+      "checkId": "typecheck",
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "description": "仓库类型检查",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-17T12:18:46.296Z",
+  "diagnostics": [],
+  "eventId": "2ac5a4b7-a234-4fe4-a97f-27a08fee0fb8"
+}

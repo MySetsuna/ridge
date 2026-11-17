@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "ce9f08f7-bdbe-4802-9477-a7d69f1a7303",
+  "at": "2026-11-17T12:19:47.422Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-140",
+  "buildId": "BUILD-238acb11ee22",
+  "data": {
+    "previousBuildId": "BUILD-0cd877776465",
+    "testEvidence": {
+      "buildId": "BUILD-0cd877776465",
+      "workspaceHash": "8b912454921d14c1c018adeb1b4502fd2f1c2d00fb144e123b4c06d5e98dd5f1",
+      "verifiedAt": "2026-11-17T12:18:46.296Z",
+      "eventId": "2ac5a4b7-a234-4fe4-a97f-27a08fee0fb8"
+    },
+    "absorbed": [
+      "changes/CHG-140.md",
+      "packages/ridge-core/src/commands/process.rs",
+      "specs/l4-process-observation-parent-instance.md"
+    ],
+    "activated": [
+      "L4-PROCESS-OBSERVATION-PARENT-INSTANCE"
+    ],
+    "archived": []
+  }
+}

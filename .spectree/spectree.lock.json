@@ -1,62 +1,51 @@
 {
   "version": 1,
-  "changeId": "CHG-139",
-  "specHash": "836d7e530ee38dc1f3ffc5bd76af31e2c33b8cfcf314751c6a150e6cff178b88",
+  "changeId": "CHG-140",
+  "specHash": "f26ee6fb575e1bbe5d3b4daa926f695bd58c44e22b589fc74f6e9ad3cf641625",
   "units": [
     {
-      "id": "L4-REMOTE-WORKSPACE-CATALOG-READ-ISOLATION",
+      "id": "L4-PROCESS-OBSERVATION-PARENT-INSTANCE",
       "level": "L4",
-      "nodeHash": "305b7bbad2085402914480e2fbea97b2f37722f4e8fd4d85cc91372cf7061a53",
+      "nodeHash": "9375100114c273abc2acb7f756665f01e0c71559d8d50a3dcd1c2f16c84732ad",
       "codeTargets": [
-        "src/remote/lib/WorkspaceTree.svelte",
-        "src/remote/lib/cloudRemote.ts"
+        "packages/ridge-core/src/commands/process.rs"
       ],
       "testTargets": [
-        "src/remote/lib/cloudRemote.test.ts",
-        "scripts/remote-workspace-navigation-acceptance.mjs",
-        "scripts/remote-create-navigation-acceptance.mjs"
+        "packages/ridge-core/src/commands/process.rs",
+        "packages/ridge-kernel/tests/cwd_runtime.rs"
       ],
       "status": "LOCKED",
       "acceptanceChecks": [
         {
-          "id": "workspace-catalog-and-navigation",
+          "id": "process-observation",
           "command": [
-            "node",
-            "scripts/remote-workspace-navigation-acceptance.mjs"
+            "cargo",
+            "+stable",
+            "test",
+            "--locked",
+            "-p",
+            "ridge-core",
+            "commands::process::tests",
+            "--",
+            "--test-threads=1"
           ],
-          "description": "真实 LAN/Cloud 目录读取、拒绝恢复、旧回包隔离及 CHG-138 全量工作区回归"
+          "description": "真实 Windows 子进程归属、旧实例拒绝、CWD 与前台进程回退"
         },
         {
-          "id": "pane-navigation-regression",
+          "id": "live-cwd-regression",
           "command": [
-            "node",
-            "scripts/remote-create-navigation-acceptance.mjs"
+            "cargo",
+            "+stable",
+            "test",
+            "--locked",
+            "-p",
+            "ridge-kernel",
+            "--test",
+            "cwd_runtime",
+            "--",
+            "--test-threads=1"
           ],
-          "description": "完整 CHG-136 两传输 46 场回归"
-        },
-        {
-          "id": "mobile-build",
-          "command": [
-            "pnpm",
-            "exec",
-            "vite",
-            "build",
-            "--config",
-            "vite.remote.config.js",
-            "--outDir",
-            "../../artifacts/chg139/production-mobile"
-          ],
-          "description": "隔离移动生产构建，保留现有 remote-dist"
-        },
-        {
-          "id": "mobile-pwa",
-          "command": [
-            "node",
-            "--input-type=module",
-            "-e",
-            "process.env.RIDGE_REMOTE_DIST='artifacts/chg139/production-mobile'; await import('./scripts/verify-remote-pwa-build.mjs')"
-          ],
-          "description": "检查本轮隔离 PWA 产物"
+          "description": "真实 shell CWD 事件、保存、快照与写回失败回归"
         },
         {
           "id": "lint",
@@ -80,11 +69,8 @@
     }
   ],
   "allowedPaths": [
-    "scripts/remote-create-navigation-acceptance.mjs",
-    "scripts/remote-workspace-navigation-acceptance.mjs",
-    "src/remote/lib/WorkspaceTree.svelte",
-    "src/remote/lib/cloudRemote.test.ts",
-    "src/remote/lib/cloudRemote.ts"
+    "packages/ridge-core/src/commands/process.rs",
+    "packages/ridge-kernel/tests/cwd_runtime.rs"
   ],
   "testCommand": [
     "npm",
@@ -251,6 +237,7 @@
     "changes/CHG-136.md": "93aeb56b16d049efcd0b99d977ddaafba8d38a42e72cf9325844c9050d4cb4c6",
     "changes/CHG-138.md": "7f3fa3334509bc3eaca28d2f8daaadeae617c86c6b9207c6844acd24540217f1",
     "changes/CHG-139.md": "a4cde68124433fdfbd03538b3a61936c932ffee6c29f32042e80790880af1246",
+    "changes/CHG-140.md": "d8ffc76ce3d5f8d0c671bc42547da1b1e55df91cb238cb4ac4b21c374e070d18",
     "docs/architecture/00-overview.md": "95d0242c14da5b42a124758a4fe5b25990828d7e819501234794bc1d6fe6858d",
     "docs/architecture/10-kernel.md": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511",
     "docs/architecture/20-rtp1-wire.md": "a91f506ecad8642b056d989751e66a54aba5b0af16e9a60d6455a7161ca0a202",
@@ -610,7 +597,7 @@
     "packages/ridge-core/src/commands/bash.exe.stackdump": "dc3611abe239abe369e59795d97af621ae5bb5ee0a686423673a595d91c0fcde",
     "packages/ridge-core/src/commands/git.rs": "0fc22a9da66a86f8e7f9ef114902255384ff5f7ad59cf758ac49b93c281eed43",
     "packages/ridge-core/src/commands/mod.rs": "4b6f9e65b62784d3329e4b07ddd3a13f5293f006237133a5880b99fe3b6e8cf4",
-    "packages/ridge-core/src/commands/process.rs": "e6d9a6512a3f383e1fac8584501cccbbe83efb2edb08b473d131e735ba80032b",
+    "packages/ridge-core/src/commands/process.rs": "78d427b48539a18296fa0e815f3ddee60f77c8ec15eec383fbed0239620511c7",
     "packages/ridge-core/src/commands/settings.rs": "25a28eb6e091ef665ffab7f080a4c568d1ac35b0dbba4bb707a49436b9994410",
     "packages/ridge-core/src/commands/shell.rs": "2096e9ef52c39aca80b723fdf2d9d0d62ecfb74bdbfdb3116ac75ee676229c5a",
     "packages/ridge-core/src/commands/theme.rs": "3e124b430cc64d0a4929ccdd3027379b1477f5edde3b9a0d0662283615572689",
@@ -1241,6 +1228,7 @@
     "specs/l4-explorer-read-recovery.md": "ef88c83f6ddd0decf4f68bb83a4540d3571c2e7b2575a22b52d2678acb851db8",
     "specs/l4-monaco-trusted-styles.md": "61dc83ef5ea96a7ffb2ee4e7ee02be802f56ce9babc2bdd1460aabda35c43dfe",
     "specs/l4-perf-latency-bench-entry.md": "86935a5eb9927f52620529e323278781fcf871545b9fc9cec4232c01418d798c",
+    "specs/l4-process-observation-parent-instance.md": "c0484126372a1654d2c40fa9a35845d4660a5c09a845c57b5d07a82bca939218",
     "specs/l4-remote-active-pane-cwd.md": "5e83048d577f2e9988c3baf8178d96865ffa540bbfcb6c4bdfdb777e80f95535",
     "specs/l4-remote-clipboard-source-isolation.md": "f556b8a9d944e3d764a0a3f5c1821da5895f16159156ab9137adb70ba9b510f6",
     "specs/l4-remote-conditional-file-save.md": "b1e2499b02a0a17fa950ee4519188ea115b5834da16f134396c0ac63ed8ad57f",
@@ -2716,6 +2704,6 @@
     "wdio.perf.conf.ts": "c553a74e6b33bf8c5733a9b362d2260c042ce18de26a295425f9cfec0bf6fce5",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-6463020683e8",
-  "manifestHash": "6463020683e83462a8d3cef8b9cdde3c19cc0990b72fd4635bc38a12c2159f38"
+  "buildId": "BUILD-238acb11ee22",
+  "manifestHash": "238acb11ee22c4ef3fd251824025cc473e5cfc936807d1ae222209a4d03ebd08"
 }

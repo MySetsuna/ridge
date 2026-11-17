@@ -1019,5 +1019,17 @@
       "buildId": "BUILD-ca81c009c877",
       "specHash": "0191036d8da731561f7aced365aeb4d3d246b9dbca856ca21ee7501a717c8139"
     }
+  },
+  {
+    "changeId": "CHG-140",
+    "specHash": "f26ee6fb575e1bbe5d3b4daa926f695bd58c44e22b589fc74f6e9ad3cf641625",
+    "approvedAt": "2026-11-17T12:19:47.396Z",
+    "source": "completion_derived",
+    "actor": "user",
+    "confirmationRef": "本会话全部授权通过；按已有规划继续迭代并修复 cwd 同步与目录边界缺陷",
+    "derivedFrom": {
+      "buildId": "BUILD-0cd877776465",
+      "specHash": "535218669b4701630ae54f50370c249d5d2d7317b0b73a2c99a04191159dd61e"
+    }
   }
 ]

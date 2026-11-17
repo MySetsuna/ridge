@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "c31025c1-e730-40a6-a7c6-9cda84bcaafa",
+  "at": "2026-11-17T12:11:09.764Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-140",
+  "data": {
+    "changeId": "CHG-140",
+    "specHash": "535218669b4701630ae54f50370c249d5d2d7317b0b73a2c99a04191159dd61e",
+    "approvedAt": "2026-11-17T12:11:09.761Z",
+    "source": "cli",
+    "actor": "user",
+    "confirmationRef": "本会话全部授权通过；按已有规划继续迭代并修复 cwd 同步与目录边界缺陷",
+    "attributionVerified": false
+  }
+}
