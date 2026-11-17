@@ -769,11 +769,14 @@
     // older request after a reconnect or workspace switch, and applying it
     // would resurrect panes/workspaces that the user already left.
     const generation = workspaceRefreshGuard.begin();
-    const isCurrent = () => remoteAppAlive && workspaceRefreshGuard.isCurrent(generation);
+    const connection = ws;
+    const sourceSessionId = remoteSessionId(connection);
+    let restoreContext = navigationContext();
+    const isCurrent = () => remoteAppAlive && connection === ws && workspaceRefreshGuard.isCurrent(generation);
     try {
       let next = await queryClient.fetchQuery({
-        queryKey: remoteQueryKeys.workspaces(sessionId()),
-        queryFn: () => requestWorkspaceSnapshot(ws),
+        queryKey: remoteQueryKeys.workspaces(sourceSessionId),
+        queryFn: () => requestWorkspaceSnapshot(connection),
       });
       if (!isCurrent()) return;
       // §cross-ws-prune fallback: drop caches of any workspace that's gone.
@@ -783,18 +786,22 @@
       // viewed workspace still exists but the host is on a different one, switch
       // the host back so a refresh lands on the same workspace (the host then
       // broadcasts that workspace's panes, and the panes handler restores the
-      // remembered pane). Runs once; afterwards we just track the host's active.
+      // remembered pane). Later metadata preserves a valid local selection.
+      if (!bootRestoreDone && restoreContext !== navigationContext()) bootRestoreDone = true;
       if (!bootRestoreDone) {
         if (savedActiveWs && savedActiveWs !== (hostActive?.id ?? '')
             && next.some(w => w.id === savedActiveWs)) {
           ui.navigate(savedActiveWs, lastActivePanePerWorkspace.get(savedActiveWs) ?? null);
-          const ok = await ws.switchWorkspace(savedActiveWs);
+          restoreContext = navigationContext();
+          const ok = await connection.switchWorkspace(savedActiveWs);
           if (!isCurrent()) return;
-          if (ok) ws.listPanes();
+          if (restoreContext !== navigationContext()) { bootRestoreDone = true; return; }
+          if (ok) connection.listPanes();
           // Re-read so the `active` flag reflects the switch.
-          const after = await requestWorkspaceSnapshot(ws);
+          const after = await requestWorkspaceSnapshot(connection);
           if (!isCurrent()) return;
-          queryClient.setQueryData(remoteQueryKeys.workspaces(sessionId()), after);
+          queryClient.setQueryData(remoteQueryKeys.workspaces(sourceSessionId), after);
+          if (restoreContext !== navigationContext()) { bootRestoreDone = true; return; }
           next = after;
           const a2 = after.find(w => w.active);
           const restoredWorkspaceId = a2 ? a2.id : savedActiveWs;
@@ -809,9 +816,10 @@
         bootRestoreDone = true;
       }
       if (!isCurrent()) return;
-      if (hostActive) {
-        ui.reconcileWorkspace(hostActive, queryClient.getQueryData(
-          remoteQueryKeys.panes(sessionId(), hostActive.id),
+      const target = next.find(workspace => workspace.id === ui.activeWorkspaceId) ?? hostActive ?? next[0];
+      if (target) {
+        ui.reconcileWorkspace(target, queryClient.getQueryData(
+          remoteQueryKeys.panes(sourceSessionId, target.id),
         ));
       }
     } catch { /* ignore */ }
@@ -991,10 +999,10 @@
         // back — release their caches so they don't leak (per-list prune never
         // sees them again).
         pruneCachesForClosedWorkspaces(nextWorkspaces.map(w => w.id));
-        const active = nextWorkspaces.find(w => w.active);
-        // Once the boot restore has run, follow the host's active workspace.
-        // Before that, refreshWorkspaces() owns the restore decision, so a
-        // proactive push must not clobber the workspace we're about to restore.
+        const active = nextWorkspaces.find(w => w.id === ui.activeWorkspaceId)
+          ?? nextWorkspaces.find(w => w.active) ?? nextWorkspaces[0];
+        // Topology is authoritative; a host active flag is not a new user choice.
+        // Boot restoration owns the initial selection until it completes.
         if (active && bootRestoreDone) {
           ui.reconcileWorkspace(active, queryClient.getQueryData(
             remoteQueryKeys.panes(sessionId(), active.id),
@@ -1002,9 +1010,7 @@
         }
       }
       if (msg.type === 'switch-workspace-result') {
-        if (msg.success && msg.workspaceId) {
-          ui.navigate(msg.workspaceId, lastActivePanePerWorkspace.get(msg.workspaceId) ?? null);
-        }
+        // The initiating handler owns navigation after checking its intent.
         refreshWorkspaces();
       }
       if (msg.type === 'create-workspace-result' || msg.type === 'close-workspace-result') {

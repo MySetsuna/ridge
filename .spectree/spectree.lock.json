@@ -1,12 +1,12 @@
 {
   "version": 1,
   "changeId": "CHG-138",
-  "specHash": "8020cf54e12b3a84ad53901a1c6445ffa7e7279ad5a5a49d963d18ecdb28a532",
+  "specHash": "1045bd66cbeada09188e4ad222ef8bd7ecd0775bc353da0b33bbbe05c56208ce",
   "units": [
     {
       "id": "L4-REMOTE-WORKSPACE-OPERATION-NAVIGATION-FENCE",
       "level": "L4",
-      "nodeHash": "d4013a4e9eedb80d3f78cb2f0a3d2ea886e0d297858e401ba336e60904104e2b",
+      "nodeHash": "32c17d0d1745760c949bb73afa89176e4b55d03f4e736b32e7c2b066c42edc91",
       "codeTargets": [
         "src/remote/lib/WorkspaceTree.svelte",
         "src/remote/MainApp.svelte"
@@ -14,7 +14,7 @@
       "testTargets": [
         "scripts/remote-workspace-navigation-acceptance.mjs"
       ],
-      "status": "DRAFT",
+      "status": "LOCKED",
       "acceptanceChecks": [
         {
           "id": "remote-workspace-navigation",
@@ -245,7 +245,7 @@
     "changes/CHG-134.md": "b174e55bc237642798236b8407ccc64572191f1081fffe2c3d34ff5d281c8f52",
     "changes/CHG-135.md": "48d12ada5fdedf5b86a502cf848741a6195eb9018fdbcb4366ab575d0ee2cd18",
     "changes/CHG-136.md": "93aeb56b16d049efcd0b99d977ddaafba8d38a42e72cf9325844c9050d4cb4c6",
-    "changes/CHG-138.md": "0919a3cd2c0a7069b313eadb7cb39a63b6ea680572ab787ba6062b40c2e25146",
+    "changes/CHG-138.md": "7f3fa3334509bc3eaca28d2f8daaadeae617c86c6b9207c6844acd24540217f1",
     "docs/architecture/00-overview.md": "95d0242c14da5b42a124758a4fe5b25990828d7e819501234794bc1d6fe6858d",
     "docs/architecture/10-kernel.md": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511",
     "docs/architecture/20-rtp1-wire.md": "a91f506ecad8642b056d989751e66a54aba5b0af16e9a60d6455a7161ca0a202",
@@ -1016,6 +1016,7 @@
     "scripts/remote-state-e2e.mjs": "9bde8a49c790d0bf9c4011c0ba99604216bd55f64bb9f5605a4f4d3d8a5b78f6",
     "scripts/remote-tabs-acceptance.mjs": "0b9ed2e493e5c9e708589ca48a6fbf2c15a9854feab061f4e995abbcce662a90",
     "scripts/remote-verify-fix.mjs": "c487b5e5c7a3d70c8165d9b6021ead61404e7f4e186d24978f5af675e24e5899",
+    "scripts/remote-workspace-navigation-acceptance.mjs": "577c91fb1d26c113fb5e69e1ffd0b7ddc51b3bbbf44c75c4426f5509dda32774",
     "scripts/ridge-tmux-log-setup.ps1": "6dea5f56ebba87f458772b94bd9b97ef91f68b4e8f2c88a5187daa1eca8a7939",
     "scripts/rtp1-kernel-e2e.mjs": "19bef654e79328ad4cc5ce587a2ebc1c2ac63ff51363b0b918b9752ea5b9eca7",
     "scripts/run-weaknet-lab.mjs": "163eb67462e88db9bca3879bc35754ebc783125905fbddf5d90a8f127ca993b0",
@@ -1244,7 +1245,7 @@
     "specs/l4-remote-protocol-source-verification.md": "bbdaaf49f6aa9908100ba26be703a833c494d170c6b4f60cac7e94cfe526c180",
     "specs/l4-remote-pwa-edit-protection.md": "de2d74877a2b6738abf58c6c0388ab0eac67bcf515dfeac0b1a01e20b67b1872",
     "specs/l4-remote-pwa-ui-routing.md": "72fdc047e7dc6bdefaa982c723e288454d447a293a659bbe044e8a095dc419b3",
-    "specs/l4-remote-workspace-operation-navigation-fence.md": "b6e9a82c3841b66d8ecc515b9c18f998c60b12f7f090d6d7ea26654baca12e5e",
+    "specs/l4-remote-workspace-operation-navigation-fence.md": "afe60ec9ec376325a3fc9498516b51c92c7aa19e0f60bf0a59a07ec52bc3930c",
     "specs/l4-remote-workspace-pane-continuity.md": "65d1590623dd0928b8e2809fcab2f4c61aea8164f07a10b5b0c2f44884796e1f",
     "specs/l4-ridge-mcp-sidecar-windows-x64.md": "d1670206a676daa0e7bc9841ad226637b512af9e020eb834a38092c92ffe9824",
     "specs/l4-runtime-empty-workspace-boot.md": "4a838e7b606d624a8036d2a9a52c12afc7e4e2b71f81760df716df0cfc963cd8",
@@ -2590,11 +2591,11 @@
     "src/remote/lib/treeState.svelte.ts": "afae681d5a697e0b3aacd83cbf0738bddb0ad13c06d4401dd9f36867fb344398",
     "src/remote/lib/treeState.test.ts": "de85cb7982e15306f287ab26af76ea9bc3b0ed926090fe54aff7ada8e5398cbf",
     "src/remote/lib/VirtualKeyboard.svelte": "84a887847c30ad2693ac830d28b10331b31fc3e5fc82be0b72b3d8e3bab3ed13",
-    "src/remote/lib/WorkspaceTree.svelte": "cc8207942e4ede9a13082dc6d24c81ecc639a8aca9dbc565d03f760ee989175c",
+    "src/remote/lib/WorkspaceTree.svelte": "c120851ce030999b691b6750e954d45d213da7acc7944ccb9d71f9d1d1eba3db",
     "src/remote/lib/WorkspaceTree.test.ts": "2bc782a46108952860366e1502741c409b347ed43c7d8856b46ad51c06864ba0",
     "src/remote/main.test.ts": "642393d572e77be6f64e6976197d5104aa8db32a963629beb942ed99cec71e86",
     "src/remote/main.ts": "c80e3785691d42b05874c33c0f4e0c61fc1418f5e9323e09fa188664096c6249",
-    "src/remote/MainApp.svelte": "6de5b23da49bf19c6052fb55632b6dfcdb0eac68a1e1845b8bd51cba276c4c1d",
+    "src/remote/MainApp.svelte": "2b27e8e58d6993692cd5cd97ec29f1b123f3e840b63bec4be697215884ec0873",
     "src/remote/MainApp.test.ts": "7e1eeb8e702a7b49279440fdd3e00477f9ac24a6af3c86011fdc6b5cf10a3f82",
     "src/remote/public/apple-touch-icon.png": "fcf04070e1ae0e72599b39cf3c118a81c57d01dbb98b894b6ba988bda26cc01e",
     "src/remote/public/favicon.png": "7b0d863efa5a660174ce0242b3b356c70cd952eceda2589da50819aa82cc02ac",
@@ -2709,6 +2710,6 @@
     "wdio.perf.conf.ts": "c553a74e6b33bf8c5733a9b362d2260c042ce18de26a295425f9cfec0bf6fce5",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-10f9d9be5a4e",
-  "manifestHash": "10f9d9be5a4e93c5bae930a6de24721dd07c8c9a17298c3857dffac25d1ad445"
+  "buildId": "BUILD-b21d9d55ffe0",
+  "manifestHash": "b21d9d55ffe0d86efb48e1b2dc6f3435806986144f62c19ab104567a344f6a1a"
 }

@@ -2,8 +2,8 @@
 id: L4-REMOTE-WORKSPACE-OPERATION-NAVIGATION-FENCE
 level: L4
 title: Remote 工作区操作与迟到回包隔离
-status: DRAFT
-lifecycle: PLANNED
+status: LOCKED
+lifecycle: ACTIVE
 parent: L3-REMOTE-INTERACTION-RELIABILITY
 code_targets:
   - src/remote/lib/WorkspaceTree.svelte
