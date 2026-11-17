@@ -1007,5 +1007,13 @@
       "buildId": "BUILD-10f9d9be5a4e",
       "specHash": "8020cf54e12b3a84ad53901a1c6445ffa7e7279ad5a5a49d963d18ecdb28a532"
     }
+  },
+  {
+    "changeId": "CHG-139",
+    "specHash": "0191036d8da731561f7aced365aeb4d3d246b9dbca856ca21ee7501a717c8139",
+    "approvedAt": "2026-11-17T11:27:37.498Z",
+    "source": "cli",
+    "actor": "user",
+    "confirmationRef": "User authorized continued existing iterations; integrate independently verified commit 642a0ebe, preserve CHG-133 initialization gap and failed evidence"
   }
 ]

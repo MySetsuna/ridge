@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "810963ae-687c-43e4-8f91-def52b6c503f",
+  "at": "2026-11-17T11:27:37.501Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-139",
+  "data": {
+    "changeId": "CHG-139",
+    "specHash": "0191036d8da731561f7aced365aeb4d3d246b9dbca856ca21ee7501a717c8139",
+    "approvedAt": "2026-11-17T11:27:37.498Z",
+    "source": "cli",
+    "actor": "user",
+    "confirmationRef": "User authorized continued existing iterations; integrate independently verified commit 642a0ebe, preserve CHG-133 initialization gap and failed evidence",
+    "attributionVerified": false
+  }
+}
