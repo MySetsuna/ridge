@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "32697acc-4a64-4438-97a0-7b38649ee9da",
+  "at": "2026-11-17T09:45:56.114Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-138",
+  "data": {
+    "changeId": "CHG-138",
+    "specHash": "e23ada80de4917380e6ccebdb4ee9dd77d6b9ff02311a7a59880da5635d91958",
+    "approvedAt": "2026-11-17T09:45:56.111Z",
+    "source": "cli",
+    "actor": "user",
+    "confirmationRef": "Same authorized navigation contract; actual LAN failure requires MainApp metadata consumer correction",
+    "attributionVerified": false
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "buildId": "BUILD-a17e91bbb32d",
+  "changeId": "CHG-138",
+  "specHash": "e23ada80de4917380e6ccebdb4ee9dd77d6b9ff02311a7a59880da5635d91958",
+  "workspaceHash": "e5994ac2058f1107ff614e629cf725dfd1ff05340122be123783d44ffb36e042",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-REMOTE-WORKSPACE-OPERATION-NAVIGATION-FENCE",
+      "checkId": "remote-workspace-navigation",
+      "command": [
+        "node",
+        "scripts/remote-workspace-navigation-acceptance.mjs"
+      ],
+      "description": "生产组件与真实隔离 LAN/Cloud 工作区创建、打开、切换、关闭及代次隔离",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-REMOTE-WORKSPACE-OPERATION-NAVIGATION-FENCE",
+      "checkId": "remote-create-navigation-regression",
+      "command": [
+        "node",
+        "scripts/remote-create-navigation-acceptance.mjs"
+      ],
+      "description": "完整保留 CHG-136 两传输 46 场验收",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-REMOTE-WORKSPACE-OPERATION-NAVIGATION-FENCE",
+      "checkId": "mobile-build",
+      "command": [
+        "pnpm",
+        "exec",
+        "vite",
+        "build",
+        "--config",
+        "vite.remote.config.js",
+        "--outDir",
+        "../../artifacts/chg138/production-mobile"
+      ],
+      "description": "隔离移动生产构建，保留原 remote-dist",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-REMOTE-WORKSPACE-OPERATION-NAVIGATION-FENCE",
+      "checkId": "mobile-pwa",
+      "command": [
+        "node",
+        "--input-type=module",
+        "-e",
+        "process.env.RIDGE_REMOTE_DIST='artifacts/chg138/production-mobile'; await import('./scripts/verify-remote-pwa-build.mjs')"
+      ],
+      "description": "检查本次隔离 PWA 产物",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-REMOTE-WORKSPACE-OPERATION-NAVIGATION-FENCE",
+      "checkId": "lint",
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "description": "仓库 lint",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-REMOTE-WORKSPACE-OPERATION-NAVIGATION-FENCE",
+      "checkId": "typecheck",
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "description": "仓库类型检查",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-17T10:01:17.197Z",
+  "diagnostics": [],
+  "eventId": "4beb7777-f68f-4475-a419-8ce2e84a0b1d"
+}

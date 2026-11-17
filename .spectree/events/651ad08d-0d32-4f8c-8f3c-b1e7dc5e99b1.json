@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "651ad08d-0d32-4f8c-8f3c-b1e7dc5e99b1",
+  "at": "2026-11-17T09:37:35.294Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-138",
+  "data": {
+    "changeId": "CHG-138",
+    "specHash": "ddfd6e88f432d19cf18f760b715285b17560d8399bea6fe45b12e12a0f6d99cc",
+    "approvedAt": "2026-11-17T09:37:35.290Z",
+    "source": "cli",
+    "actor": "user",
+    "confirmationRef": "Existing approved mobile navigation generation contract; user authorized all iterations and continued execution",
+    "attributionVerified": false
+  }
+}

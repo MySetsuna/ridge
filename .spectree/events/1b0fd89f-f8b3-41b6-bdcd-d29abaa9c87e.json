@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "1b0fd89f-f8b3-41b6-bdcd-d29abaa9c87e",
+  "at": "2026-11-17T10:02:04.463Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-138",
+  "buildId": "BUILD-0b6c80c586ac",
+  "data": {
+    "previousBuildId": "BUILD-a17e91bbb32d",
+    "testEvidence": {
+      "buildId": "BUILD-a17e91bbb32d",
+      "workspaceHash": "e5994ac2058f1107ff614e629cf725dfd1ff05340122be123783d44ffb36e042",
+      "verifiedAt": "2026-11-17T10:01:17.197Z",
+      "eventId": "4beb7777-f68f-4475-a419-8ce2e84a0b1d"
+    },
+    "absorbed": [
+      "changes/CHG-138.md",
+      "scripts/remote-workspace-navigation-acceptance.mjs",
+      "specs/l4-remote-workspace-operation-navigation-fence.md",
+      "src/remote/MainApp.svelte",
+      "src/remote/lib/WorkspaceTree.svelte"
+    ],
+    "activated": [
+      "L4-REMOTE-WORKSPACE-OPERATION-NAVIGATION-FENCE"
+    ],
+    "archived": []
+  }
+}

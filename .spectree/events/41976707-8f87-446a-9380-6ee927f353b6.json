@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "41976707-8f87-446a-9380-6ee927f353b6",
+  "at": "2026-11-17T10:02:04.311Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-138",
+  "data": {
+    "changeId": "CHG-138",
+    "specHash": "68c95b35295b31138a917445ba10916055c8e5c0949eedcdc0ba12ee7d663017",
+    "approvedAt": "2026-11-17T10:02:04.309Z",
+    "source": "completion_derived",
+    "actor": "user",
+    "confirmationRef": "Same authorized navigation contract; actual LAN failure requires MainApp metadata consumer correction",
+    "derivedFrom": {
+      "buildId": "BUILD-a17e91bbb32d",
+      "specHash": "e23ada80de4917380e6ccebdb4ee9dd77d6b9ff02311a7a59880da5635d91958"
+    },
+    "attributionVerified": false
+  }
+}

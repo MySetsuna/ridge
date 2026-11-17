@@ -66,6 +66,15 @@
   let busy = $state(false);
   let err = $state('');
   $effect(() => { navigationContext(); err = ''; });
+
+  function navigationGuard(connection: RemoteLink): () => boolean {
+    const context = navigationContext();
+    return () => componentAlive && connection === ws && context === navigationContext() && connection.state() === 'connected';
+  }
+
+  function invalidateWorkspaces(connection: RemoteLink): void {
+    void queryClient.invalidateQueries({ queryKey: remoteQueryKeys.workspaces(remoteSessionId(connection)) });
+  }
   /** Secondary sheet: host-disk saved .ridge files (open only, no manage). */
   let savedOpen = $state(false);
   let savedLoading = $state(false);
@@ -126,26 +135,32 @@
   }
 
   async function openSavedFile(path: string) {
-    if (!ws || busy || !path) return;
+    if (!ws || busy || !canManageWorkspaces || !path) return;
     busy = true;
     savedErr = '';
     err = '';
+    const connection = ws;
+    const isCurrent = navigationGuard(connection);
     try {
-      const id = await ws.openWorkspaceFromFile(path);
+      const id = await connection.openWorkspaceFromFile(path);
+      if (id) invalidateWorkspaces(connection);
+      if (!isCurrent()) return;
       if (id) {
-        if (!await ws.switchWorkspace(id)) {
+        const switched = await connection.switchWorkspace(id);
+        if (!isCurrent()) return;
+        if (!switched) {
           savedErr = tr('mobile.savedOpenFail');
           return;
         }
         navigate(id, null);
         onWorkspacesChanged?.();
-        ws.listPanes();
+        connection.listPanes();
         savedOpen = false;
       } else {
         savedErr = tr('mobile.savedOpenFail');
       }
     } catch (e) {
-      savedErr = e instanceof Error ? e.message : String(e);
+      if (isCurrent()) savedErr = e instanceof Error ? e.message : String(e);
     } finally {
       busy = false;
     }
@@ -232,20 +247,23 @@
     if (!ws || busy || id === activeWorkspaceId) return;
     busy = true;
     err = '';
+    const connection = ws;
+    const isCurrent = navigationGuard(connection);
     try {
       const target = await confirmedWorkspaceTarget(
-        ws.switchWorkspace.bind(ws),
+        connection.switchWorkspace.bind(connection),
         id,
         peekedPanes.get(id)?.[0]?.id ?? null,
       );
+      if (!isCurrent()) return;
       if (!target) {
         err = tr('mobile.workspaceSwitchFail');
         return;
       }
       navigate(target.workspaceId, target.paneId);
-      ws.listPanes();
+      connection.listPanes();
     } catch (e) {
-      err = e instanceof Error ? e.message : String(e);
+      if (isCurrent()) err = e instanceof Error ? e.message : String(e);
     } finally {
       busy = false;
     }
@@ -255,32 +273,31 @@
     if (!ws || busy || !canManageWorkspaces) return;
     busy = true;
     err = '';
-    let id: string | null = null;
+    const connection = ws;
+    const isCurrent = navigationGuard(connection);
     try {
-      id = await ws.createWorkspace();
+      const id = await connection.createWorkspace();
+      if (id) invalidateWorkspaces(connection);
+      if (!isCurrent()) return;
       if (id) {
-        if (!await ws.switchWorkspace(id)) {
+        const switched = await connection.switchWorkspace(id);
+        if (!isCurrent()) return;
+        if (!switched) {
           err = tr('mobile.workspaceSwitchFail');
           return;
         }
         navigate(id, null);
+        onWorkspacesChanged?.();
+        // The Host already created the default pane and its PTY.
+        connection.listPanes();
       } else {
         // A rejected/empty create must never look like a no-op to the user.
         err = tr('mobile.workspaceSwitchFail');
       }
     } catch (e) {
-      err = e instanceof Error ? e.message : String(e);
+      if (isCurrent()) err = e instanceof Error ? e.message : String(e);
     } finally {
-      // Release the UI as soon as the workspace exists and is active — don't keep
-      // every workspace/terminal control `disabled` across the extra createPane
-      // round-trip. That long busy window silently swallowed taps (no feedback),
-      // so switching/creating right after felt broken on a slow remote link.
       busy = false;
-    }
-    if (id) {
-      onWorkspacesChanged?.();
-      // The Host already created the default pane and its PTY.
-      ws.listPanes();
     }
   }
 
@@ -289,12 +306,16 @@
     if (!ws || busy || !canManageWorkspaces) return;
     busy = true;
     err = '';
+    const connection = ws;
+    const isCurrent = navigationGuard(connection);
     try {
-      await ws.closeWorkspace(id);
+      await connection.closeWorkspace(id);
+      invalidateWorkspaces(connection);
+      if (!isCurrent()) return;
       onWorkspacesChanged?.();
-      ws.listPanes();
+      connection.listPanes();
     } catch (e2) {
-      err = e2 instanceof Error ? e2.message : String(e2);
+      if (isCurrent()) err = e2 instanceof Error ? e2.message : String(e2);
     } finally {
       busy = false;
     }
@@ -313,21 +334,24 @@
     if (!ws || busy) return;
     busy = true;
     err = '';
+    const connection = ws;
+    const isCurrent = navigationGuard(connection);
     try {
       const target = await confirmedWorkspaceTarget(
-        ws.switchWorkspace.bind(ws),
+        connection.switchWorkspace.bind(connection),
         wsId,
         paneId,
       );
+      if (!isCurrent()) return;
       if (!target) {
         err = tr('mobile.workspaceSwitchFail');
         return;
       }
       navigate(target.workspaceId, target.paneId);
-      ws.listPanes();
+      connection.listPanes();
       close();
     } catch (e) {
-      err = e instanceof Error ? e.message : String(e);
+      if (isCurrent()) err = e instanceof Error ? e.message : String(e);
     } finally {
       busy = false;
     }
@@ -339,8 +363,7 @@
     err = '';
     const connection = ws;
     const workspaceId = activeWorkspaceId;
-    const context = navigationContext();
-    const isCurrent = () => componentAlive && connection === ws && context === navigationContext() && connection.state() === 'connected';
+    const isCurrent = navigationGuard(connection);
     try {
       if (!workspaceId) throw new Error(tr('mobile.createTerminalFail'));
       const id = await connection.createPane(undefined, workspaceId);
@@ -363,20 +386,25 @@
     e.stopPropagation();
     if (!ws || busy || !canManagePanes) return;
     const idx = panes.findIndex((p) => p.id === id);
+    const connection = ws;
+    const workspaceId = activeWorkspaceId;
+    const isCurrent = navigationGuard(connection);
     busy = true;
     err = '';
     try {
-      if (!activeWorkspaceId) return;
-      const ok = await ws.closePane({ workspaceId: activeWorkspaceId, paneId: id });
+      if (!workspaceId) return;
+      const ok = await connection.closePane({ workspaceId, paneId: id });
+      if (ok) void queryClient.invalidateQueries({ queryKey: remoteQueryKeys.panes(remoteSessionId(connection), workspaceId) });
+      if (!isCurrent()) return;
       if (ok) {
         if (id === activePaneId) {
           const remaining = panes.filter((p) => p.id !== id);
-          navigate(activeWorkspaceId, remaining.length > 0 ? remaining[Math.min(idx, remaining.length - 1)].id : null);
+          navigate(workspaceId, remaining.length > 0 ? remaining[Math.min(idx, remaining.length - 1)].id : null);
         }
-        ws.listPanes();
+        connection.listPanes();
       }
     } catch (e2) {
-      err = e2 instanceof Error ? e2.message : String(e2);
+      if (isCurrent()) err = e2 instanceof Error ? e2.message : String(e2);
     } finally {
       busy = false;
     }
