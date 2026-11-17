@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "id": "1fc03862-dcd4-4dd4-8034-6b6a06a4a677",
+  "at": "2026-11-17T12:38:53.273Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-141",
+  "buildId": "BUILD-2851f2cbb8d8",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-2851f2cbb8d8",
+    "changeId": "CHG-141",
+    "specHash": "8f6fd7431ad692138e5afc1ae5de87491e870fef250686bba64fcfb2992932c5",
+    "workspaceHash": "2f37456d7293a303b7fc79c4d47f772f8cc4f6a5ca74443370b545c124cd5cd4",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-COMMUNE-TASK-RESULT-HIERARCHY",
+        "checkId": "commune-result-ui",
+        "command": [
+          "node",
+          "scripts/commune-global-ui-acceptance.mjs"
+        ],
+        "description": "完整生产组件及真实 Kernel 回归，并验结果来源、可展开身份、触控、对比度与窄屏",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-COMMUNE-TASK-RESULT-HIERARCHY",
+        "checkId": "lint",
+        "command": [
+          "npm",
+          "run",
+          "lint"
+        ],
+        "description": "仓库 lint",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-COMMUNE-TASK-RESULT-HIERARCHY",
+        "checkId": "typecheck",
+        "command": [
+          "npm",
+          "run",
+          "typecheck"
+        ],
+        "description": "仓库类型检查",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-17T12:38:53.273Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "scripts/commune-global-ui-acceptance.mjs",
+        "before": "5aa0e4f2ea145170a6531b5d50a86ffcfa3d6b4a888cbc57865f7d7f16cbcaab",
+        "after": "a9c1dfc4aefe3f26f6f98289329c667ffcd231b42a3e024930f858e990f6c9ac"
+      },
+      {
+        "path": "src/lib/teammate/CommuneGroupTasks.svelte",
+        "before": "0a3a9f742ce0629eb44f92cbecadcde416b050849ef3ad5f1d468e1ec0f0b6cc",
+        "after": "a3218d0a23caf171b2e24693625d94b915b99af87d42c8cc8c0cf89df1974cc3"
+      },
+      {
+        "path": "src/lib/teammate/communeUiText.ts",
+        "before": "e49df4be0a6b61056e8834c71f6676e6893af0fad73c5b3e5e6759eafd2b6e19",
+        "after": "c805dcb75c9ec5706cdd8638bd66c35c1d7845dcb17a89480717b0d776ef4c24"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/1fc03862-dcd4-4dd4-8034-6b6a06a4a677.log"
+  }
+}

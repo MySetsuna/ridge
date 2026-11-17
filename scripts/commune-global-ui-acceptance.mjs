@@ -22,6 +22,24 @@ let sharedServer;
 const sharedSockets = [], sharedWorkers = [];
 let devUrl=process.env.RIDGE_TEST_DEV_URL;
 const until = async check => { const deadline = Date.now() + 30000; while (Date.now() < deadline) { if (await check()) return; await new Promise(resolve => setTimeout(resolve, 30)); } throw Error('owned global Commune readiness timeout'); };
+async function checkResultContrast(card) {
+  const ratios=await card.evaluate(card=>{
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+    const paint=canvas.getContext('2d');
+    const luminance=rgb=>rgb.slice(0,3).map(value=>{const s=value/255;return s<=.04045?s/12.92:((s+.055)/1.055)**2.4;}).reduce((sum,value,index)=>sum+value*[.2126,.7152,.0722][index],0);
+    return [...card.querySelectorAll('.task-objective,.task-meta,.rg-task-state')].filter(node=>node.getClientRects().length).map(node=>{
+      paint.fillStyle='#fff';paint.fillRect(0,0,1,1);
+      const ancestors=[];for(let current=node;current;current=current.parentElement)ancestors.unshift(current);
+      for(const ancestor of ancestors){paint.fillStyle=getComputedStyle(ancestor).backgroundColor;paint.fillRect(0,0,1,1);}
+      const background=luminance([...paint.getImageData(0,0,1,1).data]);
+      paint.fillStyle=getComputedStyle(node).color;paint.fillRect(0,0,1,1);
+      const foreground=luminance([...paint.getImageData(0,0,1,1).data]);
+      return (Math.max(background,foreground)+.05)/(Math.min(background,foreground)+.05);
+    });
+  });
+  assert.ok(ratios.length>0);
+  assert.ok(ratios.every(ratio=>ratio>=4.5),`Task result text contrast: ${ratios.join(', ')}`);
+}
 const call = async (method, url, body) => {
   const response = await fetch(`http://127.0.0.1:${endpoint.port}${url}`, { method,
     headers: { 'x-ridge-kernel-token': endpoint.token, 'content-type': 'application/json' },
@@ -142,12 +160,61 @@ try {
   await globalGroups.locator('.builder').getByRole('button',{name:/^(Create group|创建编组)$/}).click();
   await expect(globalGroups.getByTestId('host-commune-group')).toHaveCount(1);
   const originalGroup=globalGroups.getByTestId('host-commune-group').first();
-  const dispatch=originalGroup.getByTestId('commune-group-tasks');await dispatch.locator('summary').click();
+  const dispatch=originalGroup.getByTestId('commune-group-tasks');await dispatch.locator('summary.task-review').click();
   for(const checkbox of await dispatch.getByRole('checkbox').all())await checkbox.check();
   await dispatch.locator('textarea').fill('ui-cross-source-once');
   await dispatch.getByRole('button').filter({hasText:/2/}).click();
   await expect(dispatch.locator('[data-group-task-id]')).toHaveCount(1);
   await expect(dispatch.locator('[data-child-state="reply_ended"]')).toHaveCount(2);
+  const initialRecord=dispatch.locator('[data-group-task-id]').first();
+  const initialRecordId=await initialRecord.getAttribute('data-group-task-id');
+  const recordSnapshot=await page.evaluate(()=>window.globalCommune.invoke('get_teammate_topology',{groupScope:'host'}));
+  const frozenRecord=recordSnapshot.groupTasks.find(task=>task.groupTaskId===initialRecordId);
+  assert.ok(frozenRecord);
+  const resultSources=await initialRecord.getByTestId('commune-task-source').allTextContents();
+  assert.equal(resultSources.length,2);
+  for(const workspace of workspaces.slice(0,2))assert.ok(resultSources.some(source=>source.includes(workspace.name)));
+  const identities=initialRecord.getByTestId('commune-task-identities');
+  await expect(identities.locator('dl')).toBeHidden();
+  await page.evaluate(()=>{
+    const current=window.globalCommune,invoke=current.bridge.invoke.bind(current.bridge);
+    current.recordMutations=[];current.restoreRecordInvoke=()=>current.bridge.invoke=invoke;
+    current.bridge.invoke=(method,args,...rest)=>{
+      if(['send_agent_message','cancel_agent_task','cancel_commune_group_task','set_teammate_groups'].includes(method))current.recordMutations.push(method);
+      return invoke(method,args,...rest);
+    };
+  });
+  await identities.locator('summary').focus();await page.keyboard.press('Enter');
+  await expect(identities.locator('dl')).toBeVisible();
+  await expect(identities).toContainText(frozenRecord.groupTaskId);
+  for(const child of frozenRecord.children){
+    for(const identity of [child.member.workspaceId,child.member.paneId,child.member.sessionId,child.taskId].filter(Boolean))await expect(identities).toContainText(identity);
+  }
+  await page.keyboard.press('Enter');await expect(identities.locator('dl')).toBeHidden();
+  assert.deepEqual(await page.evaluate(()=>window.globalCommune.recordMutations),[]);
+  await page.evaluate(()=>window.globalCommune.restoreRecordInvoke());
+  await page.evaluate(async ({task,group})=>{
+    const {default:Panel}=await import('/src/lib/teammate/CommuneGroupTasks.svelte');
+    const target=document.createElement('div');target.id='owned-stale-result-source';document.body.append(target);
+    const members=task.children.map(child=>({id:child.member.agentId,name:'Same Agent',workspaceId:crypto.randomUUID(),paneId:crypto.randomUUID(),workspaceName:'Wrong current source'}));
+    window.staleResultProjection=window.globalCommune.client.createClassComponent({component:Panel,target,props:{groupScope:'host',group,members,tasks:[task]}});
+  },{task:frozenRecord,group:recordSnapshot.groups.find(group=>group.id===frozenRecord.groupId)});
+  const staleSources=await page.locator('#owned-stale-result-source').getByTestId('commune-task-source').allTextContents();
+  assert.deepEqual(staleSources,frozenRecord.children.map(child=>`${child.member.workspaceId.slice(0,8)} · ${child.member.paneId.slice(0,8)}`));
+  await page.evaluate(()=>{window.staleResultProjection.$destroy();document.getElementById('owned-stale-result-source').remove();});
+  await checkResultContrast(initialRecord);
+  const resultThemes=await page.evaluate(async()=>{
+    const {getThemeIds,getTheme}=await import('/src/lib/stores/themes.ts');
+    return ['dark','light'].map(type=>getThemeIds().map(getTheme).find(theme=>theme?.type===type)).filter(Boolean).map(theme=>({id:theme.id,type:theme.type}));
+  });
+  for(const theme of resultThemes){
+    await page.evaluate(async id=>{const {applyTheme}=await import('/src/lib/stores/settings.ts');applyTheme(id);},theme.id);
+    await checkResultContrast(initialRecord);
+    await initialRecord.screenshot({path:path.resolve(evidenceDir,`task-result-${theme.type}.png`)});
+  }
+  await page.evaluate(async()=>{const [{getThemeIds},{applyTheme}]=await Promise.all([import('/src/lib/stores/themes.ts'),import('/src/lib/stores/settings.ts')]);applyTheme(getThemeIds()[0]);});
+  evidence.resultThemes=resultThemes;
+  evidence.checks.push('Real frozen group receipt shows both same-name member sources. Record identifiers start collapsed, keyboard expansion preserves full identities without mutation calls; an isolated projection of that same real receipt rejects mismatched current sources. Result text meets 4.5:1 contrast.');
   evidence.checks.push('One desktop builder selects members from both sources and submits a real frozen cross-source protocol task');
   await globalGroups.getByTestId('commune-create-group').click();
   await expect(globalGroups.locator('.builder [data-group-member]')).toHaveCount(2);
@@ -273,6 +340,15 @@ try {
       await expect(page.getByTestId('host-commune-group').first().getByTestId('commune-group-tasks')).toContainText('Global one');
       await dispatchEntry.click();
       for(const button of await mobileNavigation.getByRole('button').all()) assert.ok((await button.boundingBox()).height>=44);
+      const record=page.getByTestId('host-commune-group').first().locator('[data-group-task-id]').first();
+      const recordDetails=record.getByTestId('commune-task-identities');
+      await expect(recordDetails.locator('dl')).toBeHidden();
+      await expect(recordDetails.locator('[aria-hidden="true"]')).toBeVisible();
+      assert.ok((await recordDetails.locator('summary').boundingBox()).height>=44);
+      for(const result of await record.locator('.task-results > li').all()){
+        const bounds=await result.boundingBox();assert.ok(bounds.y+bounds.height<844,'both member results must fit the first group screen');
+      }
+      await checkResultContrast(record);
       await page.screenshot({path:path.resolve(evidenceDir,`navigation-${language}-${width}.png`)});
     }
   }
@@ -308,7 +384,7 @@ try {
   const terminalMember=terminalOrganization.members.find(member=>member.agentId===terminalAgentId);
   assert.equal(terminalMember.protocolConnected,false);assert.equal(terminalMember.canSend,false);assert.equal(terminalMember.terminalAvailable,true);
   const organizationTasks=page.getByTestId('host-commune-group').last().getByTestId('commune-group-tasks');
-  await organizationTasks.locator('summary').click();
+  await organizationTasks.locator('summary.task-review').click();
   await expect(organizationTasks.getByRole('checkbox')).toBeDisabled();
   assert.equal(fs.existsSync(path.join(root,'prompt-log')),false,'group enrollment must not send protocol or terminal input');
   evidence.checks.push('Narrow Remote groups an unconnected terminal through its opaque reference, receives one stable member and disables structured dispatch');
@@ -521,7 +597,7 @@ try {
   assert.equal(afterConnect.members.find(member=>member.agentId===terminalAgentId).canSend,true);
   assert.equal(fs.readFileSync(path.join(root,'commune-groups.json'),'utf8'),authorityBeforeConnect);
   const connectedTasks=page.getByTestId('host-commune-group').last().getByTestId('commune-group-tasks');
-  await connectedTasks.locator('summary').click();
+  await connectedTasks.locator('summary.task-review').click();
   await expect(connectedTasks.getByRole('checkbox')).toBeEnabled();
   await connectedTasks.getByRole('checkbox').check();
   await connectedTasks.locator('textarea').fill('terminal-to-protocol-once');
@@ -555,7 +631,7 @@ try {
     current.app=current.client.createClassComponent({component:Panel,target:document.getElementById('component'),props:{workspaceId:current.workspaces[2].id,visible:true}});
   });
   const offlineTasks=page.getByTestId('host-commune-group').last().getByTestId('commune-group-tasks');
-  await offlineTasks.locator('summary').click();
+  await offlineTasks.locator('summary.task-review').click();
   await expect(offlineTasks.getByRole('checkbox')).toBeDisabled();
   await offlineTasks.getByRole('button',{name:/重试原派发确认|Retry confirmation for the original dispatch/}).click();
   await expect(offlineTasks.getByRole('button',{name:/重试原派发确认|Retry confirmation for the original dispatch/})).toHaveCount(0);

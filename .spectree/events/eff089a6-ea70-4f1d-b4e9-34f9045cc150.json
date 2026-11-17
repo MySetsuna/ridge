@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "eff089a6-ea70-4f1d-b4e9-34f9045cc150",
+  "at": "2026-11-17T12:29:08.362Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-141",
+  "data": {
+    "title": "整理 Commune 派发结果层级并保留可追溯详情",
+    "implementation": "REQUIRED"
+  }
+}

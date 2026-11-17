@@ -1,51 +1,28 @@
 {
   "version": 1,
-  "changeId": "CHG-140",
-  "specHash": "f26ee6fb575e1bbe5d3b4daa926f695bd58c44e22b589fc74f6e9ad3cf641625",
+  "changeId": "CHG-141",
+  "specHash": "8820f8c4504a9e90d0c69cafc28e65384b4d7986643b7dfc6017e22a2a852bd6",
   "units": [
     {
-      "id": "L4-PROCESS-OBSERVATION-PARENT-INSTANCE",
+      "id": "L4-COMMUNE-TASK-RESULT-HIERARCHY",
       "level": "L4",
-      "nodeHash": "9375100114c273abc2acb7f756665f01e0c71559d8d50a3dcd1c2f16c84732ad",
+      "nodeHash": "0fac1b79dbd0a6e7fe3916ada9e7bcb26df52643a3fa52a78ebf700c5bcf37f4",
       "codeTargets": [
-        "packages/ridge-core/src/commands/process.rs"
+        "src/lib/teammate/CommuneGroupTasks.svelte",
+        "src/lib/teammate/communeUiText.ts"
       ],
       "testTargets": [
-        "packages/ridge-core/src/commands/process.rs",
-        "packages/ridge-kernel/tests/cwd_runtime.rs"
+        "scripts/commune-global-ui-acceptance.mjs"
       ],
       "status": "LOCKED",
       "acceptanceChecks": [
         {
-          "id": "process-observation",
+          "id": "commune-result-ui",
           "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-core",
-            "commands::process::tests",
-            "--",
-            "--test-threads=1"
+            "node",
+            "scripts/commune-global-ui-acceptance.mjs"
           ],
-          "description": "真实 Windows 子进程归属、旧实例拒绝、CWD 与前台进程回退"
-        },
-        {
-          "id": "live-cwd-regression",
-          "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-kernel",
-            "--test",
-            "cwd_runtime",
-            "--",
-            "--test-threads=1"
-          ],
-          "description": "真实 shell CWD 事件、保存、快照与写回失败回归"
+          "description": "完整生产组件及真实 Kernel 回归，并验结果来源、可展开身份、触控、对比度与窄屏"
         },
         {
           "id": "lint",
@@ -69,8 +46,9 @@
     }
   ],
   "allowedPaths": [
-    "packages/ridge-core/src/commands/process.rs",
-    "packages/ridge-kernel/tests/cwd_runtime.rs"
+    "scripts/commune-global-ui-acceptance.mjs",
+    "src/lib/teammate/CommuneGroupTasks.svelte",
+    "src/lib/teammate/communeUiText.ts"
   ],
   "testCommand": [
     "npm",
@@ -238,6 +216,7 @@
     "changes/CHG-138.md": "7f3fa3334509bc3eaca28d2f8daaadeae617c86c6b9207c6844acd24540217f1",
     "changes/CHG-139.md": "a4cde68124433fdfbd03538b3a61936c932ffee6c29f32042e80790880af1246",
     "changes/CHG-140.md": "d8ffc76ce3d5f8d0c671bc42547da1b1e55df91cb238cb4ac4b21c374e070d18",
+    "changes/CHG-141.md": "fcf79cd5207e901d42f4b3a3ec972fa0fd060e8cacaddb40c9a9c4cfd223d62a",
     "docs/architecture/00-overview.md": "95d0242c14da5b42a124758a4fe5b25990828d7e819501234794bc1d6fe6858d",
     "docs/architecture/10-kernel.md": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511",
     "docs/architecture/20-rtp1-wire.md": "a91f506ecad8642b056d989751e66a54aba5b0af16e9a60d6455a7161ca0a202",
@@ -940,7 +919,7 @@
     "scripts/cloud-terminal-system-acceptance.mjs": "f0a03609fe2eddd911450fcaa6dc05ad5622ffc1729a4fbd6ee6eb3a79a50677",
     "scripts/commune-a2a-sdk-acceptance.py": "736542a6c0f790db9fc6e20630620ebefbae39c6a2a1d54e2edb5238ce143e91",
     "scripts/commune-agent-interop-acceptance.mjs": "439ba89a6fd40e10cf83288845a4ebfd36291cc7913a9d88b5067ef93c76d140",
-    "scripts/commune-global-ui-acceptance.mjs": "5aa0e4f2ea145170a6531b5d50a86ffcfa3d6b4a888cbc57865f7d7f16cbcaab",
+    "scripts/commune-global-ui-acceptance.mjs": "6b68ef4121ab217a4cc392df5fcea3a14845aafdd38c955826757c07cf5fccf7",
     "scripts/commune-live-history-acceptance.mjs": "7de73d4c29c8dd6c8402ffea6692c20dc6d3d2485fc1c78233df3b688ccffaa0",
     "scripts/commune-permission-ui-acceptance.mjs": "9e2c1178f904b20656fe59318fc9515c09eb5fbff91fe4cf88d9b8d913ab6d6b",
     "scripts/commune-permission-ui-client.mjs": "06a3047d9fd1774332953d2a8141ece0dd11a50fc1597d90583ca788e8b58215",
@@ -1220,6 +1199,7 @@
     "specs/l4-commune-real-provider-conversations.md": "3293c390d4d16be5f5cb917cd983276a2c3bd6901b3262be6186c838a361b57e",
     "specs/l4-commune-remote-delivery.md": "5fbe4dc4c9f4356766811c25a0e1b18a77dbd3e71b318ce7177e0762e26fed12",
     "specs/l4-commune-shared-daemon-binding.md": "12d50662f8bd493245e42bafaedfbb62997e02d154882d98b481698eb5531f34",
+    "specs/l4-commune-task-result-hierarchy.md": "850872eaa26005865737c6b2de54d2b3efa55e34211ad15fa016e3858ef5f04d",
     "specs/l4-commune-ui-acceptance.md": "77d6bee845f406ad7e50fe5510414897fb4d0f7a702cd9cb1e8ad01dc921fc4e",
     "specs/l4-commune-ui-membership-acceptance.md": "ca4deb6891923d1bdc1badfa526aef28ae05b4e8c45f8b4ebb6e2b61a2e76536",
     "specs/l4-commune-ui-permission-acceptance.md": "ffbe104548f914686abfc9b9651d0779218722ef8f56ec25fe2ed108485ede71",
@@ -2414,7 +2394,7 @@
     "src/lib/teammate/CommuneConnectionDialog.svelte": "654b540f99cd4bf0931c5a05fb331059319d44b1be08f2f1b66d2299292f6ab2",
     "src/lib/teammate/communeGroupDispatch.test.ts": "4aa085e3f18d9fde4de89cf71d0af51e683e4d6d7a93b47d26b4fee61d81110a",
     "src/lib/teammate/communeGroupDispatch.ts": "ff5ae1f9d50a5daeb910948ab4d92fafb00af3a7ef263158f68bce668bc650f0",
-    "src/lib/teammate/CommuneGroupTasks.svelte": "0a3a9f742ce0629eb44f92cbecadcde416b050849ef3ad5f1d468e1ec0f0b6cc",
+    "src/lib/teammate/CommuneGroupTasks.svelte": "86a824252cb3a4abaebc45a39ac7fb24aad65a18b2518e9d2318de7da06fca4a",
     "src/lib/teammate/CommuneHistory.svelte": "01e41d4e516839fcc6eb7f04b42c6b77a0d60295f0e121fd96c467e2b435bc6c",
     "src/lib/teammate/communeHistoryPages.test.ts": "bcbda9ac1ed4aae5e1779f577a6770bc9afe780677c0e36e9a43b2881fc8b411",
     "src/lib/teammate/communeHistoryPages.ts": "0287a3cc1e4d129cfb0b421d1efe225a3ccf207f0562b07df1e2be40bc822039",
@@ -2424,7 +2404,7 @@
     "src/lib/teammate/communeMembership.ts": "4e6ddb6041add4ea37d630f81739cc717d802d1b32999f9199b117d97b67b160",
     "src/lib/teammate/CommuneStartDialog.svelte": "d9cdda4f4b668832c1c7c690694744414b692571d5af9c824a962936b8254603",
     "src/lib/teammate/communeUiText.test.ts": "3f8a2c5519393ab310b2af7b45d2397a07cecfeab4bb37a835cc09ab35819ee4",
-    "src/lib/teammate/communeUiText.ts": "e49df4be0a6b61056e8834c71f6676e6893af0fad73c5b3e5e6759eafd2b6e19",
+    "src/lib/teammate/communeUiText.ts": "c805dcb75c9ec5706cdd8638bd66c35c1d7845dcb17a89480717b0d776ef4c24",
     "src/lib/teammate/communeVisual.css": "07c87f36a8f88438d1348f9b8d8b1a0b726e82c167d27406b95c8275d7724c22",
     "src/lib/teammate/HitlApprovalModal.svelte": "131dbe33668430800484ac80d9d35087796f07e72b66a8067c4fd8f83e048839",
     "src/lib/teammate/hitlAuditFilter.test.ts": "477ac88678423e96ca71f0b383c2236883e92c71333a4b5c6fc839fe9a609f2b",
@@ -2704,6 +2684,6 @@
     "wdio.perf.conf.ts": "c553a74e6b33bf8c5733a9b362d2260c042ce18de26a295425f9cfec0bf6fce5",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-238acb11ee22",
-  "manifestHash": "238acb11ee22c4ef3fd251824025cc473e5cfc936807d1ae222209a4d03ebd08"
+  "buildId": "BUILD-f2ffdd8c0bf3",
+  "manifestHash": "f2ffdd8c0bf3f9b60c6d440b267e814e68dd07ffd8a31c8dc8f63207eaafacd5"
 }

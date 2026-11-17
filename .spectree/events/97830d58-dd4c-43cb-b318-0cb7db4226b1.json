@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "97830d58-dd4c-43cb-b318-0cb7db4226b1",
+  "at": "2026-11-17T12:30:22.302Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-141",
+  "data": {
+    "changeId": "CHG-141",
+    "specHash": "8f6fd7431ad692138e5afc1ae5de87491e870fef250686bba64fcfb2992932c5",
+    "approvedAt": "2026-11-17T12:30:22.299Z",
+    "source": "cli",
+    "actor": "user",
+    "confirmationRef": "本会话全部授权通过；按已有规划继续 Agent Commune 易用性与整体 UI/UX 迭代",
+    "attributionVerified": false
+  }
+}

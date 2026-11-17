@@ -5,7 +5,7 @@
   import { communeRuntimeLabel, communeText, type CommuneUiTextKey } from './communeUiText';
   import { communeGroupDispatch, nativeGroupDispatchOwner } from './communeGroupDispatch';
   import type { AgentHistoryReply, CommuneGroupDispatchRequest, CommuneGroupTask } from '../../../packages/remote/src/shared/transport/wsRemote';
-  interface Member {id:string;name:string;workspaceName?:string;paneId?:string;generation?:number;lease?:string;online?:boolean;canSend?:boolean}
+  interface Member {id:string;name:string;workspaceId?:string;workspaceName?:string;paneId?:string;generation?:number;lease?:string;online?:boolean;canSend?:boolean}
   interface Props {
     compact?: boolean;
     workspaceId?: string;
@@ -61,6 +61,15 @@
     rejected:'taskRejected', delivery_failed:'taskDeliveryFailed', unknown:'taskUnknown', expired:'taskExpired', reported_completed:'taskReportedCompleted', reported_failed:'taskReportedFailed',
   };
   const stateLabel = (state: string) => stateKeys[state] ? ct(stateKeys[state]) : state;
+  function resultSource(task: CommuneGroupTask, identity: CommuneGroupTask['children'][number]['member']) {
+    const workspace = identity.workspaceId ?? task.workspaceId;
+    const member = members.find(member => member.id === identity.agentId && member.workspaceId === workspace && member.paneId === identity.paneId);
+    return `${member?.workspaceName ?? workspace?.slice(0,8) ?? ct('unknown')} · ${identity.paneId.slice(0,8)}`;
+  }
+  function commonCoverage(task: CommuneGroupTask) {
+    const coverage = task.children[0]?.artifactCoverage;
+    return coverage && task.children.every(child => child.artifactCoverage === coverage) ? coverage : undefined;
+  }
   function toggle(member:Member) {
     if (selected[member.id]) { const next = {...selected}; delete next[member.id]; dispatch.edit({ selected: next }); }
     else if (eligible(member)) {
@@ -156,9 +165,12 @@
     <button disabled={busy || !submit} onclick={() => send(true)} class="task-link">{ct('retryDispatch')}</button>
   {/if}
   {#each displayed as task (task.groupTaskId)}
+    {@const coverage = commonCoverage(task)}
     <article class="rg-commune-task" data-group-task-id={task.groupTaskId}>
-      <p>{task.action === 'assign' ? ct('assign') : ct('broadcast')} · {ct('groupRevision',{revision:task.groupRevision})} · {new Date(task.createdAt).toLocaleString()}</p>
-      <p class="task-meta">{ct('groupTask')} {task.groupTaskId}</p>
+      <header class="task-heading">
+        <strong>{task.action === 'assign' ? ct('assign') : ct('broadcast')}</strong>
+        <span class="task-meta">{ct('groupRevision',{revision:task.groupRevision})} · <time datetime={new Date(task.createdAt).toJSON() ?? undefined}>{new Date(task.createdAt).toLocaleString()}</time></span>
+      </header>
       <ul class="task-results">
         {#each task.children as child (child.member.agentId)}
           <li data-child-state={child.state}>
@@ -166,6 +178,7 @@
               <span class="task-name">{members.find(member => member.id === child.member.agentId)?.name ?? child.member.agentId}</span>
               <span class="rg-task-state" data-state={child.state}>{stateLabel(child.state)}</span>
             </p>
+            <p class="task-meta task-member-source" data-testid="commune-task-source">{resultSource(task, child.member)}</p>
             <p class="task-objective">{child.objective}{child.objectiveTruncated ? ct('objectiveExcerpt') : ''}</p>
             {#if read && child.objectiveTruncated}<button disabled={busy} onclick={() => readObjective(task.groupTaskId,child.member.agentId)} class="task-link">{ct('fullObjective')}</button>{/if}
             {#if detail && detailTask === task.groupTaskId && detail.memberId === child.member.agentId}
@@ -175,13 +188,12 @@
                 {#if detail.next}<button disabled={busy} onclick={() => readObjective(task.groupTaskId,child.member.agentId,detail?.next)} class="task-inline">{ct('next')}</button>{/if}
               </p>
             {/if}
-            <p class="task-meta">{ct('session')} {child.member.sessionId} · {ct('binding')} {child.member.generation}{child.taskId ? ` · ${ct('task')} ${child.taskId}` : ''}</p>
             {#if child.submissionError}<p class="task-error">{child.submissionError}</p>{/if}
             {#if child.deliveryError}<p class="task-error">{child.deliveryError}</p>{/if}
             {#if child.execution?.reason === 'agent_authentication_required'}
               <p class="task-error">{$t('commune.agentAuthenticationRequired')}</p>
             {/if}
-            <p class="task-meta">{communeRuntimeLabel($locale, child.artifactCoverage)}</p>
+            {#if !coverage}<p class="task-meta">{communeRuntimeLabel($locale, child.artifactCoverage)}</p>{/if}
             <ul class="task-entries">
               {#each child.artifacts as output (output.id)}
                 <li class="task-artifact" data-protocol-output-kind={output.kind}>
@@ -202,8 +214,26 @@
           </li>
         {/each}
       </ul>
+      {#if coverage}<p class="task-meta">{communeRuntimeLabel($locale, coverage)}</p>{/if}
       {#if cancel && task.children.some(child => ['prepared','queued','dispatching','running','waiting_permission','unknown'].includes(child.state))}<button disabled={busy} onclick={() => cancelTask(task.groupTaskId)} class="task-link">{task.cancellationRequested ? ct('queryCancel') : ct('cancelGroupTask')}</button>{/if}
       <p class="task-meta">{task.cancellationRequested ? ct('cancellationPending') : ct('individualConfirm')}</p>
+      <details class="task-identities" data-testid="commune-task-identities">
+        <summary><span class="task-disclosure" aria-hidden="true">›</span>{ct('recordDetails')}</summary>
+        <dl>
+          <div><dt>{ct('groupTask')}</dt><dd>{task.groupTaskId}</dd></div>
+          {#each task.children as child (child.member.agentId)}
+            <div>
+              <dt>{members.find(member => member.id === child.member.agentId)?.name ?? child.member.agentId}</dt>
+              <dd>
+                <span>{ct('workspace')} {child.member.workspaceId ?? task.workspaceId ?? ct('unknown')}</span>
+                <span>{ct('terminal')} {child.member.paneId}</span>
+                <span>{ct('session')} {child.member.sessionId} · {ct('binding')} {child.member.generation}</span>
+                {#if child.taskId}<span>{ct('task')} {child.taskId}</span>{/if}
+              </dd>
+            </div>
+          {/each}
+        </dl>
+      </details>
     </article>
   {/each}
   {#if displayed.length}<p class="task-meta">{ct('recentDispatches')}</p>{/if}
@@ -238,8 +268,8 @@
   .task-editor::placeholder { color: var(--rg-fg-muted); }
   .task-submit, .task-link, .task-inline { color: var(--rg-accent); }
   .task-inline { margin-inline-start: 8px; }
-  .task-meta, .task-objective { color: var(--rg-fg-muted); }
-  .task-meta { font-size: 12px; }
+  .task-meta { color: color-mix(in srgb, var(--rg-fg) 76%, var(--rg-bg)); font-size: 12px; }
+  .task-objective { color: var(--rg-fg); }
   .task-warning { color: var(--rg-ansi-yellow, #c99d55); }
   .task-error { color: var(--rg-ansi-red, #c77d6c); white-space: pre-wrap; }
   .rg-commune-task { padding: 10px; border: 1px solid var(--rg-border); border-radius: 9px; }
@@ -247,6 +277,26 @@
   .task-results > li { border-top: 1px solid var(--rg-border); padding-top: 8px; }
   .task-member { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
   .task-name { font-weight: 600; }
+  .task-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+  .task-heading time { font-variant-numeric: tabular-nums; }
+  .task-member-source { margin-bottom: 4px; }
+  .task-member :global(.rg-task-state) { font-size: 12px; line-height: 1.4; border-radius: 4px; }
+  .task-member :global(.rg-task-state[data-state="reply_ended"]) { color: var(--rg-fg); }
+  .task-identities { border-top: 1px solid var(--rg-border); font-size: 12px; }
+  .task-identities > summary { display: flex; align-items: center; gap: 8px; min-height: 32px; box-sizing: border-box; padding: 7px 0; color: var(--rg-fg); cursor: pointer; list-style: none; }
+  .task-identities > summary::-webkit-details-marker { display: none; }
+  .task-disclosure { font-size: 18px; line-height: 1; }
+  .task-identities[open] .task-disclosure { transform: rotate(90deg); }
+  .task-identities dl, .task-identities dd { display: grid; gap: 4px; margin: 0; }
+  .task-identities dl > div { display: grid; gap: 4px; padding-block: 6px; }
+  .task-identities dt { font-weight: 600; }
+  .task-identities dd { color: color-mix(in srgb, var(--rg-fg) 76%, var(--rg-bg)); font-family: monospace; user-select: text; }
+  @container commune (min-width: 640px) {
+    .task-results { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  }
+  @container commune (max-width: 600px) {
+    .task-identities > summary { min-height: 44px; padding-block: 12px; }
+  }
   .task-objective, .task-output { white-space: pre-wrap; overflow-wrap: anywhere; }
   .task-output, .task-artifact { padding: 8px; border: 1px solid var(--rg-border); border-radius: 7px; }
   @media (max-width: 600px) {
