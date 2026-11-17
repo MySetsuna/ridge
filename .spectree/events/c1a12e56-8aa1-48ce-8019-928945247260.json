@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "c1a12e56-8aa1-48ce-8019-928945247260",
+  "at": "2026-11-17T08:31:38.416Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-136",
+  "data": {
+    "changeId": "CHG-136",
+    "specHash": "f25152e77eb94c73730e1653d1d93ebdc6dbfb1c687c19bc378a4765e23c321a",
+    "approvedAt": "2026-11-17T08:31:38.413Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "User full authorization and active iteration goal; integrate verified 63fe62e3 with isolated build outputs and fresh main verification",
+    "attributionVerified": false
+  }
+}

@@ -698,6 +698,24 @@ describe('CloudRemoteConnection panes', () => {
     }
   });
 
+  it('binds pane creation to its explicit workspace rather than the active one', async () => {
+    const conn = await connected();
+    await conn.createPane(undefined, 'requested-workspace');
+    expect(invokeMock).toHaveBeenCalledWith('get_pane_layout_for', { workspaceId: 'requested-workspace' });
+    expect(invokeMock).toHaveBeenCalledWith('split_pane', expect.objectContaining({ workspaceId: 'requested-workspace' }), expect.anything());
+  });
+
+  it('preserves a real invocation failure rather than creating a different workspace', async () => {
+    const conn = await connected();
+    const previous = invokeMock.getMockImplementation()!;
+    invokeMock.mockImplementation(async (...args: Parameters<typeof previous>) => {
+      if (args[0] === 'split_pane') throw new Error('permission denied');
+      return previous(...args);
+    });
+    await expect(conn.createPane(undefined, 'ws1')).rejects.toThrow('permission denied');
+    expect(invokeMock).not.toHaveBeenCalledWith('create_workspace');
+  });
+
   it('createPane splits the first existing leaf', async () => {
     const conn = await connected();
     const id = await conn.createPane();
@@ -1148,7 +1166,7 @@ describe('CloudRemoteConnection bounded parity guards', () => {
     }, expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
 
-  it('creates a pane for an empty workspace and does not hide close failures', async () => {
+  it('does not create a replacement workspace for an empty target or hide close failures', async () => {
     const conn = await connected();
     let layoutCalls = 0;
     invokeMock.mockImplementation(async (cmd: string) => {
@@ -1163,10 +1181,11 @@ describe('CloudRemoteConnection bounded parity guards', () => {
       return undefined;
     });
 
-    expect(await conn.createPane()).toBe('pane-created');
+    await expect(conn.createPane()).rejects.toThrow('Workspace has no terminal to split');
+    expect(invokeMock).not.toHaveBeenCalledWith('create_workspace');
     expect(await conn.closePane(PANE)).toBe(false);
     expect(await conn.closePane(PANE)).toBe(false);
-    expect(layoutCalls).toBe(2);
+    expect(layoutCalls).toBe(1);
   });
 
   it('keeps cloud parity operations fail-safe when optional commands fail', async () => {

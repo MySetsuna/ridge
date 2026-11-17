@@ -1,23 +1,94 @@
 {
   "version": 1,
-  "changeId": "CHG-132",
-  "specHash": "5952505f4f1db3a27f6f15818e44e9efe7ecad413373dbf1f64bd68f6dbf185a",
+  "changeId": "CHG-136",
+  "specHash": "fe23c7b673b8396f919ec24c48a1b753467864bb10ee1a18ab50b0657329f650",
   "units": [
     {
-      "id": "L4-DESKTOP-RELEASE-TOOLCHAIN",
+      "id": "L4-REMOTE-CREATE-PANE-NAVIGATION-FENCE",
       "level": "L4",
-      "nodeHash": "593c1a22e45fcaf58a414d2210b7ca9b8958d62debdd722f0093ffcf3feeba2a",
+      "nodeHash": "dd8361f98a15db75ff0d409d08f8f5b7dd36712729f78847d654c1d7730ee275",
       "codeTargets": [
-        ".github/workflows/release.yml"
+        "src/remote/MainApp.svelte",
+        "src/remote/lib/WorkspaceTree.svelte",
+        "src/remote/lib/mobileRemoteUiState.svelte.ts",
+        "src/remote/lib/cloudRemote.ts",
+        "packages/remote/src/shared/transport/wsRemote.ts",
+        "src/remote/BottomTabBar.svelte",
+        "scripts/remote-cwd-acceptance.mjs"
       ],
       "testTargets": [
-        ".github/workflows/release.yml"
+        "src/remote/lib/mobileRemoteUiState.test.ts",
+        "src/remote/lib/cloudRemote.test.ts",
+        "packages/remote/src/shared/transport/wsRemote.behavior.test.ts",
+        "scripts/remote-create-navigation-acceptance.mjs"
       ],
-      "status": "LOCKED"
+      "status": "LOCKED",
+      "acceptanceChecks": [
+        {
+          "id": "remote-create-navigation",
+          "command": [
+            "node",
+            "scripts/remote-create-navigation-acceptance.mjs"
+          ],
+          "description": "真实生产组件与隔离 LAN、Cloud：延迟回包、归属、重复选择当前终端、A→B→A、连接替换、失败及单次创建"
+        },
+        {
+          "id": "remote-mobile-build",
+          "command": [
+            "pnpm",
+            "exec",
+            "vite",
+            "build",
+            "--config",
+            "vite.remote.config.js",
+            "--outDir",
+            "../../artifacts/chg136-main/production-mobile"
+          ],
+          "description": "同一移动生产配置，输出到隔离目录，保留其他会话正在使用的 remote-dist 产物"
+        },
+        {
+          "id": "remote-mobile-pwa",
+          "command": [
+            "node",
+            "--input-type=module",
+            "-e",
+            "process.env.RIDGE_REMOTE_DIST='artifacts/chg136-main/production-mobile'; await import('./scripts/verify-remote-pwa-build.mjs')"
+          ],
+          "description": "验证本轮隔离移动生产包的 PWA、缓存与路由，不读取旧 remote-dist"
+        },
+        {
+          "id": "lint",
+          "command": [
+            "npm",
+            "run",
+            "lint"
+          ],
+          "description": "仓库 lint"
+        },
+        {
+          "id": "typecheck",
+          "command": [
+            "npm",
+            "run",
+            "typecheck"
+          ],
+          "description": "仓库类型检查"
+        }
+      ]
     }
   ],
   "allowedPaths": [
-    ".github/workflows/release.yml"
+    "packages/remote/src/shared/transport/wsRemote.behavior.test.ts",
+    "packages/remote/src/shared/transport/wsRemote.ts",
+    "scripts/remote-create-navigation-acceptance.mjs",
+    "scripts/remote-cwd-acceptance.mjs",
+    "src/remote/BottomTabBar.svelte",
+    "src/remote/MainApp.svelte",
+    "src/remote/lib/WorkspaceTree.svelte",
+    "src/remote/lib/cloudRemote.test.ts",
+    "src/remote/lib/cloudRemote.ts",
+    "src/remote/lib/mobileRemoteUiState.svelte.ts",
+    "src/remote/lib/mobileRemoteUiState.test.ts"
   ],
   "testCommand": [
     "npm",
@@ -181,6 +252,7 @@
     "changes/CHG-133.md": "cfa117039594345bf5db0c8083bd292411d4132ef7f73273e514ed014d84dd6c",
     "changes/CHG-134.md": "b174e55bc237642798236b8407ccc64572191f1081fffe2c3d34ff5d281c8f52",
     "changes/CHG-135.md": "48d12ada5fdedf5b86a502cf848741a6195eb9018fdbcb4366ab575d0ee2cd18",
+    "changes/CHG-136.md": "93aeb56b16d049efcd0b99d977ddaafba8d38a42e72cf9325844c9050d4cb4c6",
     "docs/architecture/00-overview.md": "95d0242c14da5b42a124758a4fe5b25990828d7e819501234794bc1d6fe6858d",
     "docs/architecture/10-kernel.md": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511",
     "docs/architecture/20-rtp1-wire.md": "a91f506ecad8642b056d989751e66a54aba5b0af16e9a60d6455a7161ca0a202",
@@ -422,8 +494,8 @@
     "packages/remote/src/shared/transport/types.ts": "175d9c8268a6d649352567f4d281a7db15030bd6ccd7e05342c1aa2f0530a839",
     "packages/remote/src/shared/transport/unknownText.test.ts": "9ef6eb2dd61145aa2af8bec1cefe49fec7cba8eccc1b12d1835d635ff245a0a3",
     "packages/remote/src/shared/transport/unknownText.ts": "7364fc7fc183a44ea2b26b665da64c1e6ded6d18e2ec80012ebb6a294fd2b66d",
-    "packages/remote/src/shared/transport/wsRemote.behavior.test.ts": "2ae38db10434940491d23b4d29c4dfd8a7f5a9afa0afc7e4738850567de7db03",
-    "packages/remote/src/shared/transport/wsRemote.ts": "7f37073b2a72b2ae390d1cac7662e1a8210ac9eb0c376eaf3a471a6a6307e91a",
+    "packages/remote/src/shared/transport/wsRemote.behavior.test.ts": "8d5c59d6ccc90ba86d3ccc495b47cbf383c9dad8b0ad43ade3a5b68a0e93419e",
+    "packages/remote/src/shared/transport/wsRemote.ts": "df4ca685176fd1adc5aa846b6d6b6c6a436bd4f783de2248adae6f87db2adcc8",
     "packages/remote/src/shared/transport/wsRemotePending.test.ts": "894c0e2732ea59df167edd0799aa2bcc4d38bcb6c8734925daa8e25c8287c93d",
     "packages/remote/src/shared/transport/wsRemoteRpcScheduler.test.ts": "05fb5d1829c71f830603a6f955739d29abec0ac53c7c60ffae083883faa74339",
     "packages/remote/src/shared/transport/wsRemoteUrl.test.ts": "cf32e04e3a20137228fc7b96bb13ae995cf52fc8c6836bf68c79deb2289af412",
@@ -938,8 +1010,9 @@
     "scripts/rdg-remote-e2e.mjs": "186c24a04feca31d46d7b59f5d3e338f49ba6c9ceacc588bf4936b860672b93d",
     "scripts/rdg-remote-e2e.test.ts": "aba22c643fefcc217d19b9a5bc67facd24088481e7dc94ecbaa401aac98a4f2b",
     "scripts/remote-cleanup.mjs": "debee8166fe908c1baa2e196a8e9f91c1fe3dbdb6dc17f17d61099d1cf9cc226",
+    "scripts/remote-create-navigation-acceptance.mjs": "05e10702f08cd02b278dddf9eb1f6c5229c0327029ded90b910e4aa5f0a65a36",
     "scripts/remote-createws-test.mjs": "51fc92a18374f1bfe8dda914e92e69ed94b3b81bf591a934353a7699f6ec5a9b",
-    "scripts/remote-cwd-acceptance.mjs": "8c9d06c03b2041d41307759e2df1d19a366ac08f988b2c6a1ea53fc2c3e5845b",
+    "scripts/remote-cwd-acceptance.mjs": "7ade5e0dacedd96c7d0fc77d37b29d3b67fb2071710d748641fe76e9248b8e02",
     "scripts/remote-gc-e2e.mjs": "01a7cad8e306293c564af94cf12c359c7db8f8bfdf329f2d6287b16d86ed33f8",
     "scripts/remote-interaction-acceptance.mjs": "8234abef55867076371f510bbb9375433d855c3d35be392d463819a8853f98d9",
     "scripts/remote-leak-trace.mjs": "19cc71a04f6e6acbac4a2fe236fe556e87763fb2b4dea9bdfbde9e65f0589c72",
@@ -1172,6 +1245,7 @@
     "specs/l4-remote-active-pane-cwd.md": "5e83048d577f2e9988c3baf8178d96865ffa540bbfcb6c4bdfdb777e80f95535",
     "specs/l4-remote-clipboard-source-isolation.md": "f556b8a9d944e3d764a0a3f5c1821da5895f16159156ab9137adb70ba9b510f6",
     "specs/l4-remote-conditional-file-save.md": "b1e2499b02a0a17fa950ee4519188ea115b5834da16f134396c0ac63ed8ad57f",
+    "specs/l4-remote-create-pane-navigation-fence.md": "8ea397d4e86c7866c3d2168fa8f76448ffa54e941e42a6735cb5c96120587738",
     "specs/l4-remote-initial-input-continuity.md": "96820104d3b4d23249a56ef3d2c36aa62ad252b1c275c0c9d6de9c0c7d87c5b1",
     "specs/l4-remote-preconnection-update.md": "33144fc540c3b063a413874a612c8f3455c4e90bfeb9c602096156e9de15ca9f",
     "specs/l4-remote-protocol-source-verification.md": "bbdaaf49f6aa9908100ba26be703a833c494d170c6b4f60cac7e94cfe526c180",
@@ -2455,7 +2529,7 @@
     "src/remote/App.svelte": "2a4b24bb089a2b49a215ec7bad2e5bd3b3f032a2ecb153d89293553038258974",
     "src/remote/authDeviceBinding.test.ts": "75d47f38d04b7ebe214441110f9ca5d904e2c38447f3b7e01bb756255f87e889",
     "src/remote/AuthScreen.svelte": "c9fa2124439f18475e102e5aa959a21196bf4881156b8e646c1d25f56f38cc81",
-    "src/remote/BottomTabBar.svelte": "a073881f3ebdbf7def38664df60b4472c294436901250665a5ff6a4fbb3a942b",
+    "src/remote/BottomTabBar.svelte": "cbae9a9a21cf61f1a9e20d44ad5b099cc92b80b17bfc06c01f427586e7d883e0",
     "src/remote/BottomTabBar.test.ts": "d78b6d6c310b569d3d08e11bba1fd6dcc4ab39fbc5bf07940cd78e5abdf49d90",
     "src/remote/CertTrustGuide.svelte": "930e9c637cabe467ae63922bf811de6370c7bd587447980ded0882cca6a47a73",
     "src/remote/CloudAuthScreen.svelte": "1be551a4ad1c6dee7cc68141e894b7176e15c574ff6a529d31fc0b570d8d9d40",
@@ -2464,8 +2538,8 @@
     "src/remote/lib/agentNavigation.ts": "86cce58a815a667ecc01dce4333518000697e2e4b272a02caddc02a1ebc6746b",
     "src/remote/lib/clipboard.test.ts": "193c8770ebe7a5ffe239fbb126ebedb63de7c3c1797b88e3081811852dd90538",
     "src/remote/lib/clipboard.ts": "eb5114470fff3122d310d8b7af8fdb1130c4e380943208684748ec9efd062463",
-    "src/remote/lib/cloudRemote.test.ts": "e615d050e851c072d1c8a25889ed51a19c362f6f7bc68001a36a32b8229f61a4",
-    "src/remote/lib/cloudRemote.ts": "fd88f88dd9ce7bd6089e1ece717ef3995c997498282d248536fc4739b4136a99",
+    "src/remote/lib/cloudRemote.test.ts": "df3653c90bf04198d4385d101f0ed38123d4d7cc4ede6566fb783c081368380a",
+    "src/remote/lib/cloudRemote.ts": "428e0291fe7d72543a91aa39ce839b3819983b235eec339142b4ca08f01cc6b2",
     "src/remote/lib/communeMemberDelivery.test.ts": "ce02b975bb5baab58373eaf76dd2d85ba28bf0dfa2a1a750e68589810f3f8d8c",
     "src/remote/lib/communeMemberDelivery.ts": "130044ed901c94e9d4f5bfd55c74feb136cd741f2b232b5bc2a5445fda4a651b",
     "src/remote/lib/CommuneMemberMessage.svelte": "7c8544831cbd3072ac9887ff856b5f8996f96d2fdfd5e2aee5d83ce11239c1ea",
@@ -2480,8 +2554,8 @@
     "src/remote/lib/keyboardOffset.ts": "8e3cb63c03a276e2bfce4c7538811d84bd87931b693f21c3360f9578acaac669",
     "src/remote/lib/listenerCleanup.test.ts": "3b57100f028b77cdc5006bedb53121bb1eba4ab4d69130c98a4d16ec4f0dd4e5",
     "src/remote/lib/listenerCleanup.ts": "5104940490316de81494b2ecbfcbf9f88bfdef45bc00375e5b7196e369c10430",
-    "src/remote/lib/mobileRemoteUiState.svelte.ts": "0f175bf3bddccc934da03d0aac4d14a2ea4371d7f981c3e8445f37e42f94f97a",
-    "src/remote/lib/mobileRemoteUiState.test.ts": "8dbdeb2681ee86b2c29f81b9f268581fd6e90332cefeb06682ece24cabd402b3",
+    "src/remote/lib/mobileRemoteUiState.svelte.ts": "9eef757cab1dcc721104edff300dfa4399e6f0c9dda17cc42e006fe23d668c41",
+    "src/remote/lib/mobileRemoteUiState.test.ts": "f43366b2903f9f352f202c7f113c4273a6b0752566ce81fd9b018e7e8fc6fa06",
     "src/remote/lib/modState.svelte.ts": "323442b0d07431821c8f063e48fcca9acd7e2010efe7f659a37d84786870cda5",
     "src/remote/lib/paneFeedScheduler.test.ts": "ae8c028f5a9890bc530462761b7105487faf76c3501f14dcc210ed628f75b364",
     "src/remote/lib/paneFeedScheduler.ts": "d5625afdbe2827e634e5e0b85fa6d5b2777ed84fa6cc3046b42a92e0f0735bfc",
@@ -2522,11 +2596,11 @@
     "src/remote/lib/treeState.svelte.ts": "afae681d5a697e0b3aacd83cbf0738bddb0ad13c06d4401dd9f36867fb344398",
     "src/remote/lib/treeState.test.ts": "de85cb7982e15306f287ab26af76ea9bc3b0ed926090fe54aff7ada8e5398cbf",
     "src/remote/lib/VirtualKeyboard.svelte": "84a887847c30ad2693ac830d28b10331b31fc3e5fc82be0b72b3d8e3bab3ed13",
-    "src/remote/lib/WorkspaceTree.svelte": "391f017434b479dfbe68ba167e545175efdf1bc861620409b41ff6c0dfb140b9",
+    "src/remote/lib/WorkspaceTree.svelte": "cc8207942e4ede9a13082dc6d24c81ecc639a8aca9dbc565d03f760ee989175c",
     "src/remote/lib/WorkspaceTree.test.ts": "2bc782a46108952860366e1502741c409b347ed43c7d8856b46ad51c06864ba0",
     "src/remote/main.test.ts": "642393d572e77be6f64e6976197d5104aa8db32a963629beb942ed99cec71e86",
     "src/remote/main.ts": "c80e3785691d42b05874c33c0f4e0c61fc1418f5e9323e09fa188664096c6249",
-    "src/remote/MainApp.svelte": "978e93f7f1a27aac1637f2de03ddc8f9cf324369181fcecf1fdf54549afcdd61",
+    "src/remote/MainApp.svelte": "6de5b23da49bf19c6052fb55632b6dfcdb0eac68a1e1845b8bd51cba276c4c1d",
     "src/remote/MainApp.test.ts": "7e1eeb8e702a7b49279440fdd3e00477f9ac24a6af3c86011fdc6b5cf10a3f82",
     "src/remote/public/apple-touch-icon.png": "fcf04070e1ae0e72599b39cf3c118a81c57d01dbb98b894b6ba988bda26cc01e",
     "src/remote/public/favicon.png": "7b0d863efa5a660174ce0242b3b356c70cd952eceda2589da50819aa82cc02ac",
@@ -2641,6 +2715,6 @@
     "wdio.perf.conf.ts": "c553a74e6b33bf8c5733a9b362d2260c042ce18de26a295425f9cfec0bf6fce5",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-0f1b5df08e74",
-  "manifestHash": "0f1b5df08e749a141fe0394e880cf4c15bfc818151e482a9a3970199549a0382"
+  "buildId": "BUILD-8acf92e92689",
+  "manifestHash": "8acf92e92689e2ab40f523d79e69d62912569a3a672f3620f7e4875b56af7faf"
 }

@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "id": "effc797b-d240-4ee7-80c8-3d3ecd484e4e",
+  "at": "2026-11-17T08:40:44.288Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-136",
+  "buildId": "BUILD-d4436567cd7c",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-d4436567cd7c",
+    "changeId": "CHG-136",
+    "specHash": "f25152e77eb94c73730e1653d1d93ebdc6dbfb1c687c19bc378a4765e23c321a",
+    "workspaceHash": "6553bb5abd5c7cdcdeaae23fe96779751a5a0cfbc657153ba98214af7a192f0a",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-REMOTE-CREATE-PANE-NAVIGATION-FENCE",
+        "checkId": "remote-create-navigation",
+        "command": [
+          "node",
+          "scripts/remote-create-navigation-acceptance.mjs"
+        ],
+        "description": "真实生产组件与隔离 LAN、Cloud：延迟回包、归属、重复选择当前终端、A→B→A、连接替换、失败及单次创建",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-REMOTE-CREATE-PANE-NAVIGATION-FENCE",
+        "checkId": "remote-mobile-build",
+        "command": [
+          "pnpm",
+          "exec",
+          "vite",
+          "build",
+          "--config",
+          "vite.remote.config.js",
+          "--outDir",
+          "../../artifacts/chg136-main/production-mobile"
+        ],
+        "description": "同一移动生产配置，输出到隔离目录，保留其他会话正在使用的 remote-dist 产物",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-REMOTE-CREATE-PANE-NAVIGATION-FENCE",
+        "checkId": "remote-mobile-pwa",
+        "command": [
+          "node",
+          "--input-type=module",
+          "-e",
+          "process.env.RIDGE_REMOTE_DIST='artifacts/chg136-main/production-mobile'; await import('./scripts/verify-remote-pwa-build.mjs')"
+        ],
+        "description": "验证本轮隔离移动生产包的 PWA、缓存与路由，不读取旧 remote-dist",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-REMOTE-CREATE-PANE-NAVIGATION-FENCE",
+        "checkId": "lint",
+        "command": [
+          "npm",
+          "run",
+          "lint"
+        ],
+        "description": "仓库 lint",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-REMOTE-CREATE-PANE-NAVIGATION-FENCE",
+        "checkId": "typecheck",
+        "command": [
+          "npm",
+          "run",
+          "typecheck"
+        ],
+        "description": "仓库类型检查",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-17T08:40:44.286Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/remote/src/shared/transport/wsRemote.behavior.test.ts",
+        "before": "2ae38db10434940491d23b4d29c4dfd8a7f5a9afa0afc7e4738850567de7db03",
+        "after": "8d5c59d6ccc90ba86d3ccc495b47cbf383c9dad8b0ad43ade3a5b68a0e93419e"
+      },
+      {
+        "path": "packages/remote/src/shared/transport/wsRemote.ts",
+        "before": "7f37073b2a72b2ae390d1cac7662e1a8210ac9eb0c376eaf3a471a6a6307e91a",
+        "after": "df4ca685176fd1adc5aa846b6d6b6c6a436bd4f783de2248adae6f87db2adcc8"
+      },
+      {
+        "path": "scripts/remote-create-navigation-acceptance.mjs",
+        "before": null,
+        "after": "05e10702f08cd02b278dddf9eb1f6c5229c0327029ded90b910e4aa5f0a65a36"
+      },
+      {
+        "path": "scripts/remote-cwd-acceptance.mjs",
+        "before": "8c9d06c03b2041d41307759e2df1d19a366ac08f988b2c6a1ea53fc2c3e5845b",
+        "after": "7ade5e0dacedd96c7d0fc77d37b29d3b67fb2071710d748641fe76e9248b8e02"
+      },
+      {
+        "path": "src/remote/BottomTabBar.svelte",
+        "before": "a073881f3ebdbf7def38664df60b4472c294436901250665a5ff6a4fbb3a942b",
+        "after": "cbae9a9a21cf61f1a9e20d44ad5b099cc92b80b17bfc06c01f427586e7d883e0"
+      },
+      {
+        "path": "src/remote/MainApp.svelte",
+        "before": "978e93f7f1a27aac1637f2de03ddc8f9cf324369181fcecf1fdf54549afcdd61",
+        "after": "6de5b23da49bf19c6052fb55632b6dfcdb0eac68a1e1845b8bd51cba276c4c1d"
+      },
+      {
+        "path": "src/remote/lib/WorkspaceTree.svelte",
+        "before": "391f017434b479dfbe68ba167e545175efdf1bc861620409b41ff6c0dfb140b9",
+        "after": "cc8207942e4ede9a13082dc6d24c81ecc639a8aca9dbc565d03f760ee989175c"
+      },
+      {
+        "path": "src/remote/lib/cloudRemote.test.ts",
+        "before": "e615d050e851c072d1c8a25889ed51a19c362f6f7bc68001a36a32b8229f61a4",
+        "after": "df3653c90bf04198d4385d101f0ed38123d4d7cc4ede6566fb783c081368380a"
+      },
+      {
+        "path": "src/remote/lib/cloudRemote.ts",
+        "before": "fd88f88dd9ce7bd6089e1ece717ef3995c997498282d248536fc4739b4136a99",
+        "after": "428e0291fe7d72543a91aa39ce839b3819983b235eec339142b4ca08f01cc6b2"
+      },
+      {
+        "path": "src/remote/lib/mobileRemoteUiState.svelte.ts",
+        "before": "0f175bf3bddccc934da03d0aac4d14a2ea4371d7f981c3e8445f37e42f94f97a",
+        "after": "9eef757cab1dcc721104edff300dfa4399e6f0c9dda17cc42e006fe23d668c41"
+      },
+      {
+        "path": "src/remote/lib/mobileRemoteUiState.test.ts",
+        "before": "8dbdeb2681ee86b2c29f81b9f268581fd6e90332cefeb06682ece24cabd402b3",
+        "after": "f43366b2903f9f352f202c7f113c4273a6b0752566ce81fd9b018e7e8fc6fa06"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/effc797b-d240-4ee7-80c8-3d3ecd484e4e.log"
+  }
+}

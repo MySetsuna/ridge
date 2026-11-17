@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { onDestroy, untrack } from 'svelte';
   import { useQueryClient } from '@tanstack/svelte-query';
   import { ListTree, Plus, X, FolderOpen, ChevronRight, Bookmark, Bot } from 'lucide-svelte';
   import { t, tr } from '$lib/i18n';
@@ -26,6 +26,7 @@
     canManagePanes = true,
     onWorkspacesChanged,
     onNavigate,
+    navigationContext,
   }: {
     panes: PaneInfo[];
     activePaneId?: string | null;
@@ -40,9 +41,12 @@
     onWorkspacesChanged?: () => void;
     /** Atomic workspace + pane commit owned by MainApp's navigation store. */
     onNavigate?: (workspaceId: string, paneId: string | null) => void;
+    navigationContext: () => string;
   } = $props();
 
   const queryClient = useQueryClient();
+  let componentAlive = true;
+  onDestroy(() => { componentAlive = false; });
 
   $effect(() => {
     const scope = ws?.cacheScope?.() ?? `session-${ws ? remoteSessionId(ws) : 'none'}`;
@@ -61,6 +65,7 @@
   let open = $state(false);
   let busy = $state(false);
   let err = $state('');
+  $effect(() => { navigationContext(); err = ''; });
   /** Secondary sheet: host-disk saved .ridge files (open only, no manage). */
   let savedOpen = $state(false);
   let savedLoading = $state(false);
@@ -274,14 +279,8 @@
     }
     if (id) {
       onWorkspacesChanged?.();
-      try {
-        const pid = await ws.createPane();
-        // Only adopt the spawned pane if the user hasn't switched away meanwhile.
-        if (pid && activeWorkspaceId === id) navigate(id, pid);
-        ws.listPanes();
-      } catch (e) {
-        err = e instanceof Error ? e.message : String(e);
-      }
+      // The Host already created the default pane and its PTY.
+      ws.listPanes();
     }
   }
 
@@ -338,16 +337,23 @@
     if (!ws || busy || !canManagePanes) return;
     busy = true;
     err = '';
+    const connection = ws;
+    const workspaceId = activeWorkspaceId;
+    const context = navigationContext();
+    const isCurrent = () => componentAlive && connection === ws && context === navigationContext() && connection.state() === 'connected';
     try {
-      const id = await ws.createPane();
+      if (!workspaceId) throw new Error(tr('mobile.createTerminalFail'));
+      const id = await connection.createPane(undefined, workspaceId);
+      if (id) void queryClient.invalidateQueries({ queryKey: remoteQueryKeys.panes(remoteSessionId(connection), workspaceId) });
+      if (!isCurrent()) return;
       if (id) {
-        navigate(activeWorkspaceId ?? '', id);
+        navigate(workspaceId, id);
         ws.listPanes();
       } else {
         err = tr('mobile.createTerminalFail');
       }
     } catch (e) {
-      err = e instanceof Error ? e.message : tr('mobile.createTerminalFail');
+      if (isCurrent()) err = e instanceof Error ? e.message : tr('mobile.createTerminalFail');
     } finally {
       busy = false;
     }

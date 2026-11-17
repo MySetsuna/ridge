@@ -25,6 +25,7 @@
     activeWorkspaceId = $bindable(''),
     onWorkspacesChanged,
     onNavigate,
+    navigationContext,
   }: {
     ws?: RemoteLink;
     onRefresh?: () => void;
@@ -43,6 +44,7 @@
     activeWorkspaceId?: string;
     onWorkspacesChanged?: () => void;
     onNavigate?: (workspaceId: string, paneId: string | null) => void;
+    navigationContext: () => string;
   } = $props();
 
   // Current locale for the language toggle button
@@ -83,6 +85,7 @@
     {backendName}
     {onWorkspacesChanged}
     {onNavigate}
+    {navigationContext}
     {canManageWorkspaces}
     {canManagePanes}
   />

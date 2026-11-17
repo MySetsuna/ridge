@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "a5a4794c-f5eb-46aa-b0d5-41d49b241760",
+  "at": "2026-11-17T08:50:56.793Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-136",
+  "data": {
+    "changeId": "CHG-136",
+    "specHash": "fe23c7b673b8396f919ec24c48a1b753467864bb10ee1a18ab50b0657329f650",
+    "approvedAt": "2026-11-17T08:50:56.790Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "User full authorization and active iteration goal; integrate verified 63fe62e3 with isolated build outputs and fresh main verification",
+    "derivedFrom": {
+      "buildId": "BUILD-d4436567cd7c",
+      "specHash": "f25152e77eb94c73730e1653d1d93ebdc6dbfb1c687c19bc378a4765e23c321a"
+    },
+    "attributionVerified": false
+  }
+}

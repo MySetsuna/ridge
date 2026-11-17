@@ -97,6 +97,8 @@
   // 派生：是否显示虚拟键盘栏。设备有实体键盘时彻底隐藏；触屏设备尊重用户显式开关。
   const showVirtualKeyboardUi = $derived(!hasRealKeyboard);
   let wsState = $state<ConnectionState>('disconnected');
+  let connectionGeneration = $state(0);
+  const navigationContext = () => `${remoteSessionId(ws)}:${connectionGeneration}:${ui.selectionVersion}`;
   let pwaBannerHeight = $state(0);
   const queryClient = useQueryClient();
   const sessionId = () => remoteSessionId(ws);
@@ -183,7 +185,7 @@
     const connection = ws;
     return createAgentNavigator({ switchWorkspace: connection.switchWorkspace.bind(connection),
       isAlive: () => remoteAppAlive && ws === connection,
-      navigate: (workspaceId, paneId) => { ui.navigate(workspaceId, paneId); connection.listPanes(); ui.sidebarTab = null; },
+      navigate: (workspaceId, paneId) => { ui.select(workspaceId, paneId); connection.listPanes(); ui.sidebarTab = null; },
       onError: error => { agentNavigationError = String(error); }, failureMessage: tr('mobile.workspaceSwitchFail') });
   });
   function selectAgentPane(paneId: string, ownerWorkspaceId = ui.activeWorkspaceId): Promise<void> {
@@ -324,6 +326,7 @@
   // §remote 新建终端：空状态下让远程端自行创建终端，不再依赖桌面端先开一个。
   let creatingPane = $state(false);
   let createError = $state('');
+  $effect(() => { navigationContext(); createError = ''; });
 
   let canvasRef: ReturnType<typeof TerminalCanvasComponent> | undefined = $state();
   // Kernel palette derived from the desktop theme; applied to the canvas once it
@@ -871,6 +874,13 @@
     if (ui.viewer?.kind === 'file' && !panelAvailability.files) ui.viewer = null;
   }
 
+  $effect(() => {
+    workspaceManagement;
+    paneManagement;
+    ws;
+    untrack(refreshCapabilities);
+  });
+
   // 远程端自建终端：请求 host 创建 pane，成功后刷新列表并把新 pane 设为活动项
   // （onMessage 的 'panes' 分支会在 listPanes 回包后把 activePaneId 兜底为首个，
   //  这里显式置为新 id 以确保即使有多个 pane 也聚焦到刚建的那个）。失败时把错误
@@ -879,16 +889,23 @@
     if (creatingPane || !canManagePanes) return;
     creatingPane = true;
     createError = '';
+    const connection = ws;
+    const workspaceId = ui.activeWorkspaceId;
+    const context = navigationContext();
+    const isCurrent = () => remoteAppAlive && connection === ws && context === navigationContext() && connection.state() === 'connected';
     try {
-      const newId = await ws.createPane();
+      if (!workspaceId) throw new Error(tr('mobile.createTerminalFail'));
+      const newId = await connection.createPane(undefined, workspaceId);
+      if (newId) void queryClient.invalidateQueries({ queryKey: remoteQueryKeys.panes(remoteSessionId(connection), workspaceId) });
+      if (!isCurrent()) return;
       if (newId) {
-        ui.navigate(ui.activeWorkspaceId, newId);
+        ui.navigate(workspaceId, newId);
         ws.listPanes();
       } else {
         createError = tr('mobile.createTerminalFailRetry');
       }
     } catch (e) {
-      createError = e instanceof Error ? e.message : tr('mobile.createTerminalFail');
+      if (isCurrent()) createError = e instanceof Error ? e.message : tr('mobile.createTerminalFail');
     } finally {
       creatingPane = false;
     }
@@ -903,6 +920,7 @@
     // 误显示「重连中」直到下一次状态事件才纠正。装监听在先、同步在后，保证此刻起的每次
     // 连接事件都不漏。
     stops.push(ws.onStateChange((s) => {
+      if (s !== wsState) connectionGeneration += 1;
       wsState = s;
       failure = ws.lastFailure();
     }));
@@ -1365,7 +1383,7 @@
   {#if panes.length === 0}
     <div class="empty">
       <p>{$t('mobile.noActiveTerminal')}</p>
-      {#if canManageWorkspaces}
+      {#if canManagePanes}
         <button class="create-btn" onclick={handleCreatePane} disabled={creatingPane}>
           {creatingPane ? $t('mobile.creating') : $t('mobile.newTerminal')}
         </button>
@@ -1612,7 +1630,8 @@
     bind:activePaneId={ui.activePaneId}
     {workspaces}
     bind:activeWorkspaceId={ui.activeWorkspaceId}
-    onNavigate={(workspaceId, paneId) => ui.navigate(workspaceId, paneId)}
+    {navigationContext}
+    onNavigate={(workspaceId, paneId) => ui.select(workspaceId, paneId)}
     onWorkspacesChanged={refreshWorkspaces}
   />
 </div>

@@ -626,7 +626,7 @@ export interface RemoteLink {
   createWorkspace(name?: string): Promise<string | null>;
   renameWorkspace?(workspaceId: string, name: string): Promise<boolean>;
   saveWorkspace?(workspaceId: string, name: string): Promise<boolean>;
-  createPane(shell?: string): Promise<string | null>;
+  createPane(shell?: string, workspaceId?: string): Promise<string | null>;
   closePane(pane: PaneRef): Promise<boolean>;
   closeWorkspace(workspaceId: string): Promise<boolean>;
   listWorkspacePanes(workspaceId: string): Promise<PaneInfo[]>;
@@ -1945,8 +1945,10 @@ export class RemoteConnection implements RemoteLink {
     return idText && idText.length > 0 ? idText : null;
   }
 
-  async createPane(shell?: string): Promise<string | null> {
-    const data = await this._sendAndWait({ type: 'create-pane', shell: shell || '' }, 'create-pane-result') as Record<string, unknown>;
+  async createPane(shell?: string, workspaceId?: string): Promise<string | null> {
+    const data = await this._sendAndWait({ type: 'create-pane', shell: shell || '', ...(workspaceId ? { workspaceId } : {}) }, 'create-pane-result') as Record<string, unknown>;
+    if (!data.success && data.error) throw new Error(unknownText(data.error, 'Failed to create terminal'));
+    if (data.success && workspaceId && protocolId(data.workspaceId) !== workspaceId) throw new Error('Created terminal belongs to a different workspace');
     return data.success ? protocolId(data.paneId) : null;
   }
 

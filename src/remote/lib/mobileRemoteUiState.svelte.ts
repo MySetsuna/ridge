@@ -10,9 +10,10 @@ export type RemoteViewer = {
 /** Pure browser/UI state. Remote snapshots and terminal kernels live elsewhere. */
 export class MobileRemoteUiState {
   /** Workspace + pane move as one value so effects never observe a cross-wired pair. */
-  private activeLocation = $state<{ workspaceId: string; paneId: string | null }>({
+  private activeLocation = $state<{ workspaceId: string; paneId: string | null; version: number }>({
     workspaceId: '',
     paneId: null,
+    version: 0,
   });
   selectionMode = $state(false);
   sentenceBuffer = $state(false);
@@ -30,12 +31,7 @@ export class MobileRemoteUiState {
   }
 
   set activeWorkspaceId(workspaceId: string) {
-    this.activeLocation = {
-      workspaceId,
-      paneId: workspaceId === this.activeLocation.workspaceId
-        ? this.activeLocation.paneId
-        : null,
-    };
+    this.navigate(workspaceId, workspaceId === this.activeLocation.workspaceId ? this.activeLocation.paneId : null);
   }
 
   get activePaneId(): string | null {
@@ -43,7 +39,11 @@ export class MobileRemoteUiState {
   }
 
   set activePaneId(paneId: string | null) {
-    this.activeLocation = { ...this.activeLocation, paneId };
+    this.navigate(this.activeWorkspaceId, paneId);
+  }
+
+  get selectionVersion(): number {
+    return this.activeLocation.version;
   }
 
   activePaneRef(): PaneRef | null {
@@ -62,6 +62,12 @@ export class MobileRemoteUiState {
   }
 
   navigate(workspaceId: string, paneId: string | null): void {
-    this.activeLocation = { workspaceId, paneId };
+    if (workspaceId === this.activeWorkspaceId && paneId === this.activePaneId) return;
+    this.select(workspaceId, paneId);
+  }
+
+  /** An explicit selection supersedes old results even when its PaneRef is unchanged. */
+  select(workspaceId: string, paneId: string | null): void {
+    this.activeLocation = { workspaceId, paneId, version: this.selectionVersion + 1 };
   }
 }

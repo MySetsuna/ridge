@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "buildId": "BUILD-d4436567cd7c",
+  "changeId": "CHG-136",
+  "specHash": "f25152e77eb94c73730e1653d1d93ebdc6dbfb1c687c19bc378a4765e23c321a",
+  "workspaceHash": "6553bb5abd5c7cdcdeaae23fe96779751a5a0cfbc657153ba98214af7a192f0a",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-REMOTE-CREATE-PANE-NAVIGATION-FENCE",
+      "checkId": "remote-create-navigation",
+      "command": [
+        "node",
+        "scripts/remote-create-navigation-acceptance.mjs"
+      ],
+      "description": "真实生产组件与隔离 LAN、Cloud：延迟回包、归属、重复选择当前终端、A→B→A、连接替换、失败及单次创建",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-REMOTE-CREATE-PANE-NAVIGATION-FENCE",
+      "checkId": "remote-mobile-build",
+      "command": [
+        "pnpm",
+        "exec",
+        "vite",
+        "build",
+        "--config",
+        "vite.remote.config.js",
+        "--outDir",
+        "../../artifacts/chg136-main/production-mobile"
+      ],
+      "description": "同一移动生产配置，输出到隔离目录，保留其他会话正在使用的 remote-dist 产物",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-REMOTE-CREATE-PANE-NAVIGATION-FENCE",
+      "checkId": "remote-mobile-pwa",
+      "command": [
+        "node",
+        "--input-type=module",
+        "-e",
+        "process.env.RIDGE_REMOTE_DIST='artifacts/chg136-main/production-mobile'; await import('./scripts/verify-remote-pwa-build.mjs')"
+      ],
+      "description": "验证本轮隔离移动生产包的 PWA、缓存与路由，不读取旧 remote-dist",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-REMOTE-CREATE-PANE-NAVIGATION-FENCE",
+      "checkId": "lint",
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "description": "仓库 lint",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-REMOTE-CREATE-PANE-NAVIGATION-FENCE",
+      "checkId": "typecheck",
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "description": "仓库类型检查",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-17T08:40:44.286Z",
+  "diagnostics": [],
+  "eventId": "effc797b-d240-4ee7-80c8-3d3ecd484e4e"
+}
