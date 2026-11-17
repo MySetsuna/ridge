@@ -995,5 +995,13 @@
       "buildId": "BUILD-d4436567cd7c",
       "specHash": "f25152e77eb94c73730e1653d1d93ebdc6dbfb1c687c19bc378a4765e23c321a"
     }
+  },
+  {
+    "changeId": "CHG-138",
+    "specHash": "8020cf54e12b3a84ad53901a1c6445ffa7e7279ad5a5a49d963d18ecdb28a532",
+    "approvedAt": "2026-11-17T10:04:19.252Z",
+    "source": "cli",
+    "actor": "user",
+    "confirmationRef": "User authorized continuing existing plans; integrate independently verified commit 0ad52119 under original mobile navigation contract"
   }
 ]

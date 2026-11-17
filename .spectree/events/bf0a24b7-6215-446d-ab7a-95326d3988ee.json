@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "id": "bf0a24b7-6215-446d-ab7a-95326d3988ee",
+  "at": "2026-11-17T10:10:40.838Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-138",
+  "buildId": "BUILD-10f9d9be5a4e",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-10f9d9be5a4e",
+    "changeId": "CHG-138",
+    "specHash": "8020cf54e12b3a84ad53901a1c6445ffa7e7279ad5a5a49d963d18ecdb28a532",
+    "workspaceHash": "c695e53ebbcb2472e4cdf34e7c9eea94b3968da354325ec16469c70be26071e1",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-REMOTE-WORKSPACE-OPERATION-NAVIGATION-FENCE",
+        "checkId": "remote-workspace-navigation",
+        "command": [
+          "node",
+          "scripts/remote-workspace-navigation-acceptance.mjs"
+        ],
+        "description": "生产组件与真实隔离 LAN/Cloud 工作区创建、打开、切换、关闭及代次隔离",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-REMOTE-WORKSPACE-OPERATION-NAVIGATION-FENCE",
+        "checkId": "remote-create-navigation-regression",
+        "command": [
+          "node",
+          "scripts/remote-create-navigation-acceptance.mjs"
+        ],
+        "description": "完整保留 CHG-136 两传输 46 场验收",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-REMOTE-WORKSPACE-OPERATION-NAVIGATION-FENCE",
+        "checkId": "mobile-build",
+        "command": [
+          "pnpm",
+          "exec",
+          "vite",
+          "build",
+          "--config",
+          "vite.remote.config.js",
+          "--outDir",
+          "../../artifacts/chg138/production-mobile"
+        ],
+        "description": "隔离移动生产构建，保留原 remote-dist",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-REMOTE-WORKSPACE-OPERATION-NAVIGATION-FENCE",
+        "checkId": "mobile-pwa",
+        "command": [
+          "node",
+          "--input-type=module",
+          "-e",
+          "process.env.RIDGE_REMOTE_DIST='artifacts/chg138/production-mobile'; await import('./scripts/verify-remote-pwa-build.mjs')"
+        ],
+        "description": "检查本次隔离 PWA 产物",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-REMOTE-WORKSPACE-OPERATION-NAVIGATION-FENCE",
+        "checkId": "lint",
+        "command": [
+          "npm",
+          "run",
+          "lint"
+        ],
+        "description": "仓库 lint",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-REMOTE-WORKSPACE-OPERATION-NAVIGATION-FENCE",
+        "checkId": "typecheck",
+        "command": [
+          "npm",
+          "run",
+          "typecheck"
+        ],
+        "description": "仓库类型检查",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-17T10:10:40.836Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "scripts/remote-workspace-navigation-acceptance.mjs",
+        "before": null,
+        "after": "577c91fb1d26c113fb5e69e1ffd0b7ddc51b3bbbf44c75c4426f5509dda32774"
+      },
+      {
+        "path": "src/remote/MainApp.svelte",
+        "before": "6de5b23da49bf19c6052fb55632b6dfcdb0eac68a1e1845b8bd51cba276c4c1d",
+        "after": "2b27e8e58d6993692cd5cd97ec29f1b123f3e840b63bec4be697215884ec0873"
+      },
+      {
+        "path": "src/remote/lib/WorkspaceTree.svelte",
+        "before": "cc8207942e4ede9a13082dc6d24c81ecc639a8aca9dbc565d03f760ee989175c",
+        "after": "c120851ce030999b691b6750e954d45d213da7acc7944ccb9d71f9d1d1eba3db"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/bf0a24b7-6215-446d-ab7a-95326d3988ee.log"
+  }
+}

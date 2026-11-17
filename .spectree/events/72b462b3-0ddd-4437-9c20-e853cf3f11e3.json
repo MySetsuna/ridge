@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "72b462b3-0ddd-4437-9c20-e853cf3f11e3",
+  "at": "2026-11-17T10:04:19.256Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-138",
+  "data": {
+    "changeId": "CHG-138",
+    "specHash": "8020cf54e12b3a84ad53901a1c6445ffa7e7279ad5a5a49d963d18ecdb28a532",
+    "approvedAt": "2026-11-17T10:04:19.252Z",
+    "source": "cli",
+    "actor": "user",
+    "confirmationRef": "User authorized continuing existing plans; integrate independently verified commit 0ad52119 under original mobile navigation contract",
+    "attributionVerified": false
+  }
+}
