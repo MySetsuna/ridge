@@ -1,5 +1,6 @@
 // Production Remote, real isolated Kernel/PTYs; Cloud account/signaling are loopback fixtures.
 import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
 import {createHash,randomUUID,X509Certificate} from 'node:crypto';
 import {once} from 'node:events';
@@ -14,7 +15,7 @@ import {WebSocketServer} from 'ws';
 const evidenceDir=resolve(process.env.RIDGE_CWD_EVIDENCE_DIR ?? 'artifacts/remote-directory-commune');
 await mkdir(evidenceDir,{recursive:true});
 
-async function lan(){
+export async function lan(scenario){
 const root=await mkdtemp(join(tmpdir(),'ridge-mobile-cwd-'));
 const detachedProbe=true;
 const assets=process.env.RIDGE_CWD_PROBE_ASSETS??join(root,'assets'), shellA=join(root,'cwd-one'), shellB=join(root,'cwd-two'), moved=join(shellA,'cwd-live');
@@ -39,12 +40,12 @@ const equalPath=(a,b)=>a?.replaceAll('\\','/').replace(/\/+$/,'').toLowerCase()=
 try{
   if(!process.env.RIDGE_CWD_PROBE_ASSETS){
   const log=await open(join(root,'build.log'),'w');
-  const build=spawn(process.execPath,['node_modules/vite/bin/vite.js','build','--config','vite.remote.config.js','--outDir',join(assets,'mobile')],
+  const build=spawn(process.execPath,['node_modules/vite/bin/vite.js','build','--config',process.env.RIDGE_CWD_PROBE_VITE_CONFIG??'vite.remote.config.js','--outDir',join(assets,'mobile')],
     {windowsHide:true,stdio:['ignore',log.fd,log.fd]});
   const [code]=await once(build,'exit');await log.close();assert.equal(code,0,'mobile production build');
   }
   phase='runtime setup';
-  const executable=join(root,'ridge-kernel.exe');await copyFile(resolve('target/debug/ridge-kernel.exe'),executable);
+  const executable=join(root,'ridge-kernel.exe');await copyFile(process.env.RIDGE_TEST_KERNEL_BINARY??resolve(process.env.CARGO_TARGET_DIR??'target','debug','ridge-kernel.exe'),executable);
   kernel=spawn(executable,[],{cwd:root,windowsHide:true,stdio:'ignore',env:{...process.env,RIDGE_KERNEL_DATA_DIR:root,
     RIDGE_KERNEL_FS_ROOT:root,RIDGE_WORKSPACE_SAVE_DIR:root,RIDGE_AUTH_FILE:join(root,'auth.json'),RIDGE_TEST_TLS_DIR:join(root,'tls'),
     RIDGE_TEST_ALLOW_NON_BREAKAWAY:'1',RIDGE_REMOTE_UI_ROOT:assets,RIDGE_REMOTE_MDNS_WINDOW_SECS:'0'}});
@@ -94,6 +95,7 @@ try{
     try{const frame=JSON.parse(payload);if(frame.type==='pty-meta'&&frame.cwd)metadata.push(frame);else if(frame.type==='event'&&frame.name==='pane-meta-changed'&&frame.payload?.cwd)metadata.push(frame.payload);}catch{}
   }));
   phase='LAN login';
+  await scenario?.prepare?.(page);
   const navigation=await page.goto('https://127.0.0.1:'+info.port+'/?ui=mobile');
   const html=await readFile(join(assets,'mobile','index.html'),'utf8');
   const fingerprint=html.match(/assets\/index-[A-Za-z0-9_-]+\.js/)?.[0];
@@ -114,6 +116,7 @@ try{
     await row.tap();
     await expect.poll(async()=>equalPath(await header.getAttribute('title').catch(()=>null),cwd),{timeout:12000}).toBe(true);
   }
+  if(scenario){ await scenario({page,root,workspaceId:workspace,panes:[paneA,paneB],command,request:api,evidence,transport:'lan'}); evidence.status='PASS'; return; }
   phase='select initial pane';
   await select(shellA);
   phase='host cd and live pane header';
@@ -206,7 +209,7 @@ try{
 
 
 }
-async function cloud(){
+export async function cloud(scenario){
 const root=await mkdtemp(join(tmpdir(),'ridge-mobile-cloud-'));
 const mobile=join(root,'mobile');
 const evidence={scope:'Built mobile SPA, real browser WebRTC and signed E2EE with Kernel, localhost account API and signaling fixtures',checks:[]};
@@ -298,14 +301,14 @@ try{
   const buildLog=join(root,'build.log');
   const {open}=await import('node:fs/promises');
   const log=await open(buildLog,'w');
-  const build=spawn(process.execPath,['node_modules/vite/bin/vite.js','build','--config','vite.remote.config.js','--outDir',mobile],
+  const build=spawn(process.execPath,['node_modules/vite/bin/vite.js','build','--config',process.env.RIDGE_CWD_PROBE_VITE_CONFIG??'vite.remote.config.js','--outDir',mobile],
     {windowsHide:true,stdio:['ignore',log.fd,log.fd],env:{...process.env,RIDGE_CLOUD_BASE_DOMAIN:'localhost:'+port,RIDGE_CLOUD_DEV_PLAINTEXT:'1'}});
   const [code]=await once(build,'exit');await log.close();
   assert.equal(code,0,'mobile production build failed');
   evidence.checks.push('mobile production bundle built against the isolated loopback Cloud service');
   step='runtime';
   const target=resolve(process.env.CARGO_TARGET_DIR ?? 'target','debug');
-  const executable=join(target,'ridge-kernel.exe');
+  const executable=process.env.RIDGE_TEST_KERNEL_BINARY??join(target,'ridge-kernel.exe');
   kernel=spawn(executable,[],{cwd:root,windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,RUST_LOG:'info',RIDGE_KERNEL_DATA_DIR:root,
     RIDGE_KERNEL_FS_ROOT:root,RIDGE_WORKSPACE_SAVE_DIR:root,RIDGE_AUTH_FILE:join(root,'auth.json'),
     RIDGE_CDP_SHELL_PATH:process.env.PATH,
@@ -375,6 +378,7 @@ try{
     });
     result.on('response',response=>{const route=new URL(response.url()).pathname;if(route.startsWith('/api/'))diagnostics[role].api.push([route,response.status()]);if(route.includes('RemoteSidebar'))diagnostics[role].sidebarAssets.push([route,response.status()]);});
     result.on('websocket',()=>diagnostics[role].socket++);
+    await scenario?.prepare?.(result);
     await result.goto(origin+'/?cloudHost=desktop&u=owner'+(role==='guest'?'&share=fixture-grant':''));
     return result;
   }
@@ -388,6 +392,7 @@ try{
   await expect(page.locator('.error-msg')).toBeVisible({timeout:12000});
   await input.fill(String((await command('get_remote_info')).totpCode));await input.press('Enter');
 
+  if(scenario){ await expect(page.locator('button.tree-trigger')).toBeVisible({timeout:20000}); await scenario({page,root,workspaceId,panes:[paneA,paneB],command,request:(method,route,body)=>request(route,body,method),evidence,transport:'cloud'}); evidence.status='PASS'; return; }
   step='Cloud live cwd and pane switching';
   const header=page.locator('.breadcrumb-cwd');
   const tree=page.locator('button.tree-trigger');
@@ -528,5 +533,7 @@ try{
 
 
 }
-await lan();
-await cloud();
+if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  await lan();
+  await cloud();
+}

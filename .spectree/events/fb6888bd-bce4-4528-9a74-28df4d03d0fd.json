@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "fb6888bd-bce4-4528-9a74-28df4d03d0fd",
+  "at": "2026-11-17T08:06:43.510Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-136",
+  "buildId": "BUILD-98bb24fb886b",
+  "data": {
+    "previousBuildId": "BUILD-1a576bb78985",
+    "testEvidence": {
+      "buildId": "BUILD-1a576bb78985",
+      "workspaceHash": "4a3caf8fe40524b69d672b4243ed8d401d6dad6d2df706f3a8999ca2eea1e79e",
+      "verifiedAt": "2026-11-17T08:04:08.684Z",
+      "eventId": "4be624d7-bb22-4a26-b780-cafa98e9b02d"
+    },
+    "absorbed": [
+      "changes/CHG-136.md",
+      "packages/remote/src/shared/transport/wsRemote.behavior.test.ts",
+      "packages/remote/src/shared/transport/wsRemote.ts",
+      "scripts/remote-create-navigation-acceptance.mjs",
+      "scripts/remote-cwd-acceptance.mjs",
+      "specs/l4-remote-create-pane-navigation-fence.md",
+      "src/remote/BottomTabBar.svelte",
+      "src/remote/MainApp.svelte",
+      "src/remote/lib/WorkspaceTree.svelte",
+      "src/remote/lib/cloudRemote.test.ts",
+      "src/remote/lib/cloudRemote.ts",
+      "src/remote/lib/mobileRemoteUiState.svelte.ts",
+      "src/remote/lib/mobileRemoteUiState.test.ts"
+    ],
+    "activated": [
+      "L4-REMOTE-CREATE-PANE-NAVIGATION-FENCE"
+    ],
+    "archived": []
+  }
+}

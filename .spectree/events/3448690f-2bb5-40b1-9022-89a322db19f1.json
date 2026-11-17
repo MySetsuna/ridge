@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "3448690f-2bb5-40b1-9022-89a322db19f1",
+  "at": "2026-11-17T06:16:59.525Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-136",
+  "data": {
+    "changeId": "CHG-136",
+    "specHash": "e539d03e1f6f3b885b386a80b37af19614be81d37d37d8c9e6d5b8db5a6bc7e0",
+    "approvedAt": "2026-11-17T06:16:59.522Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "Existing full authorization; reuse production LAN and Cloud fixture setup via optional scenario callbacks",
+    "attributionVerified": false
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "buildId": "BUILD-2f70c682fc58",
+  "changeId": "CHG-136",
+  "specHash": "e539d03e1f6f3b885b386a80b37af19614be81d37d37d8c9e6d5b8db5a6bc7e0",
+  "workspaceHash": "e95040c824457d230f1b07d947db5e439199b8df36a4ef55cf55e52f1925228d",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-REMOTE-CREATE-PANE-NAVIGATION-FENCE",
+      "checkId": "remote-create-navigation",
+      "command": [
+        "node",
+        "scripts/remote-create-navigation-acceptance.mjs"
+      ],
+      "description": "真实生产组件与隔离 LAN、Cloud：延迟回包、归属、后续选择、A→B→A、连接替换、失败及单次创建",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-REMOTE-CREATE-PANE-NAVIGATION-FENCE",
+      "checkId": "remote-mobile-build",
+      "command": [
+        "npm",
+        "run",
+        "build:remote:mobile"
+      ],
+      "description": "移动生产包与 PWA 验证",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-REMOTE-CREATE-PANE-NAVIGATION-FENCE",
+      "checkId": "lint",
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "description": "仓库 lint",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-REMOTE-CREATE-PANE-NAVIGATION-FENCE",
+      "checkId": "typecheck",
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "description": "仓库类型检查",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-17T07:37:52.909Z",
+  "diagnostics": [],
+  "eventId": "7c204cfe-dfd6-40cf-b197-f9cf8307eb93"
+}

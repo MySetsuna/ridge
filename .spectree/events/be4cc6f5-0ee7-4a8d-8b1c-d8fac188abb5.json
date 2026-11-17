@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "be4cc6f5-0ee7-4a8d-8b1c-d8fac188abb5",
+  "at": "2026-11-17T06:05:07.568Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-136",
+  "data": {
+    "changeId": "CHG-136",
+    "specHash": "b29706c3e223877b244ba28d129bdaca7bcdf26a78a637f33ef2d8fc691c4e60",
+    "approvedAt": "2026-11-17T06:05:07.559Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "User: 全部授权通过; active goal: 按照已有规划推进迭代; existing L2 workspace and navigation generation contract",
+    "attributionVerified": false
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "042c7b1d-e74c-4209-92e7-ad6d9b9d6d33",
+  "at": "2026-11-17T06:08:51.497Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-136",
+  "data": {
+    "changeId": "CHG-136",
+    "specHash": "3169a466b2ab764a998ccc463906a5c6ff36e1ae6c38dee731e866f8ca6305e0",
+    "approvedAt": "2026-11-17T06:08:51.495Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "Existing user full implementation authorization; complete navigation generation propagation through actual BottomTabBar caller",
+    "attributionVerified": false
+  }
+}

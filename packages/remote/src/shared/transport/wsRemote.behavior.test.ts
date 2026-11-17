@@ -64,6 +64,16 @@ async function settle(): Promise<void> {
 }
 
 describe('RemoteConnection public communication contract', () => {
+  it('binds create requests to a workspace and rejects a cross-workspace receipt', async () => {
+    const { conn, ws } = connect();
+    const request = conn.createPane('pwsh', 'workspace-a');
+    const receipt = expect(request).rejects.toThrow(/workspace/i);
+    expect(ws.sent.find(frame => frame.type === 'create-pane')).toMatchObject({ workspaceId: 'workspace-a', shell: 'pwsh' });
+    ws.receive({ type: 'create-pane-result', success: true, workspaceId: 'workspace-b', paneId: 'pane-b' });
+    await receipt;
+    conn.disconnect();
+  });
+
   it('uses distinct input sources for fresh controllers of the same pane', async () => {
     const first = connect();
     first.conn.sendStdin(pane, 'a', [{ ...pane }, 'epoch', 1] as const);

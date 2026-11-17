@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "3a52a659-8abe-4191-b728-a47cbe5fca50",
+  "at": "2026-11-17T07:57:23.583Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-136",
+  "data": {
+    "changeId": "CHG-136",
+    "specHash": "587996afc6bf3d72ad5269ef5367217b5058d8144a69f2a58a79bdcc8e327b61",
+    "approvedAt": "2026-11-17T07:57:23.574Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "User full authorization and active iteration goal; same-current-pane UI selection reproduced on real LAN and Cloud; clarify existing latest-selection fence",
+    "attributionVerified": false
+  }
+}

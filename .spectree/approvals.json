@@ -983,5 +983,17 @@
       "buildId": "BUILD-1458c0030959",
       "specHash": "8084bffbb3f5b64ccca1cac6b8c43917c95dca1899df3142ad8278f54ece89d4"
     }
+  },
+  {
+    "changeId": "CHG-136",
+    "specHash": "22c024ebb04eb2e995f351dfa2257979b4b762ed6d7bd4cf7d0230c54cea65de",
+    "approvedAt": "2026-11-17T08:06:43.489Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "User full authorization and active iteration goal; same-current-pane UI selection reproduced on real LAN and Cloud; clarify existing latest-selection fence",
+    "derivedFrom": {
+      "buildId": "BUILD-1a576bb78985",
+      "specHash": "587996afc6bf3d72ad5269ef5367217b5058d8144a69f2a58a79bdcc8e327b61"
+    }
   }
 ]

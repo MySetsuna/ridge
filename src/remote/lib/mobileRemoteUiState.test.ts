@@ -2,6 +2,31 @@ import { describe, expect, it } from 'vitest';
 import { MobileRemoteUiState } from './mobileRemoteUiState.svelte';
 
 describe('MobileRemoteUiState workspace reconciliation', () => {
+  it('treats reselecting the current terminal as an explicit intent, unlike identical metadata', () => {
+    const ui = new MobileRemoteUiState(false);
+    ui.navigate('a', 'one');
+    const before = ui.selectionVersion;
+    ui.select('a', 'one');
+    expect(ui.selectionVersion).toBeGreaterThan(before);
+    const selected = ui.selectionVersion;
+    ui.reconcileWorkspace({ id: 'a', panes: [{ id: 'one' }] });
+    expect(ui.selectionVersion).toBe(selected);
+  });
+
+  it('fences A-to-B-to-A navigation even when the final PaneRef matches', () => {
+    const ui = new MobileRemoteUiState(false);
+    ui.navigate('a', 'one');
+    const version = ui.selectionVersion;
+    ui.navigate('b', 'two');
+    ui.navigate('a', 'one');
+    expect(ui.selectionVersion).toBeGreaterThan(version);
+    const stable = ui.selectionVersion;
+    ui.reconcileWorkspace({ id: 'a', panes: [{ id: 'one' }] });
+    expect(ui.selectionVersion).toBe(stable);
+    ui.activePaneId = 'other';
+    expect(ui.selectionVersion).toBeGreaterThan(stable);
+  });
+
   it('preserves a confirmed pane when workspace metadata arrives after the pane snapshot', () => {
     const ui = new MobileRemoteUiState(false);
     ui.navigate('ws', 'second');
