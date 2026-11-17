@@ -2,8 +2,8 @@
 id: L4-REMOTE-WORKSPACE-CATALOG-READ-ISOLATION
 level: L4
 title: Remote 工作区目录读取代次与真实失败恢复
-status: DRAFT
-lifecycle: PLANNED
+status: LOCKED
+lifecycle: ACTIVE
 parent: L3-REMOTE-INTERACTION-RELIABILITY
 code_targets:
   - src/remote/lib/WorkspaceTree.svelte

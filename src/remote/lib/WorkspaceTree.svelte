@@ -90,6 +90,38 @@
   // another workspace's terminals WITHOUT switching to it.
   let peekedPanes = $state(new Map<string, PaneInfo[]>());
   let peekErrors = $state(new Map<string, string>());
+  let readEpoch = 0;
+  let savedRequest = 0;
+  const pendingPeeks = new Set<ReturnType<typeof remoteQueryKeys.panes>>();
+
+  function resetReads(): void {
+    readEpoch += 1;
+    savedRequest += 1;
+    savedOpen = false;
+    savedLoading = false;
+    savedList = [];
+    savedErr = '';
+    peekedPanes = new Map();
+    peekErrors = new Map();
+    peekChain = Promise.resolve();
+    for (const queryKey of pendingPeeks) void queryClient.cancelQueries({ queryKey, exact: true });
+    pendingPeeks.clear();
+  }
+
+  $effect(() => {
+    const connection = ws;
+    let previous = connection?.state();
+    untrack(resetReads);
+    const stop = connection?.onStateChange(state => {
+      if (state !== previous) { previous = state; resetReads(); }
+    });
+    return () => { stop?.(); resetReads(); };
+  });
+
+  function readGuard(connection: RemoteLink): () => boolean {
+    const epoch = readEpoch;
+    return () => componentAlive && connection === ws && epoch === readEpoch && connection.state() === 'connected';
+  }
 
   const activePane = $derived(panes.find((p) => p.id === activePaneId));
 
@@ -111,26 +143,32 @@
   }
   function close() {
     open = false;
-    savedOpen = false;
+    closeSaved();
   }
 
   function closeSaved() {
+    savedRequest += 1;
     savedOpen = false;
+    savedLoading = false;
     savedErr = '';
   }
 
   async function openSavedSheet() {
-    if (!ws || busy || !canManageWorkspaces) return;
+    if (!ws || busy || !canManageWorkspaces || ws.state() !== 'connected') return;
+    const connection = ws;
+    const alive = readGuard(connection);
+    const request = ++savedRequest;
+    const isCurrent = () => alive() && savedOpen && request === savedRequest;
     savedErr = '';
     savedLoading = true;
     savedOpen = true;
     try {
-      savedList = await ws.listSavedWorkspaceFiles();
+      const list = await connection.listSavedWorkspaceFiles();
+      if (isCurrent()) savedList = list;
     } catch (e) {
-      savedList = [];
-      savedErr = e instanceof Error ? e.message : String(e);
+      if (isCurrent()) savedErr = e instanceof Error ? e.message : String(e);
     } finally {
-      savedLoading = false;
+      if (isCurrent()) savedLoading = false;
     }
   }
 
@@ -195,22 +233,32 @@
    *  affected workspace instead of turning a transport error into an empty tree. */
   function fetchPeek(id: string): Promise<void> {
     if (!ws || id === activeWorkspaceId) return peekChain;
+    const connection = ws;
+    const isCurrent = readGuard(connection);
     peekChain = peekChain.then(async () => {
-      if (!ws || id === activeWorkspaceId) return;
-      const queryKey = remoteQueryKeys.panes(remoteSessionId(ws), id);
+      if (!isCurrent() || id === activeWorkspaceId) return;
+      const queryKey = remoteQueryKeys.panes(remoteSessionId(connection), id);
       const cached = queryClient.getQueryData<PaneInfo[]>(queryKey);
       if (cached) peekedPanes = new Map(peekedPanes).set(id, cached);
       let list: PaneInfo[] | null = null;
       let failure: string | null = null;
+      pendingPeeks.add(queryKey);
       try {
         list = await queryClient.fetchQuery({
           queryKey,
-          queryFn: () => ws!.listWorkspacePanes(id),
+          queryFn: async () => {
+            const result = await connection.listWorkspacePanes(id);
+            if (!isCurrent()) throw new Error('Superseded workspace pane read');
+            return result;
+          },
           staleTime: WORKSPACE_PANES_STALE_TIME_MS,
         });
       } catch (e) {
         failure = e instanceof Error ? e.message : String(e);
+      } finally {
+        pendingPeeks.delete(queryKey);
       }
+      if (!isCurrent()) return;
       const next = new Map(peekedPanes);
       next.set(id, list ?? peekedPanes.get(id) ?? []);
       peekedPanes = next;
