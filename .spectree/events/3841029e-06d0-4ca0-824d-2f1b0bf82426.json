@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "3841029e-06d0-4ca0-824d-2f1b0bf82426",
+  "at": "2026-11-19T16:45:31.936Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-163",
+  "data": {
+    "title": "Web 浏览器传输：协作泵 HostLink 状态机 + wasm fetch 适配",
+    "implementation": "REQUIRED"
+  }
+}

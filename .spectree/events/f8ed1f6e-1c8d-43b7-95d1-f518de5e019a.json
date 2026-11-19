@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "f8ed1f6e-1c8d-43b7-95d1-f518de5e019a",
+  "at": "2026-11-19T16:45:36.349Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-163",
+  "data": {
+    "changeId": "CHG-163",
+    "specHash": "1488927ed6d50d8955a1e1bcc847acf9939cbd73f3d85e80263dd2083df17640",
+    "approvedAt": "2026-11-19T16:45:36.346Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-20 /goal 全量重写授权：Web 浏览器传输层，精确路径已声明",
+    "attributionVerified": false
+  }
+}

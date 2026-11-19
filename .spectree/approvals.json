@@ -1299,5 +1299,17 @@
       "buildId": "BUILD-63e2b3ca3303",
       "specHash": "f1f2e0a5a722cb68ac78d181603656ff771229d60092672fa3a1db151205119c"
     }
+  },
+  {
+    "changeId": "CHG-163",
+    "specHash": "c817982f0a14e04a8e25bad33c3d4f38641e574629aba3a61cb25a4635ae7f0c",
+    "approvedAt": "2026-11-19T17:00:10.127Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-20 /goal 全量重写授权：Web 浏览器传输层，精确路径已声明",
+    "derivedFrom": {
+      "buildId": "BUILD-59cfd7930d63",
+      "specHash": "1488927ed6d50d8955a1e1bcc847acf9939cbd73f3d85e80263dd2083df17640"
+    }
   }
 ]

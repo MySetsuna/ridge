@@ -1,25 +1,41 @@
 {
   "version": 1,
-  "changeId": "CHG-162",
-  "specHash": "b4311909b253c6fec16b5c2c53dbfa461a1f9998d08025c9f2525c16d6569409",
+  "changeId": "CHG-163",
+  "specHash": "c817982f0a14e04a8e25bad33c3d4f38641e574629aba3a61cb25a4635ae7f0c",
   "units": [
     {
-      "id": "L4-ACCEPTANCE-MATRIX-2",
+      "id": "L4-WEB-TRANSPORT",
       "level": "L4",
-      "nodeHash": "f2cdcc1ca08f85ef3552f820077cb7d953cc4b0c224b3cb0f80847b7e9facbc6",
+      "nodeHash": "3d25b89f2878eccc54d8a4dc77431c15e0d16e07472b6a01e0446469e059a647",
       "codeTargets": [
         "Cargo.toml",
         "Cargo.lock",
-        "packages/ridge-gui/Cargo.toml",
-        "packages/ridge-gui/src/input.rs",
-        "packages/ridge-gui/tests/acceptance_matrix.rs",
-        "packages/ridge-gui/tests/acceptance_matrix2.rs"
+        "packages/ridge-client/Cargo.toml",
+        "packages/ridge-client/src/lib.rs",
+        "packages/ridge-client/src/transport.rs",
+        "packages/ridge-client/tests/transport_coop.rs"
       ],
       "testTargets": [
-        "packages/ridge-gui/tests/acceptance_matrix2.rs"
+        "packages/ridge-client/tests/transport_coop.rs"
       ],
       "status": "LOCKED",
       "acceptanceChecks": [
+        {
+          "id": "transport-coop",
+          "command": [
+            "cargo",
+            "+stable",
+            "test",
+            "--locked",
+            "-p",
+            "ridge-client",
+            "--test",
+            "transport_coop",
+            "--",
+            "--test-threads=1"
+          ],
+          "description": "协作泵状态机经真 Kernel 全程：握手/双 pane spawn/命令保序/输出轮询/销毁——事件序列与线程式 HostLink 同语义；wasm fetch 适配随 wasm 构建编译"
+        },
         {
           "id": "acceptance-matrix2",
           "command": [
@@ -34,7 +50,7 @@
             "--",
             "--test-threads=1"
           ],
-          "description": "IME 深测（多段 preedit 单次 commit、切 pane 清锚、归属唯一）；GPU 恢复语义（宿主重建后 PTY 存活、输出续流、零重复命令/零重复执行）；移动输入（滑动→滚动映射、选择/鼠标模式互斥）——全确定性真测"
+          "description": "矩阵二回归"
         },
         {
           "id": "mermaid-view",
@@ -211,7 +227,7 @@
             "--",
             "--test-threads=1"
           ],
-          "description": "验收矩阵一回归"
+          "description": "矩阵一回归"
         },
         {
           "id": "diff-view",
@@ -407,10 +423,10 @@
   "allowedPaths": [
     "Cargo.lock",
     "Cargo.toml",
-    "packages/ridge-gui/Cargo.toml",
-    "packages/ridge-gui/src/input.rs",
-    "packages/ridge-gui/tests/acceptance_matrix.rs",
-    "packages/ridge-gui/tests/acceptance_matrix2.rs"
+    "packages/ridge-client/Cargo.toml",
+    "packages/ridge-client/src/lib.rs",
+    "packages/ridge-client/src/transport.rs",
+    "packages/ridge-client/tests/transport_coop.rs"
   ],
   "testCommand": [
     "npm",
@@ -438,7 +454,7 @@
     ".vscode/extensions.json": "926925a0d7f8b5e0e9e84667ac901095f7ffdb83afb54de65662d6e4cfb78ad1",
     ".vscode/settings.json": "54224dc29195ac0e0ae6a3ce38d5cd7aeb390357259a37c860a28a3f1087ef71",
     "AGENTS.md": "f79dcdcc868100c55ce91dda383e287ad1283226b7a24de3fed95123864fc0bf",
-    "Cargo.lock": "ad90d1f61cbdff1543bbabef1c7ac5c696d1b00df40cefbceb72efd8354e140e",
+    "Cargo.lock": "3c783bee6fb07677e6ea3158ce48369a9d7ac749a9d80261530b07d8f329f26e",
     "Cargo.toml": "921ed5110746acde3be9339ce928d81e48eae709f9b7def060543d1c70ff8e02",
     "changes/BASELINE-001.md": "014956323df88e7e740dc6669f035bef10d139cb72d42de7c963ae2b1d0b1aae",
     "changes/CHG-001.md": "1108fb4f66a90c53a26b1fba64da1315e81c851d822c4a5736fd84640d9d685d",
@@ -600,6 +616,7 @@
     "changes/CHG-160.md": "f0becbe3aa44200a96bcc333fc8bf2fd0a303b074f7e066f8c452e9e00b51ff4",
     "changes/CHG-161.md": "82585beba44efc34154caf19d5e1c8b37380ecac553c927964dbec338fd4f77f",
     "changes/CHG-162.md": "c51123d3c5356da833b42f5b4f941a3353928e5ff1f28d70b61be30700f419f6",
+    "changes/CHG-163.md": "6f6f1d25e927c60d672c27a08c8e3804841e9566291b3cff19b016e15c19cc64",
     "docs/architecture/00-overview.md": "95d0242c14da5b42a124758a4fe5b25990828d7e819501234794bc1d6fe6858d",
     "docs/architecture/10-kernel.md": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511",
     "docs/architecture/20-rtp1-wire.md": "a91f506ecad8642b056d989751e66a54aba5b0af16e9a60d6455a7161ca0a202",
@@ -951,13 +968,15 @@
     "packages/ridge-cli/tests/cli_terminal_create_e2e.rs": "bf97876dd2b4b86326748a1271277aed0b5a2f3add691ff1697a353a1024ff0b",
     "packages/ridge-cli/tests/kernel_lifecycle_e2e.rs": "0aa5e0c4f1cee8e937207bb37f586932b4dae1eb61fa1e95861dc0a3156a8f93",
     "packages/ridge-cli/tests/rtp1_kernel_e2e.rs": "33d0e2353344348267a55b1627077e2b41a2509014afd1df42e7d89ca62e5882",
-    "packages/ridge-client/Cargo.toml": "4875be5903d540017379727b8c75db13a7c529e51edd8d2392f8ad3b65843043",
+    "packages/ridge-client/Cargo.toml": "c2c63e61592d445ee2db487a3032e64587e9584c743ac416bddc00a919247800",
     "packages/ridge-client/src/events.rs": "50308f051f1241e5ec645be342e164e0e63c5acca4a021593c4e1f1bb4cd1993",
     "packages/ridge-client/src/host_link.rs": "f32105b549df0f9616c3499470289d4ba661e00f5b6c9c2c22bb9d4dbf482346",
     "packages/ridge-client/src/ids.rs": "6f7894690af81b0e95fd3c62ae06caf8c42e87dcf469de94e15ab1802fe90498",
-    "packages/ridge-client/src/lib.rs": "8a0a07339addc0a17c5434e25103105651ea6472937520bbd8fe2b5292535278",
+    "packages/ridge-client/src/lib.rs": "c723b77f89e62caba414a18aef0065f2e1d7ae98b538cbdd5eee69706f1e1703",
     "packages/ridge-client/src/probe.rs": "c1bb97e4f8ba57320abff342514599b95081e6b7ff10601b5eba9a2e7fd895d2",
+    "packages/ridge-client/src/transport.rs": "9765e4648e49fee82b6c304e5aaa7e4c6c9027a3f56d220d06be0d624320c5ec",
     "packages/ridge-client/tests/host_connection.rs": "50eb05b33c750650d125bcaf7865abf8edd788d0964b181aa3dc5ded72d90b31",
+    "packages/ridge-client/tests/transport_coop.rs": "dec2c043557da481a1e4a31abcb3bb201584140d4b4c4893ecc29ce786c08d67",
     "packages/ridge-core/bash.exe.stackdump": "1fc1ccde43b2fedd708ae5c06a27b0d45c14168c2d22d894fd8d601cc87db030",
     "packages/ridge-core/Cargo.toml": "d1ad81cc98acea296e6caeaa390eff9671190c994eade12bb9cded6b8a623f20",
     "packages/ridge-core/src/capability_matrix_guard.rs": "cdb1a7bc239071e9163beaffd828601c01b7b79257f3e6e7e981b58ec48dbf2e",
@@ -1675,6 +1694,7 @@
     "specs/l4-term-panel-selection.md": "883457a3d7e59669ec9a0158252e4abce63ff190c9c77d9d5b36484a5238ee97",
     "specs/l4-term-vertical-wgpu30.md": "909cb75dab35f8e220fef143cfd31fc8e64d61450eaf9db0f247a8992fd2bf35",
     "specs/l4-terminal-viewport-repaint.md": "e8f1c81143d8cb8ec4245a7f489519cb83ec6a2aa5a87b06f70fdca670f879ea",
+    "specs/l4-web-transport.md": "dd2a73292e83f6fc19f81e65037eb020d64ee45e3dc067513285c5665884961e",
     "specs/l4-web-wasm-entry.md": "41ca2d00a1fb7c31e32a26bf8f998ecefe0b5d21991428b779e9cccdf73b8512",
     "specs/migration/L2-OBS-CARGO-TOML-2e9d962a.md": "661c8fa4621b6ba8c1c814e5b5186c31cf8f1840f9ba4d359c6ef660c0fdef52",
     "specs/migration/L2-OBS-CLAUDE-e026f56c.md": "d91cbc151823db2c0e9f80f348febcd60827108d9ce918c84d3b87f17e145fcd",
@@ -3136,6 +3156,6 @@
     "wdio.perf.conf.ts": "c553a74e6b33bf8c5733a9b362d2260c042ce18de26a295425f9cfec0bf6fce5",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-9dd6fd687e10",
-  "manifestHash": "9dd6fd687e10fbcc2ce9c746e2e5a7bf33f86f998081637681394800659f4dc9"
+  "buildId": "BUILD-c29b57307b8d",
+  "manifestHash": "c29b57307b8d4abbbbfeb51e2bac7239c9bed1cea0ab2b4dcce679ba889d7d0d"
 }

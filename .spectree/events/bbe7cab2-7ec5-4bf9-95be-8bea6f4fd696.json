@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "bbe7cab2-7ec5-4bf9-95be-8bea6f4fd696",
+  "at": "2026-11-19T17:00:10.129Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-163",
+  "data": {
+    "changeId": "CHG-163",
+    "specHash": "c817982f0a14e04a8e25bad33c3d4f38641e574629aba3a61cb25a4635ae7f0c",
+    "approvedAt": "2026-11-19T17:00:10.127Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-20 /goal 全量重写授权：Web 浏览器传输层，精确路径已声明",
+    "derivedFrom": {
+      "buildId": "BUILD-59cfd7930d63",
+      "specHash": "1488927ed6d50d8955a1e1bcc847acf9939cbd73f3d85e80263dd2083df17640"
+    },
+    "attributionVerified": false
+  }
+}

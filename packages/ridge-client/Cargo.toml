@@ -11,7 +11,7 @@ license = "MIT"
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-uuid = { version = "1", features = ["v4"] }
+uuid = { version = "1", features = ["v4", "serde"] }
 
 # Kernel client/registry are native-side for now; the web build wires its
 # browser transport in a follow-up slice (CHG-157 scope note). probe::boot_
@@ -27,3 +27,4 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 uuid = { version = "1", features = ["v4", "js"] }
+web-sys = { version = "0.3", features = ["XmlHttpRequest"] }

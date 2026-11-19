@@ -1,0 +1,531 @@
+{
+  "version": 1,
+  "id": "81eb3fee-9775-4e38-a297-aeaa0dbf9ef8",
+  "at": "2026-11-19T17:00:06.918Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-163",
+  "buildId": "BUILD-59cfd7930d63",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-59cfd7930d63",
+    "changeId": "CHG-163",
+    "specHash": "1488927ed6d50d8955a1e1bcc847acf9939cbd73f3d85e80263dd2083df17640",
+    "workspaceHash": "9089335e3276f1e9e4b5f7bee434c5e9fc0e6f6410bf5a0ac9f1809939d0aee7",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "transport-coop",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-client",
+          "--test",
+          "transport_coop",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "协作泵状态机经真 Kernel 全程：握手/双 pane spawn/命令保序/输出轮询/销毁——事件序列与线程式 HostLink 同语义；wasm fetch 适配随 wasm 构建编译",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "acceptance-matrix2",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "acceptance_matrix2",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "矩阵二回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "mermaid-view",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "mermaid_view",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "Mermaid 回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "commune-approval",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "commune_approval",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "审批回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "perf-baseline",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "perf_baseline",
+          "--",
+          "--test-threads=1",
+          "--nocapture"
+        ],
+        "description": "性能回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "render-composite",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "render_composite",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "合流回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "visible-frame",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "visible_frame",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "渲染回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "web-target",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "web_target",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "web 回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "commune-panel",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "commune_panel",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "Commune 回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "editor-tabs",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "editor_tabs",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "标签回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "editor-replace",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "editor_replace",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "高亮/替换回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "editor-roundtrip",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "editor_roundtrip",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "编辑器回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "acceptance-matrix",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "acceptance_matrix",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "矩阵一回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "diff-view",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "diff_view",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "Diff 回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "markdown-view",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "markdown_view",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "Markdown 回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "search-highlight",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "search_highlight",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "搜索回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "settings-store",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "settings_store",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "设置回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "git-panel",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "git_panel",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "Git 回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "workspace-layout",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "workspace_layout",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "工作区回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "terminal-input",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "terminal_input",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "输入回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "selection-roundtrip",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "selection_roundtrip",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "选区回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "host-connection",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-client",
+          "--test",
+          "host_connection",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "Host 回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "web-target-build",
+        "command": [
+          "cargo",
+          "+stable",
+          "build",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--target",
+          "wasm32-unknown-unknown"
+        ],
+        "description": "wasm 回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "gui-entry-build",
+        "command": [
+          "cargo",
+          "+stable",
+          "build",
+          "--locked",
+          "-p",
+          "ridge-gui"
+        ],
+        "description": "原生构建回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "lint",
+        "command": [
+          "npm",
+          "run",
+          "lint"
+        ],
+        "description": "仓库 lint",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-TRANSPORT",
+        "checkId": "typecheck",
+        "command": [
+          "npm",
+          "run",
+          "typecheck"
+        ],
+        "description": "仓库类型检查",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-19T17:00:06.917Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "Cargo.lock",
+        "before": "ad90d1f61cbdff1543bbabef1c7ac5c696d1b00df40cefbceb72efd8354e140e",
+        "after": "3c783bee6fb07677e6ea3158ce48369a9d7ac749a9d80261530b07d8f329f26e"
+      },
+      {
+        "path": "packages/ridge-client/Cargo.toml",
+        "before": "4875be5903d540017379727b8c75db13a7c529e51edd8d2392f8ad3b65843043",
+        "after": "c2c63e61592d445ee2db487a3032e64587e9584c743ac416bddc00a919247800"
+      },
+      {
+        "path": "packages/ridge-client/src/lib.rs",
+        "before": "8a0a07339addc0a17c5434e25103105651ea6472937520bbd8fe2b5292535278",
+        "after": "c723b77f89e62caba414a18aef0065f2e1d7ae98b538cbdd5eee69706f1e1703"
+      },
+      {
+        "path": "packages/ridge-client/src/transport.rs",
+        "before": null,
+        "after": "9765e4648e49fee82b6c304e5aaa7e4c6c9027a3f56d220d06be0d624320c5ec"
+      },
+      {
+        "path": "packages/ridge-client/tests/transport_coop.rs",
+        "before": null,
+        "after": "dec2c043557da481a1e4a31abcb3bb201584140d4b4c4893ecc29ce786c08d67"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/81eb3fee-9775-4e38-a297-aeaa0dbf9ef8.log"
+  }
+}

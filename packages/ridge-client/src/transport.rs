@@ -1,0 +1,467 @@
+//! Cooperative HostLink transport (CHG-163): the same command/event
+//! semantics as the thread-based [`crate::HostLink`], expressed as a
+//! single-threaded state machine driven by [`CoopLink::pump`]. Each pump
+//! performs at most one kernel request, so the identical code path runs
+//! over the synchronous native HTTP transport in tests and over the
+//! browser transport in the web build. Commands stay ordered under their
+//! CommandIds; output leases rotate across panes; detach never touches
+//! Host sessions.
+
+use crate::events::{HostCommand, HostEvent};
+use crate::ids::{PaneKey, RuntimeEpoch};
+use serde_json::Value;
+use std::collections::{HashMap, VecDeque};
+use uuid::Uuid;
+
+const CMD_QUEUE_CAP: usize = 256;
+const EVENT_QUEUE_CAP: usize = 1024;
+
+/// Result of one output poll against a pane's lease.
+pub enum PollOutcome {
+    Data(Vec<u8>),
+    Timeout,
+    Lagged,
+}
+
+/// The kernel operations the pump needs. The native adapter speaks the
+/// same REST surface the thread worker uses; the web adapter bridges the
+/// browser's HTTP stack to the identical contract.
+pub trait KernelTransport {
+    fn status_epoch(&self) -> Result<String, String>;
+    fn create_terminal(&self, args: Value) -> Result<(), String>;
+    fn write_stdin(&self, pane: &PaneKey, bytes: &[u8]) -> Result<(), String>;
+    fn resize(&self, pane: &PaneKey, cols: u16, rows: u16) -> Result<(), String>;
+    fn destroy(&self, pane: &PaneKey) -> Result<(), String>;
+    fn attach(&self, pane: &PaneKey) -> Result<Uuid, String>;
+    fn poll_output(
+        &self,
+        pane: &PaneKey,
+        lease: Uuid,
+        timeout_ms: u64,
+        max_frames: usize,
+    ) -> Result<PollOutcome, String>;
+}
+
+/// Native adapter over the kernel HTTP contract (the same functions the
+/// thread worker uses).
+#[cfg(not(target_arch = "wasm32"))]
+pub struct HttpKernelTransport {
+    pub endpoint: crate::KernelEndpoint,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl KernelTransport for HttpKernelTransport {
+    fn status_epoch(&self) -> Result<String, String> {
+        let status = ridge_kernel::client::request_json(&self.endpoint, "GET", "/v1/status", None)?;
+        status
+            .get("runtime_epoch")
+            .and_then(|value| value.as_str())
+            .map(str::to_string)
+            .ok_or_else(|| "runtime epoch missing".to_string())
+    }
+
+    fn create_terminal(&self, args: Value) -> Result<(), String> {
+        let request = serde_json::json!({
+            "method": "create_independent_terminal",
+            "args": args,
+            "native": true,
+            "roots": [],
+            "connectionId": Uuid::new_v4(),
+        });
+        let response = ridge_kernel::client::request_json(
+            &self.endpoint,
+            "POST",
+            "/v1/domain/commands",
+            Some(&request),
+        )?;
+        if response.get("ok").and_then(|value| value.as_bool()) == Some(true) {
+            Ok(())
+        } else {
+            Err(response.to_string())
+        }
+    }
+
+    fn write_stdin(&self, pane: &PaneKey, bytes: &[u8]) -> Result<(), String> {
+        ridge_kernel::client::write_domain_pty_in_workspace(
+            &self.endpoint,
+            pane.pane.0,
+            pane.workspace.0,
+            bytes,
+        )
+    }
+
+    fn resize(&self, pane: &PaneKey, cols: u16, rows: u16) -> Result<(), String> {
+        ridge_kernel::client::resize_domain_pty(&self.endpoint, pane.pane.0, cols, rows)
+    }
+
+    fn destroy(&self, pane: &PaneKey) -> Result<(), String> {
+        ridge_kernel::client::destroy_domain_pty(&self.endpoint, pane.pane.0)
+    }
+
+    fn attach(&self, pane: &PaneKey) -> Result<Uuid, String> {
+        ridge_kernel::client::attach_domain_pty_output(&self.endpoint, pane.pane.0, None)
+    }
+
+    fn poll_output(
+        &self,
+        pane: &PaneKey,
+        lease: Uuid,
+        timeout_ms: u64,
+        max_frames: usize,
+    ) -> Result<PollOutcome, String> {
+        match ridge_kernel::client::poll_domain_pty_output(
+            &self.endpoint,
+            pane.pane.0,
+            lease,
+            timeout_ms,
+            max_frames,
+        )? {
+            ridge_kernel::client::KernelPtyOutput::Data(bytes) => Ok(PollOutcome::Data(bytes)),
+            ridge_kernel::client::KernelPtyOutput::Timeout => Ok(PollOutcome::Timeout),
+            ridge_kernel::client::KernelPtyOutput::Lagged => Ok(PollOutcome::Lagged),
+        }
+    }
+}
+
+struct Watch {
+    key: PaneKey,
+    lease: Uuid,
+}
+
+/// Cooperative link: `send` queues ordered commands; `pump` performs one
+/// kernel request per call; `drain_events` yields typed events to a single
+/// consumer. Detach semantics match the thread HostLink: dropping the link
+/// touches nothing on the Host.
+pub struct CoopLink<T: KernelTransport> {
+    transport: T,
+    commands: VecDeque<HostCommand>,
+    events: VecDeque<HostEvent>,
+    watches: HashMap<Uuid, Watch>,
+    epoch: Option<RuntimeEpoch>,
+    handshake: bool,
+    poll_cursor: usize,
+}
+
+impl<T: KernelTransport> CoopLink<T> {
+    pub fn new(transport: T) -> Self {
+        Self {
+            transport,
+            commands: VecDeque::new(),
+            events: VecDeque::new(),
+            watches: HashMap::new(),
+            epoch: None,
+            handshake: false,
+            poll_cursor: 0,
+        }
+    }
+
+    /// Queue a command (ordered, bounded). Full queue is an explicit error,
+    /// never a silent drop.
+    pub fn send(&mut self, command: HostCommand) -> Result<(), String> {
+        if self.commands.len() >= CMD_QUEUE_CAP {
+            return Err("command queue full".into());
+        }
+        self.commands.push_back(command);
+        Ok(())
+    }
+
+    /// Single-consumer event drain.
+    pub fn drain_events(&mut self) -> Vec<HostEvent> {
+        self.events.drain(..).collect()
+    }
+
+    fn emit(&mut self, event: HostEvent) {
+        // Backpressure: stop polling output (not commands) once the queue
+        // is saturated; commands keep their ordering guarantee.
+        if self.events.len() < EVENT_QUEUE_CAP {
+            self.events.push_back(event);
+        }
+    }
+
+    /// One unit of work per call: handshake, then one queued command, then
+    /// one rotated output poll.
+    pub fn pump(&mut self) {
+        if !self.handshake {
+            match self.transport.status_epoch() {
+                Ok(epoch) => {
+                    self.handshake = true;
+                    self.epoch = Some(RuntimeEpoch(epoch.clone()));
+                    self.emit(HostEvent::Connected {
+                        runtime_epoch: RuntimeEpoch(epoch),
+                    });
+                }
+                Err(error) => self.emit(HostEvent::Fault {
+                    context: "status".into(),
+                    error,
+                }),
+            }
+            return;
+        }
+        if let Some(command) = self.commands.pop_front() {
+            self.execute(command);
+            return;
+        }
+        self.poll_next();
+    }
+
+    fn execute(&mut self, command: HostCommand) {
+        match command {
+            HostCommand::SpawnTerminal {
+                id,
+                workspace,
+                pane,
+                entry,
+                cwd,
+            } => {
+                let args = serde_json::json!({
+                    "workspaceId": workspace.0,
+                    "paneId": pane.0,
+                    "runtimeEpoch": self.epoch.as_ref().map(|e| e.0.clone()).unwrap_or_default(),
+                    "entry": entry,
+                    "shell": shell(),
+                    "cwd": cwd,
+                });
+                match self.transport.create_terminal(args) {
+                    Ok(()) => match self.transport.attach(&PaneKey::new(workspace, pane)) {
+                        Ok(lease) => {
+                            let key = PaneKey::new(workspace, pane);
+                            self.watches.insert(pane.0, Watch { key, lease });
+                            self.emit(HostEvent::PaneReady {
+                                pane: key,
+                                cols: 0,
+                                rows: 0,
+                            });
+                            self.emit(HostEvent::CommandFinished {
+                                id,
+                                ok: true,
+                                error: None,
+                            });
+                        }
+                        Err(error) => self.emit(HostEvent::CommandFinished {
+                            id,
+                            ok: false,
+                            error: Some(error),
+                        }),
+                    },
+                    Err(error) => self.emit(HostEvent::CommandFinished {
+                        id,
+                        ok: false,
+                        error: Some(error),
+                    }),
+                }
+            }
+            HostCommand::WriteStdin { id, pane, bytes } => {
+                let result = self.transport.write_stdin(&pane, &bytes);
+                self.finish(id, result);
+            }
+            HostCommand::Resize { id, pane, cols, rows } => {
+                let result = self.transport.resize(&pane, cols, rows);
+                self.finish(id, result);
+            }
+            HostCommand::DestroyPane { id, pane } => {
+                let result = self.transport.destroy(&pane);
+                let ok = result.is_ok();
+                self.watches.remove(&pane.pane.0);
+                self.finish(id, result);
+                if ok {
+                    self.emit(HostEvent::PaneClosed { pane });
+                }
+            }
+            HostCommand::Detach { id } => {
+                // Drop leases only; sessions keep running.
+                self.watches.clear();
+                self.finish(id, Ok(()));
+                self.emit(HostEvent::Detached {
+                    reason: "coop detach".into(),
+                });
+            }
+        }
+    }
+
+    fn finish(&mut self, id: crate::ids::CommandId, result: Result<(), String>) {
+        self.emit(HostEvent::CommandFinished {
+            id,
+            ok: result.is_ok(),
+            error: result.err(),
+        });
+    }
+
+    fn poll_next(&mut self) {
+        let keys: Vec<Uuid> = self.watches.keys().copied().collect();
+        if keys.is_empty() {
+            return;
+        }
+        let pane_id = keys[self.poll_cursor % keys.len()];
+        self.poll_cursor = self.poll_cursor.wrapping_add(1);
+        let Some(watch) = self.watches.get(&pane_id) else {
+            return;
+        };
+        let key = watch.key;
+        match self.transport.poll_output(&key, watch.lease, 60, 32) {
+            Ok(PollOutcome::Data(bytes)) => {
+                if !bytes.is_empty() {
+                    self.emit(HostEvent::Output {
+                        pane: key,
+                        bytes,
+                    });
+                }
+            }
+            Ok(PollOutcome::Lagged) => self.emit(HostEvent::Lagged { pane: key }),
+            Ok(PollOutcome::Timeout) => {}
+            Err(error) => {
+                self.watches.remove(&pane_id);
+                self.emit(HostEvent::PaneClosed { pane: key });
+                self.emit(HostEvent::Fault {
+                    context: format!("poll {key}"),
+                    error,
+                });
+            }
+        }
+    }
+}
+
+
+/// Web adapter (CHG-163): the identical kernel REST contract over the
+/// browser's synchronous XMLHttpRequest. The cooperative pump makes one
+/// request per call, so the sync bridge never blocks the event loop for
+/// long; the async fetch wiring lands with the bundling round. Browser
+/// runtime validation happens with that round — this adapter is
+/// compile-verified through the wasm build.
+#[cfg(target_arch = "wasm32")]
+pub struct FetchKernelTransport {
+    pub base: String,
+    pub token: String,
+}
+
+#[cfg(target_arch = "wasm32")]
+impl FetchKernelTransport {
+    fn request(&self, method: &str, path: &str, body: Option<&Value>) -> Result<Value, String> {
+        let xhr = web_sys::XmlHttpRequest::new().map_err(|error| format!("{error:?}"))?;
+        xhr.open(method, &format!("{}{}", self.base, path))
+            .map_err(|error| format!("{error:?}"))?;
+        xhr.set_request_header("content-type", "application/json")
+            .map_err(|error| format!("{error:?}"))?;
+        xhr.set_request_header("x-ridge-kernel-token", &self.token)
+            .map_err(|error| format!("{error:?}"))?;
+        match body {
+            Some(body) => xhr
+                .send_with_opt_u8_array(Some(
+                    serde_json::to_string(body)
+                        .map_err(|error| error.to_string())?
+                        .as_bytes(),
+                ))
+                .map_err(|error| format!("{error:?}"))?,
+            None => xhr.send().map_err(|error| format!("{error:?}"))?,
+        }
+        let text = xhr
+            .response_text()
+            .map_err(|error| format!("{error:?}"))?
+            .unwrap_or_default();
+        serde_json::from_str(&text).map_err(|error| format!("bad kernel response: {error}"))
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+impl KernelTransport for FetchKernelTransport {
+    fn status_epoch(&self) -> Result<String, String> {
+        let value = self.request("GET", "/v1/status", None)?;
+        value
+            .get("runtime_epoch")
+            .and_then(|value| value.as_str())
+            .map(str::to_string)
+            .ok_or_else(|| "runtime epoch missing".to_string())
+    }
+
+    fn create_terminal(&self, args: Value) -> Result<(), String> {
+        let request = serde_json::json!({
+            "method": "create_independent_terminal",
+            "args": args,
+            "native": true,
+            "roots": [],
+            "connectionId": Uuid::new_v4(),
+        });
+        let response = self.request("POST", "/v1/domain/commands", Some(&request))?;
+        if response.get("ok").and_then(|value| value.as_bool()) == Some(true) {
+            Ok(())
+        } else {
+            Err(response.to_string())
+        }
+    }
+
+    fn write_stdin(&self, pane: &PaneKey, bytes: &[u8]) -> Result<(), String> {
+        let body = serde_json::json!({
+            "bytes": serde_json::Value::String(String::from_utf8_lossy(bytes).into_owned()),
+            "workspaceId": pane.workspace.0,
+        });
+        self.request(
+            "POST",
+            &format!("/v1/domain/ptys/{}/write", pane.pane.0),
+            Some(&body),
+        )
+        .map(|_| ())
+    }
+
+    fn resize(&self, pane: &PaneKey, cols: u16, rows: u16) -> Result<(), String> {
+        let body = serde_json::json!({"cols": cols, "rows": rows});
+        self.request(
+            "POST",
+            &format!("/v1/domain/ptys/{}/resize", pane.pane.0),
+            Some(&body),
+        )
+        .map(|_| ())
+    }
+
+    fn destroy(&self, pane: &PaneKey) -> Result<(), String> {
+        self.request("DELETE", &format!("/v1/domain/ptys/{}", pane.pane.0), None)
+            .map(|_| ())
+    }
+
+    fn attach(&self, pane: &PaneKey) -> Result<Uuid, String> {
+        let value = self.request(
+            "GET",
+            &format!("/v1/domain/ptys/{}/output", pane.pane.0),
+            None,
+        )?;
+        value
+            .get("lease")
+            .and_then(|value| value.as_str())
+            .and_then(|value| Uuid::parse_str(value).ok())
+            .ok_or_else(|| "output lease missing".to_string())
+    }
+
+    fn poll_output(
+        &self,
+        pane: &PaneKey,
+        lease: Uuid,
+        timeout_ms: u64,
+        max_frames: usize,
+    ) -> Result<PollOutcome, String> {
+        let value = self.request(
+            "GET",
+            &format!(
+                "/v1/domain/ptys/{}/output?after_seq=0&lease={}&timeout_ms={}&max_frames={}",
+                pane.pane.0, lease, timeout_ms, max_frames
+            ),
+            None,
+        )?;
+        match value.get("kind").and_then(|value| value.as_str()) {
+            Some("data") => Ok(PollOutcome::Data(
+                value
+                    .get("bytes")
+                    .and_then(|value| value.as_str())
+                    .map(|text| text.as_bytes().to_vec())
+                    .unwrap_or_default(),
+            )),
+            Some("lagged") => Ok(PollOutcome::Lagged),
+            _ => Ok(PollOutcome::Timeout),
+        }
+    }
+}
+
+fn shell() -> &'static str {
+    if cfg!(windows) {
+        "cmd.exe"
+    } else {
+        "/bin/sh"
+    }
+}
