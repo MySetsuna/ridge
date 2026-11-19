@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "2e9c1be9-6b50-4d33-8cbf-30a7f4d52782",
+  "at": "2026-11-19T13:35:09.784Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-153",
+  "data": {
+    "changeId": "CHG-153",
+    "specHash": "ad58fa6f78f918404a2e16be799d3fa53a9711ed9a105240b6ac8fc71c8a0561",
+    "approvedAt": "2026-11-19T13:35:09.782Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：§六 验收矩阵一，精确路径已声明",
+    "derivedFrom": {
+      "buildId": "BUILD-8a23b072af0b",
+      "specHash": "82be57e7f80c7db80b1b22aba34322ffefc9b995704eb748cd640f41358ed3c6"
+    },
+    "attributionVerified": false
+  }
+}

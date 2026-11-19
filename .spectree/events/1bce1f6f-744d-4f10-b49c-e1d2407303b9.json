@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "1bce1f6f-744d-4f10-b49c-e1d2407303b9",
+  "at": "2026-11-19T13:20:17.845Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-153",
+  "data": {
+    "title": "§六 验收矩阵一：cold attach、并发 resize、100-5000 行渲染、资源回收",
+    "implementation": "REQUIRED"
+  }
+}

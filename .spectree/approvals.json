@@ -1183,5 +1183,17 @@
       "buildId": "BUILD-e1c114da217d",
       "specHash": "f696535fd3384e322c8a9a55ce63cfcf0b92b3233897520633684d34a50c2012"
     }
+  },
+  {
+    "changeId": "CHG-153",
+    "specHash": "ad58fa6f78f918404a2e16be799d3fa53a9711ed9a105240b6ac8fc71c8a0561",
+    "approvedAt": "2026-11-19T13:35:09.782Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：§六 验收矩阵一，精确路径已声明",
+    "derivedFrom": {
+      "buildId": "BUILD-8a23b072af0b",
+      "specHash": "82be57e7f80c7db80b1b22aba34322ffefc9b995704eb748cd640f41358ed3c6"
+    }
   }
 ]

@@ -1,0 +1,291 @@
+{
+  "version": 1,
+  "id": "48a1153f-57a5-4d3e-a649-56ee8cf82553",
+  "at": "2026-11-19T13:27:53.292Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-153",
+  "buildId": "BUILD-8a23b072af0b",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-8a23b072af0b",
+    "changeId": "CHG-153",
+    "specHash": "82be57e7f80c7db80b1b22aba34322ffefc9b995704eb748cd640f41358ed3c6",
+    "workspaceHash": "decf834b13970a15d60befbdde5c43422bc0245ffd6eef9da2ab43d8c24c171f",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "FAIL",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-ACCEPTANCE-MATRIX",
+        "checkId": "acceptance-matrix",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "acceptance_matrix",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "真实测试：cold attach（既有会话二次客户端接入读回同一状态）、并发 resize 风暴不丢不乱、100/500/1000/5000 行灌流渲染有界完成且行内容精确、destroy 后资源回收（pty 列表归零+租约释放）",
+        "status": "FAIL",
+        "exitCode": 101
+      },
+      {
+        "nodeId": "L4-ACCEPTANCE-MATRIX",
+        "checkId": "diff-view",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "diff_view",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "Diff 回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-ACCEPTANCE-MATRIX",
+        "checkId": "editor-roundtrip",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "editor_roundtrip",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "编辑器回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-ACCEPTANCE-MATRIX",
+        "checkId": "markdown-view",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "markdown_view",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "Markdown 回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-ACCEPTANCE-MATRIX",
+        "checkId": "search-highlight",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "search_highlight",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "搜索回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-ACCEPTANCE-MATRIX",
+        "checkId": "settings-store",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "settings_store",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "设置回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-ACCEPTANCE-MATRIX",
+        "checkId": "git-panel",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "git_panel",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "Git 回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-ACCEPTANCE-MATRIX",
+        "checkId": "workspace-layout",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "workspace_layout",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "工作区回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-ACCEPTANCE-MATRIX",
+        "checkId": "terminal-input",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "terminal_input",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "输入回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-ACCEPTANCE-MATRIX",
+        "checkId": "visible-frame",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "visible_frame",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "渲染回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-ACCEPTANCE-MATRIX",
+        "checkId": "host-connection",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-client",
+          "--test",
+          "host_connection",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "Host 回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-ACCEPTANCE-MATRIX",
+        "checkId": "gui-entry-build",
+        "command": [
+          "cargo",
+          "+stable",
+          "build",
+          "--locked",
+          "-p",
+          "ridge-gui"
+        ],
+        "description": "入口编译回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-ACCEPTANCE-MATRIX",
+        "checkId": "lint",
+        "command": [
+          "npm",
+          "run",
+          "lint"
+        ],
+        "description": "仓库 lint",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-ACCEPTANCE-MATRIX",
+        "checkId": "typecheck",
+        "command": [
+          "npm",
+          "run",
+          "typecheck"
+        ],
+        "description": "仓库类型检查",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": false,
+    "verifiedAt": "2026-11-19T13:27:53.291Z",
+    "diagnostics": [
+      {
+        "code": "ACCEPTANCE_E_FAILED",
+        "severity": "ERROR",
+        "message": "acceptance-matrix: warning: unused import: `std::cell::RefCell`\n  --> packages\\ridge-term\\src\\lib.rs:37:5\n   |\n37 | use std::cell::RefCell;\n   |     ^^^^^^^^^^^^^^^^^^\n   |\n   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default\n\nwarning: unused import: `wasm_bindgen::prelude::*`\n  --> packages\\ridge-term\\src\\lib.rs:39:5\n   |\n39 | use wasm_bindgen::prelude::*;\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: unused import: `crate::input::KeyEvent`\n  --> packages\\ridge-term\\src\\lib.rs:54:5\n   |\n54 | use crate::input::KeyEvent;\n   |     ^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: unused import: `crate::search::SearchState`\n  --> packages\\ridge-term\\src\\lib.rs:55:5\n   |\n55 | use crate::search::SearchState;\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: unused imports: `Pos`, `RangeAbs`, `Range`, and `Selection`\n  --> packages\\ridge-term\\src\\lib.rs:56:24\n   |\n56 | use crate::selection::{Pos, Range, RangeAbs, Selection};\n   |                        ^^^  ^^^^^  ^^^^^^^^  ^^^^^^^^^\n\nwarning: unused import: `crate::term::Terminal`\n  --> packages\\ridge-term\\src\\lib.rs:57:5\n   |\n57 | use crate::term::Terminal;\n   |     ^^^^^^^^^^^^^^^^^^^^^\n\nwarning: function `append_render_scroll_ops` is never used\n   --> packages\\ridge-term\\src\\lib.rs:247:4\n    |\n247 | fn append_render_scroll_ops(\n    |    ^^^^^^^^^^^^^^^^^^^^^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: constant `SHELL_HISTORY_STICKY_MS` is never used\n   --> packages\\ridge-term\\src\\lib.rs:537:7\n    |\n537 | const SHELL_HISTORY_STICKY_MS: i64 = 0;\n    |       ^^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: function `select_surface_format` is never used\n   --> packages\\ridge-term\\src\\render\\gpu_context.rs:102:4\n    |\n102 | fn select_surface_format(\n    |    ^^^^^^^^^^^^^^^^^^^^^\n\nwarning: function `fit_required_limits` is never used\n --> packages\\ridge-term\\src\\render\\gpu_limits.rs:8:15\n  |\n8 | pub(super) fn fit_required_limits(\n  |               ^^^^^^^^^^^^^^^^^^^\n\nwarning: `ridge-term` (lib) generated 10 warnings (run `cargo fix --lib -p ridge-term` to apply 6 suggestions)\nwarning: failed to parse serde attribute\n  | \n  | #[serde(skip_serializing_if = \"Option::is_none\", default)]\n  | \n  = note: ts-rs failed to parse this attribute. It will be ignored.\nwarning: failed to parse serde attribute\n  | \n  | #[serde(skip_serializing_if = \"Option::is_none\", default)]\n  | \n  = note: ts-rs failed to parse this attribute. It will be ignored.\nwarning: failed to parse serde attribute\n  | \n  | #[serde(skip_serializing_if = \"Option::is_none\", default)]\n  | \n  = note: ts-rs failed to parse this attribute. It will be ignored.\nwarning: failed to parse serde attribute\n  | \n  | #[serde(skip_serializing_if = \"Option::is_none\", default)]\n  | \n  = note: ts-rs failed to parse this attribute. It will be ignored.\nwarning: failed to parse serde attribute\n  | \n  | #[serde(skip_serializing_if = \"Option::is_none\", default)]\n  | \n  = note: ts-rs failed to parse this attribute. It will be ignored.\nwarning: failed to parse serde attribute\n  | \n  | #[serde(skip_serializing_if = \"Option::is_none\", default)]\n  | \n  = note: ts-rs failed to parse this attribute. It will be ignored.\nwarning: failed to parse serde attribute\n  | \n  | #[serde(skip_serializing_if = \"Option::is_none\", default)]\n  | \n  = note: ts-rs failed to parse this attribute. It will be ignored.\nwarning: unused imports: `PeerInbound`, `PeerOutbound`, `SignalMsg`, `Signaling`, `WebRtcHost`, `ice`, `mux`, and `session_control`\n --> packages\\ridge-kernel\\src\\cloud\\controller.rs:2:24\n  |\n2 | ...2ee,ice,manager,signaling::{Signaling,SignalMsg},rtc::{DataChannelIo,PeerInbound,PeerOutbound,WebRtcHost},mux,session_control};\n  |        ^^^                     ^^^^^^^^^ ^^^^^^^^^                      ^^^^^^^^^^^ ^^^^^^^^^^^^ ^^^^^^^^^^  ^^^ ^^^^^^^^^^^^^^^\n  |\n  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default\n\nwarning: unused imports: `Value` and `json`\n --> packages\\ridge-kernel\\src\\cloud\\controller.rs:6:18\n  |\n6 | use serde_json::{json,Value};\n  |                  ^^^^ ^^^^^\n\nwarning: unused import: `time::Duration`\n --> packages\\ridge-kernel\\src\\cloud\\controller.rs:7:21\n  |\n7 | use std::{sync::Arc,time::Duration};\n  |                     ^^^^^^^^^^^^^^\n\nwarning: unused import: `oneshot`\n --> packages\\ridge-kernel\\src\\cloud\\controller.rs:8:24\n  |\n8 | use tokio::sync::{mpsc,oneshot,Semaphore,OwnedSemaphorePermit};\n  |                        ^^^^^^^\n\nwarning: function `read_http_response` is never used\n    --> packages\\ridge-kernel\\src\\client.rs:1378:4\n     |\n1378 | fn read_http_response(stream: &mut TcpStream) -> Result<(String, Vec<u8>), String> {\n     |    ^^^^^^^^^^^^^^^^^^\n     |\n     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: method `signal_url` is never used\n  --> packages\\ridge-kernel\\src\\cloud\\controller.rs:24:8\n   |\n17 | impl Config {\n   | ----------- method in this implementation\n...\n24 |     fn signal_url(&self)->Result<String,String>{\n   |        ^^^^^^^^^^\n\nwarning: function `encrypted` is never used\n  --> packages\\ridge-kernel\\src\\cloud\\controller.rs:65:10\n   |\n65 | async fn encrypted(io:&DataChannelIo,crypto:&mut e2ee::Session,plain:&[u8],sequence:&mut u32)->Result<(),String>{\n   |          ^^^^^^^^^\n\nwarning: static `WRITES` is never used\n --> packages\\ridge-kernel\\src\\cloud\\device_pins.rs:4:8\n  |\n4 | static WRITES:Mutex<()>=Mutex::new(());\n  |        ^^^^^^\n\nwarning: constant `FILE` is never used\n --> packages\\ridge-kernel\\src\\cloud\\device_pins.rs:5:7\n  |\n5 | const FILE:&str=\"cloud-device-fingerprints.json\";\n  |       ^^^^\n\nwarning: struct `Pins` is never constructed\n --> packages\\ridge-kernel\\src\\cloud\\device_pins.rs:8:8\n  |\n8 | struct Pins {version:u8,pins:BTreeMap<String,String>}\n  |        ^^^^\n\nwarning: function `check` is never used\n  --> packages\\ridge-kernel\\src\\cloud\\device_pins.rs:12:15\n   |\n12 | pub(crate) fn check(root:&Path,host:&str,actual:&str,legacy:Option<&str>)->Result<Option<String>,String>{\n   |               ^^^^^\n\nwarning: function `builtin_agent_profiles` is never used\n  --> packages\\ridge-kernel\\src\\domain.rs:56:8\n   |\n56 | pub fn builtin_agent_profiles() -> Value {\n   |        ^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: `ridge-kernel` (lib) generated 12 warnings (run `cargo fix --lib -p ridge-kernel` to apply 4 suggestions)\nwarning: unused import: `serde_json::json`\n --> packages\\ridge-gui\\src\\diff_view.rs:9:5\n  |\n9 | use serde_json::json;\n  |     ^^^^^^^^^^^^^^^^\n  |\n  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default\n\nwarning: use of deprecated method `eframe::egui::Panel::show_inside`: Renamed to `show`\n   --> packages\\ridge-gui\\src\\app.rs:363:37\n    |\n363 |         egui::Panel::top(\"toolbar\").show_inside(ui, |ui| {\n    |                                     ^^^^^^^^^^^\n    |\n    = note: `#[warn(deprecated)]` on by default\n\nwarning: use of deprecated method `eframe::egui::Panel::show_inside`: Renamed to `show`\n   --> packages\\ridge-gui\\src\\app.rs:423:44\n    |\n423 |             egui::Panel::top(\"search_bar\").show_inside(ui, |ui| {\n    |                                            ^^^^^^^^^^^\n\nwarning: use of deprecated method `eframe::egui::Panel::show_inside`: Renamed to `show`\n   --> packages\\ridge-gui\\src\\app.rs:452:45\n    |\n452 |             egui::Panel::right(\"git_panel\").show_inside(ui, |ui| {\n    |                                             ^^^^^^^^^^^\n\nwarning: use of deprecated method `eframe::egui::Panel::show_inside`: Renamed to `show`\n   --> packages\\ridge-gui\\src\\app.rs:458:44\n    |\n458 |             egui::Panel::right(\"md_panel\").show_inside(ui, |ui| {\n    |                                            ^^^^^^^^^^^\n\nwarning: use of deprecated method `eframe::egui::Panel::show_inside`: Renamed to `show`\n   --> packages\\ridge-gui\\src\\app.rs:487:44\n    |\n487 |             egui::Panel::right(\"ed_panel\").show_inside(ui, |ui| {\n    |                                            ^^^^^^^^^^^\n\nwarning: use of deprecated method `eframe::egui::Panel::show_inside`: Renamed to `show`\n   --> packages\\ridge-gui\\src\\app.rs:559:46\n    |\n559 |             egui::Panel::right(\"diff_panel\").show_inside(ui, |ui| {\n    |                                              ^^^^^^^^^^^\n\nwarning: use of deprecated method `eframe::egui::CentralPanel::show_inside`: Renamed to `show`\n   --> packages\\ridge-gui\\src\\app.rs:599:39\n    |\n599 |         egui::CentralPanel::default().show_inside(ui, |ui| {\n    |                                       ^^^^^^^^^^^\n\nwarning: use of deprecated method `eframe::egui::Ui::id`: Renamed to `Ui::scope_id`\n   --> packages\\ridge-gui\\src\\app.rs:622:29\n    |\n622 |                 let id = ui.id().with((\"term_leaf\", slot));\n    |                             ^^\n\nwarning: `ridge-gui` (lib) generated 9 warnings (run `cargo fix --lib -p ridge-gui` to apply 1 suggestion)\nwarning: unused import: `std::cell::RefCell`\n  --> packages\\ridge-gui\\tests\\acceptance_matrix.rs:16:5\n   |\n16 | use std::cell::RefCell;\n   |     ^^^^^^^^^^^^^^^^^^\n   |\n   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default\n\nwarning: unused import: `std::rc::Rc`\n  --> packages\\ridge-gui\\tests\\acceptance_matrix.rs:17:5\n   |\n17 | use std::rc::Rc;\n   |     ^^^^^^^^^^^\n\nwarning: `ridge-gui` (test \"acceptance_matrix\") generated 2 warnings (run `cargo fix --test \"acceptance_matrix\" -p ridge-gui` to apply 2 suggestions)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.70s\n     Running tests\\acceptance_matrix.rs (target\\debug\\build\\ridge-gui/04ef05e9224ce0d9\\out\\acceptance_matrix-04ef05e9224ce0d9.exe)\nerror: test failed, to rerun pass `-p ridge-gui --test acceptance_matrix`\n",
+        "nodeId": "L4-ACCEPTANCE-MATRIX"
+      }
+    ],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/tests/acceptance_matrix.rs",
+        "before": null,
+        "after": "fcbcd779f56961dcb1526d58f64b344f67a1b7ae83a2b9d607aa43145153e704"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/48a1153f-57a5-4d3e-a649-56ee8cf82553.log"
+  }
+}

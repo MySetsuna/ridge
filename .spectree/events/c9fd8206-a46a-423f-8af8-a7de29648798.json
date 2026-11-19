@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "c9fd8206-a46a-423f-8af8-a7de29648798",
+  "at": "2026-11-19T13:35:09.818Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-153",
+  "buildId": "BUILD-3385a7df0803",
+  "data": {
+    "previousBuildId": "BUILD-8a23b072af0b",
+    "testEvidence": {
+      "buildId": "BUILD-8a23b072af0b",
+      "workspaceHash": "0b4343b665579069a37f9d0a0d9d3f56c3cb634da643e0dc64c6d8eaab76d4ec",
+      "verifiedAt": "2026-11-19T13:35:06.223Z",
+      "eventId": "e92970b9-3eae-42ff-a843-b4216f67a730"
+    },
+    "absorbed": [
+      "changes/CHG-153.md",
+      "packages/ridge-gui/tests/acceptance_matrix.rs",
+      "specs/l4-acceptance-matrix.md"
+    ],
+    "activated": [
+      "L4-ACCEPTANCE-MATRIX"
+    ],
+    "archived": []
+  }
+}

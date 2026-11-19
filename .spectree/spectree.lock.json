@@ -1,26 +1,39 @@
 {
   "version": 1,
-  "changeId": "CHG-152",
-  "specHash": "e1c62bfd30d96f903976e54c090deb2ba046f186cba6f93c35d13926ee847362",
+  "changeId": "CHG-153",
+  "specHash": "ad58fa6f78f918404a2e16be799d3fa53a9711ed9a105240b6ac8fc71c8a0561",
   "units": [
     {
-      "id": "L4-GUI-DIFF",
+      "id": "L4-ACCEPTANCE-MATRIX",
       "level": "L4",
-      "nodeHash": "1cc5becc554062e6e2a324bced8c30c18f659d78e4f03778b6ceedb0ffeb8b32",
+      "nodeHash": "096009a9fad3edfd0ea3a9af86bc0e9882734be02e530d7b3d4fb11f44b2de95",
       "codeTargets": [
         "Cargo.toml",
         "Cargo.lock",
         "packages/ridge-gui/Cargo.toml",
-        "packages/ridge-gui/src/lib.rs",
-        "packages/ridge-gui/src/app.rs",
-        "packages/ridge-gui/src/diff_view.rs",
-        "packages/ridge-gui/tests/diff_view.rs"
+        "packages/ridge-gui/tests/acceptance_matrix.rs"
       ],
       "testTargets": [
-        "packages/ridge-gui/tests/diff_view.rs"
+        "packages/ridge-gui/tests/acceptance_matrix.rs"
       ],
       "status": "LOCKED",
       "acceptanceChecks": [
+        {
+          "id": "acceptance-matrix",
+          "command": [
+            "cargo",
+            "+stable",
+            "test",
+            "--locked",
+            "-p",
+            "ridge-gui",
+            "--test",
+            "acceptance_matrix",
+            "--",
+            "--test-threads=1"
+          ],
+          "description": "真实测试：cold attach（既有会话二次客户端接入读回同一状态）、并发 resize 风暴不丢不乱、100/500/1000/5000 行灌流渲染有界完成且行内容精确、destroy 后资源回收（pty 列表归零+租约释放）"
+        },
         {
           "id": "diff-view",
           "command": [
@@ -35,7 +48,7 @@
             "--",
             "--test-threads=1"
           ],
-          "description": "真 git fixture 仓已知改动：经 Kernel 取逐文件统一 diff，解析 hunk/±行精确断言（内容逐字节），staged/工作树两态，行级渲染 smoke"
+          "description": "Diff 回归"
         },
         {
           "id": "editor-roundtrip",
@@ -218,10 +231,7 @@
     "Cargo.lock",
     "Cargo.toml",
     "packages/ridge-gui/Cargo.toml",
-    "packages/ridge-gui/src/app.rs",
-    "packages/ridge-gui/src/diff_view.rs",
-    "packages/ridge-gui/src/lib.rs",
-    "packages/ridge-gui/tests/diff_view.rs"
+    "packages/ridge-gui/tests/acceptance_matrix.rs"
   ],
   "testCommand": [
     "npm",
@@ -401,6 +411,7 @@
     "changes/CHG-150.md": "549931bb2f4353dd3798c5bfab41f055795235066b836c703d3dbeb85f5334f6",
     "changes/CHG-151.md": "fb481c4023d11a1f95180e9014d4d550587cf73a36e1b58bacda51bda8cc00d9",
     "changes/CHG-152.md": "50dc406ffa1ac0d5b66a8479b06d3483456f3df2b20455316a4a7a644231bc2d",
+    "changes/CHG-153.md": "54bc34ec33e15c7ee9df88bf3a321bb736bd4f5d97059b3e1e0f473c8f8dbfdd",
     "docs/architecture/00-overview.md": "95d0242c14da5b42a124758a4fe5b25990828d7e819501234794bc1d6fe6858d",
     "docs/architecture/10-kernel.md": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511",
     "docs/architecture/20-rtp1-wire.md": "a91f506ecad8642b056d989751e66a54aba5b0af16e9a60d6455a7161ca0a202",
@@ -825,6 +836,7 @@
     "packages/ridge-gui/src/settings.rs": "e778b0437d9ca97ce87248d20df1b9202234f91d05e480313a565cdd75175927",
     "packages/ridge-gui/src/term_view.rs": "945321c6855fb83557ecf43a4a0874d3b5067d540a838a03a2f0b718be5c72b8",
     "packages/ridge-gui/src/workspace.rs": "9ac697aa9c70423d315d7cd63963099e8e927dd3b2b281534bf9d600c8eb9d00",
+    "packages/ridge-gui/tests/acceptance_matrix.rs": "befe9b7cf1c05c528cb80deebd41a120bf4c939a4325a3fb469b629589aba409",
     "packages/ridge-gui/tests/diff_view.rs": "7081039f8f04a167fc6ca639630a54dea57d5d957a623ffbe099b6054ddcceab",
     "packages/ridge-gui/tests/editor_roundtrip.rs": "47bb03ade6f628943eddc33fae2ba6a64c7db4f7d8737d3f8f52ec46074f9ff9",
     "packages/ridge-gui/tests/git_panel.rs": "07883234ce8aa1f98bda2e99ae63144f4fe98173c7b62754fe760c29c30c0704",
@@ -1395,6 +1407,7 @@
     "specs/l3-runtime-workspace-continuity.md": "350703f12b771ad46d34aae4fa5b46d2fdadb9d4dda13290c527e144a70c7e6d",
     "specs/l3-spec-mapping-governance.md": "dbccafdb757ecfdaef44a6d5620e44878ad03f288b05d9b8317e0fa5e156e36f",
     "specs/l3-terminal-visual-input-repair.md": "b68a179f6722237d8de2c9cd96cf170a1a1e786d5974dd7ac93ed76a22e7f8df",
+    "specs/l4-acceptance-matrix.md": "8f8f6173a63f4ac06d0884fc6a578f21878464f374a0358fae35472fb2a8cd09",
     "specs/l4-cloud-auth-poll-throttle.md": "6be8ee986c299ec4bbf7fddc76e0b45927be5883f597d0a7cd9482f23fedaead",
     "specs/l4-cloud-host-rejoin-session.md": "a297688f1db5740640420e68390fae55f5da322a4673f3206b381ba2084598ad",
     "specs/l4-cloud-ice-negotiation-reliability.md": "9ffb24dc04927a338c4f79f37e79f04fd2b1847c03b7259f3a8dd52e7f631951",
@@ -2910,6 +2923,6 @@
     "wdio.perf.conf.ts": "c553a74e6b33bf8c5733a9b362d2260c042ce18de26a295425f9cfec0bf6fce5",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-bed8c2e102c2",
-  "manifestHash": "bed8c2e102c2e5d1d010757a4933900a4242bda7daf637536aa3d3b54f72b058"
+  "buildId": "BUILD-3385a7df0803",
+  "manifestHash": "3385a7df0803e257115a36a40a9edd1dc96763fb56bf5ec46ac89ee9cbb46807"
 }
