@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "id": "aa565ef3-809a-42ce-b921-ca6f76310c4c",
+  "at": "2026-11-19T09:58:59.858Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-142",
+  "buildId": "BUILD-42f21ca12e16",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-42f21ca12e16",
+    "changeId": "CHG-142",
+    "specHash": "cf31ad71c468d1a2b74fd75553463d44cd9578c7e15e6bd968d4a4741e45e779",
+    "workspaceHash": "b51b70823afd0505327b38f3966e03bcb584cdcd20a13df3e4911f09a84286f1",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L3-EGUI-CLIENT-RUNTIME",
+        "checkId": "host-connection",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-client",
+          "--test",
+          "host_connection",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "真实独占 Kernel 冷启动：共享客户端建 workspace/PTY、执行标记命令，断言 PTY_EXECUTION 输出与有序 CLIENT_MODEL 事件，detach 后会话不灭",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L3-EGUI-CLIENT-RUNTIME",
+        "checkId": "gui-entry-build",
+        "command": [
+          "cargo",
+          "+stable",
+          "build",
+          "--locked",
+          "-p",
+          "ridge-gui"
+        ],
+        "description": "新原生 egui 入口编译（eframe 0.37 / wgpu 30 单一 GPU 栈）",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L3-EGUI-CLIENT-RUNTIME",
+        "checkId": "lint",
+        "command": [
+          "npm",
+          "run",
+          "lint"
+        ],
+        "description": "仓库 lint",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L3-EGUI-CLIENT-RUNTIME",
+        "checkId": "typecheck",
+        "command": [
+          "npm",
+          "run",
+          "typecheck"
+        ],
+        "description": "仓库类型检查",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-19T09:58:59.857Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "Cargo.lock",
+        "before": "7c9886f88cddbeda22e0617e9a5a6d0d3445240707181e3f6150cca4314efa1e",
+        "after": "1c9c091225d320719e1289afd07267852176c18388f959194c9762f791eec047"
+      },
+      {
+        "path": "Cargo.toml",
+        "before": "957354d0468d8acd0df1e15ccdb5440a943a46b84f4bb0536c68edcdaf1442d6",
+        "after": "921ed5110746acde3be9339ce928d81e48eae709f9b7def060543d1c70ff8e02"
+      },
+      {
+        "path": "changes/CHG-142.md",
+        "before": "834065e46626797891e051cc81a1eed68b66f8f7b3a57a05751cbb1bf0dd0ad5",
+        "after": "d1609fa02656516cc8b85f137c3e9dce3ab6dac7ea1a3e17c1fa7f9ae058770a"
+      },
+      {
+        "path": "packages/ridge-client/Cargo.toml",
+        "before": null,
+        "after": "7f60c66b668ff1459d9e0db925a06f863c60e7c826cdae1af49485a8ca634593"
+      },
+      {
+        "path": "packages/ridge-client/src/events.rs",
+        "before": null,
+        "after": "2030fede7e6d9b32dd2afcccc1b893f43777fdf9b5a5ac7eb06d7a451df9d191"
+      },
+      {
+        "path": "packages/ridge-client/src/host_link.rs",
+        "before": null,
+        "after": "41b577e99b84646da8e94274a4cd4a9e44a33d42fded8e645de2dbbf92f7692d"
+      },
+      {
+        "path": "packages/ridge-client/src/ids.rs",
+        "before": null,
+        "after": "6f7894690af81b0e95fd3c62ae06caf8c42e87dcf469de94e15ab1802fe90498"
+      },
+      {
+        "path": "packages/ridge-client/src/lib.rs",
+        "before": null,
+        "after": "b8c6a8e48e28c18bc3fb8ff17db9782cf5f6b140c955e59087b26bf3c2da6bcc"
+      },
+      {
+        "path": "packages/ridge-client/src/probe.rs",
+        "before": null,
+        "after": "683cd06c5c1211186cfd6cc6d66fc6cdda7f432c075062297b9886031c85aae3"
+      },
+      {
+        "path": "packages/ridge-client/tests/host_connection.rs",
+        "before": null,
+        "after": "50eb05b33c750650d125bcaf7865abf8edd788d0964b181aa3dc5ded72d90b31"
+      },
+      {
+        "path": "packages/ridge-gui/Cargo.toml",
+        "before": null,
+        "after": "6c2ea562bb6f9f93ef4dd7b5f01d67036061e2c975e0be3e4f4fe06a00b1d4a7"
+      },
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": null,
+        "after": "4cbcc2f166f788b90dc0782e80c97b342e08ade1a3d9e4a637a6a2ddaed348c2"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": null,
+        "after": "c02fe4141c7b12d38bd4436b36de7bba842e38ad4e2c18d5b702aa1d6f8f756c"
+      },
+      {
+        "path": "packages/ridge-gui/src/main.rs",
+        "before": null,
+        "after": "bc5e48d9ceba965ef3507136c52282bb306abd4ddf3de5247742ce8662ca173f"
+      },
+      {
+        "path": "specs/l3-egui-client-runtime.md",
+        "before": "d51a9f1513459a7bb6fbdb3c0a797d3a74960af49296b231fb1d997cc18a94dd",
+        "after": "c489a361494c8a71910c9246bc0b58e9e86eb62154df716745882fb9c87d9be1"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/aa565ef3-809a-42ce-b921-ca6f76310c4c.log"
+  }
+}

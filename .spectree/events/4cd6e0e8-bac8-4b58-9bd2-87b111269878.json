@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "4cd6e0e8-bac8-4b58-9bd2-87b111269878",
+  "at": "2026-11-19T08:51:36.079Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-142",
+  "data": {
+    "changeId": "CHG-142",
+    "specHash": "88e731c4204cbde03ca3b733cf07ddd4b6f6fe89e5dc325b7be7c51019171c02",
+    "approvedAt": "2026-11-19T08:51:36.075Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：登记补齐 affects=[L3-EGUI-CLIENT-RUNTIME] 与已备正文后绑定新哈希（沿 CHG-070 元数据补齐先例，spec delta 不变）",
+    "attributionVerified": false
+  }
+}

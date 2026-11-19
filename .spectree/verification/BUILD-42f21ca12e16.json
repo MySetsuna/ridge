@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "buildId": "BUILD-42f21ca12e16",
+  "changeId": "CHG-142",
+  "specHash": "cf31ad71c468d1a2b74fd75553463d44cd9578c7e15e6bd968d4a4741e45e779",
+  "workspaceHash": "b51b70823afd0505327b38f3966e03bcb584cdcd20a13df3e4911f09a84286f1",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L3-EGUI-CLIENT-RUNTIME",
+      "checkId": "host-connection",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-client",
+        "--test",
+        "host_connection",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "真实独占 Kernel 冷启动：共享客户端建 workspace/PTY、执行标记命令，断言 PTY_EXECUTION 输出与有序 CLIENT_MODEL 事件，detach 后会话不灭",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L3-EGUI-CLIENT-RUNTIME",
+      "checkId": "gui-entry-build",
+      "command": [
+        "cargo",
+        "+stable",
+        "build",
+        "--locked",
+        "-p",
+        "ridge-gui"
+      ],
+      "description": "新原生 egui 入口编译（eframe 0.37 / wgpu 30 单一 GPU 栈）",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L3-EGUI-CLIENT-RUNTIME",
+      "checkId": "lint",
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "description": "仓库 lint",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L3-EGUI-CLIENT-RUNTIME",
+      "checkId": "typecheck",
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "description": "仓库类型检查",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-19T09:58:59.857Z",
+  "diagnostics": [],
+  "eventId": "aa565ef3-809a-42ce-b921-ca6f76310c4c"
+}

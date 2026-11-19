@@ -13,8 +13,10 @@
 resolver = "2"
 members = [
     "src-tauri",
+    "packages/ridge-client",
     "packages/ridge-core",
     "packages/ridge-cli",
+    "packages/ridge-gui",
     "packages/ridge-kernel",
     "packages/ridge-mcp",
     "packages/ridge-mcp-bridge",

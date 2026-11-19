@@ -1,28 +1,59 @@
 {
   "version": 1,
-  "changeId": "CHG-141",
-  "specHash": "8820f8c4504a9e90d0c69cafc28e65384b4d7986643b7dfc6017e22a2a852bd6",
+  "changeId": "CHG-142",
+  "specHash": "758e6f3829e42b9904903a6c53387d3f1251aa2a59039795c0e05612482d7c6e",
   "units": [
     {
-      "id": "L4-COMMUNE-TASK-RESULT-HIERARCHY",
-      "level": "L4",
-      "nodeHash": "0fac1b79dbd0a6e7fe3916ada9e7bcb26df52643a3fa52a78ebf700c5bcf37f4",
+      "id": "L3-EGUI-CLIENT-RUNTIME",
+      "level": "L3",
+      "nodeHash": "fb916c0d638e6a6ac960558ef56751536b2fe54f6ee3046037bfcedf147c76c2",
       "codeTargets": [
-        "src/lib/teammate/CommuneGroupTasks.svelte",
-        "src/lib/teammate/communeUiText.ts"
+        "Cargo.toml",
+        "Cargo.lock",
+        "packages/ridge-client/Cargo.toml",
+        "packages/ridge-client/src/lib.rs",
+        "packages/ridge-client/src/ids.rs",
+        "packages/ridge-client/src/events.rs",
+        "packages/ridge-client/src/host_link.rs",
+        "packages/ridge-client/src/probe.rs",
+        "packages/ridge-client/tests/host_connection.rs",
+        "packages/ridge-gui/Cargo.toml",
+        "packages/ridge-gui/src/lib.rs",
+        "packages/ridge-gui/src/app.rs",
+        "packages/ridge-gui/src/main.rs"
       ],
       "testTargets": [
-        "scripts/commune-global-ui-acceptance.mjs"
+        "packages/ridge-client/tests/host_connection.rs"
       ],
       "status": "LOCKED",
       "acceptanceChecks": [
         {
-          "id": "commune-result-ui",
+          "id": "host-connection",
           "command": [
-            "node",
-            "scripts/commune-global-ui-acceptance.mjs"
+            "cargo",
+            "+stable",
+            "test",
+            "--locked",
+            "-p",
+            "ridge-client",
+            "--test",
+            "host_connection",
+            "--",
+            "--test-threads=1"
           ],
-          "description": "完整生产组件及真实 Kernel 回归，并验结果来源、可展开身份、触控、对比度与窄屏"
+          "description": "真实独占 Kernel 冷启动：共享客户端建 workspace/PTY、执行标记命令，断言 PTY_EXECUTION 输出与有序 CLIENT_MODEL 事件，detach 后会话不灭"
+        },
+        {
+          "id": "gui-entry-build",
+          "command": [
+            "cargo",
+            "+stable",
+            "build",
+            "--locked",
+            "-p",
+            "ridge-gui"
+          ],
+          "description": "新原生 egui 入口编译（eframe 0.37 / wgpu 30 单一 GPU 栈）"
         },
         {
           "id": "lint",
@@ -46,9 +77,19 @@
     }
   ],
   "allowedPaths": [
-    "scripts/commune-global-ui-acceptance.mjs",
-    "src/lib/teammate/CommuneGroupTasks.svelte",
-    "src/lib/teammate/communeUiText.ts"
+    "Cargo.lock",
+    "Cargo.toml",
+    "packages/ridge-client/Cargo.toml",
+    "packages/ridge-client/src/events.rs",
+    "packages/ridge-client/src/host_link.rs",
+    "packages/ridge-client/src/ids.rs",
+    "packages/ridge-client/src/lib.rs",
+    "packages/ridge-client/src/probe.rs",
+    "packages/ridge-client/tests/host_connection.rs",
+    "packages/ridge-gui/Cargo.toml",
+    "packages/ridge-gui/src/app.rs",
+    "packages/ridge-gui/src/lib.rs",
+    "packages/ridge-gui/src/main.rs"
   ],
   "testCommand": [
     "npm",
@@ -76,8 +117,8 @@
     ".vscode/extensions.json": "926925a0d7f8b5e0e9e84667ac901095f7ffdb83afb54de65662d6e4cfb78ad1",
     ".vscode/settings.json": "54224dc29195ac0e0ae6a3ce38d5cd7aeb390357259a37c860a28a3f1087ef71",
     "AGENTS.md": "f79dcdcc868100c55ce91dda383e287ad1283226b7a24de3fed95123864fc0bf",
-    "Cargo.lock": "7c9886f88cddbeda22e0617e9a5a6d0d3445240707181e3f6150cca4314efa1e",
-    "Cargo.toml": "957354d0468d8acd0df1e15ccdb5440a943a46b84f4bb0536c68edcdaf1442d6",
+    "Cargo.lock": "1c9c091225d320719e1289afd07267852176c18388f959194c9762f791eec047",
+    "Cargo.toml": "921ed5110746acde3be9339ce928d81e48eae709f9b7def060543d1c70ff8e02",
     "changes/BASELINE-001.md": "014956323df88e7e740dc6669f035bef10d139cb72d42de7c963ae2b1d0b1aae",
     "changes/CHG-001.md": "1108fb4f66a90c53a26b1fba64da1315e81c851d822c4a5736fd84640d9d685d",
     "changes/CHG-002.md": "23a33e7e831776acc532484d1c9848b4138ec0a72928282cb636e8d1d9859dd8",
@@ -217,6 +258,7 @@
     "changes/CHG-139.md": "a4cde68124433fdfbd03538b3a61936c932ffee6c29f32042e80790880af1246",
     "changes/CHG-140.md": "d8ffc76ce3d5f8d0c671bc42547da1b1e55df91cb238cb4ac4b21c374e070d18",
     "changes/CHG-141.md": "fcf79cd5207e901d42f4b3a3ec972fa0fd060e8cacaddb40c9a9c4cfd223d62a",
+    "changes/CHG-142.md": "adb3e285b9d181d7c7c26b4d8fdef1b6a1d1749534c54fa3172d774f62a0bf82",
     "docs/architecture/00-overview.md": "95d0242c14da5b42a124758a4fe5b25990828d7e819501234794bc1d6fe6858d",
     "docs/architecture/10-kernel.md": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511",
     "docs/architecture/20-rtp1-wire.md": "a91f506ecad8642b056d989751e66a54aba5b0af16e9a60d6455a7161ca0a202",
@@ -568,6 +610,13 @@
     "packages/ridge-cli/tests/cli_terminal_create_e2e.rs": "bf97876dd2b4b86326748a1271277aed0b5a2f3add691ff1697a353a1024ff0b",
     "packages/ridge-cli/tests/kernel_lifecycle_e2e.rs": "0aa5e0c4f1cee8e937207bb37f586932b4dae1eb61fa1e95861dc0a3156a8f93",
     "packages/ridge-cli/tests/rtp1_kernel_e2e.rs": "33d0e2353344348267a55b1627077e2b41a2509014afd1df42e7d89ca62e5882",
+    "packages/ridge-client/Cargo.toml": "7f60c66b668ff1459d9e0db925a06f863c60e7c826cdae1af49485a8ca634593",
+    "packages/ridge-client/src/events.rs": "2030fede7e6d9b32dd2afcccc1b893f43777fdf9b5a5ac7eb06d7a451df9d191",
+    "packages/ridge-client/src/host_link.rs": "41b577e99b84646da8e94274a4cd4a9e44a33d42fded8e645de2dbbf92f7692d",
+    "packages/ridge-client/src/ids.rs": "6f7894690af81b0e95fd3c62ae06caf8c42e87dcf469de94e15ab1802fe90498",
+    "packages/ridge-client/src/lib.rs": "b8c6a8e48e28c18bc3fb8ff17db9782cf5f6b140c955e59087b26bf3c2da6bcc",
+    "packages/ridge-client/src/probe.rs": "683cd06c5c1211186cfd6cc6d66fc6cdda7f432c075062297b9886031c85aae3",
+    "packages/ridge-client/tests/host_connection.rs": "50eb05b33c750650d125bcaf7865abf8edd788d0964b181aa3dc5ded72d90b31",
     "packages/ridge-core/bash.exe.stackdump": "1fc1ccde43b2fedd708ae5c06a27b0d45c14168c2d22d894fd8d601cc87db030",
     "packages/ridge-core/Cargo.toml": "d1ad81cc98acea296e6caeaa390eff9671190c994eade12bb9cded6b8a623f20",
     "packages/ridge-core/src/capability_matrix_guard.rs": "cdb1a7bc239071e9163beaffd828601c01b7b79257f3e6e7e981b58ec48dbf2e",
@@ -620,6 +669,10 @@
     "packages/ridge-core/src/workspace/mod.rs": "ade190c6c82d8eb951aab24640da6500a0af2369af7b207712c2ccf65806d174",
     "packages/ridge-core/src/workspace/mode.rs": "c9fa4739511c4abcb2667e77a9de9d68e62690e662ed6585cd4f2359c176c4f6",
     "packages/ridge-core/src/workspace/pane_tree.rs": "598e17f6c797ee65794b9dabace3b6f16536f3d21d6a5974d5f920007022c0b4",
+    "packages/ridge-gui/Cargo.toml": "6c2ea562bb6f9f93ef4dd7b5f01d67036061e2c975e0be3e4f4fe06a00b1d4a7",
+    "packages/ridge-gui/src/app.rs": "4cbcc2f166f788b90dc0782e80c97b342e08ade1a3d9e4a637a6a2ddaed348c2",
+    "packages/ridge-gui/src/lib.rs": "c02fe4141c7b12d38bd4436b36de7bba842e38ad4e2c18d5b702aa1d6f8f756c",
+    "packages/ridge-gui/src/main.rs": "bc5e48d9ceba965ef3507136c52282bb306abd4ddf3de5247742ce8662ca173f",
     "packages/ridge-kernel/Cargo.toml": "a034606f5434aa616485b7e1b2fa945a883190a180a328a3eac60c812f94a277",
     "packages/ridge-kernel/src/agent_discovery.rs": "223ce75c04a3bd8d51e096be9fd09f0c98ae6becaae3ae016989b8e70d21d5ed",
     "packages/ridge-kernel/src/agent_profiles.rs": "513476a16fecdee31ee29157b4f0f9ec7b7eb5b91cd0a4f1a2dc00f68d4e7ccb",
@@ -1173,6 +1226,7 @@
     "specs/l3-architecture-documentation.md": "221624008748e82579c7c0851e8ecba5b9ee14050a819436f67b0dea3af414a0",
     "specs/l3-cli-independent-terminal-creation.md": "c1decf81cb8f435630a1f5cd5af46a48481fc465f8b07778aee068e139d517b0",
     "specs/l3-commune-protocol-membership.md": "234c02f60fa7dc0d42c73429892618918526c72404fd729f5c44557a927a7060",
+    "specs/l3-egui-client-runtime.md": "4ff31c93f5812814dcd3fff6ae3aa4f42f547de249205515216e3499a4dffc15",
     "specs/l3-perf-remote-production-diagnosis.md": "f9e9793827d4e2225d0a33f26d712887970e1288796204dc442e9f2d70bc05d1",
     "specs/l3-remote-interaction-reliability.md": "e67f22893476eaeb98692fb8be0ebabe76087883f2327b157361ab063d1727a4",
     "specs/l3-runtime-live-cwd-push.md": "6c1fad40dddacb076a616e6d88fafbf61f568cfaae0df007302562b5957119c0",
@@ -2684,6 +2738,6 @@
     "wdio.perf.conf.ts": "c553a74e6b33bf8c5733a9b362d2260c042ce18de26a295425f9cfec0bf6fce5",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-f2ffdd8c0bf3",
-  "manifestHash": "f2ffdd8c0bf3f9b60c6d440b267e814e68dd07ffd8a31c8dc8f63207eaafacd5"
+  "buildId": "BUILD-e11877d2d312",
+  "manifestHash": "e11877d2d31263012932c6a83074a21701171b8d428395061a8002c6a371277c"
 }

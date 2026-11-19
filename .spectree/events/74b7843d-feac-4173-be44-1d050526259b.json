@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "74b7843d-feac-4173-be44-1d050526259b",
+  "at": "2026-11-19T08:42:29.623Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-142",
+  "data": {
+    "title": "Rust+egui 工程骨架：共享客户端、原生入口与 Host 连接证据",
+    "implementation": "REQUIRED"
+  }
+}

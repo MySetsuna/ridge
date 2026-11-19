@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "58538fa5-fee9-4862-a3e0-ef8d3bb7e8e6",
+  "at": "2026-11-19T09:43:28.669Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-142",
+  "data": {
+    "changeId": "CHG-142",
+    "specHash": "cf31ad71c468d1a2b74fd75553463d44cd9578c7e15e6bd968d4a4741e45e779",
+    "approvedAt": "2026-11-19T09:43:28.663Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：补 code_targets 精确路径 packages/ridge-client/src/probe.rs（自检探针实体），spec 语义不变",
+    "attributionVerified": false
+  }
+}

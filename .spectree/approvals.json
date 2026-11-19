@@ -961,6 +961,14 @@
     }
   },
   {
+    "changeId": "CHG-133",
+    "specHash": "8820f8c4504a9e90d0c69cafc28e65384b4d7986643b7dfc6017e22a2a852bd6",
+    "approvedAt": "2026-11-19T08:31:29.884Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "本轮全量重写目标授权（2026-11-19 /goal）；绑定当前 spec hash 以清退 CHG-133 空 delta 草稿占位，其主题已由 CHG-139/140/141 覆盖，terminal init recovery gap 保留至新变更"
+  },
+  {
     "changeId": "CHG-134",
     "specHash": "f0c9c545a6c37a96e697a66b52f39f4b58444ad3b72a846db372177c8c4e281a",
     "approvedAt": "2026-11-17T04:43:23.327Z",
@@ -1042,6 +1050,18 @@
     "derivedFrom": {
       "buildId": "BUILD-2851f2cbb8d8",
       "specHash": "8f6fd7431ad692138e5afc1ae5de87491e870fef250686bba64fcfb2992932c5"
+    }
+  },
+  {
+    "changeId": "CHG-142",
+    "specHash": "758e6f3829e42b9904903a6c53387d3f1251aa2a59039795c0e05612482d7c6e",
+    "approvedAt": "2026-11-19T09:59:03.137Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：补 code_targets 精确路径 packages/ridge-client/src/probe.rs（自检探针实体），spec 语义不变",
+    "derivedFrom": {
+      "buildId": "BUILD-42f21ca12e16",
+      "specHash": "cf31ad71c468d1a2b74fd75553463d44cd9578c7e15e6bd968d4a4741e45e779"
     }
   }
 ]

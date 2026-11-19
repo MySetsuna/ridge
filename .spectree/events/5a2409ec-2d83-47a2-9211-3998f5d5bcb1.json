@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "5a2409ec-2d83-47a2-9211-3998f5d5bcb1",
+  "at": "2026-11-19T09:59:03.163Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-142",
+  "buildId": "BUILD-e11877d2d312",
+  "data": {
+    "previousBuildId": "BUILD-42f21ca12e16",
+    "testEvidence": {
+      "buildId": "BUILD-42f21ca12e16",
+      "workspaceHash": "b51b70823afd0505327b38f3966e03bcb584cdcd20a13df3e4911f09a84286f1",
+      "verifiedAt": "2026-11-19T09:58:59.857Z",
+      "eventId": "aa565ef3-809a-42ce-b921-ca6f76310c4c"
+    },
+    "absorbed": [
+      "Cargo.lock",
+      "Cargo.toml",
+      "changes/CHG-142.md",
+      "packages/ridge-client/Cargo.toml",
+      "packages/ridge-client/src/events.rs",
+      "packages/ridge-client/src/host_link.rs",
+      "packages/ridge-client/src/ids.rs",
+      "packages/ridge-client/src/lib.rs",
+      "packages/ridge-client/src/probe.rs",
+      "packages/ridge-client/tests/host_connection.rs",
+      "packages/ridge-gui/Cargo.toml",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/main.rs",
+      "specs/l3-egui-client-runtime.md"
+    ],
+    "activated": [
+      "L3-EGUI-CLIENT-RUNTIME"
+    ],
+    "archived": []
+  }
+}

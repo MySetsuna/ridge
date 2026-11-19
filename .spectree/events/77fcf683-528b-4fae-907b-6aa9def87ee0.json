@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "77fcf683-528b-4fae-907b-6aa9def87ee0",
+  "at": "2026-11-19T08:46:25.276Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-142",
+  "data": {
+    "changeId": "CHG-142",
+    "specHash": "d0829529452f1d8b67899bda19af5fc03333e0b98af9bc2f0bea7a71f0e2beb3",
+    "approvedAt": "2026-11-19T08:46:25.271Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：第一轮工程骨架+Host连接证据，spec delta = 新节点 L3-EGUI-CLIENT-RUNTIME，精确路径已声明",
+    "attributionVerified": false
+  }
+}

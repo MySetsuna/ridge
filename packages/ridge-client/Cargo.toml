@@ -1,0 +1,22 @@
+[package]
+name = "ridge-client"
+version = "0.1.0"
+edition = "2021"
+description = "Shared typed Rust client for the Ridge kernel Host link (Rust+egui rewrite)"
+license = "MIT"
+
+# Transport-neutral client stack for every new Rust presentation entry. The
+# kernel stays the sole owner of PTY/workspace/history state; this crate only
+# attaches, streams typed events and dispatches ordered commands.
+[dependencies]
+# default-features = false drops the heavy RTC/cloud path; the client contract
+# (registry + HTTP/WS + leases) does not need it (same choice as ridge-cli).
+ridge-kernel = { path = "../ridge-kernel", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+# probe::boot_inprocess hosts the real kernel server on a runtime thread.
+tokio = { version = "1", features = ["rt-multi-thread"] }
+# Kernel-side tracing events surface in probe runs (diagnostics for evidence).
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
