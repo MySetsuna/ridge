@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "572fa10d-938a-4fb4-b0c0-8f80f92a2ccf",
+  "at": "2026-11-19T15:59:42.374Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-160",
+  "data": {
+    "changeId": "CHG-160",
+    "specHash": "7ed9b3f31552feeb0181eddbeded378340e6001501759499c4e0fdee92ddfb18",
+    "approvedAt": "2026-11-19T15:59:42.370Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：补 code_targets 之 acceptance_matrix.rs（flaky 定序修复），spec 语义不变",
+    "attributionVerified": false
+  }
+}

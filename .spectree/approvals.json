@@ -1255,5 +1255,25 @@
       "buildId": "BUILD-4ed7c414e0ec",
       "specHash": "8842e9f1a80378f716556fe18435be58c6aa131334161aa225289f271ab56bbf"
     }
+  },
+  {
+    "changeId": "CHG-159",
+    "specHash": "68bc4af3d2995812a6a85589fcf5801ed773043cd8d20cff0869f2d4de54e7d9",
+    "approvedAt": "2026-11-19T15:38:44.444Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：性能基线一，精确路径已声明",
+    "derivedFrom": {
+      "buildId": "BUILD-2ba2fc766a15",
+      "specHash": "b5b71aca87c09ee57a6da7d271debc61278028e16a1e52a45040ca7862ebd25e"
+    }
+  },
+  {
+    "changeId": "CHG-160",
+    "specHash": "7ed9b3f31552feeb0181eddbeded378340e6001501759499c4e0fdee92ddfb18",
+    "approvedAt": "2026-11-19T15:59:42.370Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：补 code_targets 之 acceptance_matrix.rs（flaky 定序修复），spec 语义不变"
   }
 ]

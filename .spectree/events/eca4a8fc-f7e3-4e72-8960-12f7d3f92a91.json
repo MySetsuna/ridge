@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "eca4a8fc-f7e3-4e72-8960-12f7d3f92a91",
+  "at": "2026-11-19T15:53:05.581Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-160",
+  "buildId": "BUILD-714aaea8ec3c",
+  "data": {
+    "previousBuildId": "BUILD-73f223040332",
+    "testEvidence": {
+      "buildId": "BUILD-73f223040332",
+      "workspaceHash": "6228bfe4f551d7bf6f144bd71e4c8d17503dbd8b67841e8d7ab5c751d349e205",
+      "verifiedAt": "2026-11-19T15:53:02.205Z",
+      "eventId": "e41b0dd1-0e0b-496e-89fd-ceae4d2c1e0d"
+    },
+    "absorbed": [
+      "changes/CHG-160.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/commune_panel.rs",
+      "packages/ridge-gui/tests/commune_approval.rs",
+      "specs/l4-gui-commune-approval.md"
+    ],
+    "activated": [
+      "L4-GUI-COMMUNE-APPROVAL"
+    ],
+    "archived": []
+  }
+}

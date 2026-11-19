@@ -100,3 +100,218 @@ pub fn draw(ui: &mut eframe::egui::Ui, view: Option<&RosterView>) {
         }
     }
 }
+
+
+/// Approval interactions (CHG-160 slice 1): HITL decisions, the human-in-
+/// the-loop switch, execution rejections and orchestration health — all
+/// through the kernel commune dispatch (same chain as CLI/remote). Fetching
+/// and actions run on one-shot background threads.
+pub struct ApprovalView {
+    pub hitl_enabled: Option<bool>,
+    pub decisions: Vec<serde_json::Value>,
+    pub rejections: Vec<serde_json::Value>,
+    pub health: Option<serde_json::Value>,
+    pub error: Option<String>,
+}
+
+pub struct ApprovalService {
+    endpoint: KernelEndpoint,
+    rx: Option<Receiver<Result<ApprovalView, String>>>,
+}
+
+pub fn commune_call(
+    endpoint: &KernelEndpoint,
+    method: &str,
+    args: serde_json::Value,
+) -> Result<serde_json::Value, String> {
+    let request = serde_json::json!({
+        "method": method,
+        "args": args,
+        "native": true,
+        "roots": [],
+        "connectionId": uuid::Uuid::new_v4(),
+    });
+    let response =
+        client::request_json(endpoint, "POST", "/v1/domain/commands", Some(&request))
+            .map_err(|error| error.to_string())?;
+    if response.get("ok").and_then(|value| value.as_bool()) == Some(true) {
+        Ok(response.get("value").cloned().unwrap_or(response))
+    } else {
+        Err(response
+            .get("error")
+            .map(|error| error.to_string())
+            .unwrap_or_else(|| response.to_string()))
+    }
+}
+
+impl ApprovalService {
+    pub fn new(endpoint: KernelEndpoint) -> Self {
+        Self {
+            endpoint,
+            rx: None,
+        }
+    }
+
+    /// Background refresh of the whole approval surface.
+    pub fn refresh(&mut self) {
+        let endpoint = self.endpoint.clone();
+        let (tx, rx) = channel();
+        self.rx = Some(rx);
+        std::thread::spawn(move || {
+            let result = (|| {
+                let hitl = commune_call(&endpoint, "get_hitl_enabled", serde_json::json!({}))
+                    .ok()
+                    .and_then(|value| value.as_bool());
+                let decisions = commune_call(&endpoint, "list_hitl_decisions", serde_json::json!({}))
+                    .map(|value| {
+                        if value.is_array() {
+                            value
+                        } else {
+                            value
+                                .get("decisions")
+                                .cloned()
+                                .unwrap_or(serde_json::Value::Array(vec![]))
+                        }
+                    })
+                    .unwrap_or(serde_json::Value::Array(vec![]));
+                let rejections = commune_call(
+                    &endpoint,
+                    "list_execution_rejections_local",
+                    serde_json::json!({}),
+                )
+                .map(|value| {
+                    if value.is_array() {
+                        value
+                    } else {
+                        value
+                            .get("rejections")
+                            .cloned()
+                            .unwrap_or(serde_json::Value::Array(vec![]))
+                    }
+                })
+                .unwrap_or(serde_json::Value::Array(vec![]));
+                let health = commune_call(&endpoint, "get_orchestration_health", serde_json::json!({})).ok();
+                Ok(ApprovalView {
+                    hitl_enabled: hitl,
+                    decisions: decisions.as_array().cloned().unwrap_or_default(),
+                    rejections: rejections.as_array().cloned().unwrap_or_default(),
+                    health,
+                    error: None,
+                })
+            })();
+            let _ = tx.send(result);
+        });
+    }
+
+    /// Background action: toggle the human-in-the-loop switch.
+    pub fn set_hitl(&mut self, enabled: bool) {
+        let endpoint = self.endpoint.clone();
+        let (tx, rx) = channel();
+        self.rx = Some(rx);
+        std::thread::spawn(move || {
+            let result = commune_call(
+                &endpoint,
+                "set_hitl_enabled",
+                serde_json::json!({"enabled": enabled}),
+            )
+            .map(|_| ApprovalView {
+                hitl_enabled: Some(enabled),
+                decisions: Vec::new(),
+                rejections: Vec::new(),
+                health: None,
+                error: None,
+            })
+            .map_err(|error| error);
+            let _ = tx.send(result);
+        });
+    }
+
+    /// Background action: dismiss one execution rejection by id.
+    pub fn dismiss_rejection(&mut self, id: String) {
+        let endpoint = self.endpoint.clone();
+        let (tx, rx) = channel();
+        self.rx = Some(rx);
+        std::thread::spawn(move || {
+            let result = commune_call(
+                &endpoint,
+                "dismiss_execution_rejection",
+                serde_json::json!({"id": id}),
+            )
+            .map(|_| ApprovalView {
+                hitl_enabled: None,
+                decisions: Vec::new(),
+                rejections: Vec::new(),
+                health: None,
+                error: None,
+            })
+            .map_err(|error| error);
+            let _ = tx.send(result);
+        });
+    }
+
+    pub fn poll(&mut self) -> Option<Result<ApprovalView, String>> {
+        let mut latest = None;
+        if let Some(rx) = &self.rx {
+            while let Ok(result) = rx.try_recv() {
+                latest = Some(result);
+            }
+        }
+        latest
+    }
+}
+
+/// Render the approval surface: HITL switch, decisions (explicit empty
+/// state), rejections with per-item dismiss, orchestration health.
+pub fn draw_approval(
+    ui: &mut eframe::egui::Ui,
+    view: Option<&ApprovalView>,
+    on_toggle_hitl: &mut bool,
+    on_dismiss: &mut Option<String>,
+) {
+    ui.heading("任务 / 审批");
+    let Some(view) = view else {
+        ui.label("loading…");
+        return;
+    };
+    if let Some(error) = &view.error {
+        ui.colored_label(eframe::egui::Color32::LIGHT_RED, error);
+    }
+    ui.horizontal(|ui| {
+        ui.label("HITL:");
+        let mut enabled = view.hitl_enabled.unwrap_or(false);
+        if ui.checkbox(&mut enabled, "human-in-the-loop").changed() {
+            *on_toggle_hitl = true;
+        }
+        ui.label(format!(
+            "decisions: {}",
+            view.decisions.len()
+        ));
+    });
+    if view.decisions.is_empty() {
+        ui.small("no pending approval decisions");
+    } else {
+        for decision in view.decisions.iter().take(16) {
+            ui.monospace(format!("{decision}"));
+        }
+    }
+    ui.separator();
+    ui.label(format!("execution rejections ({})", view.rejections.len()));
+    if view.rejections.is_empty() {
+        ui.small("no execution rejections");
+    } else {
+        for rejection in &view.rejections {
+            ui.horizontal_wrapped(|ui| {
+                ui.monospace(format!("{rejection}"));
+                if ui.small_button("dismiss").clicked() {
+                    if let Some(id) = rejection.get("id").and_then(|v| v.as_str()) {
+                        *on_dismiss = Some(id.to_string());
+                    }
+                }
+            });
+        }
+    }
+    if let Some(health) = &view.health {
+        ui.separator();
+        ui.small(format!("orchestration health: {health}"));
+    }
+}

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "8aae0aab-5ea6-4743-ac37-a289c9f67fd3",
+  "at": "2026-11-19T15:53:05.547Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-160",
+  "data": {
+    "changeId": "CHG-160",
+    "specHash": "f1bf031423381593efaf0017984328152a99328230a68e61aca1b94db4132824",
+    "approvedAt": "2026-11-19T15:53:05.544Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：Commune 任务/审批交互面切片一，精确路径已声明",
+    "derivedFrom": {
+      "buildId": "BUILD-73f223040332",
+      "specHash": "a0fdf27f8951a431ec424d466b0e4026d076a31f81895b8afaf1cc0bd6e7ddfe"
+    },
+    "attributionVerified": false
+  }
+}

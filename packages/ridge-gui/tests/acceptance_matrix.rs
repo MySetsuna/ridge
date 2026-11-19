@@ -214,6 +214,7 @@ fn concurrent_resize_storm_settles_cleanly() {
 
     let deadline = Instant::now() + Duration::from_secs(20);
     let mut stage = 0usize;
+    let mut final_resize_applied = false;
     let mut output: Vec<u8> = Vec::new();
     'outer: loop {
         for event in link.drain_events(256) {
@@ -238,6 +239,11 @@ fn concurrent_resize_storm_settles_cleanly() {
                     .expect("first marker");
                 }
                 HostEvent::Output { bytes, .. } => output.extend_from_slice(&bytes),
+                HostEvent::CommandFinished {
+                    id: CommandId(200),
+                    ok: true,
+                    ..
+                } => final_resize_applied = true,
                 _ => {}
             }
         }
@@ -285,7 +291,24 @@ fn concurrent_resize_storm_settles_cleanly() {
         matches!((first_at, last_at), (Some(a), Some(b)) if a < b),
         "stream order must survive the storm: {first_at:?} vs {last_at:?}"
     );
-    // Geometry settles on the final command.
+    // Geometry settles on the final command; settle waits for the kernel's
+    // CommandFinished(200) ack first so load cannot race the window (the
+    // storm executes serially through the HostLink worker).
+    let deadline = Instant::now() + Duration::from_secs(60);
+    while !final_resize_applied {
+        for event in link.drain_events(64) {
+            if let HostEvent::CommandFinished {
+                id: CommandId(200),
+                ok: true,
+                ..
+            } = event
+            {
+                final_resize_applied = true;
+            }
+        }
+        assert!(Instant::now() < deadline, "final resize ack deadline");
+        std::thread::sleep(Duration::from_millis(25));
+    }
     let deadline = Instant::now() + Duration::from_secs(10);
     loop {
         if let Ok(list) = ridge_client::kernel_client::list_domain_ptys(&kernel.endpoint) {

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "9c7179f8-0fc3-4ebc-8108-bae7809051fc",
+  "at": "2026-11-19T16:05:15.974Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-160",
+  "buildId": "BUILD-7d98d06664e9",
+  "data": {
+    "previousBuildId": "BUILD-7d98d06664e9",
+    "testEvidence": {
+      "buildId": "BUILD-7d98d06664e9",
+      "workspaceHash": "da05cb8526d3bc61f609948973a85d0c6f55d1a1de6fb1a85f1b9b41f862cea5",
+      "verifiedAt": "2026-11-19T16:05:12.447Z",
+      "eventId": "c28cd3af-e0ca-4aee-9baa-4b5ce7df7027"
+    },
+    "absorbed": [],
+    "activated": [],
+    "archived": []
+  }
+}

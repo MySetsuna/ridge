@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "83f62789-a842-4f27-9797-de44419b8d58",
+  "at": "2026-11-19T15:39:59.791Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-160",
+  "data": {
+    "title": "Commune 任务/审批交互面：任务列表/状态/审批动作入 egui",
+    "implementation": "REQUIRED"
+  }
+}

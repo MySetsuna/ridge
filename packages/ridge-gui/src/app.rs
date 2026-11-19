@@ -9,7 +9,7 @@ use ridge_client::ids::{PaneId, PaneKey, WorkspaceId};
 use ridge_client::{HostCommand, HostEvent, HostLink};
 
 #[cfg(not(target_arch = "wasm32"))]
-use crate::commune_panel::{self, CommuneService, RosterView};
+use crate::commune_panel::{self, ApprovalService, ApprovalView, CommuneService, RosterView};
 #[cfg(not(target_arch = "wasm32"))]
 use crate::diff_view::{self, DiffService, FileDiff};
 use crate::editor::{self, FindReplace};
@@ -84,6 +84,10 @@ pub struct RidgeApp {
     find_replace: FindReplace,
     show_commune: bool,
     #[cfg(not(target_arch = "wasm32"))]
+    approvals: Option<ApprovalService>,
+    #[cfg(not(target_arch = "wasm32"))]
+    approval_view: Option<ApprovalView>,
+    #[cfg(not(target_arch = "wasm32"))]
     commune: Option<CommuneService>,
     #[cfg(not(target_arch = "wasm32"))]
     commune_view: Option<RosterView>,
@@ -144,6 +148,8 @@ impl RidgeApp {
             ed_status: String::new(),
             find_replace: FindReplace::default(),
             show_commune: false,
+            approvals: None,
+            approval_view: None,
             commune: None,
             commune_view: None,
             show_diff: false,
@@ -589,8 +595,46 @@ impl eframe::App for RidgeApp {
                     if let Some(service) = &mut self.commune {
                         service.refresh();
                     }
+                    if let Some(service) = &mut self.approvals {
+                        service.refresh();
+                    }
                 }
                 commune_panel::draw(ui, self.commune_view.as_ref());
+                ui.separator();
+                if self.approvals.is_none() {
+                    self.approvals = Some(ApprovalService::new(self.git_endpoint.clone()));
+                }
+                if let Some(service) = &mut self.approvals {
+                    while let Some(result) = service.poll() {
+                        match result {
+                            Ok(view) => self.approval_view = Some(view),
+                            Err(error) => self.ed_status = error,
+                        }
+                    }
+                }
+                let mut toggle_hitl = false;
+                let mut dismiss: Option<String> = None;
+                commune_panel::draw_approval(
+                    ui,
+                    self.approval_view.as_ref(),
+                    &mut toggle_hitl,
+                    &mut dismiss,
+                );
+                if toggle_hitl {
+                    let enabled = self
+                        .approval_view
+                        .as_ref()
+                        .and_then(|view| view.hitl_enabled)
+                        .unwrap_or(false);
+                    if let Some(service) = &mut self.approvals {
+                        service.set_hitl(!enabled);
+                    }
+                }
+                if let Some(id) = dismiss {
+                    if let Some(service) = &mut self.approvals {
+                        service.dismiss_rejection(id);
+                    }
+                }
             });
         }
         if self.show_ed {
