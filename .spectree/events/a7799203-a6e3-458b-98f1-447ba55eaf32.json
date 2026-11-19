@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "a7799203-a6e3-458b-98f1-447ba55eaf32",
+  "at": "2026-11-19T15:31:17.136Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-158",
+  "buildId": "BUILD-5ea9f0b5d683",
+  "data": {
+    "previousBuildId": "BUILD-4ed7c414e0ec",
+    "testEvidence": {
+      "buildId": "BUILD-4ed7c414e0ec",
+      "workspaceHash": "50a623f198125e3d058d062f190eb2d41a085de859ae46fc2282d1205eac1115",
+      "verifiedAt": "2026-11-19T15:31:13.586Z",
+      "eventId": "8d1f5267-6c68-4b7a-bbc6-6b428523bd37"
+    },
+    "absorbed": [
+      "changes/CHG-158.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/term_view.rs",
+      "packages/ridge-gui/tests/render_composite.rs",
+      "packages/ridge-term/src/render/surface_host.rs",
+      "specs/l4-gui-render-composite.md"
+    ],
+    "activated": [],
+    "archived": []
+  }
+}

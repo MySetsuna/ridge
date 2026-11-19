@@ -21,7 +21,7 @@ use crate::git_panel::{GitService, GitSnapshot};
 use crate::settings::{parse_hotkey, Settings, SettingsStore, ThemeChoice};
 use crate::markdown_view::{self, Block as MdBlock};
 use crate::search_bar::{SearchBar, SearchJump};
-use crate::term_view::TermView;
+use crate::term_view::{TermHost, TermView};
 use crate::workspace::{Axis, Layout, Rect as SplitRect};
 
 const RECENT_LINES: usize = 200;
@@ -87,6 +87,7 @@ pub struct RidgeApp {
     commune: Option<CommuneService>,
     #[cfg(not(target_arch = "wasm32"))]
     commune_view: Option<RosterView>,
+    term_host: Option<std::rc::Rc<std::cell::RefCell<TermHost>>>,
     show_diff: bool,
     diff_path: String,
     diff_staged: bool,
@@ -135,6 +136,7 @@ impl RidgeApp {
             md_rx: None,
             md_blocks: None,
             show_ed: false,
+            term_host: None,
             git_endpoint,
             ed_path: String::new(),
             editor: None,
@@ -185,6 +187,7 @@ impl RidgeApp {
             md_rx: None,
             md_blocks: None,
             show_ed: false,
+            term_host: None,
             ed_path: String::new(),
             tabs: EditorTabs::new(),
             ed_status: String::new(),
@@ -754,6 +757,24 @@ impl eframe::App for RidgeApp {
             }
 
             let rects = self.layout.rects(split_rect);
+            // Shared presentation host: one GpuContext + one frame store for
+            // the whole workspace area (CHG-158). One begin/end per frame.
+            if let Some(state) = &state {
+                if self.term_host.is_none() {
+                    match TermHost::new(state, area.width(), area.height(), 1.0) {
+                        Ok(host) => self.term_host = Some(host),
+                        Err(error) => self.last_error = Some(format!("term host: {error}")),
+                    }
+                }
+                if let Some(host) = &self.term_host {
+                    let mut host = host.borrow_mut();
+                    let (w, h) = host.size();
+                    if (w - area.width()).abs() > 1.0 || (h - area.height()).abs() > 1.0 {
+                        host.resize(area.width(), area.height());
+                    }
+                    host.begin_frame();
+                }
+            }
             for (slot, rect) in rects {
                 let egui_rect = egui::Rect::from_min_max(
                     egui::pos2(rect.x, rect.y),
@@ -773,10 +794,11 @@ impl eframe::App for RidgeApp {
                     );
                 }
                 ui.scope_builder(egui::UiBuilder::new().max_rect(egui_rect), |ui| {
-                    if let Some(state) = &state {
+                    let origin = (rect.x - area.min.x, rect.y - area.min.y);
+                    if let (Some(state), Some(host)) = (&state, &self.term_host) {
                         let entry = self.panes.entry(slot).or_insert_with(PaneSlot::fresh);
                         if entry.key.is_some() && entry.view.is_none() {
-                            match TermView::new(state, 80, 24, CELL_W, CELL_H, 1.0) {
+                            match TermView::new(host, 80, 24, CELL_W, CELL_H, origin) {
                                 Ok(mut view) => {
                                     let pending: Vec<Vec<u8>> = entry.pending.drain(..).collect();
                                     for bytes in pending {
@@ -790,7 +812,9 @@ impl eframe::App for RidgeApp {
                             }
                         }
                         if let Some(view) = &mut entry.view {
-                            view.show(ui, state);
+                            view.set_origin(host, origin.0, origin.1);
+                            view.tick();
+                            view.show(ui, host, state);
                         } else {
                             ui.label("(pane connecting…)");
                         }
@@ -800,6 +824,9 @@ impl eframe::App for RidgeApp {
                 });
             }
 
+            if let Some(host) = &self.term_host {
+                host.borrow_mut().end_frame();
+            }
             let events: Vec<egui::Event> = ui.ctx().input(|i| i.events.clone());
             let mut stdin_bytes: Vec<u8> = Vec::new();
             let mut target: Option<PaneKey> = None;

@@ -1243,5 +1243,17 @@
       "buildId": "BUILD-d47aa98609b8",
       "specHash": "edcdd8a9a603c0db087ee2e8dead9c3cbb6337e9b136c72ccaa0d89929932136"
     }
+  },
+  {
+    "changeId": "CHG-158",
+    "specHash": "9e55365bbed942a2189cde3e8f5baf05977f7e69687d4cfb206df28232949c91",
+    "approvedAt": "2026-11-19T15:31:17.114Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：补 code_targets 之 ridge-term 渲染面三文件（合流修复所需），spec 语义不变",
+    "derivedFrom": {
+      "buildId": "BUILD-4ed7c414e0ec",
+      "specHash": "8842e9f1a80378f716556fe18435be58c6aa131334161aa225289f271ab56bbf"
+    }
   }
 ]

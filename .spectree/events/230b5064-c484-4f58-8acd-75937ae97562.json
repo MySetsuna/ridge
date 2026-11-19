@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "230b5064-c484-4f58-8acd-75937ae97562",
+  "at": "2026-11-19T14:48:07.044Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-158",
+  "data": {
+    "title": "SurfaceHost 合流：单 GpuContext/单帧面多 pane 合成 + 性能快照",
+    "implementation": "REQUIRED"
+  }
+}

@@ -1,21 +1,22 @@
-//! One terminal pane for the egui desktop (CHG-143 vertical slice).
+//! Terminal presentation for the egui desktop (CHG-143 + CHG-158).
 //!
-//! Real VT core (ridge-term parser/grid) fed with real PTY bytes, rendered by
-//! the wgpu 30 ridge-term stack (cell.wgsl glyph instances + atlas) into the
-//! persistent offscreen frame store, shown by egui through a native texture.
-//! Single presentation host: egui-wgpu's Device/Queue/target format; no
+//! Shared-host model (goal §三): ONE GpuContext and ONE SurfaceHost frame
+//! store per window; every pane composites through its own WebGpuPaneBackend
+//! at a viewport offset into that single frame store. egui shows one texture
+//! and each view crops its region. One begin/end per frame; panes only tick.
+//! Single presentation host on egui-wgpu's Device/Queue/target format — no
 //! second configure/acquire/present. 0-sized layouts skip drawing entirely.
 
 use std::cell::RefCell;
 use std::rc::Rc;
 
 use eframe::egui;
+use ridge_term::presentation::RenderTerminal;
 use ridge_term::render::backend::{FrameMetrics, RenderBackend, Theme};
 use ridge_term::render::gpu_context::GpuContext;
 use ridge_term::render::renderer::Renderer as TermRenderer;
 use ridge_term::render::surface_host::SurfaceHost;
 use ridge_term::render::webgpu::WebGpuPaneBackend;
-use ridge_term::presentation::RenderTerminal;
 use ridge_term::term::Terminal;
 
 use crate::input::{InputOutcome, InputTranslator};
@@ -29,7 +30,11 @@ pub fn ensure_fonts() -> Result<(), String> {
     for name in ["consola.ttf", "cour.ttf", "arial.ttf", "seguisym.ttf"] {
         let path = format!(r"{dir}\Fonts\{name}");
         if let Ok(bytes) = std::fs::read(&path) {
-            registered |= ridge_term_font::register_font_data(bytes).unwrap_or(false);
+            // Ok(true) = registered now; Ok(false) = already present — both
+            // satisfy the rasterizer. Only a hard error disqualifies a file.
+            if ridge_term_font::register_font_data(bytes).is_ok() {
+                registered = true;
+            }
         }
     }
     if registered {
@@ -39,32 +44,28 @@ pub fn ensure_fonts() -> Result<(), String> {
     }
 }
 
-pub struct TermView {
-    terminal: Terminal,
-    host: Rc<RefCell<SurfaceHost>>,
-    renderer: TermRenderer<WebGpuPaneBackend>,
-    metrics: FrameMetrics,
-    theme: Theme,
+/// The window's single presentation host (CHG-158 composite).
+pub struct TermHost {
+    ctx: Rc<RefCell<GpuContext>>,
+    surface: Rc<RefCell<SurfaceHost>>,
     texture_id: Option<egui::TextureId>,
-    css_size: (f32, f32),
+    size: (f32, f32),
     dpr: f32,
-    dirty: bool,
-    input: InputTranslator,
-    selection: SelectionState,
-    active_range: Option<ridge_term::selection::Range>,
+    /// GPU context construction count — must stay 1 per window (R2 guard).
+    pub contexts_built: usize,
+    /// Wall time of the last begin→end frame, milliseconds.
+    pub last_frame_ms: f64,
+    frame_started: Option<std::time::Instant>,
+    pub theme: Theme,
 }
 
-impl TermView {
-    /// Build the view on egui-wgpu's device/queue/target format. `cell_w` /
-    /// `cell_h` are CSS pixels; the host derives device pixels via `dpr`.
+impl TermHost {
     pub fn new(
         state: &egui_wgpu::RenderState,
-        cols: usize,
-        rows: usize,
-        cell_w: f32,
-        cell_h: f32,
+        width_css: f32,
+        height_css: f32,
         dpr: f32,
-    ) -> Result<Self, String> {
+    ) -> Result<Rc<RefCell<Self>>, String> {
         ensure_fonts()?;
         let ctx = GpuContext::from_device(
             state.device.clone(),
@@ -73,18 +74,121 @@ impl TermView {
         )?;
         ctx.borrow_mut()
             .set_font_config("Consolas".to_string(), 14.0);
-        let css_size = (cols as f32 * cell_w, rows as f32 * cell_h);
-        let host = SurfaceHost::init_offscreen(
-            ctx,
-            css_size.0.max(1.0) as u32,
-            css_size.1.max(1.0) as u32,
+        let surface = SurfaceHost::init_offscreen(
+            ctx.clone(),
+            width_css.max(1.0) as u32,
+            height_css.max(1.0) as u32,
             dpr,
         )?;
-        let mut backend = pollster::block_on(WebGpuPaneBackend::new(host.clone()))?;
+        Ok(Rc::new(RefCell::new(Self {
+            ctx,
+            surface,
+            texture_id: None,
+            size: (width_css, height_css),
+            dpr,
+            contexts_built: 1,
+            last_frame_ms: 0.0,
+            frame_started: None,
+            theme: Theme::default_dark(),
+        })))
+    }
+
+    /// Frame lifecycle part 1: open the shared frame. Call once per frame.
+    pub fn begin_frame(&mut self) {
+        self.frame_started = Some(std::time::Instant::now());
+        let theme_bg = self.theme.bg;
+        let opened = self.surface.borrow_mut().begin_frame(theme_bg);
+        if !opened {
+            self.frame_started = None;
+        }
+    }
+
+    /// Frame lifecycle part 3: composite + submit. Call once per frame after
+    /// every pane has ticked.
+    pub fn end_frame(&mut self) {
+        if let Some(started) = self.frame_started.take() {
+            self.surface.borrow_mut().end_frame();
+            self.last_frame_ms = started.elapsed().as_secs_f64() * 1000.0;
+        }
+    }
+
+    /// Register/refresh the single egui texture against the frame store.
+    pub fn texture(&mut self, state: &egui_wgpu::RenderState) -> egui::TextureId {
+        if self.texture_id.is_none() {
+            let view = self.surface.borrow();
+            let id = state.renderer.write().register_native_texture(
+                &state.device,
+                view.frame_store_view(),
+                wgpu::FilterMode::Nearest,
+            );
+            self.texture_id = Some(id);
+        }
+        self.texture_id.expect("texture registered")
+    }
+
+    pub fn resize(&mut self, width_css: f32, height_css: f32) {
+        self.size = (width_css.max(1.0), height_css.max(1.0));
+        if let Err(error) = self.surface.borrow_mut().resize(
+            self.size.0 as u32,
+            self.size.1 as u32,
+            self.dpr,
+        ) {
+            eprintln!("term host resize failed: {error}");
+        }
+        self.texture_id = None;
+    }
+
+    pub fn size(&self) -> (f32, f32) {
+        self.size
+    }
+
+    /// Test/readback seam: run `f` against the shared surface host.
+    pub fn with_surface<R>(&self, f: impl FnOnce(&SurfaceHost) -> R) -> R {
+        f(&self.surface.borrow())
+    }
+}
+
+/// One terminal pane: VT core + per-pane renderer with its own viewport
+/// offset into the shared frame store.
+pub struct TermView {
+    terminal: Terminal,
+    renderer: TermRenderer<WebGpuPaneBackend>,
+    metrics: FrameMetrics,
+    css_size: (f32, f32),
+    origin: (f32, f32),
+    dirty: bool,
+    input: InputTranslator,
+    selection: SelectionState,
+    active_range: Option<ridge_term::selection::Range>,
+}
+
+impl TermView {
+    /// Open a pane at `origin` (CSS px in the shared frame store). The pane
+    /// keeps its own uniforms/instance buffer; the atlas is shared.
+    pub fn new(
+        host: &Rc<RefCell<TermHost>>,
+        cols: usize,
+        rows: usize,
+        cell_w: f32,
+        cell_h: f32,
+        origin: (f32, f32),
+    ) -> Result<Self, String> {
+        let dpr = host.borrow().dpr;
+        let surface = host.borrow().surface.clone();
+        let css_size = (cols as f32 * cell_w, rows as f32 * cell_h);
+        let mut backend = pollster::block_on(WebGpuPaneBackend::new(surface))?;
         backend.set_font_config("Consolas".to_string(), 14.0);
         backend
-            .resize_surface(css_size.0.max(1.0) as u32, css_size.1.max(1.0) as u32, dpr)
+            .resize_surface(
+                css_size.0.max(1.0) as u32,
+                css_size.1.max(1.0) as u32,
+                dpr,
+            )
             .map_err(|error| format!("pane viewport: {error}"))?;
+        backend.set_viewport_offset(
+            (origin.0 * dpr).round() as u32,
+            (origin.1 * dpr).round() as u32,
+        );
         let metrics = FrameMetrics {
             cell_w,
             cell_h,
@@ -95,18 +199,28 @@ impl TermView {
         let terminal = Terminal::new(rows, cols, 1000);
         Ok(Self {
             terminal,
-            host,
             renderer,
             metrics,
-            theme: Theme::default_dark(),
-            texture_id: None,
             css_size,
-            dpr,
+            origin,
             dirty: true,
             input: InputTranslator::new(),
             selection: SelectionState::new(),
             active_range: None,
         })
+    }
+
+    /// Move the pane inside the shared frame (splitter drags).
+    pub fn set_origin(&mut self, host: &Rc<RefCell<TermHost>>, x: f32, y: f32) {
+        if (x - self.origin.0).abs() > 0.5 || (y - self.origin.1).abs() > 0.5 {
+            self.origin = (x, y);
+            let dpr = host.borrow().dpr;
+            self.renderer
+                .backend_mut()
+                .set_viewport_offset((x * dpr).round() as u32, (y * dpr).round() as u32);
+            self.renderer.invalidate_all();
+            self.dirty = true;
+        }
     }
 
     /// Feed raw PTY output bytes into the VT core.
@@ -115,67 +229,42 @@ impl TermView {
         self.dirty = true;
     }
 
-    /// Live resize: VT grid + frame store + pane viewport move together.
-    /// A 0-row/0-col grid is never requested (grid floors at 1x1; the host
-    /// skips drawing for empty extents).
+    /// Live resize of this pane's grid and viewport.
     pub fn resize(&mut self, cols: usize, rows: usize) {
         let rows = rows.max(1);
         let cols = cols.max(1);
         self.terminal.resize(rows, cols);
-        self.css_size = (cols as f32 * self.metrics.cell_w, rows as f32 * self.metrics.cell_h);
-        let backing_w = (self.css_size.0 * self.dpr).round().max(1.0) as u32;
-        let backing_h = (self.css_size.1 * self.dpr).round().max(1.0) as u32;
-        if let Err(error) = self
-            .host
-            .borrow_mut()
-            .resize(self.css_size.0.max(1.0) as u32, self.css_size.1.max(1.0) as u32, self.dpr)
-        {
-            eprintln!("term view resize failed: {error}");
-        }
-        let _ = (backing_w, backing_h);
-        if let Err(error) = self
-            .renderer
-            .backend_mut()
-            .resize_surface(self.css_size.0.max(1.0) as u32, self.css_size.1.max(1.0) as u32, self.dpr)
-        {
+        self.css_size = (
+            cols as f32 * self.metrics.cell_w,
+            rows as f32 * self.metrics.cell_h,
+        );
+        let dpr = self.metrics.dpr;
+        if let Err(error) = self.renderer.backend_mut().resize_surface(
+            self.css_size.0.max(1.0) as u32,
+            self.css_size.1.max(1.0) as u32,
+            dpr,
+        ) {
             eprintln!("term pane resize failed: {error}");
         }
         self.renderer.invalidate_all();
-        self.drop_texture();
         self.dirty = true;
     }
 
-    fn drop_texture(&mut self) {
-        // The frame store texture is recreated on resize; the egui-side id
-        // must be freed and re-registered against the new view.
-        self.texture_id = None;
+    /// Frame lifecycle part 2: encode this pane's rows (between the host's
+    /// begin and end).
+    pub fn tick(&mut self) {
+        self.tick_at(now_ms());
     }
 
-    /// Render one frame into the persistent offscreen frame store.
-    pub fn render_frame(&mut self, state: &egui_wgpu::RenderState) {
-        let theme_bg = self.theme.bg;
-        let opened = self.host.borrow_mut().begin_frame(theme_bg);
-        if opened {
-            self.renderer
-            .tick(&self.terminal, self.active_range, now_ms());
-            self.host.borrow_mut().end_frame();
-        }
-        if self.texture_id.is_none() {
-            let view = self.host.borrow();
-            let id = state.renderer.write().register_native_texture(
-                &state.device,
-                view.frame_store_view(),
-                wgpu::FilterMode::Nearest,
-            );
-            drop(view);
-            self.texture_id = Some(id);
-        }
+    /// Deterministic-clock variant (tests and replay): the renderer's TUI
+    /// detection consults the clock, so a fixed clock keeps fills stable.
+    pub fn tick_at(&mut self, now: f64) {
+        self.renderer
+            .tick_with_scroll(&self.terminal, self.active_range, now, &[]);
         self.dirty = false;
     }
 
     /// Drain egui input events into PTY bytes for THIS pane (sole owner).
-    /// Keyboard/IME bytes and kernel-generated replies share one ordered
-    /// stream; a pane switch resets the translator first.
     pub fn process_events(&mut self, events: &[egui::Event]) -> Vec<u8> {
         let modes = *self.terminal.modes();
         let mut out = Vec::new();
@@ -266,33 +355,33 @@ impl TermView {
         self.dirty = true;
     }
 
-    /// Draw into the egui frame; renders the GPU frame first when dirty.
-    /// Returns the interactive response (drag selects text).
+    /// Draw this pane's crop of the shared frame store. The frame store is
+    /// bottom-up; the UV rect flips and crops in one step. Returns the
+    /// interactive response (drag selects text).
     pub fn show(
         &mut self,
         ui: &mut egui::Ui,
+        host: &Rc<RefCell<TermHost>>,
         state: &egui_wgpu::RenderState,
     ) -> egui::Response {
-        if self.dirty {
-            self.render_frame(state);
-        }
-        if let Some(id) = self.texture_id {
-            // The frame store is bottom-up (legacy blit compensated in the
-            // browser); flip the UV rect so egui samples it upright.
-            ui.add(
-                egui::Image::new((id, egui::vec2(self.css_size.0, self.css_size.1)))
-                    .uv(egui::Rect::from_min_max(
-                        egui::pos2(0.0, 1.0),
-                        egui::pos2(1.0, 0.0),
-                    ))
-                    .sense(egui::Sense::click_and_drag()),
-            )
-        } else {
-            ui.allocate_response(
-                egui::vec2(self.css_size.0, self.css_size.1),
-                egui::Sense::click_and_drag(),
-            )
-        }
+        let (texture_id, total) = {
+            let mut host = host.borrow_mut();
+            (host.texture(state), host.size())
+        };
+        let (x, y) = self.origin;
+        let (w, h) = self.css_size;
+        let u0 = (x / total.0).clamp(0.0, 1.0);
+        let u1 = ((x + w) / total.0).clamp(0.0, 1.0);
+        let v_top = 1.0 - ((y + h) / total.1).clamp(0.0, 1.0);
+        let v_bottom = 1.0 - (y / total.1).clamp(0.0, 1.0);
+        ui.add(
+            egui::Image::new((texture_id, egui::vec2(w, h)))
+                .uv(egui::Rect::from_min_max(
+                    egui::pos2(u0, v_top),
+                    egui::pos2(u1, v_bottom),
+                ))
+                .sense(egui::Sense::click_and_drag()),
+        )
     }
 
     pub fn terminal(&self) -> &Terminal {

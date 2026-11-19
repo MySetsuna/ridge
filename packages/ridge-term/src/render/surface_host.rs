@@ -162,6 +162,33 @@ fn rgba_uniform_bytes(rgba: [u8; 4]) -> [u8; 16] {
     bytes
 }
 
+/// Deterministic initialization: clear the whole frame store so unwritten
+/// regions read as the clear color, never uninitialized VRAM (CHG-158).
+fn clear_frame_store(device: &wgpu::Device, queue: &wgpu::Queue, view: &wgpu::TextureView, color: wgpu::Color) {
+    let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+        label: Some("ridge-frame-store-clear"),
+    });
+    {
+        let _pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            label: Some("ridge-frame-store-clear-pass"),
+            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                view,
+                depth_slice: None,
+                resolve_target: None,
+                ops: wgpu::Operations {
+                    load: wgpu::LoadOp::Clear(color),
+                    store: wgpu::StoreOp::Store,
+                },
+            })],
+            depth_stencil_attachment: None,
+            timestamp_writes: None,
+            occlusion_query_set: None,
+            multiview_mask: None,
+        });
+    }
+    queue.submit(Some(encoder.finish()));
+}
+
 fn create_frame_target(
     device: &wgpu::Device,
     width: u32,
@@ -668,6 +695,12 @@ impl SurfaceHost {
         self.frame_store_view = frame_store_view;
         self.frame_scroll_scratch = frame_scroll_scratch;
         self.blit_bind_group = blit_bind_group;
+        clear_frame_store(
+            &self.ctx.borrow().device,
+            &self.ctx.borrow().queue,
+            &self.frame_store_view,
+            wgpu::Color::TRANSPARENT,
+        );
         self.needs_full_seed = true;
         Ok(())
     }

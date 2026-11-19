@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "05f68f96-48ec-4211-b261-40a30fbfce09",
+  "at": "2026-11-19T15:15:12.691Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-158",
+  "data": {
+    "changeId": "CHG-158",
+    "specHash": "8842e9f1a80378f716556fe18435be58c6aa131334161aa225289f271ab56bbf",
+    "approvedAt": "2026-11-19T15:15:12.681Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：补 code_targets 之 ridge-term 渲染面三文件（合流修复所需），spec 语义不变",
+    "attributionVerified": false
+  }
+}
