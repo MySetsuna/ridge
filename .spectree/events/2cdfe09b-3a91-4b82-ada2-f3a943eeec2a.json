@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "2cdfe09b-3a91-4b82-ada2-f3a943eeec2a",
+  "at": "2026-11-19T13:04:30.056Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-151",
+  "data": {
+    "title": "编辑器切片一入 egui：打开/编辑/脏追踪/保存（Kernel fs 面）",
+    "implementation": "REQUIRED"
+  }
+}

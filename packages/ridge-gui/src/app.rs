@@ -8,6 +8,7 @@ use std::collections::{HashMap, VecDeque};
 use ridge_client::ids::{PaneId, PaneKey, WorkspaceId};
 use ridge_client::{HostCommand, HostEvent, HostLink};
 
+use crate::editor::{self, EditorDoc, EditorReply, EditorService};
 use crate::git_panel::{GitService, GitSnapshot};
 use crate::settings::{parse_hotkey, Settings, SettingsStore, ThemeChoice};
 use crate::markdown_view::{self, Block as MdBlock};
@@ -62,12 +63,20 @@ pub struct RidgeApp {
     md_path: String,
     md_rx: Option<std::sync::mpsc::Receiver<Vec<MdBlock>>>,
     md_blocks: Option<Vec<MdBlock>>,
+    show_ed: bool,
+    git_endpoint: ridge_client::KernelEndpoint,
+    ed_path: String,
+    editor: Option<EditorService>,
+    doc: Option<EditorDoc>,
+    doc_dirty: bool,
+    ed_status: String,
 }
 
 impl RidgeApp {
     pub fn new(link: HostLink, endpoint: ridge_client::KernelEndpoint) -> Self {
         let mut panes = HashMap::new();
         panes.insert(0, PaneSlot::fresh());
+        let git_endpoint = endpoint.clone();
         let git = Some(GitService::new(
             endpoint,
             std::env::temp_dir().display().to_string(),
@@ -104,6 +113,13 @@ impl RidgeApp {
             md_path: String::new(),
             md_rx: None,
             md_blocks: None,
+            show_ed: false,
+            git_endpoint,
+            ed_path: String::new(),
+            editor: None,
+            doc: None,
+            doc_dirty: false,
+            ed_status: String::new(),
         }
     }
 
@@ -366,6 +382,9 @@ impl eframe::App for RidgeApp {
                 if ui.button("md").clicked() {
                     self.show_md = !self.show_md;
                 }
+                if ui.button("ed").clicked() {
+                    self.show_ed = !self.show_ed;
+                }
                 if ui
                     .button(match self.settings.theme {
                         ThemeChoice::Dark => "theme: dark",
@@ -445,6 +464,78 @@ impl eframe::App for RidgeApp {
                     egui::ScrollArea::vertical().show(ui, |ui| {
                         markdown_view::render(ui, blocks);
                     });
+                }
+            });
+        }
+        if self.show_ed {
+            egui::Panel::right("ed_panel").show_inside(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label("file:");
+                    ui.text_edit_singleline(&mut self.ed_path);
+                    if ui.button("open").clicked() {
+                        if self.editor.is_none() {
+                            self.editor = Some(EditorService::new(
+                                self.git_endpoint.clone(),
+                            ));
+                        }
+                        if let Some(editor) = &mut self.editor {
+                            self.doc_dirty = false;
+                            editor.open(self.ed_path.clone());
+                        }
+                    }
+                    let save = ui.add_enabled(
+                        self.doc.is_some() && self.doc_dirty,
+                        eframe::egui::Button::new("save"),
+                    );
+                    if save.clicked() {
+                        if let (Some(editor), Some(doc)) =
+                            (&mut self.editor, &self.doc)
+                        {
+                            editor.save(
+                                doc.path.clone(),
+                                doc.content.clone(),
+                                doc.base_sha.clone(),
+                            );
+                        }
+                    }
+                    if self.doc_dirty {
+                        ui.label("(modified)");
+                    }
+                });
+                ui.label(&self.ed_status);
+                if let Some(editor) = &mut self.editor {
+                    while let Some(reply) = editor.poll() {
+                        match reply {
+                            EditorReply::Opened(doc) => {
+                                if doc.is_binary {
+                                    self.ed_status =
+                                        format!("{} is binary — not editable", doc.path);
+                                    self.doc = None;
+                                } else {
+                                    self.ed_status = format!("opened {}", doc.path);
+                                    self.doc = Some(doc);
+                                    self.doc_dirty = false;
+                                }
+                            }
+                            EditorReply::Saved { path } => {
+                                self.ed_status = format!("saved {path}");
+                                self.doc_dirty = false;
+                                if let Some(doc) = &mut self.doc {
+                                    doc.base_sha =
+                                        editor::sha256_hex(&doc.content.clone());
+                                }
+                            }
+                            EditorReply::Failed { error } => {
+                                self.ed_status = error;
+                            }
+                        }
+                    }
+                }
+                if let Some(doc) = &mut self.doc {
+                    let response = editor::draw_editor_body(ui, doc);
+                    if response.changed() {
+                        self.doc_dirty = true;
+                    }
                 }
             });
         }

@@ -1,26 +1,42 @@
 {
   "version": 1,
-  "changeId": "CHG-150",
-  "specHash": "b2765067d8d3cd56e8b4279e2039b7188b2c127ba4c65dd4ebe92434f737a8f0",
+  "changeId": "CHG-151",
+  "specHash": "65f39548656903c860f0b779d0ecbabf6adcef192a7d1cab3d1910b1f6770f71",
   "units": [
     {
-      "id": "L4-GUI-MARKDOWN",
+      "id": "L4-GUI-EDITOR",
       "level": "L4",
-      "nodeHash": "d5ef40c48ca973f67f5a2065a709ac02cb3f94035e286abc7fdb0cddd40dbc0f",
+      "nodeHash": "de85d212b4243062d3e367e58c882ace66ea56bf5e16717b9a17144420215a7c",
       "codeTargets": [
         "Cargo.toml",
         "Cargo.lock",
         "packages/ridge-gui/Cargo.toml",
         "packages/ridge-gui/src/lib.rs",
         "packages/ridge-gui/src/app.rs",
-        "packages/ridge-gui/src/markdown_view.rs",
-        "packages/ridge-gui/tests/markdown_view.rs"
+        "packages/ridge-gui/src/editor.rs",
+        "packages/ridge-gui/tests/editor_roundtrip.rs"
       ],
       "testTargets": [
-        "packages/ridge-gui/tests/markdown_view.rs"
+        "packages/ridge-gui/tests/editor_roundtrip.rs"
       ],
       "status": "LOCKED",
       "acceptanceChecks": [
+        {
+          "id": "editor-roundtrip",
+          "command": [
+            "cargo",
+            "+stable",
+            "test",
+            "--locked",
+            "-p",
+            "ridge-gui",
+            "--test",
+            "editor_roundtrip",
+            "--",
+            "--test-threads=1"
+          ],
+          "description": "真 Kernel fs 面：打开读文+SHA 基线、编辑保存落盘、外部并发修改触发 FILE_CONFLICT 显式报错不吞、二进制识别拒绝编辑、保存走 write_file_if_unchanged 条件语义"
+        },
         {
           "id": "markdown-view",
           "command": [
@@ -35,7 +51,7 @@
             "--",
             "--test-threads=1"
           ],
-          "description": "真 pulldown-cmark 解析：标题层级/粗斜体/行内代码/围栏代码块（保语言标签与原字节）/有序无序列表嵌套/链接/引用块之 AST 精确断言 + egui 渲染 smoke（构造即渲染无 panic）"
+          "description": "Markdown 回归"
         },
         {
           "id": "search-highlight",
@@ -187,9 +203,9 @@
     "Cargo.toml",
     "packages/ridge-gui/Cargo.toml",
     "packages/ridge-gui/src/app.rs",
+    "packages/ridge-gui/src/editor.rs",
     "packages/ridge-gui/src/lib.rs",
-    "packages/ridge-gui/src/markdown_view.rs",
-    "packages/ridge-gui/tests/markdown_view.rs"
+    "packages/ridge-gui/tests/editor_roundtrip.rs"
   ],
   "testCommand": [
     "npm",
@@ -217,7 +233,7 @@
     ".vscode/extensions.json": "926925a0d7f8b5e0e9e84667ac901095f7ffdb83afb54de65662d6e4cfb78ad1",
     ".vscode/settings.json": "54224dc29195ac0e0ae6a3ce38d5cd7aeb390357259a37c860a28a3f1087ef71",
     "AGENTS.md": "f79dcdcc868100c55ce91dda383e287ad1283226b7a24de3fed95123864fc0bf",
-    "Cargo.lock": "6cd447cdda169923438874863861a2f709cbce6b49e7ceb3a4ad766518d5dd5d",
+    "Cargo.lock": "ccdaeef253a117af87576f68038b99f500aecd9dadf0313948afccf27015b5a7",
     "Cargo.toml": "921ed5110746acde3be9339ce928d81e48eae709f9b7def060543d1c70ff8e02",
     "changes/BASELINE-001.md": "014956323df88e7e740dc6669f035bef10d139cb72d42de7c963ae2b1d0b1aae",
     "changes/CHG-001.md": "1108fb4f66a90c53a26b1fba64da1315e81c851d822c4a5736fd84640d9d685d",
@@ -367,6 +383,7 @@
     "changes/CHG-148.md": "001ad2005a61333b7b53d4683e0137664acd2a2ec0ceb78f7a7127acd6736dd6",
     "changes/CHG-149.md": "163c2b4b067b7b9e479dc6573120c981332c8c32bbf5af2a8dba763362a07d21",
     "changes/CHG-150.md": "549931bb2f4353dd3798c5bfab41f055795235066b836c703d3dbeb85f5334f6",
+    "changes/CHG-151.md": "fb481c4023d11a1f95180e9014d4d550587cf73a36e1b58bacda51bda8cc00d9",
     "docs/architecture/00-overview.md": "95d0242c14da5b42a124758a4fe5b25990828d7e819501234794bc1d6fe6858d",
     "docs/architecture/10-kernel.md": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511",
     "docs/architecture/20-rtp1-wire.md": "a91f506ecad8642b056d989751e66a54aba5b0af16e9a60d6455a7161ca0a202",
@@ -777,11 +794,12 @@
     "packages/ridge-core/src/workspace/mod.rs": "ade190c6c82d8eb951aab24640da6500a0af2369af7b207712c2ccf65806d174",
     "packages/ridge-core/src/workspace/mode.rs": "c9fa4739511c4abcb2667e77a9de9d68e62690e662ed6585cd4f2359c176c4f6",
     "packages/ridge-core/src/workspace/pane_tree.rs": "598e17f6c797ee65794b9dabace3b6f16536f3d21d6a5974d5f920007022c0b4",
-    "packages/ridge-gui/Cargo.toml": "9518dfe3e3d131441e08c45e42448efa19757d0afea3767b3e6054b9a2ce8a67",
-    "packages/ridge-gui/src/app.rs": "a9483b558252ca8d3ded9666fc9797ce3cbb1d4b60cff0360299e7e5a28823d5",
+    "packages/ridge-gui/Cargo.toml": "57e6af0810307f960a257b04035cbce4571e3d96423e3ea0677caf6153454625",
+    "packages/ridge-gui/src/app.rs": "dfae8d1768154fb234a4eefeb7cfe4c22cd850a0c862a3c8c5cd4d06cbe28de2",
+    "packages/ridge-gui/src/editor.rs": "63fc46b2645d6437db8316356e9d4e717a2e88b337330a16a1fae3d09a4c5a29",
     "packages/ridge-gui/src/git_panel.rs": "738706cc6d0e23226e549f5b6a2fc9aa893eac9d533c37f600b07b42ae28b8ee",
     "packages/ridge-gui/src/input.rs": "2a5a6c7db4cccb5aa657977f4cfdd5be1b9e3351a77af54256cfbac5e919647d",
-    "packages/ridge-gui/src/lib.rs": "205f71c858eba3d231a27fe72226f94371eac5d78386670542ca7bd140b598cb",
+    "packages/ridge-gui/src/lib.rs": "3eee68851c6c82bacef033402d9e73fc0f3c9d72af432f51e8689b74f912f825",
     "packages/ridge-gui/src/main.rs": "f1b8c95d4a4284a8f90b922ecd1e02862f7260952fab56d68bc94de39caae001",
     "packages/ridge-gui/src/markdown_view.rs": "6cd5c069c40c82f1b8177e2d852f7ee9848102c7addf092abad328bc5e9d798f",
     "packages/ridge-gui/src/search_bar.rs": "fc7e004fe34afb668d5de4df944e544f3b46e7d1cdcabbb5c4daf37556ef99b2",
@@ -789,6 +807,7 @@
     "packages/ridge-gui/src/settings.rs": "e778b0437d9ca97ce87248d20df1b9202234f91d05e480313a565cdd75175927",
     "packages/ridge-gui/src/term_view.rs": "945321c6855fb83557ecf43a4a0874d3b5067d540a838a03a2f0b718be5c72b8",
     "packages/ridge-gui/src/workspace.rs": "9ac697aa9c70423d315d7cd63963099e8e927dd3b2b281534bf9d600c8eb9d00",
+    "packages/ridge-gui/tests/editor_roundtrip.rs": "47bb03ade6f628943eddc33fae2ba6a64c7db4f7d8737d3f8f52ec46074f9ff9",
     "packages/ridge-gui/tests/git_panel.rs": "07883234ce8aa1f98bda2e99ae63144f4fe98173c7b62754fe760c29c30c0704",
     "packages/ridge-gui/tests/markdown_view.rs": "64ef945c6635a84912da66428ba401bb88d79e4fb0bc4153d5446f110e69b474",
     "packages/ridge-gui/tests/search_highlight.rs": "42985ccc08ddf34f17534e04c1d98a47760d4df68f86fd10e134110208909535",
@@ -1384,6 +1403,7 @@
     "specs/l4-desktop-release-toolchain.md": "e519085112d7c646334789fba704ef9abb02d22ce96c8f13c020308c649e022c",
     "specs/l4-desktop-terminal-navigation-focus.md": "ee51dd37afd75580ace3dc0e0f2eeeba6d27bcd478c92b9f97e02c4461655dc4",
     "specs/l4-explorer-read-recovery.md": "ef88c83f6ddd0decf4f68bb83a4540d3571c2e7b2575a22b52d2678acb851db8",
+    "specs/l4-gui-editor.md": "e4609c1b7340f57fd61fc0e7de3b46f23e162e5e2aae5c87aa02f53c2e4a5d0f",
     "specs/l4-gui-git-panel.md": "3617142bb13f53323f013871ce56c90d1f3716340918f62062805668ce2ab5b8",
     "specs/l4-gui-markdown.md": "85c26fa089b0eb31f7f7b94914e4fe650ea01d9996607f1d6769b27507d2e03d",
     "specs/l4-gui-search.md": "44b7d0678d7d114fc2292da75015f8cb9ca93d9e565fc20784f0fa964aba0b2a",
@@ -2870,6 +2890,6 @@
     "wdio.perf.conf.ts": "c553a74e6b33bf8c5733a9b362d2260c042ce18de26a295425f9cfec0bf6fce5",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-4f9eea0c6c91",
-  "manifestHash": "4f9eea0c6c91315b4b2b10b15d1961347af925b382bdbfc6133b55e65a5ce1f3"
+  "buildId": "BUILD-08a15b7546a0",
+  "manifestHash": "08a15b7546a003fa679195f81a17785bb980b5053241298e0eb390d530bd57a2"
 }

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "7a74c0a7-1850-4385-8bb4-ef178a275570",
+  "at": "2026-11-19T13:05:29.773Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-151",
+  "data": {
+    "changeId": "CHG-151",
+    "specHash": "e6558cc1f63ed861ac0b4a8f190e0040311d87ddd9f439b709fc9b279857b433",
+    "approvedAt": "2026-11-19T13:05:29.770Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：编辑器切片一（打开/编辑/条件保存），精确路径已声明",
+    "attributionVerified": false
+  }
+}

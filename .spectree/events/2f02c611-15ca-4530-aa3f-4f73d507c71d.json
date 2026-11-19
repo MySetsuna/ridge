@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "2f02c611-15ca-4530-aa3f-4f73d507c71d",
+  "at": "2026-11-19T13:11:46.632Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-151",
+  "data": {
+    "changeId": "CHG-151",
+    "specHash": "65f39548656903c860f0b779d0ecbabf6adcef192a7d1cab3d1910b1f6770f71",
+    "approvedAt": "2026-11-19T13:11:46.629Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：编辑器切片一（打开/编辑/条件保存），精确路径已声明",
+    "derivedFrom": {
+      "buildId": "BUILD-da9f05bed769",
+      "specHash": "e6558cc1f63ed861ac0b4a8f190e0040311d87ddd9f439b709fc9b279857b433"
+    },
+    "attributionVerified": false
+  }
+}
