@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "12e8f83f-9539-4ada-9020-0d2d2738f474",
+  "at": "2026-11-19T12:32:06.181Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-147",
+  "data": {
+    "title": "Git/SCM 面板入 egui：状态/分支/差异摘要只读面板",
+    "implementation": "REQUIRED"
+  }
+}

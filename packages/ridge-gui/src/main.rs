@@ -68,7 +68,10 @@ fn run_gui() -> ExitCode {
     let result = eframe::run_native(
         "Ridge",
         options,
-        Box::new(move |_cc| Ok(Box::new(ridge_gui::RidgeApp::new(link)) as Box<dyn eframe::App>)),
+        Box::new(move |_cc| Ok(Box::new(ridge_gui::RidgeApp::new(
+                link,
+                kernel.endpoint.clone(),
+            )) as Box<dyn eframe::App>)),
     );
     match result {
         Ok(()) => ExitCode::SUCCESS,

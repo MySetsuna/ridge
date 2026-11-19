@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "id": "e7aa5b37-a32a-49fe-ab6c-0336c85bb6ce",
+  "at": "2026-11-19T12:36:58.444Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-147",
+  "buildId": "BUILD-11091b6d3c66",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-11091b6d3c66",
+    "changeId": "CHG-147",
+    "specHash": "b0bd555f22962c0a293b2c1ba5cb9cb7d774064613f7845a7fa14a2d69f3e4d8",
+    "workspaceHash": "590517c0a7eb9037cb94cb0ea458ddb4107d866e3604e89d14c13eeba8c895b3",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "NOT_RUN",
+    "acceptanceStatus": "NOT_RUN",
+    "acceptanceResults": [],
+    "valid": false,
+    "verifiedAt": "2026-11-19T12:36:58.441Z",
+    "diagnostics": [
+      {
+        "code": "POLICY_E_UNAUTHORIZED_DIFF",
+        "severity": "ERROR",
+        "message": "changed path is outside locked targets: packages/ridge-gui/Cargo.toml",
+        "path": "packages/ridge-gui/Cargo.toml"
+      }
+    ],
+    "fileChanges": [
+      {
+        "path": "Cargo.lock",
+        "before": "901c778cfe6c86898376566145dd2e6b33070c7d19ad3962209eabf6273a7b18",
+        "after": "8ebf24a7d8c80c6a750018613fd9db7aade405ed71d04f2da8f5dd69ac66ca2b"
+      },
+      {
+        "path": "packages/ridge-gui/Cargo.toml",
+        "before": "18672b27467f1198ad8292d7b89a6705cf6cd486dd1890097e1d411c0eb9a474",
+        "after": "709fae84fbf0ab5e310421202bbf49d1bbb09a8cf4d8db4e651f16d9904119b9"
+      },
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "a8f87ef7f9ccf86f1523c0553f77ec9eef689f4d870fd2a07a84dedda017f699",
+        "after": "55868bbc41d8593c730e93cbba76368dabd0566cbd3bfb66a0f2cd15b63cc3a9"
+      },
+      {
+        "path": "packages/ridge-gui/src/git_panel.rs",
+        "before": null,
+        "after": "738706cc6d0e23226e549f5b6a2fc9aa893eac9d533c37f600b07b42ae28b8ee"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "45286d9d8f9754139fa7464011b639f813ae03acbefd32fa134b013b1635fc46",
+        "after": "245a06579cb9b12d1c45d8e0df455f7a52b47ef5e9cc49d204efdc93c106155a"
+      },
+      {
+        "path": "packages/ridge-gui/src/main.rs",
+        "before": "bc5e48d9ceba965ef3507136c52282bb306abd4ddf3de5247742ce8662ca173f",
+        "after": "f1b8c95d4a4284a8f90b922ecd1e02862f7260952fab56d68bc94de39caae001"
+      },
+      {
+        "path": "packages/ridge-gui/tests/git_panel.rs",
+        "before": null,
+        "after": "07883234ce8aa1f98bda2e99ae63144f4fe98173c7b62754fe760c29c30c0704"
+      },
+      {
+        "path": "specs/l4-gui-git-panel.md",
+        "before": "dc2c0d497f27c073d06bceef42e95e13584d47276ec7ff6c6489cd8902e43d8c",
+        "after": "7b2573df954b27b3e31a36f36160135224c088b6ec49c7f4803f8d511769f101"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/e7aa5b37-a32a-49fe-ab6c-0336c85bb6ce.log"
+  }
+}

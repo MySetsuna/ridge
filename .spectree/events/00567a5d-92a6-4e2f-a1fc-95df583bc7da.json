@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "id": "00567a5d-92a6-4e2f-a1fc-95df583bc7da",
+  "at": "2026-11-19T12:40:26.752Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-147",
+  "buildId": "BUILD-df24c7b42127",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-df24c7b42127",
+    "changeId": "CHG-147",
+    "specHash": "9d6365328abb3b95ec32cf91320f81413ec1e76a56b79ed906d0d995f16ef2e4",
+    "workspaceHash": "af021890741d55e826fdc3304a643257d7c1a5ed8df6110079fa091cf5fbade1",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-GUI-GIT-PANEL",
+        "checkId": "git-panel",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "git_panel",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "真 Kernel + 真 git fixture 仓（init/commit/脏文件/分支）：面板取状态/分支/差异摘要，断言脏文件、分支名、摘要计数；刷新走后台线程不阻塞 GUI",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-GIT-PANEL",
+        "checkId": "workspace-layout",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "workspace_layout",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "工作区回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-GIT-PANEL",
+        "checkId": "terminal-input",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "terminal_input",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "输入回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-GIT-PANEL",
+        "checkId": "visible-frame",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "visible_frame",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "渲染回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-GIT-PANEL",
+        "checkId": "host-connection",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-client",
+          "--test",
+          "host_connection",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "Host 回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-GIT-PANEL",
+        "checkId": "gui-entry-build",
+        "command": [
+          "cargo",
+          "+stable",
+          "build",
+          "--locked",
+          "-p",
+          "ridge-gui"
+        ],
+        "description": "入口编译回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-GIT-PANEL",
+        "checkId": "lint",
+        "command": [
+          "npm",
+          "run",
+          "lint"
+        ],
+        "description": "仓库 lint",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-GIT-PANEL",
+        "checkId": "typecheck",
+        "command": [
+          "npm",
+          "run",
+          "typecheck"
+        ],
+        "description": "仓库类型检查",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-19T12:40:26.751Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "Cargo.lock",
+        "before": "901c778cfe6c86898376566145dd2e6b33070c7d19ad3962209eabf6273a7b18",
+        "after": "8ebf24a7d8c80c6a750018613fd9db7aade405ed71d04f2da8f5dd69ac66ca2b"
+      },
+      {
+        "path": "packages/ridge-gui/Cargo.toml",
+        "before": "18672b27467f1198ad8292d7b89a6705cf6cd486dd1890097e1d411c0eb9a474",
+        "after": "709fae84fbf0ab5e310421202bbf49d1bbb09a8cf4d8db4e651f16d9904119b9"
+      },
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "a8f87ef7f9ccf86f1523c0553f77ec9eef689f4d870fd2a07a84dedda017f699",
+        "after": "55868bbc41d8593c730e93cbba76368dabd0566cbd3bfb66a0f2cd15b63cc3a9"
+      },
+      {
+        "path": "packages/ridge-gui/src/git_panel.rs",
+        "before": null,
+        "after": "738706cc6d0e23226e549f5b6a2fc9aa893eac9d533c37f600b07b42ae28b8ee"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "45286d9d8f9754139fa7464011b639f813ae03acbefd32fa134b013b1635fc46",
+        "after": "245a06579cb9b12d1c45d8e0df455f7a52b47ef5e9cc49d204efdc93c106155a"
+      },
+      {
+        "path": "packages/ridge-gui/src/main.rs",
+        "before": "bc5e48d9ceba965ef3507136c52282bb306abd4ddf3de5247742ce8662ca173f",
+        "after": "f1b8c95d4a4284a8f90b922ecd1e02862f7260952fab56d68bc94de39caae001"
+      },
+      {
+        "path": "packages/ridge-gui/tests/git_panel.rs",
+        "before": null,
+        "after": "07883234ce8aa1f98bda2e99ae63144f4fe98173c7b62754fe760c29c30c0704"
+      },
+      {
+        "path": "specs/l4-gui-git-panel.md",
+        "before": "dc2c0d497f27c073d06bceef42e95e13584d47276ec7ff6c6489cd8902e43d8c",
+        "after": "143a7619c37a0d79bb6a487cc26584764d914932ef10af52a4eb729958484d32"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/00567a5d-92a6-4e2f-a1fc-95df583bc7da.log"
+  }
+}

@@ -8,6 +8,7 @@ use std::collections::{HashMap, VecDeque};
 use ridge_client::ids::{PaneId, PaneKey, WorkspaceId};
 use ridge_client::{HostCommand, HostEvent, HostLink};
 
+use crate::git_panel::{GitService, GitSnapshot};
 use crate::term_view::TermView;
 use crate::workspace::{Axis, Layout, Rect as SplitRect};
 
@@ -46,12 +47,19 @@ pub struct RidgeApp {
     panes: HashMap<usize, PaneSlot>,
     focused: usize,
     pending_spawn: VecDeque<usize>,
+    git: Option<GitService>,
+    git_snapshot: Option<GitSnapshot>,
+    show_git: bool,
 }
 
 impl RidgeApp {
-    pub fn new(link: HostLink) -> Self {
+    pub fn new(link: HostLink, endpoint: ridge_client::KernelEndpoint) -> Self {
         let mut panes = HashMap::new();
         panes.insert(0, PaneSlot::fresh());
+        let git = Some(GitService::new(
+            endpoint,
+            std::env::temp_dir().display().to_string(),
+        ));
         Self {
             link: Some(link),
             next_cmd: 1,
@@ -66,6 +74,9 @@ impl RidgeApp {
             panes,
             focused: 0,
             pending_spawn: VecDeque::new(),
+            git,
+            git_snapshot: None,
+            show_git: false,
         }
     }
 
@@ -242,8 +253,33 @@ impl eframe::App for RidgeApp {
                 if ui.button("close pane").clicked() {
                     self.close_focused();
                 }
+                ui.separator();
+                if ui.button("git").clicked() {
+                    self.show_git = !self.show_git;
+                    if self.show_git {
+                        if let Some(git) = &mut self.git {
+                            git.refresh();
+                        }
+                    }
+                }
+                if self.show_git && ui.button("refresh").clicked() {
+                    if let Some(git) = &mut self.git {
+                        git.refresh();
+                    }
+                }
             });
         });
+
+        if let Some(git) = &mut self.git {
+            if let Some(snapshot) = git.poll() {
+                self.git_snapshot = Some(snapshot);
+            }
+        }
+        if self.show_git {
+            egui::Panel::right("git_panel").show_inside(ui, |ui| {
+                GitService::draw(ui, self.git_snapshot.as_ref());
+            });
+        }
 
         egui::CentralPanel::default().show_inside(ui, |ui| {
             let area = ui.max_rect();

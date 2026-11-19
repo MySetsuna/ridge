@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "660aa8d5-bbe8-4de8-8848-580827e9a59d",
+  "at": "2026-11-19T12:40:29.986Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-147",
+  "data": {
+    "changeId": "CHG-147",
+    "specHash": "647baf2db447a1ef6f74497e96e929a638e760da1dc18d2d44c8952b34d51079",
+    "approvedAt": "2026-11-19T12:40:29.984Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：补 code_targets 之 packages/ridge-gui/Cargo.toml（漏列），spec 语义不变",
+    "derivedFrom": {
+      "buildId": "BUILD-df24c7b42127",
+      "specHash": "9d6365328abb3b95ec32cf91320f81413ec1e76a56b79ed906d0d995f16ef2e4"
+    },
+    "attributionVerified": false
+  }
+}

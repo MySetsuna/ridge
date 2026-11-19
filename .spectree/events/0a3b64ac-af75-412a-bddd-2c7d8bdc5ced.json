@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "0a3b64ac-af75-412a-bddd-2c7d8bdc5ced",
+  "at": "2026-11-19T12:33:49.126Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-147",
+  "data": {
+    "changeId": "CHG-147",
+    "specHash": "b0bd555f22962c0a293b2c1ba5cb9cb7d774064613f7845a7fa14a2d69f3e4d8",
+    "approvedAt": "2026-11-19T12:33:49.122Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：补 code_targets 之 main.rs（endpoint 传递面），spec 语义不变",
+    "attributionVerified": false
+  }
+}

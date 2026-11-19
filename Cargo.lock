@@ -6826,6 +6826,8 @@ dependencies = [
  "png 0.17.16",
  "pollster 0.4.0",
  "ridge-client",
+ "ridge-core",
+ "ridge-kernel",
  "ridge-term",
  "ridge-term-font",
  "serde_json",

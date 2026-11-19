@@ -18,6 +18,8 @@ egui-wgpu = "0.37"
 wgpu = "30"
 pollster = "0.4"
 ridge-client = { path = "../ridge-client" }
+ridge-core = { path = "../ridge-core" }
+ridge-kernel = { path = "../ridge-kernel", default-features = false }
 ridge-term = { path = "../ridge-term", default-features = false, features = ["webgpu"] }
 ridge-term-font = { path = "../ridge-term-font", default-features = false, features = ["rasterizer"] }
 serde_json = "1"

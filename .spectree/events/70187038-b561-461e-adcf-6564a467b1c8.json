@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "70187038-b561-461e-adcf-6564a467b1c8",
+  "at": "2026-11-19T12:40:30.017Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-147",
+  "buildId": "BUILD-6f1232cb1267",
+  "data": {
+    "previousBuildId": "BUILD-df24c7b42127",
+    "testEvidence": {
+      "buildId": "BUILD-df24c7b42127",
+      "workspaceHash": "af021890741d55e826fdc3304a643257d7c1a5ed8df6110079fa091cf5fbade1",
+      "verifiedAt": "2026-11-19T12:40:26.751Z",
+      "eventId": "00567a5d-92a6-4e2f-a1fc-95df583bc7da"
+    },
+    "absorbed": [
+      "Cargo.lock",
+      "changes/CHG-147.md",
+      "packages/ridge-gui/Cargo.toml",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/git_panel.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/main.rs",
+      "packages/ridge-gui/tests/git_panel.rs",
+      "specs/l4-gui-git-panel.md"
+    ],
+    "activated": [
+      "L4-GUI-GIT-PANEL"
+    ],
+    "archived": []
+  }
+}
