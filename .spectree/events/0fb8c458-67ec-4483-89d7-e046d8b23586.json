@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "0fb8c458-67ec-4483-89d7-e046d8b23586",
+  "at": "2026-11-19T12:47:47.613Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-149",
+  "data": {
+    "changeId": "CHG-149",
+    "specHash": "27f97ba7bd44244444abe11bd7221872c76bffe1ac51dc63acd172189def43bc",
+    "approvedAt": "2026-11-19T12:47:47.610Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：scrollback 搜索（查/计/跳/高亮），精确路径已声明",
+    "attributionVerified": false
+  }
+}

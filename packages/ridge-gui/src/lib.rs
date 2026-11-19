@@ -9,6 +9,7 @@
 pub mod app;
 pub mod git_panel;
 pub mod input;
+pub mod search_bar;
 pub mod selection;
 pub mod settings;
 pub mod term_view;

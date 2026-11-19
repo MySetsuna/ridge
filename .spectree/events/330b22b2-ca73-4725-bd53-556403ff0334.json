@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "330b22b2-ca73-4725-bd53-556403ff0334",
+  "at": "2026-11-19T12:53:21.860Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-149",
+  "buildId": "BUILD-de689f546207",
+  "data": {
+    "previousBuildId": "BUILD-24007066abe0",
+    "testEvidence": {
+      "buildId": "BUILD-24007066abe0",
+      "workspaceHash": "f5958ab1da6facee0fd316453f69afff98dd7f378c8f08edc4c6a01046d5ab79",
+      "verifiedAt": "2026-11-19T12:53:18.229Z",
+      "eventId": "1b2a7c96-a661-4224-a466-9d83405362e0"
+    },
+    "absorbed": [
+      "changes/CHG-149.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/search_bar.rs",
+      "packages/ridge-gui/tests/search_highlight.rs",
+      "specs/l4-gui-search.md"
+    ],
+    "activated": [
+      "L4-GUI-SEARCH"
+    ],
+    "archived": []
+  }
+}

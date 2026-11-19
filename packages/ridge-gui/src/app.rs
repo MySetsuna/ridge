@@ -10,6 +10,7 @@ use ridge_client::{HostCommand, HostEvent, HostLink};
 
 use crate::git_panel::{GitService, GitSnapshot};
 use crate::settings::{parse_hotkey, Settings, SettingsStore, ThemeChoice};
+use crate::search_bar::{SearchBar, SearchJump};
 use crate::term_view::TermView;
 use crate::workspace::{Axis, Layout, Rect as SplitRect};
 
@@ -53,6 +54,9 @@ pub struct RidgeApp {
     show_git: bool,
     store: SettingsStore,
     settings: Settings,
+    search: SearchBar,
+    show_search: bool,
+    search_edit: String,
 }
 
 impl RidgeApp {
@@ -88,6 +92,9 @@ impl RidgeApp {
             show_git: false,
             store,
             settings,
+            search: SearchBar::new(),
+            show_search: false,
+            search_edit: String::new(),
         }
     }
 
@@ -176,6 +183,43 @@ impl RidgeApp {
         self.layout.close(slot);
         if self.focused == slot {
             self.focused = *self.panes.keys().next().unwrap_or(&0);
+        }
+    }
+
+    /// One search navigation step: scroll the focused view to the match and
+    /// paint the hit through the existing selection overlay.
+    fn search_step(&mut self, forward: bool) {
+        let Some(entry) = self.panes.get_mut(&self.focused) else {
+            return;
+        };
+        let Some(view) = &mut entry.view else {
+            return;
+        };
+        let current_offset =
+            ridge_term::presentation::RenderTerminal::scroll_offset(view.terminal());
+        let jump: Option<SearchJump> = if forward {
+            self.search.next(view.terminal())
+        } else {
+            self.search.prev(view.terminal())
+        };
+        if let Some(jump) = jump {
+            let delta = jump.scroll_offset as f32 - current_offset as f32;
+            if delta.abs() > 0.5 {
+                view.scroll_wheel(delta);
+            }
+            if let Some(range) = jump.highlight {
+                let cell_w = 8.0;
+                let cell_h = 16.0;
+                view.selection_begin(
+                    range.start.col as f32 * cell_w + 1.0,
+                    range.start.row as f32 * cell_h + 1.0,
+                );
+                view.selection_drag(
+                    range.end.col as f32 * cell_w + 1.0,
+                    range.end.row as f32 * cell_h + 1.0,
+                );
+            }
+            self.status = format!("match {}/{}", jump.active_index + 1, jump.match_count);
         }
     }
 
@@ -305,6 +349,11 @@ impl eframe::App for RidgeApp {
                         git.refresh();
                     }
                 }
+                if ui.input_mut(|input| {
+                    input.consume_key(egui::Modifiers::CTRL, egui::Key::F)
+                }) {
+                    self.show_search = !self.show_search;
+                }
                 if ui
                     .button(match self.settings.theme {
                         ThemeChoice::Dark => "theme: dark",
@@ -323,6 +372,30 @@ impl eframe::App for RidgeApp {
             });
         });
 
+        if self.show_search {
+            egui::Panel::top("search_bar").show_inside(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label("find:");
+                    let response = ui.text_edit_singleline(&mut self.search_edit);
+                    if response.changed() {
+                        self.search.query = self.search_edit.clone();
+                        if let Some(entry) = self.panes.get(&self.focused) {
+                            if let Some(view) = &entry.view {
+                                let count = self.search.reindex(view.terminal());
+                                self.status = format!("search: {count} matches");
+                            }
+                        }
+                    }
+                    if ui.button("prev").clicked() {
+                        self.search_step(false);
+                    }
+                    if ui.button("next").clicked() {
+                        self.search_step(true);
+                    }
+                    ui.label(format!("{} matches", self.search.match_count()));
+                });
+            });
+        }
         if let Some(git) = &mut self.git {
             if let Some(snapshot) = git.poll() {
                 self.git_snapshot = Some(snapshot);

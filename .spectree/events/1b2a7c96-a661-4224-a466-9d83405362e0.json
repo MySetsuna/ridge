@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "id": "1b2a7c96-a661-4224-a466-9d83405362e0",
+  "at": "2026-11-19T12:53:18.230Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-149",
+  "buildId": "BUILD-24007066abe0",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-24007066abe0",
+    "changeId": "CHG-149",
+    "specHash": "27f97ba7bd44244444abe11bd7221872c76bffe1ac51dc63acd172189def43bc",
+    "workspaceHash": "f5958ab1da6facee0fd316453f69afff98dd7f378c8f08edc4c6a01046d5ab79",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-GUI-SEARCH",
+        "checkId": "search-highlight",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "search_highlight",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "真 scrollback 文本：查询计数精确、next/prev 环绕遍历、跳转偏移把命中带进视口、活动命中映射为选区高亮、清空复位",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-SEARCH",
+        "checkId": "settings-store",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "settings_store",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "设置回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-SEARCH",
+        "checkId": "git-panel",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "git_panel",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "Git 回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-SEARCH",
+        "checkId": "workspace-layout",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "workspace_layout",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "工作区回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-SEARCH",
+        "checkId": "terminal-input",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "terminal_input",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "输入回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-SEARCH",
+        "checkId": "visible-frame",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "visible_frame",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "渲染回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-SEARCH",
+        "checkId": "host-connection",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-client",
+          "--test",
+          "host_connection",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "Host 回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-SEARCH",
+        "checkId": "gui-entry-build",
+        "command": [
+          "cargo",
+          "+stable",
+          "build",
+          "--locked",
+          "-p",
+          "ridge-gui"
+        ],
+        "description": "入口编译回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-SEARCH",
+        "checkId": "lint",
+        "command": [
+          "npm",
+          "run",
+          "lint"
+        ],
+        "description": "仓库 lint",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-SEARCH",
+        "checkId": "typecheck",
+        "command": [
+          "npm",
+          "run",
+          "typecheck"
+        ],
+        "description": "仓库类型检查",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-19T12:53:18.229Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "47c68d3a41bf374cfff29ca833ebeff705050601619468cbe4738eed24c8243c",
+        "after": "c8e04509ec190be3ebe569d458374c286ad9840c6eef6b798f75e5475c5f3f0c"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "65db77e1a7e0fb384c3dd3f811453f35b48bd1dbedc92382bca0a69a66d4a8ac",
+        "after": "682f806ad630e77201c61221512c81d6f06924b149e812469eeded09585c152b"
+      },
+      {
+        "path": "packages/ridge-gui/src/search_bar.rs",
+        "before": null,
+        "after": "fc7e004fe34afb668d5de4df944e544f3b46e7d1cdcabbb5c4daf37556ef99b2"
+      },
+      {
+        "path": "packages/ridge-gui/tests/search_highlight.rs",
+        "before": null,
+        "after": "42985ccc08ddf34f17534e04c1d98a47760d4df68f86fd10e134110208909535"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/1b2a7c96-a661-4224-a466-9d83405362e0.log"
+  }
+}

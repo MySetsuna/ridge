@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "308af2cb-c728-4a13-8ca5-7d651286f1b4",
+  "at": "2026-11-19T12:47:22.924Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-149",
+  "data": {
+    "title": "scrollback 搜索入 egui 终端面板：查找/计数/跳转/高亮",
+    "implementation": "REQUIRED"
+  }
+}

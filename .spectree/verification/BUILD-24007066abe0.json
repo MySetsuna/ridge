@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "buildId": "BUILD-24007066abe0",
+  "changeId": "CHG-149",
+  "specHash": "27f97ba7bd44244444abe11bd7221872c76bffe1ac51dc63acd172189def43bc",
+  "workspaceHash": "f5958ab1da6facee0fd316453f69afff98dd7f378c8f08edc4c6a01046d5ab79",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-GUI-SEARCH",
+      "checkId": "search-highlight",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "search_highlight",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "真 scrollback 文本：查询计数精确、next/prev 环绕遍历、跳转偏移把命中带进视口、活动命中映射为选区高亮、清空复位",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-GUI-SEARCH",
+      "checkId": "settings-store",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "settings_store",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "设置回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-GUI-SEARCH",
+      "checkId": "git-panel",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "git_panel",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "Git 回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-GUI-SEARCH",
+      "checkId": "workspace-layout",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "workspace_layout",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "工作区回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-GUI-SEARCH",
+      "checkId": "terminal-input",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "terminal_input",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "输入回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-GUI-SEARCH",
+      "checkId": "visible-frame",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "visible_frame",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "渲染回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-GUI-SEARCH",
+      "checkId": "host-connection",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-client",
+        "--test",
+        "host_connection",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "Host 回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-GUI-SEARCH",
+      "checkId": "gui-entry-build",
+      "command": [
+        "cargo",
+        "+stable",
+        "build",
+        "--locked",
+        "-p",
+        "ridge-gui"
+      ],
+      "description": "入口编译回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-GUI-SEARCH",
+      "checkId": "lint",
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "description": "仓库 lint",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-GUI-SEARCH",
+      "checkId": "typecheck",
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "description": "仓库类型检查",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-19T12:53:18.229Z",
+  "diagnostics": [],
+  "eventId": "1b2a7c96-a661-4224-a466-9d83405362e0"
+}

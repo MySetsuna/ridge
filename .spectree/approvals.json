@@ -1135,5 +1135,17 @@
       "buildId": "BUILD-452ac56f27da",
       "specHash": "1ecd384b37a8cd83342a6d572e0a766c09ccc498b9850eec826a903562c5232b"
     }
+  },
+  {
+    "changeId": "CHG-149",
+    "specHash": "f3f2a7be59de277d2fe605f29031822c0a0ad665097c146bdc94143cc5baa861",
+    "approvedAt": "2026-11-19T12:53:21.834Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：scrollback 搜索（查/计/跳/高亮），精确路径已声明",
+    "derivedFrom": {
+      "buildId": "BUILD-24007066abe0",
+      "specHash": "27f97ba7bd44244444abe11bd7221872c76bffe1ac51dc63acd172189def43bc"
+    }
   }
 ]
