@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "d482fbe6-277a-4e2c-af46-e1b1f5e08ca4",
+  "at": "2026-11-19T12:07:38.967Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-144",
+  "buildId": "BUILD-37868b5072fb",
+  "data": {
+    "previousBuildId": "BUILD-e89027d79c6c",
+    "testEvidence": {
+      "buildId": "BUILD-e89027d79c6c",
+      "workspaceHash": "2aa1f02188836bfabc276cff01492961c607537fb27d08d629021aa54e7fba56",
+      "verifiedAt": "2026-11-19T12:07:35.888Z",
+      "eventId": "d8ddcf67-326c-455c-a0b2-26f86ee2fd64"
+    },
+    "absorbed": [
+      "changes/CHG-144.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/input.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/term_view.rs",
+      "packages/ridge-gui/tests/terminal_input.rs",
+      "specs/l4-term-panel-input.md"
+    ],
+    "activated": [
+      "L4-TERM-PANEL-INPUT"
+    ],
+    "archived": []
+  }
+}

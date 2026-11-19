@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "96b2fc8b-7e39-4d69-8224-c6e30885c0a1",
+  "at": "2026-11-19T11:57:54.992Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-144",
+  "data": {
+    "title": "终端纵向闭环二段：键盘/IME 输入闭环、光标与滚动进 egui 终端面板",
+    "implementation": "REQUIRED"
+  }
+}

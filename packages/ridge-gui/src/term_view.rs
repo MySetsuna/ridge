@@ -15,7 +15,10 @@ use ridge_term::render::gpu_context::GpuContext;
 use ridge_term::render::renderer::Renderer as TermRenderer;
 use ridge_term::render::surface_host::SurfaceHost;
 use ridge_term::render::webgpu::WebGpuPaneBackend;
+use ridge_term::presentation::RenderTerminal;
 use ridge_term::term::Terminal;
+
+use crate::input::{InputOutcome, InputTranslator};
 
 /// Register system SFNT fonts with the shared rasterizer (native path; the
 /// browser build receives fonts from the host instead). Idempotent.
@@ -45,6 +48,7 @@ pub struct TermView {
     css_size: (f32, f32),
     dpr: f32,
     dirty: bool,
+    input: InputTranslator,
 }
 
 impl TermView {
@@ -96,6 +100,7 @@ impl TermView {
             css_size,
             dpr,
             dirty: true,
+            input: InputTranslator::new(),
         })
     }
 
@@ -160,6 +165,59 @@ impl TermView {
             self.texture_id = Some(id);
         }
         self.dirty = false;
+    }
+
+    /// Drain egui input events into PTY bytes for THIS pane (sole owner).
+    /// Keyboard/IME bytes and kernel-generated replies share one ordered
+    /// stream; a pane switch resets the translator first.
+    pub fn process_events(&mut self, events: &[egui::Event]) -> Vec<u8> {
+        let modes = *self.terminal.modes();
+        let mut out = Vec::new();
+        for event in events {
+            match self.input.on_event(event, &modes) {
+                InputOutcome::Ignored => {}
+                InputOutcome::Bytes(bytes) => {
+                    out.extend_from_slice(&bytes);
+                    self.terminal.scroll_to_bottom();
+                }
+                InputOutcome::Preedit => {
+                    let cursor = self.terminal.cursor_position();
+                    if self.input.preedit().is_empty() {
+                        self.renderer.clear_preedit();
+                    } else {
+                        self.renderer.set_preedit(
+                            self.input.preedit().to_string(),
+                            cursor.row,
+                            cursor.col,
+                        );
+                    }
+                    self.dirty = true;
+                }
+            }
+        }
+        out.extend_from_slice(&self.terminal.take_pending_response());
+        if !out.is_empty() {
+            self.dirty = true;
+        }
+        out
+    }
+
+    /// Mouse wheel pages the scrollback viewport (live rows untouched).
+    pub fn scroll_wheel(&mut self, delta_lines: f32) {
+        if delta_lines < 0.0 {
+            self.terminal.scroll_up_view((-delta_lines) as usize);
+        } else if delta_lines > 0.0 {
+            self.terminal.scroll_down_view(delta_lines as usize);
+        }
+        self.dirty = true;
+    }
+
+    /// Input ownership moves with the user: IME anchor + preedit must not
+    /// follow into the next pane.
+    pub fn reset_input(&mut self) {
+        self.input.reset();
+        self.renderer.clear_preedit();
+        self.dirty = true;
     }
 
     /// Draw into the egui frame; renders the GPU frame first when dirty.

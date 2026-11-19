@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "buildId": "BUILD-e89027d79c6c",
+  "changeId": "CHG-144",
+  "specHash": "0df4bb904dbc2ad7e3efd8781d554e188fd75620c109cb434936a2b7f5353890",
+  "workspaceHash": "2aa1f02188836bfabc276cff01492961c607537fb27d08d629021aa54e7fba56",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-TERM-PANEL-INPUT",
+      "checkId": "terminal-input",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "terminal_input",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "egui 键盘事件经 ridge-term 输入编码→HostLink stdin→真 PTY 执行→输出回流，断言回显与命令结果；IME preedit 本地、commit 单次、输入归属唯一 pane",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-TERM-PANEL-INPUT",
+      "checkId": "visible-frame",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "visible_frame",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "VISIBLE_FRAME 回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-TERM-PANEL-INPUT",
+      "checkId": "host-connection",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-client",
+        "--test",
+        "host_connection",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "Host 连接回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-TERM-PANEL-INPUT",
+      "checkId": "gui-entry-build",
+      "command": [
+        "cargo",
+        "+stable",
+        "build",
+        "--locked",
+        "-p",
+        "ridge-gui"
+      ],
+      "description": "入口编译回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-TERM-PANEL-INPUT",
+      "checkId": "lint",
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "description": "仓库 lint",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-TERM-PANEL-INPUT",
+      "checkId": "typecheck",
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "description": "仓库类型检查",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-19T12:07:35.888Z",
+  "diagnostics": [],
+  "eventId": "d8ddcf67-326c-455c-a0b2-26f86ee2fd64"
+}

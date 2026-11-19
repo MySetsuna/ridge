@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "id": "d8ddcf67-326c-455c-a0b2-26f86ee2fd64",
+  "at": "2026-11-19T12:07:35.889Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-144",
+  "buildId": "BUILD-e89027d79c6c",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-e89027d79c6c",
+    "changeId": "CHG-144",
+    "specHash": "0df4bb904dbc2ad7e3efd8781d554e188fd75620c109cb434936a2b7f5353890",
+    "workspaceHash": "2aa1f02188836bfabc276cff01492961c607537fb27d08d629021aa54e7fba56",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-TERM-PANEL-INPUT",
+        "checkId": "terminal-input",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "terminal_input",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "egui 键盘事件经 ridge-term 输入编码→HostLink stdin→真 PTY 执行→输出回流，断言回显与命令结果；IME preedit 本地、commit 单次、输入归属唯一 pane",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-TERM-PANEL-INPUT",
+        "checkId": "visible-frame",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "visible_frame",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "VISIBLE_FRAME 回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-TERM-PANEL-INPUT",
+        "checkId": "host-connection",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-client",
+          "--test",
+          "host_connection",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "Host 连接回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-TERM-PANEL-INPUT",
+        "checkId": "gui-entry-build",
+        "command": [
+          "cargo",
+          "+stable",
+          "build",
+          "--locked",
+          "-p",
+          "ridge-gui"
+        ],
+        "description": "入口编译回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-TERM-PANEL-INPUT",
+        "checkId": "lint",
+        "command": [
+          "npm",
+          "run",
+          "lint"
+        ],
+        "description": "仓库 lint",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-TERM-PANEL-INPUT",
+        "checkId": "typecheck",
+        "command": [
+          "npm",
+          "run",
+          "typecheck"
+        ],
+        "description": "仓库类型检查",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-19T12:07:35.888Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "3b13c62fd60ee67f85854f23b8065af411d5c9103f29b84b6bec29ccd480bdab",
+        "after": "11ad0f863fc12b118daf42d614111f23cb0efee0bfe0dd32b31830fd5a508b31"
+      },
+      {
+        "path": "packages/ridge-gui/src/input.rs",
+        "before": null,
+        "after": "2a5a6c7db4cccb5aa657977f4cfdd5be1b9e3351a77af54256cfbac5e919647d"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "b3343615b6bed974b8d8a7c220092aa50d35ea135123babc711f842300d2b7cc",
+        "after": "e13438a660b759f8bd8010c88272997c6f5ec78a4f2367143135f7cba0cacf43"
+      },
+      {
+        "path": "packages/ridge-gui/src/term_view.rs",
+        "before": "8bd80242ff48001b2da63d5c67c7e154b0e5bbc05230809711db6c169c048a7b",
+        "after": "25ce610dde561d3acee7052bce73dfc8d4e0686254be860de7aa8ea93b2b8b66"
+      },
+      {
+        "path": "packages/ridge-gui/tests/terminal_input.rs",
+        "before": null,
+        "after": "28b43fc3a91cce1fb81939bbc3a0cc17e2e3ccbdd6d0cfd1c7e2e6fad7fc889a"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/d8ddcf67-326c-455c-a0b2-26f86ee2fd64.log"
+  }
+}

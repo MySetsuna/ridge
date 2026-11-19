@@ -1,41 +1,44 @@
 {
   "version": 1,
-  "changeId": "CHG-143",
-  "specHash": "9687149b89b09ef3428ad45fcaa48f2bcc4331f9a9e37eb7d439d13f91213e99",
+  "changeId": "CHG-144",
+  "specHash": "329929fe62c315e571560426d70aaadb179616f52046a6e0db407e899a0da8f7",
   "units": [
     {
-      "id": "L4-TERM-VERTICAL-WGPU30",
+      "id": "L4-TERM-PANEL-INPUT",
       "level": "L4",
-      "nodeHash": "1f7b136842861891783f9a65fb116d36814ca03d16febb2940f80ef816101bed",
+      "nodeHash": "cf168b51c17af5b4a010e9925326b56b469af3562be384546ad87439e886eab4",
       "codeTargets": [
         "Cargo.toml",
         "Cargo.lock",
-        "packages/ridge-term/Cargo.toml",
-        "packages/ridge-term/src/presentation.rs",
-        "packages/ridge-term/src/render/mod.rs",
-        "packages/ridge-term/src/render/renderer.rs",
-        "packages/ridge-term/src/render/gpu_context.rs",
-        "packages/ridge-term/src/render/glyph_atlas.rs",
-        "packages/ridge-term/src/render/glyph_rasterizer.rs",
-        "packages/ridge-term/src/render/gpu_limits.rs",
-        "packages/ridge-term/src/render/backend.rs",
-        "packages/ridge-term/src/render/surface_host.rs",
-        "packages/ridge-term/src/render/wallpaper.rs",
-        "packages/ridge-term/src/render/webgpu.rs",
-        "packages/ridge-term/src/render/shaders/cell.wgsl",
-        "packages/ridge-term/src/render/shaders/wallpaper.wgsl",
-        "packages/ridge-gui/Cargo.toml",
         "packages/ridge-gui/src/lib.rs",
         "packages/ridge-gui/src/app.rs",
-        "packages/ridge-gui/src/main.rs",
         "packages/ridge-gui/src/term_view.rs",
-        "packages/ridge-gui/tests/visible_frame.rs"
+        "packages/ridge-gui/src/input.rs",
+        "packages/ridge-gui/tests/terminal_input.rs",
+        "packages/ridge-term/src/input.rs",
+        "packages/ridge-term/src/input_sequence.rs"
       ],
       "testTargets": [
-        "packages/ridge-gui/tests/visible_frame.rs"
+        "packages/ridge-gui/tests/terminal_input.rs"
       ],
       "status": "LOCKED",
       "acceptanceChecks": [
+        {
+          "id": "terminal-input",
+          "command": [
+            "cargo",
+            "+stable",
+            "test",
+            "--locked",
+            "-p",
+            "ridge-gui",
+            "--test",
+            "terminal_input",
+            "--",
+            "--test-threads=1"
+          ],
+          "description": "egui 键盘事件经 ridge-term 输入编码→HostLink stdin→真 PTY 执行→输出回流，断言回显与命令结果；IME preedit 本地、commit 单次、输入归属唯一 pane"
+        },
         {
           "id": "visible-frame",
           "command": [
@@ -50,7 +53,7 @@
             "--",
             "--test-threads=1"
           ],
-          "description": "真 PTY 输出经 VT 核心→RenderView→wgpu30 单栈离屏渲染，像素读回证明标记字形上屏（VISIBLE_FRAME），并存 PNG 证据"
+          "description": "VISIBLE_FRAME 回归"
         },
         {
           "id": "host-connection",
@@ -66,7 +69,7 @@
             "--",
             "--test-threads=1"
           ],
-          "description": "既有 Host 连接回归"
+          "description": "Host 连接回归"
         },
         {
           "id": "gui-entry-build",
@@ -104,26 +107,13 @@
   "allowedPaths": [
     "Cargo.lock",
     "Cargo.toml",
-    "packages/ridge-gui/Cargo.toml",
     "packages/ridge-gui/src/app.rs",
+    "packages/ridge-gui/src/input.rs",
     "packages/ridge-gui/src/lib.rs",
-    "packages/ridge-gui/src/main.rs",
     "packages/ridge-gui/src/term_view.rs",
-    "packages/ridge-gui/tests/visible_frame.rs",
-    "packages/ridge-term/Cargo.toml",
-    "packages/ridge-term/src/presentation.rs",
-    "packages/ridge-term/src/render/backend.rs",
-    "packages/ridge-term/src/render/glyph_atlas.rs",
-    "packages/ridge-term/src/render/glyph_rasterizer.rs",
-    "packages/ridge-term/src/render/gpu_context.rs",
-    "packages/ridge-term/src/render/gpu_limits.rs",
-    "packages/ridge-term/src/render/mod.rs",
-    "packages/ridge-term/src/render/renderer.rs",
-    "packages/ridge-term/src/render/shaders/cell.wgsl",
-    "packages/ridge-term/src/render/shaders/wallpaper.wgsl",
-    "packages/ridge-term/src/render/surface_host.rs",
-    "packages/ridge-term/src/render/wallpaper.rs",
-    "packages/ridge-term/src/render/webgpu.rs"
+    "packages/ridge-gui/tests/terminal_input.rs",
+    "packages/ridge-term/src/input.rs",
+    "packages/ridge-term/src/input_sequence.rs"
   ],
   "testCommand": [
     "npm",
@@ -294,6 +284,7 @@
     "changes/CHG-141.md": "fcf79cd5207e901d42f4b3a3ec972fa0fd060e8cacaddb40c9a9c4cfd223d62a",
     "changes/CHG-142.md": "adb3e285b9d181d7c7c26b4d8fdef1b6a1d1749534c54fa3172d774f62a0bf82",
     "changes/CHG-143.md": "ed9d283e6d8820cb8c31310724430b5ad1cb0f02fec7e14308763ddc6e124519",
+    "changes/CHG-144.md": "0a9bd70551ab70faf728268eb2a098a2a51c2187d8bbc296a62c961e95dc18d7",
     "docs/architecture/00-overview.md": "95d0242c14da5b42a124758a4fe5b25990828d7e819501234794bc1d6fe6858d",
     "docs/architecture/10-kernel.md": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511",
     "docs/architecture/20-rtp1-wire.md": "a91f506ecad8642b056d989751e66a54aba5b0af16e9a60d6455a7161ca0a202",
@@ -705,10 +696,12 @@
     "packages/ridge-core/src/workspace/mode.rs": "c9fa4739511c4abcb2667e77a9de9d68e62690e662ed6585cd4f2359c176c4f6",
     "packages/ridge-core/src/workspace/pane_tree.rs": "598e17f6c797ee65794b9dabace3b6f16536f3d21d6a5974d5f920007022c0b4",
     "packages/ridge-gui/Cargo.toml": "18672b27467f1198ad8292d7b89a6705cf6cd486dd1890097e1d411c0eb9a474",
-    "packages/ridge-gui/src/app.rs": "3b13c62fd60ee67f85854f23b8065af411d5c9103f29b84b6bec29ccd480bdab",
-    "packages/ridge-gui/src/lib.rs": "b3343615b6bed974b8d8a7c220092aa50d35ea135123babc711f842300d2b7cc",
+    "packages/ridge-gui/src/app.rs": "11ad0f863fc12b118daf42d614111f23cb0efee0bfe0dd32b31830fd5a508b31",
+    "packages/ridge-gui/src/input.rs": "2a5a6c7db4cccb5aa657977f4cfdd5be1b9e3351a77af54256cfbac5e919647d",
+    "packages/ridge-gui/src/lib.rs": "e13438a660b759f8bd8010c88272997c6f5ec78a4f2367143135f7cba0cacf43",
     "packages/ridge-gui/src/main.rs": "bc5e48d9ceba965ef3507136c52282bb306abd4ddf3de5247742ce8662ca173f",
-    "packages/ridge-gui/src/term_view.rs": "8bd80242ff48001b2da63d5c67c7e154b0e5bbc05230809711db6c169c048a7b",
+    "packages/ridge-gui/src/term_view.rs": "25ce610dde561d3acee7052bce73dfc8d4e0686254be860de7aa8ea93b2b8b66",
+    "packages/ridge-gui/tests/terminal_input.rs": "28b43fc3a91cce1fb81939bbc3a0cc17e2e3ccbdd6d0cfd1c7e2e6fad7fc889a",
     "packages/ridge-gui/tests/visible_frame.rs": "de293ad2396440fab78d6c5c613fe03298572c1a55694f86290e4737ade11b86",
     "packages/ridge-kernel/Cargo.toml": "a034606f5434aa616485b7e1b2fa945a883190a180a328a3eac60c812f94a277",
     "packages/ridge-kernel/src/agent_discovery.rs": "223ce75c04a3bd8d51e096be9fd09f0c98ae6becaae3ae016989b8e70d21d5ed",
@@ -1314,6 +1307,7 @@
     "specs/l4-remote-workspace-pane-continuity.md": "65d1590623dd0928b8e2809fcab2f4c61aea8164f07a10b5b0c2f44884796e1f",
     "specs/l4-ridge-mcp-sidecar-windows-x64.md": "d1670206a676daa0e7bc9841ad226637b512af9e020eb834a38092c92ffe9824",
     "specs/l4-runtime-empty-workspace-boot.md": "4a838e7b606d624a8036d2a9a52c12afc7e4e2b71f81760df716df0cfc963cd8",
+    "specs/l4-term-panel-input.md": "0776b097296f71d871d660fc6b256e08929a555fd42836aaa61c3264b3b23612",
     "specs/l4-term-vertical-wgpu30.md": "909cb75dab35f8e220fef143cfd31fc8e64d61450eaf9db0f247a8992fd2bf35",
     "specs/l4-terminal-viewport-repaint.md": "e8f1c81143d8cb8ec4245a7f489519cb83ec6a2aa5a87b06f70fdca670f879ea",
     "specs/migration/L2-OBS-CARGO-TOML-2e9d962a.md": "661c8fa4621b6ba8c1c814e5b5186c31cf8f1840f9ba4d359c6ef660c0fdef52",
@@ -2776,6 +2770,6 @@
     "wdio.perf.conf.ts": "c553a74e6b33bf8c5733a9b362d2260c042ce18de26a295425f9cfec0bf6fce5",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-6a5418a20742",
-  "manifestHash": "6a5418a20742ceed6cfd4656b00e2e28dbadf686cf06d46d81f2a18733d0e044"
+  "buildId": "BUILD-37868b5072fb",
+  "manifestHash": "37868b5072fb511a6d43b6cc40052e2a2f890f1f063601a6809efa01eda9d1cb"
 }

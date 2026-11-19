@@ -92,6 +92,13 @@ impl RidgeApp {
                     self.runtime_epoch = Some(runtime_epoch.to_string());
                 }
                 HostEvent::PaneReady { pane, cols, rows } => {
+                    if let Some(previous) = self.active_pane {
+                        if previous != pane {
+                            if let Some(term) = &mut self.term {
+                                term.reset_input();
+                            }
+                        }
+                    }
                     self.pane = Some(pane);
                     self.active_pane = Some(pane);
                     self.status = format!("pane ready {cols}x{rows}");
@@ -217,6 +224,25 @@ impl RidgeApp {
                         self.term = Some(view);
                     }
                     Err(error) => self.last_error = Some(format!("term view: {error}")),
+                }
+            }
+            let events: Vec<egui::Event> = ui.ctx().input(|i| i.events.clone());
+            let wheel = ui.ctx().input(|i| i.smooth_scroll_delta.y);
+            let mut stdin_bytes: Vec<u8> = Vec::new();
+            if let Some(term) = &mut self.term {
+                if wheel.abs() > 0.0 {
+                    term.scroll_wheel(wheel / 40.0);
+                }
+                stdin_bytes = term.process_events(&events);
+            }
+            if !stdin_bytes.is_empty() {
+                if let Some(pane) = self.active_pane {
+                    let id = self.fresh_id();
+                    self.dispatch(HostCommand::WriteStdin {
+                        id,
+                        pane,
+                        bytes: stdin_bytes,
+                    });
                 }
             }
             if let Some(term) = &mut self.term {

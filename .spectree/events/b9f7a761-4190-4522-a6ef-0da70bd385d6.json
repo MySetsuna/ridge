@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "b9f7a761-4190-4522-a6ef-0da70bd385d6",
+  "at": "2026-11-19T12:07:38.937Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-144",
+  "data": {
+    "changeId": "CHG-144",
+    "specHash": "329929fe62c315e571560426d70aaadb179616f52046a6e0db407e899a0da8f7",
+    "approvedAt": "2026-11-19T12:07:38.935Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：终端纵向二段（输入闭环/光标/滚动），精确路径已声明",
+    "derivedFrom": {
+      "buildId": "BUILD-e89027d79c6c",
+      "specHash": "0df4bb904dbc2ad7e3efd8781d554e188fd75620c109cb434936a2b7f5353890"
+    },
+    "attributionVerified": false
+  }
+}
