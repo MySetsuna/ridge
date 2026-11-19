@@ -130,16 +130,103 @@ impl EditorService {
     }
 }
 
-/// Editor body widget: monospace multi-line text with dirty tracking.
+/// Replace every occurrence; returns (new text, replacement count). An empty
+/// pattern changes nothing (count 0) — never a destructive surprise.
+pub fn replace_all(
+    text: &str,
+    find: &str,
+    replace: &str,
+    case_sensitive: bool,
+) -> (String, usize) {
+    if find.is_empty() {
+        return (text.to_string(), 0);
+    }
+    let (haystack, pattern): (String, String) = if case_sensitive {
+        (text.to_string(), find.to_string())
+    } else {
+        (text.to_lowercase(), find.to_lowercase())
+    };
+    let mut out = String::with_capacity(text.len());
+    let mut count = 0usize;
+    let mut cursor = 0usize;
+    while let Some(offset) = haystack[cursor..].find(&pattern) {
+        let start = cursor + offset;
+        out.push_str(&text[cursor..start]);
+        out.push_str(replace);
+        cursor = start + pattern.len();
+        count += 1;
+    }
+    out.push_str(&text[cursor..]);
+    (out, count)
+}
+
+/// Language name for the highlighter from the file extension.
+pub fn language_for(path: &str) -> &'static str {
+    match std::path::Path::new(path)
+        .extension()
+        .and_then(|ext| ext.to_str())
+        .unwrap_or_default()
+    {
+        "rs" => "rust",
+        "ts" | "js" | "tsx" | "jsx" => "javascript",
+        "json" => "json",
+        "md" => "markdown",
+        "toml" => "toml",
+        "py" => "python",
+        _ => "plain text",
+    }
+}
+
+/// Editor body widget: monospace multi-line text with real syntect syntax
+/// highlighting (egui_extras memoized layout job through the TextEdit
+/// layouter) and dirty tracking.
 pub fn draw_editor_body(
     ui: &mut eframe::egui::Ui,
     doc: &mut EditorDoc,
 ) -> eframe::egui::Response {
+    let language = language_for(&doc.path).to_string();
+    let mut layouter = move |ui: &eframe::egui::Ui,
+                             text: &dyn eframe::egui::text_edit::TextBuffer,
+                             wrap_width: f32| {
+        let code = text.as_str().to_string();
+        let theme = egui_extras::syntax_highlighting::CodeTheme::default();
+        let mut job = egui_extras::syntax_highlighting::highlight(
+            ui.ctx(),
+            ui.style(),
+            &theme,
+            &code,
+            &language,
+        );
+        job.wrap.max_width = wrap_width;
+        ui.fonts_mut(|fonts| fonts.layout_job(job))
+    };
     ui.add(
         eframe::egui::TextEdit::multiline(&mut doc.content)
             .font(eframe::egui::TextStyle::Monospace)
             .code_editor()
             .desired_rows(28)
-            .lock_focus(true),
+            .lock_focus(true)
+            .layouter(&mut layouter),
     )
+}
+
+/// Find/replace bar state for the editor pane.
+#[derive(Default)]
+pub struct FindReplace {
+    pub find: String,
+    pub replace: String,
+    pub case_sensitive: bool,
+}
+
+/// Draw the find/replace bar; returns true when "replace all" was pressed.
+pub fn draw_find_replace(ui: &mut eframe::egui::Ui, state: &mut FindReplace) -> bool {
+    ui.horizontal(|ui| {
+        ui.label("find:");
+        ui.text_edit_singleline(&mut state.find);
+        ui.label("replace:");
+        ui.text_edit_singleline(&mut state.replace);
+        ui.checkbox(&mut state.case_sensitive, "case");
+        ui.button("replace all").clicked()
+    })
+    .inner
 }

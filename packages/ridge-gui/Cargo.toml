@@ -14,6 +14,7 @@ path = "src/main.rs"
 # wgpu 30. ridge-term's wgpu 23 must be migrated before any of its GPU
 # objects join this stack (see L3-EGUI-CLIENT-RUNTIME).
 eframe = { version = "0.37", features = ["wgpu"] }
+egui_extras = { version = "0.37", features = ["syntect"] }
 egui-wgpu = "0.37"
 wgpu = "30"
 pollster = "0.4"

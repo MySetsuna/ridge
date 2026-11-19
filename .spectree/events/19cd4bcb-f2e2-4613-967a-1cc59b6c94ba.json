@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "19cd4bcb-f2e2-4613-967a-1cc59b6c94ba",
+  "at": "2026-11-19T13:50:57.747Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-154",
+  "data": {
+    "changeId": "CHG-154",
+    "specHash": "39d867ae0cf15c71801c26ce2dc5c1028a2100bbb10f846c236a51a5f4aabd8c",
+    "approvedAt": "2026-11-19T13:50:57.745Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：编辑器切片二（高亮/替换），精确路径已声明",
+    "derivedFrom": {
+      "buildId": "BUILD-bd6a8fc3b076",
+      "specHash": "e457e863a9a9281900a877997107d3a20aa72a17fe10a7879642392fc9a02e87"
+    },
+    "attributionVerified": false
+  }
+}

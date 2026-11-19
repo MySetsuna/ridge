@@ -9,7 +9,7 @@ use ridge_client::ids::{PaneId, PaneKey, WorkspaceId};
 use ridge_client::{HostCommand, HostEvent, HostLink};
 
 use crate::diff_view::{self, DiffService, FileDiff};
-use crate::editor::{self, EditorDoc, EditorReply, EditorService};
+use crate::editor::{self, EditorDoc, EditorReply, EditorService, FindReplace};
 use crate::git_panel::{GitService, GitSnapshot};
 use crate::settings::{parse_hotkey, Settings, SettingsStore, ThemeChoice};
 use crate::markdown_view::{self, Block as MdBlock};
@@ -71,6 +71,7 @@ pub struct RidgeApp {
     doc: Option<EditorDoc>,
     doc_dirty: bool,
     ed_status: String,
+    find_replace: FindReplace,
     show_diff: bool,
     diff_path: String,
     diff_staged: bool,
@@ -127,6 +128,7 @@ impl RidgeApp {
             doc: None,
             doc_dirty: false,
             ed_status: String::new(),
+            find_replace: FindReplace::default(),
             show_diff: false,
             diff_path: String::new(),
             diff_staged: false,
@@ -548,6 +550,17 @@ impl eframe::App for RidgeApp {
                     }
                 }
                 if let Some(doc) = &mut self.doc {
+                    if editor::draw_find_replace(ui, &mut self.find_replace) {
+                        let (text, count) = editor::replace_all(
+                            &doc.content,
+                            &self.find_replace.find,
+                            &self.find_replace.replace,
+                            self.find_replace.case_sensitive,
+                        );
+                        doc.content = text;
+                        self.doc_dirty = self.doc_dirty || count > 0;
+                        self.ed_status = format!("replaced {count} occurrences");
+                    }
                     let response = editor::draw_editor_body(ui, doc);
                     if response.changed() {
                         self.doc_dirty = true;

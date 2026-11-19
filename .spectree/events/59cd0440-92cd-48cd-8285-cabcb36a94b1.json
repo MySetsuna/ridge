@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "59cd0440-92cd-48cd-8285-cabcb36a94b1",
+  "at": "2026-11-19T13:36:23.665Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-154",
+  "data": {
+    "title": "编辑器切片二：语法高亮（syntect）与编辑器内搜索替换",
+    "implementation": "REQUIRED"
+  }
+}

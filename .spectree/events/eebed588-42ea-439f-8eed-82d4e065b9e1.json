@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "eebed588-42ea-439f-8eed-82d4e065b9e1",
+  "at": "2026-11-19T13:50:57.766Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-154",
+  "buildId": "BUILD-d286730d6468",
+  "data": {
+    "previousBuildId": "BUILD-bd6a8fc3b076",
+    "testEvidence": {
+      "buildId": "BUILD-bd6a8fc3b076",
+      "workspaceHash": "5fe02e6229432fbbd379d8d090b601e4121f3d045f41dac1ad7531e54e4ce066",
+      "verifiedAt": "2026-11-19T13:50:54.595Z",
+      "eventId": "e1e5853f-5705-4360-88c4-fb25cc0f71eb"
+    },
+    "absorbed": [
+      "Cargo.lock",
+      "changes/CHG-154.md",
+      "packages/ridge-gui/Cargo.toml",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/editor.rs",
+      "packages/ridge-gui/tests/editor_replace.rs",
+      "specs/l4-gui-editor-highlight.md"
+    ],
+    "activated": [
+      "L4-GUI-EDITOR-HIGHLIGHT"
+    ],
+    "archived": []
+  }
+}
