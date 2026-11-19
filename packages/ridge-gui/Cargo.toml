@@ -17,6 +17,7 @@ eframe = { version = "0.37", features = ["wgpu"] }
 egui-wgpu = "0.37"
 wgpu = "30"
 pollster = "0.4"
+pulldown-cmark = "0.13"
 ridge-client = { path = "../ridge-client" }
 ridge-core = { path = "../ridge-core" }
 ridge-kernel = { path = "../ridge-kernel", default-features = false }

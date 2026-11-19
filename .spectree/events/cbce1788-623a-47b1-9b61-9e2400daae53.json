@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "cbce1788-623a-47b1-9b61-9e2400daae53",
+  "at": "2026-11-19T13:00:53.453Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-150",
+  "buildId": "BUILD-f4e5d2ae1e49",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-f4e5d2ae1e49",
+    "changeId": "CHG-150",
+    "specHash": "7e0b4f5f3b9553d537f56c320aa7aef533a3d4c5a83df57d99d210c8441931cb",
+    "workspaceHash": "970774911358c3e8694ee21fae369ff3ec84343cc296593e5409f946495815fe",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "NOT_RUN",
+    "acceptanceStatus": "NOT_RUN",
+    "acceptanceResults": [],
+    "valid": false,
+    "verifiedAt": "2026-11-19T13:00:53.451Z",
+    "diagnostics": [
+      {
+        "code": "POLICY_E_UNAUTHORIZED_DIFF",
+        "severity": "ERROR",
+        "message": "changed path is outside locked targets: packages/ridge-gui/Cargo.toml",
+        "path": "packages/ridge-gui/Cargo.toml"
+      }
+    ],
+    "fileChanges": [
+      {
+        "path": "Cargo.lock",
+        "before": "8ebf24a7d8c80c6a750018613fd9db7aade405ed71d04f2da8f5dd69ac66ca2b",
+        "after": "6cd447cdda169923438874863861a2f709cbce6b49e7ceb3a4ad766518d5dd5d"
+      },
+      {
+        "path": "packages/ridge-gui/Cargo.toml",
+        "before": "709fae84fbf0ab5e310421202bbf49d1bbb09a8cf4d8db4e651f16d9904119b9",
+        "after": "9518dfe3e3d131441e08c45e42448efa19757d0afea3767b3e6054b9a2ce8a67"
+      },
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "c8e04509ec190be3ebe569d458374c286ad9840c6eef6b798f75e5475c5f3f0c",
+        "after": "a9483b558252ca8d3ded9666fc9797ce3cbb1d4b60cff0360299e7e5a28823d5"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "682f806ad630e77201c61221512c81d6f06924b149e812469eeded09585c152b",
+        "after": "205f71c858eba3d231a27fe72226f94371eac5d78386670542ca7bd140b598cb"
+      },
+      {
+        "path": "packages/ridge-gui/src/markdown_view.rs",
+        "before": null,
+        "after": "6cd5c069c40c82f1b8177e2d852f7ee9848102c7addf092abad328bc5e9d798f"
+      },
+      {
+        "path": "packages/ridge-gui/tests/markdown_view.rs",
+        "before": null,
+        "after": "64ef945c6635a84912da66428ba401bb88d79e4fb0bc4153d5446f110e69b474"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/cbce1788-623a-47b1-9b61-9e2400daae53.log"
+  }
+}

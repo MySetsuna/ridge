@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "buildId": "BUILD-f4e5d2ae1e49",
+  "changeId": "CHG-150",
+  "specHash": "7e0b4f5f3b9553d537f56c320aa7aef533a3d4c5a83df57d99d210c8441931cb",
+  "workspaceHash": "970774911358c3e8694ee21fae369ff3ec84343cc296593e5409f946495815fe",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "NOT_RUN",
+  "acceptanceStatus": "NOT_RUN",
+  "acceptanceResults": [],
+  "valid": false,
+  "verifiedAt": "2026-11-19T13:00:53.451Z",
+  "diagnostics": [
+    {
+      "code": "POLICY_E_UNAUTHORIZED_DIFF",
+      "severity": "ERROR",
+      "message": "changed path is outside locked targets: packages/ridge-gui/Cargo.toml",
+      "path": "packages/ridge-gui/Cargo.toml"
+    }
+  ],
+  "eventId": "cbce1788-623a-47b1-9b61-9e2400daae53"
+}

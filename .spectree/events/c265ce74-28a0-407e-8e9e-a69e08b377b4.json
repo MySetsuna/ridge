@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "c265ce74-28a0-407e-8e9e-a69e08b377b4",
+  "at": "2026-11-19T12:54:52.726Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-150",
+  "data": {
+    "title": "Markdown 预览面板入 egui：真渲染管线（标题/样式/代码块/列表/链接）",
+    "implementation": "REQUIRED"
+  }
+}

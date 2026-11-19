@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "fb3703d4-a16e-4efc-918a-653f6e4afde2",
+  "at": "2026-11-19T13:03:22.031Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-150",
+  "buildId": "BUILD-4f9eea0c6c91",
+  "data": {
+    "previousBuildId": "BUILD-f60eb203ae50",
+    "testEvidence": {
+      "buildId": "BUILD-f60eb203ae50",
+      "workspaceHash": "12f0e1153eaa014eae0016edfbc84cea74dd4515d479521ab87b96d285cc5c8a",
+      "verifiedAt": "2026-11-19T13:03:18.786Z",
+      "eventId": "858b94e1-fc0c-49ae-8ffc-f3ebd8aac2a4"
+    },
+    "absorbed": [
+      "Cargo.lock",
+      "changes/CHG-150.md",
+      "packages/ridge-gui/Cargo.toml",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/markdown_view.rs",
+      "packages/ridge-gui/tests/markdown_view.rs",
+      "specs/l4-gui-markdown.md"
+    ],
+    "activated": [
+      "L4-GUI-MARKDOWN"
+    ],
+    "archived": []
+  }
+}

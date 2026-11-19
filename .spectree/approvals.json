@@ -1147,5 +1147,17 @@
       "buildId": "BUILD-24007066abe0",
       "specHash": "27f97ba7bd44244444abe11bd7221872c76bffe1ac51dc63acd172189def43bc"
     }
+  },
+  {
+    "changeId": "CHG-150",
+    "specHash": "b2765067d8d3cd56e8b4279e2039b7188b2c127ba4c65dd4ebe92434f737a8f0",
+    "approvedAt": "2026-11-19T13:03:21.993Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：补 code_targets 之 packages/ridge-gui/Cargo.toml（漏列复现），spec 语义不变",
+    "derivedFrom": {
+      "buildId": "BUILD-f60eb203ae50",
+      "specHash": "508b8b5b31c104d3288a341dd1cb827219d86be25763dab4b5b9efd03678a4a0"
+    }
   }
 ]

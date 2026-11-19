@@ -8,6 +8,7 @@
 
 pub mod app;
 pub mod git_panel;
+pub mod markdown_view;
 pub mod input;
 pub mod search_bar;
 pub mod selection;

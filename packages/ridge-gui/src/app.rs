@@ -10,6 +10,7 @@ use ridge_client::{HostCommand, HostEvent, HostLink};
 
 use crate::git_panel::{GitService, GitSnapshot};
 use crate::settings::{parse_hotkey, Settings, SettingsStore, ThemeChoice};
+use crate::markdown_view::{self, Block as MdBlock};
 use crate::search_bar::{SearchBar, SearchJump};
 use crate::term_view::TermView;
 use crate::workspace::{Axis, Layout, Rect as SplitRect};
@@ -57,6 +58,10 @@ pub struct RidgeApp {
     search: SearchBar,
     show_search: bool,
     search_edit: String,
+    show_md: bool,
+    md_path: String,
+    md_rx: Option<std::sync::mpsc::Receiver<Vec<MdBlock>>>,
+    md_blocks: Option<Vec<MdBlock>>,
 }
 
 impl RidgeApp {
@@ -95,6 +100,10 @@ impl RidgeApp {
             search: SearchBar::new(),
             show_search: false,
             search_edit: String::new(),
+            show_md: false,
+            md_path: String::new(),
+            md_rx: None,
+            md_blocks: None,
         }
     }
 
@@ -354,6 +363,9 @@ impl eframe::App for RidgeApp {
                 }) {
                     self.show_search = !self.show_search;
                 }
+                if ui.button("md").clicked() {
+                    self.show_md = !self.show_md;
+                }
                 if ui
                     .button(match self.settings.theme {
                         ThemeChoice::Dark => "theme: dark",
@@ -407,6 +419,35 @@ impl eframe::App for RidgeApp {
             });
         }
 
+        if self.show_md {
+            egui::Panel::right("md_panel").show_inside(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label("file:");
+                    ui.text_edit_singleline(&mut self.md_path);
+                    if ui.button("load").clicked() {
+                        let path = self.md_path.clone();
+                        let (tx, rx) = std::sync::mpsc::channel();
+                        self.md_rx = Some(rx);
+                        std::thread::spawn(move || {
+                            let source =
+                                std::fs::read_to_string(&path).unwrap_or_default();
+                            let _ = tx.send(markdown_view::parse(&source));
+                        });
+                    }
+                });
+                ui.separator();
+                if let Some(rx) = &self.md_rx {
+                    while let Ok(blocks) = rx.try_recv() {
+                        self.md_blocks = Some(blocks);
+                    }
+                }
+                if let Some(blocks) = &self.md_blocks {
+                    egui::ScrollArea::vertical().show(ui, |ui| {
+                        markdown_view::render(ui, blocks);
+                    });
+                }
+            });
+        }
         egui::CentralPanel::default().show_inside(ui, |ui| {
             let area = ui.max_rect();
             let split_rect = SplitRect {
