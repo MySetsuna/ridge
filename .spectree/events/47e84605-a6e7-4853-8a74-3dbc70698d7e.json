@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "47e84605-a6e7-4853-8a74-3dbc70698d7e",
+  "at": "2026-11-19T15:32:55.681Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-159",
+  "data": {
+    "title": "性能基线一：新栈合成/输入/灌流实测数字与对照锚点",
+    "implementation": "REQUIRED"
+  }
+}

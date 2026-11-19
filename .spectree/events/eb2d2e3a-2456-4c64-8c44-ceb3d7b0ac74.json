@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "eb2d2e3a-2456-4c64-8c44-ceb3d7b0ac74",
+  "at": "2026-11-19T15:33:00.128Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-159",
+  "data": {
+    "changeId": "CHG-159",
+    "specHash": "b5b71aca87c09ee57a6da7d271debc61278028e16a1e52a45040ca7862ebd25e",
+    "approvedAt": "2026-11-19T15:33:00.125Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：性能基线一，精确路径已声明",
+    "attributionVerified": false
+  }
+}
