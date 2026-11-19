@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "id": "fbf07f2c-6f9e-4fd9-bef8-c0f8999aac68",
+  "at": "2026-11-19T12:30:42.883Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-146",
+  "buildId": "BUILD-047a0c318c0a",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-047a0c318c0a",
+    "changeId": "CHG-146",
+    "specHash": "e8b8a680c9b42850ebc541201d6545d7f99ab0a2be81da3c16b62f0b19ebc435",
+    "workspaceHash": "a678ade9c149d6e9ac4e8abada355e12bbe21500bd8b251ecd9b3530b9800a02",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-GUI-WORKSPACE-SPLIT",
+        "checkId": "workspace-layout",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "workspace_layout",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "split 树布局/拖拽/聚焦数学断言 + 双真 pane 生命周期（spawn/close）与 rapid A→B→A 输入归属互斥、切 pane 清 pending/IME",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-WORKSPACE-SPLIT",
+        "checkId": "selection-roundtrip",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "selection_roundtrip",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "选区回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-WORKSPACE-SPLIT",
+        "checkId": "terminal-input",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "terminal_input",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "输入回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-WORKSPACE-SPLIT",
+        "checkId": "visible-frame",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "visible_frame",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "渲染回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-WORKSPACE-SPLIT",
+        "checkId": "host-connection",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-client",
+          "--test",
+          "host_connection",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "Host 回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-WORKSPACE-SPLIT",
+        "checkId": "gui-entry-build",
+        "command": [
+          "cargo",
+          "+stable",
+          "build",
+          "--locked",
+          "-p",
+          "ridge-gui"
+        ],
+        "description": "入口编译回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-WORKSPACE-SPLIT",
+        "checkId": "lint",
+        "command": [
+          "npm",
+          "run",
+          "lint"
+        ],
+        "description": "仓库 lint",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-WORKSPACE-SPLIT",
+        "checkId": "typecheck",
+        "command": [
+          "npm",
+          "run",
+          "typecheck"
+        ],
+        "description": "仓库类型检查",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-19T12:30:42.882Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-client/src/events.rs",
+        "before": "2030fede7e6d9b32dd2afcccc1b893f43777fdf9b5a5ac7eb06d7a451df9d191",
+        "after": "50308f051f1241e5ec645be342e164e0e63c5acca4a021593c4e1f1bb4cd1993"
+      },
+      {
+        "path": "packages/ridge-client/src/host_link.rs",
+        "before": "41b577e99b84646da8e94274a4cd4a9e44a33d42fded8e645de2dbbf92f7692d",
+        "after": "56357689341430fc20203e71b44d7b8ab32e5cfb3beac369cdb4c85c8c103dd5"
+      },
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "da77b3aa2fad9fb3b6d0f9eb1c77e8852dc3b45ee882d94ab677a30881e378f1",
+        "after": "a8f87ef7f9ccf86f1523c0553f77ec9eef689f4d870fd2a07a84dedda017f699"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "61722e66d095b24b0f092081adc8da73331bb55616913888706430767083111c",
+        "after": "45286d9d8f9754139fa7464011b639f813ae03acbefd32fa134b013b1635fc46"
+      },
+      {
+        "path": "packages/ridge-gui/src/workspace.rs",
+        "before": null,
+        "after": "9ac697aa9c70423d315d7cd63963099e8e927dd3b2b281534bf9d600c8eb9d00"
+      },
+      {
+        "path": "packages/ridge-gui/tests/workspace_layout.rs",
+        "before": null,
+        "after": "53cf6dc025aee9683d8bb3e9e35c509070742c9e678e38a61d03a61f5635c6bb"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/fbf07f2c-6f9e-4fd9-bef8-c0f8999aac68.log"
+  }
+}

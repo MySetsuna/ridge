@@ -1,47 +1,71 @@
-//! The egui application shell over the shared Host link.
+//! The egui application shell: a workspace split tree over real Host panes.
+//! The focused pane owns the keyboard/IME stream; switching resets the
+//! previous pane's input state so pending bytes and IME anchors never leak.
 
 use eframe::egui;
-use ridge_client::ids::{CommandId, PaneId, PaneKey, WorkspaceId};
+use std::collections::{HashMap, VecDeque};
+
+use ridge_client::ids::{PaneId, PaneKey, WorkspaceId};
 use ridge_client::{HostCommand, HostEvent, HostLink};
-use std::collections::VecDeque;
+
+use crate::term_view::TermView;
+use crate::workspace::{Axis, Layout, Rect as SplitRect};
 
 const RECENT_LINES: usize = 200;
 const DRAIN_BUDGET: usize = 128;
+const CELL_W: f32 = 8.0;
+const CELL_H: f32 = 16.0;
+
+struct PaneSlot {
+    key: Option<PaneKey>,
+    view: Option<TermView>,
+    pending: VecDeque<Vec<u8>>,
+}
+
+impl PaneSlot {
+    fn fresh() -> Self {
+        Self {
+            key: None,
+            view: None,
+            pending: VecDeque::new(),
+        }
+    }
+}
 
 pub struct RidgeApp {
     link: Option<HostLink>,
     next_cmd: u64,
     status: String,
     runtime_epoch: Option<String>,
-    pane: Option<PaneKey>,
     output_bytes: u64,
     events_seen: u64,
     recent: VecDeque<String>,
     recent_bytes: usize,
     last_error: Option<String>,
-    spawned: bool,
-    active_pane: Option<PaneKey>,
-    term: Option<crate::term_view::TermView>,
-    term_out: VecDeque<Vec<u8>>,
+    layout: Layout,
+    panes: HashMap<usize, PaneSlot>,
+    focused: usize,
+    pending_spawn: VecDeque<usize>,
 }
 
 impl RidgeApp {
     pub fn new(link: HostLink) -> Self {
+        let mut panes = HashMap::new();
+        panes.insert(0, PaneSlot::fresh());
         Self {
             link: Some(link),
             next_cmd: 1,
             status: "connecting".into(),
             runtime_epoch: None,
-            pane: None,
             output_bytes: 0,
             events_seen: 0,
             recent: VecDeque::new(),
             recent_bytes: 0,
             last_error: None,
-            spawned: false,
-            active_pane: None,
-            term: None,
-            term_out: VecDeque::new(),
+            layout: Layout::single(),
+            panes,
+            focused: 0,
+            pending_spawn: VecDeque::new(),
         }
     }
 
@@ -78,8 +102,61 @@ impl RidgeApp {
         }
     }
 
-    /// Single writer: bounded drain once per frame, no repeated side effects
-    /// across egui's passes.
+    /// Focus moves keyboard ownership; the leaving pane drops pending input
+    /// and its IME anchor (goal §四).
+    fn focus(&mut self, slot: usize) {
+        if self.focused != slot {
+            if let Some(previous) = self.panes.get_mut(&self.focused) {
+                if let Some(view) = &mut previous.view {
+                    view.reset_input();
+                }
+            }
+            self.focused = slot;
+        }
+    }
+
+    fn request_spawn(&mut self, slot: usize) {
+        let id = self.fresh_id();
+        self.dispatch(HostCommand::SpawnTerminal {
+            id,
+            workspace: WorkspaceId::new(),
+            pane: PaneId::new(),
+            entry: "dashboard".into(),
+            cwd: std::env::temp_dir().display().to_string(),
+        });
+        self.pending_spawn.push_back(slot);
+    }
+
+    fn split_and_spawn(&mut self, axis: Axis) {
+        if let Some(slot) = self.layout.split(self.focused, axis) {
+            self.panes.insert(slot, PaneSlot::fresh());
+            self.focus(slot);
+            self.request_spawn(slot);
+        }
+    }
+
+    fn close_focused(&mut self) {
+        if self.panes.len() <= 1 {
+            return;
+        }
+        let slot = self.focused;
+        let key = self.panes.get(&slot).and_then(|pane| pane.key);
+        if let Some(key) = key {
+            let id = self.fresh_id();
+            self.dispatch(HostCommand::DestroyPane { id, pane: key });
+        } else {
+            self.finish_close(slot);
+        }
+    }
+
+    fn finish_close(&mut self, slot: usize) {
+        self.panes.remove(&slot);
+        self.layout.close(slot);
+        if self.focused == slot {
+            self.focused = *self.panes.keys().next().unwrap_or(&0);
+        }
+    }
+
     fn drain_events(&mut self) {
         let Some(link) = self.link.as_ref() else {
             return;
@@ -90,46 +167,50 @@ impl RidgeApp {
                 HostEvent::Connected { runtime_epoch } => {
                     self.status = format!("connected (epoch {runtime_epoch})");
                     self.runtime_epoch = Some(runtime_epoch.to_string());
+                    self.request_spawn(0);
                 }
                 HostEvent::PaneReady { pane, cols, rows } => {
-                    if let Some(previous) = self.active_pane {
-                        if previous != pane {
-                            if let Some(term) = &mut self.term {
-                                term.reset_input();
-                            }
+                    self.status = format!("pane ready {cols}x{rows}");
+                    if let Some(slot) = self.pending_spawn.pop_front() {
+                        if let Some(entry) = self.panes.get_mut(&slot) {
+                            entry.key = Some(pane);
                         }
                     }
-                    self.pane = Some(pane);
-                    self.active_pane = Some(pane);
-                    self.status = format!("pane ready {cols}x{rows}");
-                    self.spawned = true;
                 }
                 HostEvent::Output { pane, bytes } => {
                     self.output_bytes += bytes.len() as u64;
                     let text = String::from_utf8_lossy(&bytes);
                     self.push_recent(&text);
-                    if self.active_pane == Some(pane) {
-                        if let Some(term) = &mut self.term {
-                            term.feed(&bytes);
-                        } else {
-                            self.term_out.push_back(bytes.clone());
-                            while self.term_out.len() > 64 {
-                                self.term_out.pop_front();
+                    for entry in self.panes.values_mut() {
+                        if entry.key == Some(pane) {
+                            if let Some(view) = &mut entry.view {
+                                view.feed(&bytes);
+                            } else if entry.pending.len() < 64 {
+                                entry.pending.push_back(bytes.clone());
                             }
+                            break;
                         }
                     }
                 }
-                HostEvent::Lagged { .. } => {
-                    self.status = "output lagged — snapshot resync required".into();
-                }
                 HostEvent::PaneClosed { pane } => {
-                    self.status = format!("pane closed {pane}");
-                }
-                HostEvent::CommandFinished { ok, error, .. } => {
-                    if !ok {
-                        self.last_error = error.or(Some("command failed".into()));
+                    let slot = self
+                        .panes
+                        .iter()
+                        .find(|(_, entry)| entry.key == Some(pane))
+                        .map(|(slot, _)| *slot);
+                    if let Some(slot) = slot {
+                        self.finish_close(slot);
                     }
                 }
+                HostEvent::CommandFinished {
+                    ok: false,
+                    error,
+                    ..
+                } => {
+                    self.last_error = error.or(Some("command failed".into()));
+                }
+                HostEvent::CommandFinished { .. } => {}
+                HostEvent::Lagged { .. } => {}
                 HostEvent::Fault { context, error } => {
                     self.last_error = Some(format!("{context}: {error}"));
                 }
@@ -139,104 +220,106 @@ impl RidgeApp {
             }
         }
     }
+}
 
-    fn draw(&mut self, ui: &mut egui::Ui, state: Option<&egui_wgpu::RenderState>) {
-        ui.heading("Ridge · egui skeleton (CHG-142)");
-        ui.separator();
-        egui::Grid::new("host_status").num_columns(2).show(ui, |ui| {
-            ui.label("status");
-            ui.label(&self.status);
-            ui.end_row();
-            ui.label("runtime epoch");
-            ui.label(self.runtime_epoch.as_deref().unwrap_or("—"));
-            ui.end_row();
-            ui.label("pane");
-            ui.label(
-                self.pane
-                    .map(|pane| pane.to_string())
-                    .unwrap_or_else(|| "—".into()),
-            );
-            ui.end_row();
-            ui.label("events seen");
-            ui.label(self.events_seen.to_string());
-            ui.end_row();
-            ui.label("output bytes");
-            ui.label(self.output_bytes.to_string());
-            ui.end_row();
-        });
-        ui.separator();
-        ui.horizontal(|ui| {
-            let spawn = ui.add_enabled(
-                self.runtime_epoch.is_some() && !self.spawned,
-                egui::Button::new("spawn demo pane"),
-            );
-            if spawn.clicked() {
-                let id = self.fresh_id();
-                let workspace = WorkspaceId::new();
-                let pane = PaneId::new();
-                self.dispatch(HostCommand::SpawnTerminal {
-                    id,
-                    workspace,
-                    pane,
-                    entry: "dashboard".into(),
-                    cwd: std::env::temp_dir().display().to_string(),
-                });
-            }
-            let marker = ui.add_enabled(self.spawned, egui::Button::new("send marker"));
-            if marker.clicked() {
-                let id = self.fresh_id();
-                let pane = self.pane.expect("pane set once spawned");
-                self.dispatch(HostCommand::WriteStdin {
-                    id,
-                    pane,
-                    bytes: ridge_client::host_link::marker_command().to_vec(),
-                });
-            }
-            let detach = ui.add_enabled(self.spawned, egui::Button::new("detach"));
-            if detach.clicked() {
-                let id = self.fresh_id();
-                self.dispatch(HostCommand::Detach { id });
-            }
-        });
-        if let Some(error) = &self.last_error {
-            ui.colored_label(egui::Color32::LIGHT_RED, format!("last error: {error}"));
-        }
-        ui.separator();
-        ui.label("recent output (bounded ring — not a terminal)");
-        egui::ScrollArea::vertical()
-            .max_height(240.0)
-            .stick_to_bottom(true)
-            .show(ui, |ui| {
-                for line in &self.recent {
-                    ui.monospace(line);
+use ridge_client::ids::CommandId;
+
+impl eframe::App for RidgeApp {
+    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        self.drain_events();
+        let state = frame.wgpu_render_state();
+
+        egui::Panel::top("toolbar").show_inside(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(&self.status);
+                ui.separator();
+                if ui.button("split →").clicked() {
+                    self.split_and_spawn(Axis::Horizontal);
+                }
+                if ui.button("split ↓").clicked() {
+                    self.split_and_spawn(Axis::Vertical);
+                }
+                if ui.button("close pane").clicked() {
+                    self.close_focused();
                 }
             });
-        ui.separator();
-        ui.label("terminal (wgpu 30 ridge-term stack)");
-        if let Some(state) = state {
-            if self.term.is_none() && self.spawned {
-                match crate::term_view::TermView::new(&state, 80, 24, 8.0, 16.0, 1.0) {
-                    Ok(mut view) => {
-                        let pending: Vec<Vec<u8>> = self.term_out.drain(..).collect();
-                        for bytes in pending {
-                            view.feed(&bytes);
-                        }
-                        self.term = Some(view);
+        });
+
+        egui::CentralPanel::default().show_inside(ui, |ui| {
+            let area = ui.max_rect();
+            let split_rect = SplitRect {
+                x: area.min.x,
+                y: area.min.y,
+                w: area.width(),
+                h: area.height(),
+            };
+
+            if let Some(pos) = ui.input(|i| i.pointer.interact_pos()) {
+                if ui.input(|i| i.pointer.primary_down()) {
+                    if let Some((path, _)) = self.layout.splitter_at(split_rect, pos.x, pos.y) {
+                        self.layout.drag_splitter(&path, split_rect, pos.x, pos.y);
                     }
-                    Err(error) => self.last_error = Some(format!("term view: {error}")),
                 }
             }
-            let events: Vec<egui::Event> = ui.ctx().input(|i| i.events.clone());
-            let wheel = ui.ctx().input(|i| i.smooth_scroll_delta.y);
-            let mut stdin_bytes: Vec<u8> = Vec::new();
-            if let Some(term) = &mut self.term {
-                if wheel.abs() > 0.0 {
-                    term.scroll_wheel(wheel / 40.0);
+
+            let rects = self.layout.rects(split_rect);
+            for (slot, rect) in rects {
+                let egui_rect = egui::Rect::from_min_max(
+                    egui::pos2(rect.x, rect.y),
+                    egui::pos2(rect.x + rect.w, rect.y + rect.h),
+                );
+                let id = ui.id().with(("term_leaf", slot));
+                let response = ui.interact(egui_rect, id, egui::Sense::click());
+                if response.clicked() {
+                    self.focus(slot);
                 }
-                stdin_bytes = term.process_events(&events);
+                if self.focused == slot {
+                    ui.painter().rect_stroke(
+                        egui_rect,
+                        0.0,
+                        egui::Stroke::new(1.0, ui.visuals().selection.bg_fill),
+                        egui::StrokeKind::Inside,
+                    );
+                }
+                ui.scope_builder(egui::UiBuilder::new().max_rect(egui_rect), |ui| {
+                    if let Some(state) = &state {
+                        let entry = self.panes.entry(slot).or_insert_with(PaneSlot::fresh);
+                        if entry.key.is_some() && entry.view.is_none() {
+                            match TermView::new(state, 80, 24, CELL_W, CELL_H, 1.0) {
+                                Ok(mut view) => {
+                                    let pending: Vec<Vec<u8>> = entry.pending.drain(..).collect();
+                                    for bytes in pending {
+                                        view.feed(&bytes);
+                                    }
+                                    entry.view = Some(view);
+                                }
+                                Err(error) => {
+                                    self.last_error = Some(format!("term view: {error}"));
+                                }
+                            }
+                        }
+                        if let Some(view) = &mut entry.view {
+                            view.show(ui, state);
+                        } else {
+                            ui.label("(pane connecting…)");
+                        }
+                    } else {
+                        ui.label("wgpu render state unavailable");
+                    }
+                });
+            }
+
+            let events: Vec<egui::Event> = ui.ctx().input(|i| i.events.clone());
+            let mut stdin_bytes: Vec<u8> = Vec::new();
+            let mut target: Option<PaneKey> = None;
+            if let Some(entry) = self.panes.get_mut(&self.focused) {
+                if let Some(view) = &mut entry.view {
+                    stdin_bytes = view.process_events(&events);
+                    target = entry.key;
+                }
             }
             if !stdin_bytes.is_empty() {
-                if let Some(pane) = self.active_pane {
+                if let Some(pane) = target {
                     let id = self.fresh_id();
                     self.dispatch(HostCommand::WriteStdin {
                         id,
@@ -245,42 +328,8 @@ impl RidgeApp {
                     });
                 }
             }
-            if let Some(term) = &mut self.term {
-                let response = term.show(ui, state);
-                if response.drag_started() {
-                    if let Some(pos) = response.interact_pointer_pos() {
-                        let local = pos - response.rect.min;
-                        term.selection_begin(local.x, local.y);
-                    }
-                } else if response.dragged() {
-                    if let Some(pos) = response.interact_pointer_pos() {
-                        let local = pos - response.rect.min;
-                        term.selection_drag(local.x, local.y);
-                    }
-                }
-                if response.drag_stopped() {
-                    if let Some(text) = term.selection_finish() {
-                        if !text.is_empty() {
-                            ui.output_mut(|out| out.commands.push(egui::OutputCommand::CopyText(text)));
-                        }
-                    }
-                }
-            }
-        } else {
-            ui.small("wgpu render state unavailable - terminal pane pending");
-        }
-        ui.small(
-            "scrollback / selection / IME land in the next vertical slices; \
-             the pane above renders the live grid through cell.wgsl on wgpu 30.",
-        );
-    }
-}
+        });
 
-impl eframe::App for RidgeApp {
-    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
-        self.drain_events();
-        self.draw(ui, frame.wgpu_render_state());
-        // Bounded polling instead of a busy repaint loop.
         ui.ctx()
             .request_repaint_after(std::time::Duration::from_millis(200));
     }

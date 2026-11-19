@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "05133aec-f379-4a3e-b583-66a77990d649",
+  "at": "2026-11-19T12:16:16.680Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-146",
+  "data": {
+    "changeId": "CHG-146",
+    "specHash": "e8b8a680c9b42850ebc541201d6545d7f99ab0a2be81da3c16b62f0b19ebc435",
+    "approvedAt": "2026-11-19T12:16:16.677Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：工作区/分屏壳（split/多pane/输入归属/生命周期），精确路径已声明",
+    "attributionVerified": false
+  }
+}

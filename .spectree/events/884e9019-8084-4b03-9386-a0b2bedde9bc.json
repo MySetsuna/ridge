@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "884e9019-8084-4b03-9386-a0b2bedde9bc",
+  "at": "2026-11-19T12:30:46.688Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-146",
+  "buildId": "BUILD-b0be99195f9e",
+  "data": {
+    "previousBuildId": "BUILD-047a0c318c0a",
+    "testEvidence": {
+      "buildId": "BUILD-047a0c318c0a",
+      "workspaceHash": "a678ade9c149d6e9ac4e8abada355e12bbe21500bd8b251ecd9b3530b9800a02",
+      "verifiedAt": "2026-11-19T12:30:42.882Z",
+      "eventId": "fbf07f2c-6f9e-4fd9-bef8-c0f8999aac68"
+    },
+    "absorbed": [
+      "changes/CHG-146.md",
+      "packages/ridge-client/src/events.rs",
+      "packages/ridge-client/src/host_link.rs",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/workspace.rs",
+      "packages/ridge-gui/tests/workspace_layout.rs",
+      "specs/l4-gui-workspace-split.md"
+    ],
+    "activated": [
+      "L4-GUI-WORKSPACE-SPLIT"
+    ],
+    "archived": []
+  }
+}

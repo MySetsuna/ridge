@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "309d81c3-917e-45fd-a0a8-426144888d4e",
+  "at": "2026-11-19T12:16:12.332Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-146",
+  "data": {
+    "title": "工作区/分屏壳入 egui：split 布局、多 pane、输入归属与生命周期",
+    "implementation": "REQUIRED"
+  }
+}

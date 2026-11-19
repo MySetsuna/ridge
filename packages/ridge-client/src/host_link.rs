@@ -226,6 +226,7 @@ fn worker_loop(
     });
 
     let mut watches: HashMap<Uuid, Watch> = HashMap::new();
+    let mut poll_cursor: usize = 0;
     let mut running = true;
     while running && !stop.load(Ordering::Acquire) {
         // Ordered command dispatch: everything queued so far, in order.
@@ -253,9 +254,18 @@ fn worker_loop(
             }
             continue;
         }
-        // Poll one watched pane per iteration (rotating), keeping command
-        // latency bounded while streaming output.
-        let pane = watches.keys().next().copied();
+        // Poll one watched pane per iteration, rotating through a stable
+        // cursor so no pane starves when several stream at once.
+        let pane = {
+            let keys: Vec<Uuid> = watches.keys().copied().collect();
+            if keys.is_empty() {
+                None
+            } else {
+                let pick = keys[poll_cursor % keys.len()];
+                poll_cursor = poll_cursor.wrapping_add(1);
+                Some(pick)
+            }
+        };
         if let Some(pane) = pane {
             let Some(watch) = watches.get(&pane) else {
                 continue;
@@ -415,6 +425,20 @@ fn exec_command(
                 ok: result.is_ok(),
                 error: result.err(),
             });
+            true
+        }
+        HostCommand::DestroyPane { id, pane } => {
+            let result = client::destroy_domain_pty(endpoint, pane.pane.0);
+            let ok = result.is_ok();
+            watches.remove(&pane.pane.0);
+            events.push(HostEvent::CommandFinished {
+                id,
+                ok,
+                error: result.err(),
+            });
+            if ok {
+                events.push(HostEvent::PaneClosed { pane });
+            }
             true
         }
         HostCommand::Detach { id } => {

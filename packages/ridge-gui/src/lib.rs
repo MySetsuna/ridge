@@ -10,4 +10,5 @@ pub mod app;
 pub mod input;
 pub mod selection;
 pub mod term_view;
+pub mod workspace;
 pub use app::RidgeApp;

@@ -1099,5 +1099,17 @@
       "buildId": "BUILD-9e46a3972977",
       "specHash": "1d1827ddab3dbb22345267a11a77b3583b16094d762df1dbb926e2b02e83f731"
     }
+  },
+  {
+    "changeId": "CHG-146",
+    "specHash": "0d6eba6a9ceeeece876ee9279dad0d7adf2d0df104cd5dd3d29e729f63cbd43c",
+    "approvedAt": "2026-11-19T12:30:46.663Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：工作区/分屏壳（split/多pane/输入归属/生命周期），精确路径已声明",
+    "derivedFrom": {
+      "buildId": "BUILD-047a0c318c0a",
+      "specHash": "e8b8a680c9b42850ebc541201d6545d7f99ab0a2be81da3c16b62f0b19ebc435"
+    }
   }
 ]

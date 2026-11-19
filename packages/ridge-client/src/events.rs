@@ -73,4 +73,10 @@ pub enum HostCommand {
     /// Stop watching and release leases; sessions keep running (default
     /// close-UI behavior).
     Detach { id: CommandId },
+    /// Explicit user close of one pane: the Kernel really destroys the PTY.
+    /// Distinct from [`HostCommand::Detach`] — UI shutdown never does this.
+    DestroyPane {
+        id: CommandId,
+        pane: PaneKey,
+    },
 }
