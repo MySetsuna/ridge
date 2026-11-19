@@ -8,10 +8,15 @@ use std::collections::{HashMap, VecDeque};
 use ridge_client::ids::{PaneId, PaneKey, WorkspaceId};
 use ridge_client::{HostCommand, HostEvent, HostLink};
 
+#[cfg(not(target_arch = "wasm32"))]
 use crate::commune_panel::{self, CommuneService, RosterView};
+#[cfg(not(target_arch = "wasm32"))]
 use crate::diff_view::{self, DiffService, FileDiff};
-use crate::editor::{self, EditorReply, EditorService, FindReplace};
+use crate::editor::{self, FindReplace};
+#[cfg(not(target_arch = "wasm32"))]
+use crate::editor::{EditorReply, EditorService};
 use crate::editor_tabs::EditorTabs;
+#[cfg(not(target_arch = "wasm32"))]
 use crate::git_panel::{GitService, GitSnapshot};
 use crate::settings::{parse_hotkey, Settings, SettingsStore, ThemeChoice};
 use crate::markdown_view::{self, Block as MdBlock};
@@ -54,7 +59,9 @@ pub struct RidgeApp {
     panes: HashMap<usize, PaneSlot>,
     focused: usize,
     pending_spawn: VecDeque<usize>,
+    #[cfg(not(target_arch = "wasm32"))]
     git: Option<GitService>,
+    #[cfg(not(target_arch = "wasm32"))]
     git_snapshot: Option<GitSnapshot>,
     show_git: bool,
     store: SettingsStore,
@@ -67,24 +74,31 @@ pub struct RidgeApp {
     md_rx: Option<std::sync::mpsc::Receiver<Vec<MdBlock>>>,
     md_blocks: Option<Vec<MdBlock>>,
     show_ed: bool,
+    #[cfg(not(target_arch = "wasm32"))]
     git_endpoint: ridge_client::KernelEndpoint,
     ed_path: String,
+    #[cfg(not(target_arch = "wasm32"))]
     editor: Option<EditorService>,
     tabs: EditorTabs,
     ed_status: String,
     find_replace: FindReplace,
     show_commune: bool,
+    #[cfg(not(target_arch = "wasm32"))]
     commune: Option<CommuneService>,
+    #[cfg(not(target_arch = "wasm32"))]
     commune_view: Option<RosterView>,
     show_diff: bool,
     diff_path: String,
     diff_staged: bool,
+    #[cfg(not(target_arch = "wasm32"))]
     diff: Option<DiffService>,
+    #[cfg(not(target_arch = "wasm32"))]
     diff_view: Option<FileDiff>,
     diff_status: String,
 }
 
 impl RidgeApp {
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn new(link: HostLink, endpoint: ridge_client::KernelEndpoint) -> Self {
         let mut panes = HashMap::new();
         panes.insert(0, PaneSlot::fresh());
@@ -93,12 +107,7 @@ impl RidgeApp {
             endpoint,
             std::env::temp_dir().display().to_string(),
         ));
-        let settings_dir = std::env::var("LOCALAPPDATA")
-            .map(std::path::PathBuf::from)
-            .unwrap_or_else(|_| std::env::temp_dir())
-            .join("ridge-gui");
-        let store = SettingsStore::new(settings_dir.join("settings.json"));
-        let settings = store.load();
+        let (store, settings) = shared_settings();
         Self {
             link: Some(link),
             next_cmd: 1,
@@ -140,6 +149,50 @@ impl RidgeApp {
             diff_staged: false,
             diff: None,
             diff_view: None,
+            diff_status: String::new(),
+        }
+    }
+
+    /// Web build: the same shell without the kernel-backed services (their
+    /// browser transport lands with the wasm HostLink slice).
+    #[cfg(target_arch = "wasm32")]
+    pub fn new(link: HostLink) -> Self {
+        let mut panes = HashMap::new();
+        panes.insert(0, PaneSlot::fresh());
+        let (store, settings) = shared_settings();
+        Self {
+            link: Some(link),
+            next_cmd: 1,
+            status: "connecting".into(),
+            runtime_epoch: None,
+            output_bytes: 0,
+            events_seen: 0,
+            recent: VecDeque::new(),
+            recent_bytes: 0,
+            last_error: None,
+            layout: Layout::single(),
+            panes,
+            focused: 0,
+            pending_spawn: VecDeque::new(),
+            show_git: false,
+            store,
+            settings,
+            search: SearchBar::new(),
+            show_search: false,
+            search_edit: String::new(),
+            show_md: false,
+            md_path: String::new(),
+            md_rx: None,
+            md_blocks: None,
+            show_ed: false,
+            ed_path: String::new(),
+            tabs: EditorTabs::new(),
+            ed_status: String::new(),
+            find_replace: FindReplace::default(),
+            show_commune: false,
+            show_diff: false,
+            diff_path: String::new(),
+            diff_staged: false,
             diff_status: String::new(),
         }
     }
@@ -336,6 +389,16 @@ impl RidgeApp {
 
 use ridge_client::ids::CommandId;
 
+fn shared_settings() -> (SettingsStore, Settings) {
+    let settings_dir = std::env::var("LOCALAPPDATA")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|_| std::env::temp_dir())
+        .join("ridge-gui");
+    let store = SettingsStore::new(settings_dir.join("settings.json"));
+    let settings = store.load();
+    (store, settings)
+}
+
 impl eframe::App for RidgeApp {
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         self.drain_events();
@@ -384,12 +447,14 @@ impl eframe::App for RidgeApp {
                 ui.separator();
                 if ui.button("git").clicked() {
                     self.show_git = !self.show_git;
+                    #[cfg(not(target_arch = "wasm32"))]
                     if self.show_git {
                         if let Some(git) = &mut self.git {
                             git.refresh();
                         }
                     }
                 }
+                #[cfg(not(target_arch = "wasm32"))]
                 if self.show_git && ui.button("refresh").clicked() {
                     if let Some(git) = &mut self.git {
                         git.refresh();
@@ -411,11 +476,14 @@ impl eframe::App for RidgeApp {
                 }
                 if ui.button("commune").clicked() {
                     self.show_commune = !self.show_commune;
-                    if self.commune.is_none() {
-                        self.commune = Some(CommuneService::new(self.git_endpoint.clone()));
-                    }
-                    if let Some(service) = &mut self.commune {
-                        service.refresh();
+                    #[cfg(not(target_arch = "wasm32"))]
+                    {
+                        if self.commune.is_none() {
+                            self.commune = Some(CommuneService::new(self.git_endpoint.clone()));
+                        }
+                        if let Some(service) = &mut self.commune {
+                            service.refresh();
+                        }
                     }
                 }
                 if ui
@@ -460,15 +528,18 @@ impl eframe::App for RidgeApp {
                 });
             });
         }
-        if let Some(git) = &mut self.git {
-            if let Some(snapshot) = git.poll() {
-                self.git_snapshot = Some(snapshot);
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            if let Some(git) = &mut self.git {
+                if let Some(snapshot) = git.poll() {
+                    self.git_snapshot = Some(snapshot);
+                }
             }
-        }
-        if self.show_git {
-            egui::Panel::right("git_panel").show_inside(ui, |ui| {
-                GitService::draw(ui, self.git_snapshot.as_ref());
-            });
+            if self.show_git {
+                egui::Panel::right("git_panel").show_inside(ui, |ui| {
+                    GitService::draw(ui, self.git_snapshot.as_ref());
+                });
+            }
         }
 
         if self.show_md {
@@ -500,6 +571,7 @@ impl eframe::App for RidgeApp {
                 }
             });
         }
+        #[cfg(not(target_arch = "wasm32"))]
         if self.show_commune {
             if let Some(service) = &mut self.commune {
                 while let Some(result) = service.poll() {
@@ -523,6 +595,7 @@ impl eframe::App for RidgeApp {
                 ui.horizontal(|ui| {
                     ui.label("file:");
                     ui.text_edit_singleline(&mut self.ed_path);
+                    #[cfg(not(target_arch = "wasm32"))]
                     if ui.button("open").clicked() {
                         if self.editor.is_none() {
                             self.editor = Some(EditorService::new(self.git_endpoint.clone()));
@@ -531,24 +604,27 @@ impl eframe::App for RidgeApp {
                             editor.open(self.ed_path.clone());
                         }
                     }
-                    let dirty = self
-                        .tabs
-                        .active_tab()
-                        .map(|tab| tab.dirty)
-                        .unwrap_or(false);
-                    let save = ui.add_enabled(
-                        self.tabs.active_tab().is_some() && dirty,
-                        eframe::egui::Button::new("save"),
-                    );
-                    if save.clicked() {
-                        if let (Some(editor), Some(tab)) =
-                            (&mut self.editor, self.tabs.active_tab_mut())
-                        {
-                            editor.save(
-                                tab.doc.path.clone(),
-                                tab.doc.content.clone(),
-                                tab.doc.base_sha.clone(),
-                            );
+                    #[cfg(not(target_arch = "wasm32"))]
+                    {
+                        let dirty = self
+                            .tabs
+                            .active_tab()
+                            .map(|tab| tab.dirty)
+                            .unwrap_or(false);
+                        let save = ui.add_enabled(
+                            self.tabs.active_tab().is_some() && dirty,
+                            eframe::egui::Button::new("save"),
+                        );
+                        if save.clicked() {
+                            if let (Some(editor), Some(tab)) =
+                                (&mut self.editor, self.tabs.active_tab_mut())
+                            {
+                                editor.save(
+                                    tab.doc.path.clone(),
+                                    tab.doc.content.clone(),
+                                    tab.doc.base_sha.clone(),
+                                );
+                            }
                         }
                     }
                     if ui.button("diff active").clicked() {
@@ -576,6 +652,7 @@ impl eframe::App for RidgeApp {
                     }
                 });
                 ui.label(&self.ed_status);
+                #[cfg(not(target_arch = "wasm32"))]
                 if let Some(editor) = &mut self.editor {
                     while let Some(reply) = editor.poll() {
                         match reply {
@@ -620,6 +697,42 @@ impl eframe::App for RidgeApp {
                             tab.dirty = true;
                         }
                     }
+                }
+            });
+        }
+        // Diff panel (kernel-backed fetch): native-only for now.
+        #[cfg(not(target_arch = "wasm32"))]
+        if self.show_diff {
+            egui::Panel::right("diff_panel").show_inside(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label("file:");
+                    ui.text_edit_singleline(&mut self.diff_path);
+                    if ui.selectable_label(self.diff_staged, "staged").clicked() {
+                        self.diff_staged = !self.diff_staged;
+                    }
+                    if ui.button("fetch").clicked() {
+                        if self.diff.is_none() {
+                            self.diff = Some(DiffService::new(self.git_endpoint.clone()));
+                        }
+                        if let Some(service) = &mut self.diff {
+                            let repo = std::env::temp_dir().display().to_string();
+                            service.fetch(repo, self.diff_path.clone(), self.diff_staged);
+                        }
+                    }
+                });
+                ui.label(&self.diff_status);
+                if let Some(service) = &mut self.diff {
+                    while let Some(result) = service.poll() {
+                        match result {
+                            Ok(diff) => self.diff_view = Some(diff),
+                            Err(error) => self.diff_status = error,
+                        }
+                    }
+                }
+                if let Some(diff) = &self.diff_view {
+                    egui::ScrollArea::vertical().show(ui, |ui| {
+                        diff_view::render(ui, diff);
+                    });
                 }
             });
         }

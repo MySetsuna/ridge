@@ -6,10 +6,14 @@
 //! explicit `FILE_CONFLICT` error that surfaces to the user, never a silent
 //! overwrite. Binary files are flagged and refused for editing.
 
+#[cfg(not(target_arch = "wasm32"))]
 use std::sync::mpsc::{channel, Receiver};
 
+#[cfg(not(target_arch = "wasm32"))]
 use ridge_kernel::client;
+#[cfg(not(target_arch = "wasm32"))]
 use ridge_kernel::registry::KernelEndpoint;
+#[cfg(not(target_arch = "wasm32"))]
 use serde_json::{json, Value};
 use sha2::Digest;
 
@@ -23,12 +27,14 @@ pub struct EditorDoc {
 }
 
 #[derive(Debug)]
+#[cfg(not(target_arch = "wasm32"))]
 pub enum EditorReply {
     Opened(EditorDoc),
     Saved { path: String },
     Failed { error: String },
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub struct EditorService {
     endpoint: KernelEndpoint,
     rx: Option<Receiver<EditorReply>>,
@@ -38,6 +44,7 @@ pub fn sha256_hex(content: &str) -> String {
     format!("{:x}", sha2::Sha256::digest(content.as_bytes()))
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn command(endpoint: &KernelEndpoint, method: &str, args: Value) -> Result<Value, String> {
     let request = json!({
         "method": method,
@@ -60,6 +67,7 @@ fn command(endpoint: &KernelEndpoint, method: &str, args: Value) -> Result<Value
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl EditorService {
     pub fn new(endpoint: KernelEndpoint) -> Self {
         Self {

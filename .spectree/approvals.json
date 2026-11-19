@@ -1231,5 +1231,17 @@
       "buildId": "BUILD-64d564c6678b",
       "specHash": "87e9189b7dd206201ece8055e7d7d1643913c215a7dfaf0fffc47914a3a8181e"
     }
+  },
+  {
+    "changeId": "CHG-157",
+    "specHash": "cc53cb6e75f782ff3232b91d0e5479b48451d3c95633d79774de7b8f3128bb4c",
+    "approvedAt": "2026-11-19T14:46:10.791Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：补 code_targets 三径（ridge-client/Cargo.toml、diff_view.rs、gpu_context.rs），spec 语义不变",
+    "derivedFrom": {
+      "buildId": "BUILD-d47aa98609b8",
+      "specHash": "edcdd8a9a603c0db087ee2e8dead9c3cbb6337e9b136c72ccaa0d89929932136"
+    }
   }
 ]

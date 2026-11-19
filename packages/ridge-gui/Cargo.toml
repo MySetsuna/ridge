@@ -1,8 +1,12 @@
+[lib]
+# cdylib for the wasm entry glue; rlib for native reuse and tests.
+crate-type = ["cdylib", "rlib"]
+
 [package]
 name = "ridge-gui"
 version = "0.1.0"
 edition = "2021"
-description = "Ridge native thin entry — egui/eframe presentation client over the shared Host link (CHG-142)"
+description = "Ridge native + web thin entry — egui/eframe presentation client over the shared Host link (CHG-142 onward)"
 license = "MIT"
 
 [[bin]]
@@ -11,8 +15,7 @@ path = "src/main.rs"
 
 [dependencies]
 # The single GPU stack for the rewrite: eframe 0.37 pulls egui-wgpu 0.37 /
-# wgpu 30. ridge-term's wgpu 23 must be migrated before any of its GPU
-# objects join this stack (see L3-EGUI-CLIENT-RUNTIME).
+# wgpu 30. ridge-term renders through this stack only (L3-EGUI-CLIENT-RUNTIME).
 eframe = { version = "0.37", features = ["wgpu"] }
 egui_extras = { version = "0.37", features = ["syntect"] }
 egui-wgpu = "0.37"
@@ -20,13 +23,24 @@ wgpu = "30"
 pollster = "0.4"
 pulldown-cmark = "0.13"
 ridge-client = { path = "../ridge-client" }
-ridge-core = { path = "../ridge-core" }
-ridge-kernel = { path = "../ridge-kernel", default-features = false }
 ridge-term = { path = "../ridge-term", default-features = false, features = ["webgpu"] }
 ridge-term-font = { path = "../ridge-term-font", default-features = false, features = ["rasterizer"] }
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
 uuid = { version = "1", features = ["v4"] }
+
+# Kernel client/registry (git/fs/roster services) are native-side for now;
+# the web build wires its browser transport in a follow-up slice (CHG-157).
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+ridge-core = { path = "../ridge-core" }
+ridge-kernel = { path = "../ridge-kernel", default-features = false }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = ["Document", "Element", "HtmlCanvasElement", "Window"] }
+uuid = { version = "1", features = ["v4", "js"] }
 
 [dev-dependencies]
 png = "0.17"

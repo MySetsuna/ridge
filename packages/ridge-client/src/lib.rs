@@ -11,6 +11,7 @@
 pub mod events;
 pub mod host_link;
 pub mod ids;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod probe;
 
 pub use events::{HostCommand, HostEvent};
@@ -18,9 +19,13 @@ pub use host_link::HostLink;
 pub use ids::{
     CommandId, GpuGeneration, PaneId, PaneKey, RuntimeEpoch, SubscriptionGeneration, WorkspaceId,
 };
+#[cfg(not(target_arch = "wasm32"))]
 pub use probe::{boot_inprocess, OwnedKernel, SelfCheckReport};
 
 /// The kernel-side client contract (endpoint discovery, HTTP commands, output
 /// leases) re-exported so presentation crates depend on `ridge-client` only.
+/// Native-only for now; the web build wires its browser transport later.
+#[cfg(not(target_arch = "wasm32"))]
 pub use ridge_kernel::client as kernel_client;
+#[cfg(not(target_arch = "wasm32"))]
 pub use ridge_kernel::registry::KernelEndpoint;

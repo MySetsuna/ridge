@@ -1,0 +1,11 @@
+{
+  "name": "Ridge",
+  "short_name": "Ridge",
+  "description": "Ridge 终端与工作区（全 Rust Web 入口）",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#10141b",
+  "theme_color": "#0f6b66",
+  "lang": "zh-CN",
+  "icons": []
+}

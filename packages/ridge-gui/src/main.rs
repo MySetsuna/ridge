@@ -9,13 +9,24 @@
 
 use std::process::ExitCode;
 
+#[cfg(not(target_arch = "wasm32"))]
 fn main() -> ExitCode {
+    #[cfg(not(target_arch = "wasm32"))]
     if std::env::args().any(|arg| arg == "--self-check") {
         return run_self_check();
     }
-    run_gui()
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        return run_gui();
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        ridge_gui::web::start();
+        ExitCode::SUCCESS
+    }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn run_self_check() -> ExitCode {
     match ridge_client::probe::self_check() {
         Ok(report) => {
@@ -39,6 +50,7 @@ fn run_self_check() -> ExitCode {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn run_gui() -> ExitCode {
     // Skeleton wiring: an isolated in-process kernel + the shared HostLink.
     // Shared-runtime discovery/attach (kernel surviving the UI) replaces this
@@ -80,4 +92,12 @@ fn run_gui() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+// Web entry (CHG-157): the same egui shell over eframe's web runner with a
+// disconnected HostLink — the browser transport lands in the follow-up
+// slice. Honest disconnected state, never a mocked connection.
+#[cfg(target_arch = "wasm32")]
+fn main() {
+    ridge_gui::web::start();
 }

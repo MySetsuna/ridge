@@ -2,11 +2,13 @@
 //! read surface, parsed into a hunk/line model (byte-exact text preserved),
 //! rendered line-by-line. Fetching runs on a one-shot background thread.
 
+#[cfg(not(target_arch = "wasm32"))]
 use std::sync::mpsc::{channel, Receiver};
 
+#[cfg(not(target_arch = "wasm32"))]
 use ridge_kernel::client;
+#[cfg(not(target_arch = "wasm32"))]
 use ridge_kernel::registry::KernelEndpoint;
-use serde_json::json;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum LineKind {
@@ -100,11 +102,13 @@ pub fn parse_unified_diff(text: &str) -> Vec<FileDiff> {
 }
 
 /// Background per-file diff fetch (`cached` selects staged vs working tree).
+#[cfg(not(target_arch = "wasm32"))]
 pub struct DiffService {
     endpoint: KernelEndpoint,
     rx: Option<Receiver<Result<FileDiff, String>>>,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl DiffService {
     pub fn new(endpoint: KernelEndpoint) -> Self {
         Self {

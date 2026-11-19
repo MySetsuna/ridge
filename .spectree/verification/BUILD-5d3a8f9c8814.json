@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "buildId": "BUILD-5d3a8f9c8814",
+  "changeId": "CHG-157",
+  "specHash": "193d90caf8cb01f22c5174185e9bf86d709bf312547f25b8c181ffc6106f735c",
+  "workspaceHash": "c88bca18a5d20c79f43fa56207e7d9327f1f1a26132df8112f2ca9473b4cd7c7",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "NOT_RUN",
+  "acceptanceStatus": "NOT_RUN",
+  "acceptanceResults": [],
+  "valid": false,
+  "verifiedAt": "2026-11-19T14:42:38.204Z",
+  "diagnostics": [
+    {
+      "code": "POLICY_E_UNAUTHORIZED_DIFF",
+      "severity": "ERROR",
+      "message": "changed path is outside locked targets: packages/ridge-client/Cargo.toml",
+      "path": "packages/ridge-client/Cargo.toml"
+    },
+    {
+      "code": "POLICY_E_UNAUTHORIZED_DIFF",
+      "severity": "ERROR",
+      "message": "changed path is outside locked targets: packages/ridge-gui/src/diff_view.rs",
+      "path": "packages/ridge-gui/src/diff_view.rs"
+    },
+    {
+      "code": "POLICY_E_UNAUTHORIZED_DIFF",
+      "severity": "ERROR",
+      "message": "changed path is outside locked targets: packages/ridge-term/src/render/gpu_context.rs",
+      "path": "packages/ridge-term/src/render/gpu_context.rs"
+    }
+  ],
+  "eventId": "a567c4c1-721b-45e6-a06a-80adec5ca90c"
+}

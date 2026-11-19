@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ridge</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0f6b66" />
+    <style>
+      html, body { margin: 0; height: 100%; background: #10141b; }
+      #ridge-canvas { width: 100%; height: 100%; display: block; outline: none; }
+    </style>
+  </head>
+  <body>
+    <canvas id="ridge-canvas"></canvas>
+    <script type="module">
+      // Bundle glue (wasm-bindgen output) attaches here in the packaging
+      // round; the manifest and service worker are bound to this same shell.
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
+    </script>
+  </body>
+</html>

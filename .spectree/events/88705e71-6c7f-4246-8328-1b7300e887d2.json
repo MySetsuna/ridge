@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "88705e71-6c7f-4246-8328-1b7300e887d2",
+  "at": "2026-11-19T14:46:10.803Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-157",
+  "data": {
+    "changeId": "CHG-157",
+    "specHash": "cc53cb6e75f782ff3232b91d0e5479b48451d3c95633d79774de7b8f3128bb4c",
+    "approvedAt": "2026-11-19T14:46:10.791Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：补 code_targets 三径（ridge-client/Cargo.toml、diff_view.rs、gpu_context.rs），spec 语义不变",
+    "derivedFrom": {
+      "buildId": "BUILD-d47aa98609b8",
+      "specHash": "edcdd8a9a603c0db087ee2e8dead9c3cbb6337e9b136c72ccaa0d89929932136"
+    },
+    "attributionVerified": false
+  }
+}

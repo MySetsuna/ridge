@@ -8,8 +8,11 @@
 //! joins and leaves the Host sessions alive (detach).
 
 use crate::events::{HostCommand, HostEvent};
+#[cfg(not(target_arch = "wasm32"))]
 use crate::ids::{PaneKey, RuntimeEpoch};
+#[cfg(not(target_arch = "wasm32"))]
 use ridge_kernel::client::{self, KernelPtyOutput};
+#[cfg(not(target_arch = "wasm32"))]
 use ridge_kernel::registry::KernelEndpoint;
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -89,6 +92,7 @@ impl EventQueue {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 struct Watch {
     key: PaneKey,
     lease: Uuid,
@@ -104,6 +108,7 @@ pub struct HostLink {
 
 impl HostLink {
     /// Connect to a healthy kernel endpoint and start the owned worker.
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn connect(endpoint: KernelEndpoint) -> Result<Self, String> {
         if !client::health_ok(&endpoint) {
             return Err("kernel endpoint is not healthy".into());
@@ -152,6 +157,19 @@ impl HostLink {
         self.events.drain(budget)
     }
 
+    /// An honest disconnected link (web entry before transport lands): the
+    /// command channel is closed, so sends fail explicitly and no worker runs.
+    pub fn disconnected() -> Self {
+        let (cmd, cmd_rx) = sync_channel::<HostCommand>(1);
+        drop(cmd_rx);
+        Self {
+            cmd,
+            events: Arc::new(EventQueue::new(1, 1)),
+            stop: Arc::new(AtomicBool::new(true)),
+            worker: None,
+        }
+    }
+
     /// Cancel and join the worker. Host sessions are left running.
     pub fn shutdown(&mut self) {
         self.stop.store(true, Ordering::Release);
@@ -167,6 +185,7 @@ impl Drop for HostLink {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn shell() -> &'static str {
     if cfg!(windows) {
         "cmd.exe"
@@ -176,6 +195,7 @@ fn shell() -> &'static str {
 }
 
 /// The stdin bytes that make the pane print the marker line.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn marker_command() -> &'static [u8] {
     if cfg!(windows) {
         // The echoed input line holds "400+488"; only the real PTY result
@@ -188,6 +208,7 @@ pub fn marker_command() -> &'static [u8] {
 
 /// The marker line produced by the marker command, with line boundaries so a
 /// random temp-dir uuid can never satisfy the assertion.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn marker_line() -> &'static [u8] {
     if cfg!(windows) {
         b"\r\n888\r\n"
@@ -196,6 +217,7 @@ pub fn marker_line() -> &'static [u8] {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn worker_loop(
     endpoint: KernelEndpoint,
     events: Arc<EventQueue>,
@@ -315,6 +337,7 @@ fn worker_loop(
     events.close();
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn exec_command(
     endpoint: &KernelEndpoint,
     epoch: &RuntimeEpoch,

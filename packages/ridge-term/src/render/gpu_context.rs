@@ -390,7 +390,7 @@ impl GpuContext {
                 let new: wgpu::Instance = wgpu::util::new_instance_with_webgpu_detection(
                     wgpu::InstanceDescriptor {
                         backends: wgpu::Backends::BROWSER_WEBGPU | wgpu::Backends::GL,
-                        ..Default::default()
+                        ..wgpu::InstanceDescriptor::new_without_display_handle()
                     },
                 )
                 .await;
@@ -433,18 +433,20 @@ impl GpuContext {
                 power_preference: wgpu::PowerPreference::default(),
                 compatible_surface: Some(compatible_surface),
                 force_fallback_adapter: false,
+                ..Default::default()
             })
             .await
         {
-            Some(a) => a,
-            None => instance
+            Ok(adapter) => adapter,
+            Err(_) => instance
                 .request_adapter(&wgpu::RequestAdapterOptions {
                     power_preference: wgpu::PowerPreference::default(),
                     compatible_surface: Some(compatible_surface),
                     force_fallback_adapter: true,
+                    ..Default::default()
                 })
                 .await
-                .ok_or_else(|| {
+                .map_err(|_| {
                     "GpuContext: no WebGPU or WebGL2 adapter available even with \
                      force_fallback_adapter=true"
                         .to_string()
@@ -506,8 +508,8 @@ impl GpuContext {
                     required_features: wgpu::Features::empty(),
                     required_limits,
                     memory_hints: wgpu::MemoryHints::default(),
+                    ..Default::default()
                 },
-                None,
             )
             .await
             .map_err(|e| format!("GpuContext: request_device failed: {e:?}"))?;

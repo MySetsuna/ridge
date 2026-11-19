@@ -1,3 +1,4 @@
+#![cfg(not(target_arch = "wasm32"))]
 //! Deterministic kernel harness and Host connection self-check (CHG-142).
 //!
 //! The harness boots a REAL kernel (`ridge_kernel::server::run`) in-process on

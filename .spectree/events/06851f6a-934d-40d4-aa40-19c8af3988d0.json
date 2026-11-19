@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "06851f6a-934d-40d4-aa40-19c8af3988d0",
+  "at": "2026-11-19T14:15:29.325Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-157",
+  "data": {
+    "changeId": "CHG-157",
+    "specHash": "193d90caf8cb01f22c5174185e9bf86d709bf312547f25b8c181ffc6106f735c",
+    "approvedAt": "2026-11-19T14:15:29.321Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：Web/PWA wasm 入口骨架，精确路径已声明",
+    "attributionVerified": false
+  }
+}

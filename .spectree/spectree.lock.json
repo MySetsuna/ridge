@@ -1,26 +1,69 @@
 {
   "version": 1,
-  "changeId": "CHG-156",
-  "specHash": "908184da6e395aa23850d40969feec59cbd278043fdb542972a4ea21a625a1ad",
+  "changeId": "CHG-157",
+  "specHash": "cc53cb6e75f782ff3232b91d0e5479b48451d3c95633d79774de7b8f3128bb4c",
   "units": [
     {
-      "id": "L4-GUI-COMMUNE",
+      "id": "L4-WEB-WASM-ENTRY",
       "level": "L4",
-      "nodeHash": "0d52070ae749708a3f54d8ccd83d3a4224c1a33e4aa0cdb6ee8503bac829b7e1",
+      "nodeHash": "8ab6f226b30546fecaf0bee566fb1f2b374bf9893cca7489a8b77f3e7f896673",
       "codeTargets": [
         "Cargo.toml",
         "Cargo.lock",
         "packages/ridge-gui/Cargo.toml",
+        "packages/ridge-client/Cargo.toml",
+        "packages/ridge-gui/src/diff_view.rs",
+        "packages/ridge-term/src/render/gpu_context.rs",
         "packages/ridge-gui/src/lib.rs",
         "packages/ridge-gui/src/app.rs",
+        "packages/ridge-gui/src/main.rs",
+        "packages/ridge-gui/src/web.rs",
+        "packages/ridge-gui/src/git_panel.rs",
         "packages/ridge-gui/src/commune_panel.rs",
-        "packages/ridge-gui/tests/commune_panel.rs"
+        "packages/ridge-gui/src/editor.rs",
+        "packages/ridge-gui/web/index.html",
+        "packages/ridge-gui/web/manifest.webmanifest",
+        "packages/ridge-gui/web/sw.js",
+        "packages/ridge-client/src/lib.rs",
+        "packages/ridge-client/src/probe.rs",
+        "packages/ridge-client/src/host_link.rs",
+        "packages/ridge-gui/tests/web_target.rs"
       ],
       "testTargets": [
-        "packages/ridge-gui/tests/commune_panel.rs"
+        "packages/ridge-gui/tests/web_target.rs"
       ],
       "status": "LOCKED",
       "acceptanceChecks": [
+        {
+          "id": "web-target-build",
+          "command": [
+            "cargo",
+            "+stable",
+            "build",
+            "--locked",
+            "-p",
+            "ridge-gui",
+            "--target",
+            "wasm32-unknown-unknown"
+          ],
+          "description": "wasm32 目标全量编译贯通（ridge-client/ridge-gui 双目标、原生专属面按目标门控）"
+        },
+        {
+          "id": "web-target",
+          "command": [
+            "cargo",
+            "+stable",
+            "test",
+            "--locked",
+            "-p",
+            "ridge-gui",
+            "--test",
+            "web_target",
+            "--",
+            "--test-threads=1"
+          ],
+          "description": "manifest/SW/入口占位同一绑定断言 + 门控结构断言（原生探针不入 wasm）"
+        },
         {
           "id": "commune-panel",
           "command": [
@@ -35,7 +78,7 @@
             "--",
             "--test-threads=1"
           ],
-          "description": "真 Kernel roster 面：登记两成员+身份绑定提交，面板取 leader/成员名/角色/pane/协议绑定（session/workspace/cwd 精确断言），空仓显式空态，后台线程取数零阻塞"
+          "description": "Commune 回归"
         },
         {
           "id": "editor-tabs",
@@ -255,7 +298,7 @@
             "-p",
             "ridge-gui"
           ],
-          "description": "入口编译回归"
+          "description": "原生入口编译回归"
         },
         {
           "id": "lint",
@@ -281,11 +324,24 @@
   "allowedPaths": [
     "Cargo.lock",
     "Cargo.toml",
+    "packages/ridge-client/Cargo.toml",
+    "packages/ridge-client/src/host_link.rs",
+    "packages/ridge-client/src/lib.rs",
+    "packages/ridge-client/src/probe.rs",
     "packages/ridge-gui/Cargo.toml",
     "packages/ridge-gui/src/app.rs",
     "packages/ridge-gui/src/commune_panel.rs",
+    "packages/ridge-gui/src/diff_view.rs",
+    "packages/ridge-gui/src/editor.rs",
+    "packages/ridge-gui/src/git_panel.rs",
     "packages/ridge-gui/src/lib.rs",
-    "packages/ridge-gui/tests/commune_panel.rs"
+    "packages/ridge-gui/src/main.rs",
+    "packages/ridge-gui/src/web.rs",
+    "packages/ridge-gui/tests/web_target.rs",
+    "packages/ridge-gui/web/index.html",
+    "packages/ridge-gui/web/manifest.webmanifest",
+    "packages/ridge-gui/web/sw.js",
+    "packages/ridge-term/src/render/gpu_context.rs"
   ],
   "testCommand": [
     "npm",
@@ -313,7 +369,7 @@
     ".vscode/extensions.json": "926925a0d7f8b5e0e9e84667ac901095f7ffdb83afb54de65662d6e4cfb78ad1",
     ".vscode/settings.json": "54224dc29195ac0e0ae6a3ce38d5cd7aeb390357259a37c860a28a3f1087ef71",
     "AGENTS.md": "f79dcdcc868100c55ce91dda383e287ad1283226b7a24de3fed95123864fc0bf",
-    "Cargo.lock": "d3ef451a6331c56497bcb896ca9ff94f9ae555103b3d850d01c529e3875c508d",
+    "Cargo.lock": "ad90d1f61cbdff1543bbabef1c7ac5c696d1b00df40cefbceb72efd8354e140e",
     "Cargo.toml": "921ed5110746acde3be9339ce928d81e48eae709f9b7def060543d1c70ff8e02",
     "changes/BASELINE-001.md": "014956323df88e7e740dc6669f035bef10d139cb72d42de7c963ae2b1d0b1aae",
     "changes/CHG-001.md": "1108fb4f66a90c53a26b1fba64da1315e81c851d822c4a5736fd84640d9d685d",
@@ -469,6 +525,7 @@
     "changes/CHG-154.md": "8f351f2b4d1b162cc95554b5e96c29b0abab2c86d46d5d390cd180deefcf5681",
     "changes/CHG-155.md": "32be71499c1eeffc1875f13938c92532cc0e1aa7ec5d787c79f7d5c35c8d6354",
     "changes/CHG-156.md": "c77557ff908f36780e5fbd5782aee19847e5f2691f594b9530a9db9f3673256f",
+    "changes/CHG-157.md": "585720854f6096a78fad9ff20992f46ed6cbbe1122d06f1ef049b6e4c9a8673e",
     "docs/architecture/00-overview.md": "95d0242c14da5b42a124758a4fe5b25990828d7e819501234794bc1d6fe6858d",
     "docs/architecture/10-kernel.md": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511",
     "docs/architecture/20-rtp1-wire.md": "a91f506ecad8642b056d989751e66a54aba5b0af16e9a60d6455a7161ca0a202",
@@ -820,12 +877,12 @@
     "packages/ridge-cli/tests/cli_terminal_create_e2e.rs": "bf97876dd2b4b86326748a1271277aed0b5a2f3add691ff1697a353a1024ff0b",
     "packages/ridge-cli/tests/kernel_lifecycle_e2e.rs": "0aa5e0c4f1cee8e937207bb37f586932b4dae1eb61fa1e95861dc0a3156a8f93",
     "packages/ridge-cli/tests/rtp1_kernel_e2e.rs": "33d0e2353344348267a55b1627077e2b41a2509014afd1df42e7d89ca62e5882",
-    "packages/ridge-client/Cargo.toml": "7f60c66b668ff1459d9e0db925a06f863c60e7c826cdae1af49485a8ca634593",
+    "packages/ridge-client/Cargo.toml": "4875be5903d540017379727b8c75db13a7c529e51edd8d2392f8ad3b65843043",
     "packages/ridge-client/src/events.rs": "50308f051f1241e5ec645be342e164e0e63c5acca4a021593c4e1f1bb4cd1993",
-    "packages/ridge-client/src/host_link.rs": "56357689341430fc20203e71b44d7b8ab32e5cfb3beac369cdb4c85c8c103dd5",
+    "packages/ridge-client/src/host_link.rs": "f32105b549df0f9616c3499470289d4ba661e00f5b6c9c2c22bb9d4dbf482346",
     "packages/ridge-client/src/ids.rs": "6f7894690af81b0e95fd3c62ae06caf8c42e87dcf469de94e15ab1802fe90498",
-    "packages/ridge-client/src/lib.rs": "b8c6a8e48e28c18bc3fb8ff17db9782cf5f6b140c955e59087b26bf3c2da6bcc",
-    "packages/ridge-client/src/probe.rs": "683cd06c5c1211186cfd6cc6d66fc6cdda7f432c075062297b9886031c85aae3",
+    "packages/ridge-client/src/lib.rs": "8a0a07339addc0a17c5434e25103105651ea6472937520bbd8fe2b5292535278",
+    "packages/ridge-client/src/probe.rs": "c1bb97e4f8ba57320abff342514599b95081e6b7ff10601b5eba9a2e7fd895d2",
     "packages/ridge-client/tests/host_connection.rs": "50eb05b33c750650d125bcaf7865abf8edd788d0964b181aa3dc5ded72d90b31",
     "packages/ridge-core/bash.exe.stackdump": "1fc1ccde43b2fedd708ae5c06a27b0d45c14168c2d22d894fd8d601cc87db030",
     "packages/ridge-core/Cargo.toml": "d1ad81cc98acea296e6caeaa390eff9671190c994eade12bb9cded6b8a623f20",
@@ -879,21 +936,22 @@
     "packages/ridge-core/src/workspace/mod.rs": "ade190c6c82d8eb951aab24640da6500a0af2369af7b207712c2ccf65806d174",
     "packages/ridge-core/src/workspace/mode.rs": "c9fa4739511c4abcb2667e77a9de9d68e62690e662ed6585cd4f2359c176c4f6",
     "packages/ridge-core/src/workspace/pane_tree.rs": "598e17f6c797ee65794b9dabace3b6f16536f3d21d6a5974d5f920007022c0b4",
-    "packages/ridge-gui/Cargo.toml": "e69177399ee0869bd25c93bffbc9d1ab338c66f8c7275015b9f464cd87fde5cb",
-    "packages/ridge-gui/src/app.rs": "bc42ef8d291ceb524c141f6c5cbe794d490ffa5d55f20e8e745fb125fec1947a",
+    "packages/ridge-gui/Cargo.toml": "11ab7d3dc0861ec6de7baf25a83409f8cb3baef28bbfab386b212db518f50dd8",
+    "packages/ridge-gui/src/app.rs": "66db70f3a044c2daa219461e6d6fbc42a71e6d612e4ded2703e907da4055afa8",
     "packages/ridge-gui/src/commune_panel.rs": "3801c94c62c4ca1515590512c431f7e0655398aae856269c44f40ec2f1346f38",
-    "packages/ridge-gui/src/diff_view.rs": "34d3649045f42b443e4e629747057c9084db99e59988529492e76c4f9dd88d43",
+    "packages/ridge-gui/src/diff_view.rs": "04c3165858a0d4073f36bb57086d23538e32d1c8cf249b3f20c224ed8ac7b8ac",
     "packages/ridge-gui/src/editor_tabs.rs": "acfd17d941c33b4e4b810b665956c41dc48d0ea29ba0764c07cc5fd55035c3ca",
-    "packages/ridge-gui/src/editor.rs": "facf0367f5d091915548b83fbc93a0ad3146a0dd7ce600f167bf3efa1f879233",
+    "packages/ridge-gui/src/editor.rs": "baba7d8292172213410f0d9ad1b8d7701a7824162719a2d40edde66ae6e2e4b8",
     "packages/ridge-gui/src/git_panel.rs": "738706cc6d0e23226e549f5b6a2fc9aa893eac9d533c37f600b07b42ae28b8ee",
     "packages/ridge-gui/src/input.rs": "2a5a6c7db4cccb5aa657977f4cfdd5be1b9e3351a77af54256cfbac5e919647d",
-    "packages/ridge-gui/src/lib.rs": "c96003b134b0235baf21ad82310c855864a24e4d3a401e92eb03047c9f53963a",
-    "packages/ridge-gui/src/main.rs": "f1b8c95d4a4284a8f90b922ecd1e02862f7260952fab56d68bc94de39caae001",
+    "packages/ridge-gui/src/lib.rs": "282868c293b91fb554ab621fb350050909f86d3110f6b88276efb80d7c36445c",
+    "packages/ridge-gui/src/main.rs": "7e037361edab3cbabeaf72479cac64ed675321a31c19f4863cc8c8686caecaa9",
     "packages/ridge-gui/src/markdown_view.rs": "6cd5c069c40c82f1b8177e2d852f7ee9848102c7addf092abad328bc5e9d798f",
     "packages/ridge-gui/src/search_bar.rs": "fc7e004fe34afb668d5de4df944e544f3b46e7d1cdcabbb5c4daf37556ef99b2",
     "packages/ridge-gui/src/selection.rs": "0de4d551adc76a35ce71380e653f37a24aa98fb79736ec61622332b50f91e8d5",
     "packages/ridge-gui/src/settings.rs": "e778b0437d9ca97ce87248d20df1b9202234f91d05e480313a565cdd75175927",
     "packages/ridge-gui/src/term_view.rs": "945321c6855fb83557ecf43a4a0874d3b5067d540a838a03a2f0b718be5c72b8",
+    "packages/ridge-gui/src/web.rs": "0f8b9ec3f54fb23bf63cc1fd1c5ea47679f628679123392da2cd7202323fd6cd",
     "packages/ridge-gui/src/workspace.rs": "9ac697aa9c70423d315d7cd63963099e8e927dd3b2b281534bf9d600c8eb9d00",
     "packages/ridge-gui/tests/acceptance_matrix.rs": "befe9b7cf1c05c528cb80deebd41a120bf4c939a4325a3fb469b629589aba409",
     "packages/ridge-gui/tests/commune_panel.rs": "23ec7eb77a43b6233d145a37d5c6b31ecfd9ef3dd7bfd03a8991d8cd17c2fdc3",
@@ -908,7 +966,11 @@
     "packages/ridge-gui/tests/settings_store.rs": "5b31dcdf229bc59813a9b96f00b2dd2eae8cbf6bac349a04722348b8a703a5b1",
     "packages/ridge-gui/tests/terminal_input.rs": "28b43fc3a91cce1fb81939bbc3a0cc17e2e3ccbdd6d0cfd1c7e2e6fad7fc889a",
     "packages/ridge-gui/tests/visible_frame.rs": "de293ad2396440fab78d6c5c613fe03298572c1a55694f86290e4737ade11b86",
+    "packages/ridge-gui/tests/web_target.rs": "95b23465c762f88e2715f67c31d7fd7c0f34051f1f95ed9ae9b9eba7c4e7abd4",
     "packages/ridge-gui/tests/workspace_layout.rs": "53cf6dc025aee9683d8bb3e9e35c509070742c9e678e38a61d03a61f5635c6bb",
+    "packages/ridge-gui/web/index.html": "635d28b00e3e094832acea9e4cba7c388977155757123ec2cfc241c019bffa3c",
+    "packages/ridge-gui/web/manifest.webmanifest": "4afb56206b60420337e2e48b66b41d2fe472ba28c731ccb9d4a144a30e3224cd",
+    "packages/ridge-gui/web/sw.js": "2cc71d7a052fc5c89cf07938ca5a463f997c20909ce0e058e03e6829ba15e353",
     "packages/ridge-kernel/Cargo.toml": "a034606f5434aa616485b7e1b2fa945a883190a180a328a3eac60c812f94a277",
     "packages/ridge-kernel/src/agent_discovery.rs": "223ce75c04a3bd8d51e096be9fd09f0c98ae6becaae3ae016989b8e70d21d5ed",
     "packages/ridge-kernel/src/agent_profiles.rs": "513476a16fecdee31ee29157b4f0f9ec7b7eb5b91cd0a4f1a2dc00f68d4e7ccb",
@@ -1095,7 +1157,7 @@
     "packages/ridge-term/src/render/backend.rs": "eddefbd9467e918013b8757e8b0869450c0d0900a5226a08aa5ce7adc3b1a14d",
     "packages/ridge-term/src/render/glyph_atlas.rs": "0e5f92c13942558098f2f7c1024c8f56eaca15f9cbf36a1a332ff9c41e2d228b",
     "packages/ridge-term/src/render/glyph_rasterizer.rs": "09b22509c30698bda88a2a9843de235fe9aecd66f0217ef8cc4aee9691e16f24",
-    "packages/ridge-term/src/render/gpu_context.rs": "554cbf7c277372f5cfc9260d688e11fb0e92b145d9b07f7574db3c293df4bbda",
+    "packages/ridge-term/src/render/gpu_context.rs": "24110a3f9f7c9abcc850b4b112045c7ffceaafa6070ae405d508884cfd5cdee0",
     "packages/ridge-term/src/render/gpu_limits.rs": "b4098425c7c7898826c604082bed175329cb11c548b43e981216aa52bd3596ea",
     "packages/ridge-term/src/render/mod.rs": "73131e4e83684cf1cdcc9cae9998bcbd8af4a8d4852f4134edffdf31f12b723f",
     "packages/ridge-term/src/render/renderer.rs": "74271d766801554ac1dd378e2044152e59b012424cf2ee537d47f1abddc89b54",
@@ -1528,6 +1590,7 @@
     "specs/l4-term-panel-selection.md": "883457a3d7e59669ec9a0158252e4abce63ff190c9c77d9d5b36484a5238ee97",
     "specs/l4-term-vertical-wgpu30.md": "909cb75dab35f8e220fef143cfd31fc8e64d61450eaf9db0f247a8992fd2bf35",
     "specs/l4-terminal-viewport-repaint.md": "e8f1c81143d8cb8ec4245a7f489519cb83ec6a2aa5a87b06f70fdca670f879ea",
+    "specs/l4-web-wasm-entry.md": "41ca2d00a1fb7c31e32a26bf8f998ecefe0b5d21991428b779e9cccdf73b8512",
     "specs/migration/L2-OBS-CARGO-TOML-2e9d962a.md": "661c8fa4621b6ba8c1c814e5b5186c31cf8f1840f9ba4d359c6ef660c0fdef52",
     "specs/migration/L2-OBS-CLAUDE-e026f56c.md": "d91cbc151823db2c0e9f80f348febcd60827108d9ce918c84d3b87f17e145fcd",
     "specs/migration/L2-OBS-GITHUB-bdcc6a2a.md": "a2951b39c448db645ee07a6730fef420b1ce4fdb9f4da8d78ada39e4a785d522",
@@ -2988,6 +3051,6 @@
     "wdio.perf.conf.ts": "c553a74e6b33bf8c5733a9b362d2260c042ce18de26a295425f9cfec0bf6fce5",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-71a8134c0fa6",
-  "manifestHash": "71a8134c0fa6a8f1e11d8e2b4f6f6f9c9eba3dd368e4782828922318f3408e41"
+  "buildId": "BUILD-7f6ae7072ed3",
+  "manifestHash": "7f6ae7072ed31ec3496ca4234494136df7b48e66bb8cb7fae99552b945784b27"
 }

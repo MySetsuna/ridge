@@ -7,10 +7,12 @@
 //! live Host state only and never fakes a terminal.
 
 pub mod app;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod commune_panel;
 pub mod diff_view;
 pub mod editor;
 pub mod editor_tabs;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod git_panel;
 pub mod markdown_view;
 pub mod input;
@@ -19,4 +21,6 @@ pub mod selection;
 pub mod settings;
 pub mod term_view;
 pub mod workspace;
+#[cfg(target_arch = "wasm32")]
+pub mod web;
 pub use app::RidgeApp;

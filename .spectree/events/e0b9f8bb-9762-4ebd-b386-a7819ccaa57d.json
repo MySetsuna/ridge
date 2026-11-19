@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "e0b9f8bb-9762-4ebd-b386-a7819ccaa57d",
+  "at": "2026-11-19T14:13:22.485Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-157",
+  "data": {
+    "title": "Web/PWA 入口骨架：wasm32 双目标贯通、WebRunner 胶水、manifest/SW 占位",
+    "implementation": "REQUIRED"
+  }
+}

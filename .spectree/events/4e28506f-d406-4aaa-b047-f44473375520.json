@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "4e28506f-d406-4aaa-b047-f44473375520",
+  "at": "2026-11-19T14:46:10.829Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-157",
+  "buildId": "BUILD-7f6ae7072ed3",
+  "data": {
+    "previousBuildId": "BUILD-d47aa98609b8",
+    "testEvidence": {
+      "buildId": "BUILD-d47aa98609b8",
+      "workspaceHash": "27702217a58e2917d551268f580876724a3158ff3f2d8c651539be457b83ec9a",
+      "verifiedAt": "2026-11-19T14:46:06.870Z",
+      "eventId": "0f3c8bf5-ac5a-4989-9b61-c6ce2e607ed5"
+    },
+    "absorbed": [
+      "Cargo.lock",
+      "changes/CHG-157.md",
+      "packages/ridge-client/Cargo.toml",
+      "packages/ridge-client/src/host_link.rs",
+      "packages/ridge-client/src/lib.rs",
+      "packages/ridge-client/src/probe.rs",
+      "packages/ridge-gui/Cargo.toml",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/diff_view.rs",
+      "packages/ridge-gui/src/editor.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/main.rs",
+      "packages/ridge-gui/src/web.rs",
+      "packages/ridge-gui/tests/web_target.rs",
+      "packages/ridge-gui/web/index.html",
+      "packages/ridge-gui/web/manifest.webmanifest",
+      "packages/ridge-gui/web/sw.js",
+      "packages/ridge-term/src/render/gpu_context.rs",
+      "specs/l4-web-wasm-entry.md"
+    ],
+    "activated": [
+      "L4-WEB-WASM-ENTRY"
+    ],
+    "archived": []
+  }
+}
