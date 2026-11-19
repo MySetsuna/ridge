@@ -1219,5 +1219,17 @@
       "buildId": "BUILD-8f2ce82e8379",
       "specHash": "716a84b6b14a3ab7684094fd0303292ac4fd194e214c8ed92eedbe3a43a40352"
     }
+  },
+  {
+    "changeId": "CHG-156",
+    "specHash": "908184da6e395aa23850d40969feec59cbd278043fdb542972a4ea21a625a1ad",
+    "approvedAt": "2026-11-19T14:08:50.525Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：Commune 面板切片一，精确路径已声明",
+    "derivedFrom": {
+      "buildId": "BUILD-64d564c6678b",
+      "specHash": "87e9189b7dd206201ece8055e7d7d1643913c215a7dfaf0fffc47914a3a8181e"
+    }
   }
 ]

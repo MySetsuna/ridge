@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "b3c439dd-03b4-4e26-80d2-45288c7f5704",
+  "at": "2026-11-19T13:59:46.919Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-156",
+  "data": {
+    "changeId": "CHG-156",
+    "specHash": "87e9189b7dd206201ece8055e7d7d1643913c215a7dfaf0fffc47914a3a8181e",
+    "approvedAt": "2026-11-19T13:59:46.916Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：Commune 面板切片一，精确路径已声明",
+    "attributionVerified": false
+  }
+}

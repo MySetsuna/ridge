@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "446adef8-c656-4d29-8323-6b2a61857df1",
+  "at": "2026-11-19T14:08:50.527Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-156",
+  "data": {
+    "changeId": "CHG-156",
+    "specHash": "908184da6e395aa23850d40969feec59cbd278043fdb542972a4ea21a625a1ad",
+    "approvedAt": "2026-11-19T14:08:50.525Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：Commune 面板切片一，精确路径已声明",
+    "derivedFrom": {
+      "buildId": "BUILD-64d564c6678b",
+      "specHash": "87e9189b7dd206201ece8055e7d7d1643913c215a7dfaf0fffc47914a3a8181e"
+    },
+    "attributionVerified": false
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "e15f6aa2-4609-43bd-9b04-d0752b462c60",
+  "at": "2026-11-19T13:59:13.262Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-156",
+  "data": {
+    "title": "Commune 面板切片一：成员 roster 只读面板（在线/协议/绑定代际）",
+    "implementation": "REQUIRED"
+  }
+}

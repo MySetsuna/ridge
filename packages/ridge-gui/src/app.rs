@@ -8,6 +8,7 @@ use std::collections::{HashMap, VecDeque};
 use ridge_client::ids::{PaneId, PaneKey, WorkspaceId};
 use ridge_client::{HostCommand, HostEvent, HostLink};
 
+use crate::commune_panel::{self, CommuneService, RosterView};
 use crate::diff_view::{self, DiffService, FileDiff};
 use crate::editor::{self, EditorReply, EditorService, FindReplace};
 use crate::editor_tabs::EditorTabs;
@@ -72,6 +73,9 @@ pub struct RidgeApp {
     tabs: EditorTabs,
     ed_status: String,
     find_replace: FindReplace,
+    show_commune: bool,
+    commune: Option<CommuneService>,
+    commune_view: Option<RosterView>,
     show_diff: bool,
     diff_path: String,
     diff_staged: bool,
@@ -128,6 +132,9 @@ impl RidgeApp {
             tabs: EditorTabs::new(),
             ed_status: String::new(),
             find_replace: FindReplace::default(),
+            show_commune: false,
+            commune: None,
+            commune_view: None,
             show_diff: false,
             diff_path: String::new(),
             diff_staged: false,
@@ -402,6 +409,15 @@ impl eframe::App for RidgeApp {
                 if ui.button("diff").clicked() {
                     self.show_diff = !self.show_diff;
                 }
+                if ui.button("commune").clicked() {
+                    self.show_commune = !self.show_commune;
+                    if self.commune.is_none() {
+                        self.commune = Some(CommuneService::new(self.git_endpoint.clone()));
+                    }
+                    if let Some(service) = &mut self.commune {
+                        service.refresh();
+                    }
+                }
                 if ui
                     .button(match self.settings.theme {
                         ThemeChoice::Dark => "theme: dark",
@@ -482,6 +498,24 @@ impl eframe::App for RidgeApp {
                         markdown_view::render(ui, blocks);
                     });
                 }
+            });
+        }
+        if self.show_commune {
+            if let Some(service) = &mut self.commune {
+                while let Some(result) = service.poll() {
+                    match result {
+                        Ok(view) => self.commune_view = Some(view),
+                        Err(error) => self.ed_status = error,
+                    }
+                }
+            }
+            egui::Panel::right("commune_panel").show_inside(ui, |ui| {
+                if ui.button("refresh").clicked() {
+                    if let Some(service) = &mut self.commune {
+                        service.refresh();
+                    }
+                }
+                commune_panel::draw(ui, self.commune_view.as_ref());
             });
         }
         if self.show_ed {
