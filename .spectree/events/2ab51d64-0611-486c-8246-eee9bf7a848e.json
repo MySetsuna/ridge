@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "2ab51d64-0611-486c-8246-eee9bf7a848e",
+  "at": "2026-11-19T12:08:35.794Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-145",
+  "data": {
+    "changeId": "CHG-145",
+    "specHash": "1d1827ddab3dbb22345267a11a77b3583b16094d762df1dbb926e2b02e83f731",
+    "approvedAt": "2026-11-19T12:08:35.791Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：终端纵向三段（选区/复制/历史视图），精确路径已声明",
+    "attributionVerified": false
+  }
+}

@@ -8,5 +8,6 @@
 
 pub mod app;
 pub mod input;
+pub mod selection;
 pub mod term_view;
 pub use app::RidgeApp;

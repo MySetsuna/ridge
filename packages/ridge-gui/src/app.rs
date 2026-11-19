@@ -246,7 +246,25 @@ impl RidgeApp {
                 }
             }
             if let Some(term) = &mut self.term {
-                term.show(ui, state);
+                let response = term.show(ui, state);
+                if response.drag_started() {
+                    if let Some(pos) = response.interact_pointer_pos() {
+                        let local = pos - response.rect.min;
+                        term.selection_begin(local.x, local.y);
+                    }
+                } else if response.dragged() {
+                    if let Some(pos) = response.interact_pointer_pos() {
+                        let local = pos - response.rect.min;
+                        term.selection_drag(local.x, local.y);
+                    }
+                }
+                if response.drag_stopped() {
+                    if let Some(text) = term.selection_finish() {
+                        if !text.is_empty() {
+                            ui.output_mut(|out| out.commands.push(egui::OutputCommand::CopyText(text)));
+                        }
+                    }
+                }
             }
         } else {
             ui.small("wgpu render state unavailable - terminal pane pending");

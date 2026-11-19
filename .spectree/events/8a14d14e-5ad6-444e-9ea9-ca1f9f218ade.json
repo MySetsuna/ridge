@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "8a14d14e-5ad6-444e-9ea9-ca1f9f218ade",
+  "at": "2026-11-19T12:08:31.638Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-145",
+  "data": {
+    "title": "终端纵向闭环三段：选区/复制与历史 overlay 进 egui 终端面板",
+    "implementation": "REQUIRED"
+  }
+}

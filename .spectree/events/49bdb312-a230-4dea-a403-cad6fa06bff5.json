@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "49bdb312-a230-4dea-a403-cad6fa06bff5",
+  "at": "2026-11-19T12:14:48.777Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-145",
+  "data": {
+    "changeId": "CHG-145",
+    "specHash": "f1fd3378686484a68a9d37c9adce6add970f4cd75d4137c693aca47562fe2122",
+    "approvedAt": "2026-11-19T12:14:48.775Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：终端纵向三段（选区/复制/历史视图），精确路径已声明",
+    "derivedFrom": {
+      "buildId": "BUILD-9e46a3972977",
+      "specHash": "1d1827ddab3dbb22345267a11a77b3583b16094d762df1dbb926e2b02e83f731"
+    },
+    "attributionVerified": false
+  }
+}

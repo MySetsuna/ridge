@@ -1,28 +1,43 @@
 {
   "version": 1,
-  "changeId": "CHG-144",
-  "specHash": "329929fe62c315e571560426d70aaadb179616f52046a6e0db407e899a0da8f7",
+  "changeId": "CHG-145",
+  "specHash": "f1fd3378686484a68a9d37c9adce6add970f4cd75d4137c693aca47562fe2122",
   "units": [
     {
-      "id": "L4-TERM-PANEL-INPUT",
+      "id": "L4-TERM-PANEL-SELECTION",
       "level": "L4",
-      "nodeHash": "cf168b51c17af5b4a010e9925326b56b469af3562be384546ad87439e886eab4",
+      "nodeHash": "f2a07a4f4451e05616bf3c0c140316ab4956ec91340ec64ba179f296c417af01",
       "codeTargets": [
         "Cargo.toml",
         "Cargo.lock",
         "packages/ridge-gui/src/lib.rs",
         "packages/ridge-gui/src/app.rs",
         "packages/ridge-gui/src/term_view.rs",
-        "packages/ridge-gui/src/input.rs",
-        "packages/ridge-gui/tests/terminal_input.rs",
-        "packages/ridge-term/src/input.rs",
-        "packages/ridge-term/src/input_sequence.rs"
+        "packages/ridge-gui/src/selection.rs",
+        "packages/ridge-gui/tests/selection_roundtrip.rs",
+        "packages/ridge-term/src/selection.rs"
       ],
       "testTargets": [
-        "packages/ridge-gui/tests/terminal_input.rs"
+        "packages/ridge-gui/tests/selection_roundtrip.rs"
       ],
       "status": "LOCKED",
       "acceptanceChecks": [
+        {
+          "id": "selection-roundtrip",
+          "command": [
+            "cargo",
+            "+stable",
+            "test",
+            "--locked",
+            "-p",
+            "ridge-gui",
+            "--test",
+            "selection_roundtrip",
+            "--",
+            "--test-threads=1"
+          ],
+          "description": "鼠标拖选→ridge-term 选区 Range→渲染 overlay→文本复制回流断言；历史 overlay 滚动视图呈现既有 scrollback 内容"
+        },
         {
           "id": "terminal-input",
           "command": [
@@ -37,7 +52,7 @@
             "--",
             "--test-threads=1"
           ],
-          "description": "egui 键盘事件经 ridge-term 输入编码→HostLink stdin→真 PTY 执行→输出回流，断言回显与命令结果；IME preedit 本地、commit 单次、输入归属唯一 pane"
+          "description": "输入闭环回归"
         },
         {
           "id": "visible-frame",
@@ -108,12 +123,11 @@
     "Cargo.lock",
     "Cargo.toml",
     "packages/ridge-gui/src/app.rs",
-    "packages/ridge-gui/src/input.rs",
     "packages/ridge-gui/src/lib.rs",
+    "packages/ridge-gui/src/selection.rs",
     "packages/ridge-gui/src/term_view.rs",
-    "packages/ridge-gui/tests/terminal_input.rs",
-    "packages/ridge-term/src/input.rs",
-    "packages/ridge-term/src/input_sequence.rs"
+    "packages/ridge-gui/tests/selection_roundtrip.rs",
+    "packages/ridge-term/src/selection.rs"
   ],
   "testCommand": [
     "npm",
@@ -285,6 +299,7 @@
     "changes/CHG-142.md": "adb3e285b9d181d7c7c26b4d8fdef1b6a1d1749534c54fa3172d774f62a0bf82",
     "changes/CHG-143.md": "ed9d283e6d8820cb8c31310724430b5ad1cb0f02fec7e14308763ddc6e124519",
     "changes/CHG-144.md": "0a9bd70551ab70faf728268eb2a098a2a51c2187d8bbc296a62c961e95dc18d7",
+    "changes/CHG-145.md": "e4661e3bffde671fdc49fa29d7fc22bae7e54c15e563ab8dead3a66329378231",
     "docs/architecture/00-overview.md": "95d0242c14da5b42a124758a4fe5b25990828d7e819501234794bc1d6fe6858d",
     "docs/architecture/10-kernel.md": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511",
     "docs/architecture/20-rtp1-wire.md": "a91f506ecad8642b056d989751e66a54aba5b0af16e9a60d6455a7161ca0a202",
@@ -696,11 +711,13 @@
     "packages/ridge-core/src/workspace/mode.rs": "c9fa4739511c4abcb2667e77a9de9d68e62690e662ed6585cd4f2359c176c4f6",
     "packages/ridge-core/src/workspace/pane_tree.rs": "598e17f6c797ee65794b9dabace3b6f16536f3d21d6a5974d5f920007022c0b4",
     "packages/ridge-gui/Cargo.toml": "18672b27467f1198ad8292d7b89a6705cf6cd486dd1890097e1d411c0eb9a474",
-    "packages/ridge-gui/src/app.rs": "11ad0f863fc12b118daf42d614111f23cb0efee0bfe0dd32b31830fd5a508b31",
+    "packages/ridge-gui/src/app.rs": "da77b3aa2fad9fb3b6d0f9eb1c77e8852dc3b45ee882d94ab677a30881e378f1",
     "packages/ridge-gui/src/input.rs": "2a5a6c7db4cccb5aa657977f4cfdd5be1b9e3351a77af54256cfbac5e919647d",
-    "packages/ridge-gui/src/lib.rs": "e13438a660b759f8bd8010c88272997c6f5ec78a4f2367143135f7cba0cacf43",
+    "packages/ridge-gui/src/lib.rs": "61722e66d095b24b0f092081adc8da73331bb55616913888706430767083111c",
     "packages/ridge-gui/src/main.rs": "bc5e48d9ceba965ef3507136c52282bb306abd4ddf3de5247742ce8662ca173f",
-    "packages/ridge-gui/src/term_view.rs": "25ce610dde561d3acee7052bce73dfc8d4e0686254be860de7aa8ea93b2b8b66",
+    "packages/ridge-gui/src/selection.rs": "0de4d551adc76a35ce71380e653f37a24aa98fb79736ec61622332b50f91e8d5",
+    "packages/ridge-gui/src/term_view.rs": "945321c6855fb83557ecf43a4a0874d3b5067d540a838a03a2f0b718be5c72b8",
+    "packages/ridge-gui/tests/selection_roundtrip.rs": "acfa10f11ce6038bb87106550842b355cf8dd987f591ea52b354c0da9c99004d",
     "packages/ridge-gui/tests/terminal_input.rs": "28b43fc3a91cce1fb81939bbc3a0cc17e2e3ccbdd6d0cfd1c7e2e6fad7fc889a",
     "packages/ridge-gui/tests/visible_frame.rs": "de293ad2396440fab78d6c5c613fe03298572c1a55694f86290e4737ade11b86",
     "packages/ridge-kernel/Cargo.toml": "a034606f5434aa616485b7e1b2fa945a883190a180a328a3eac60c812f94a277",
@@ -1308,6 +1325,7 @@
     "specs/l4-ridge-mcp-sidecar-windows-x64.md": "d1670206a676daa0e7bc9841ad226637b512af9e020eb834a38092c92ffe9824",
     "specs/l4-runtime-empty-workspace-boot.md": "4a838e7b606d624a8036d2a9a52c12afc7e4e2b71f81760df716df0cfc963cd8",
     "specs/l4-term-panel-input.md": "0776b097296f71d871d660fc6b256e08929a555fd42836aaa61c3264b3b23612",
+    "specs/l4-term-panel-selection.md": "883457a3d7e59669ec9a0158252e4abce63ff190c9c77d9d5b36484a5238ee97",
     "specs/l4-term-vertical-wgpu30.md": "909cb75dab35f8e220fef143cfd31fc8e64d61450eaf9db0f247a8992fd2bf35",
     "specs/l4-terminal-viewport-repaint.md": "e8f1c81143d8cb8ec4245a7f489519cb83ec6a2aa5a87b06f70fdca670f879ea",
     "specs/migration/L2-OBS-CARGO-TOML-2e9d962a.md": "661c8fa4621b6ba8c1c814e5b5186c31cf8f1840f9ba4d359c6ef660c0fdef52",
@@ -2770,6 +2788,6 @@
     "wdio.perf.conf.ts": "c553a74e6b33bf8c5733a9b362d2260c042ce18de26a295425f9cfec0bf6fce5",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-37868b5072fb",
-  "manifestHash": "37868b5072fb511a6d43b6cc40052e2a2f890f1f063601a6809efa01eda9d1cb"
+  "buildId": "BUILD-519873f0251f",
+  "manifestHash": "519873f0251ff515009865fcc4b96e135e4711f61e29e939caf63f4bff689ba6"
 }

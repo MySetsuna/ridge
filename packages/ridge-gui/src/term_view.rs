@@ -19,6 +19,7 @@ use ridge_term::presentation::RenderTerminal;
 use ridge_term::term::Terminal;
 
 use crate::input::{InputOutcome, InputTranslator};
+use crate::selection::{selected_text, SelectionState};
 
 /// Register system SFNT fonts with the shared rasterizer (native path; the
 /// browser build receives fonts from the host instead). Idempotent.
@@ -49,6 +50,8 @@ pub struct TermView {
     dpr: f32,
     dirty: bool,
     input: InputTranslator,
+    selection: SelectionState,
+    active_range: Option<ridge_term::selection::Range>,
 }
 
 impl TermView {
@@ -101,6 +104,8 @@ impl TermView {
             dpr,
             dirty: true,
             input: InputTranslator::new(),
+            selection: SelectionState::new(),
+            active_range: None,
         })
     }
 
@@ -151,7 +156,8 @@ impl TermView {
         let theme_bg = self.theme.bg;
         let opened = self.host.borrow_mut().begin_frame(theme_bg);
         if opened {
-            self.renderer.tick(&self.terminal, None, now_ms());
+            self.renderer
+            .tick(&self.terminal, self.active_range, now_ms());
             self.host.borrow_mut().end_frame();
         }
         if self.texture_id.is_none() {
@@ -179,6 +185,8 @@ impl TermView {
                 InputOutcome::Bytes(bytes) => {
                     out.extend_from_slice(&bytes);
                     self.terminal.scroll_to_bottom();
+                    self.selection.clear();
+                    self.active_range = None;
                 }
                 InputOutcome::Preedit => {
                     let cursor = self.terminal.cursor_position();
@@ -212,16 +220,59 @@ impl TermView {
         self.dirty = true;
     }
 
+    /// Begin a mouse selection drag at pane-local CSS coordinates.
+    pub fn selection_begin(&mut self, x: f32, y: f32) {
+        let pos = SelectionState::cell_at(
+            x,
+            y,
+            self.metrics.cell_w,
+            self.metrics.cell_h,
+            self.terminal.rows(),
+            self.terminal.cols(),
+        );
+        self.selection.begin(pos);
+    }
+
+    pub fn selection_drag(&mut self, x: f32, y: f32) {
+        let pos = SelectionState::cell_at(
+            x,
+            y,
+            self.metrics.cell_w,
+            self.metrics.cell_h,
+            self.terminal.rows(),
+            self.terminal.cols(),
+        );
+        self.selection.drag(pos);
+        self.active_range = self.selection.range();
+        self.dirty = true;
+    }
+
+    /// Finish the drag; returns the copied text (caller puts it on the
+    /// clipboard). A degenerate drag clears the selection silently.
+    pub fn selection_finish(&mut self) -> Option<String> {
+        let range = self.selection.finish();
+        self.active_range = range;
+        self.dirty = true;
+        range.map(|range| selected_text(&self.terminal, range))
+    }
+
     /// Input ownership moves with the user: IME anchor + preedit must not
     /// follow into the next pane.
     pub fn reset_input(&mut self) {
         self.input.reset();
         self.renderer.clear_preedit();
+        self.selection.clear();
+        self.active_range = None;
         self.dirty = true;
     }
 
     /// Draw into the egui frame; renders the GPU frame first when dirty.
-    pub fn show(&mut self, ui: &mut egui::Ui, state: &egui_wgpu::RenderState) {
+    /// Returns the interactive response (drag selects text).
+    pub fn show(
+        &mut self,
+        ui: &mut egui::Ui,
+        state: &egui_wgpu::RenderState,
+    ) -> egui::Response {
         if self.dirty {
             self.render_frame(state);
         }
@@ -233,8 +284,14 @@ impl TermView {
                     .uv(egui::Rect::from_min_max(
                         egui::pos2(0.0, 1.0),
                         egui::pos2(1.0, 0.0),
-                    )),
-            );
+                    ))
+                    .sense(egui::Sense::click_and_drag()),
+            )
+        } else {
+            ui.allocate_response(
+                egui::vec2(self.css_size.0, self.css_size.1),
+                egui::Sense::click_and_drag(),
+            )
         }
     }
 

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "eb393e22-73a4-4c6b-9529-969ba3da933e",
+  "at": "2026-11-19T12:14:48.795Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-145",
+  "buildId": "BUILD-519873f0251f",
+  "data": {
+    "previousBuildId": "BUILD-9e46a3972977",
+    "testEvidence": {
+      "buildId": "BUILD-9e46a3972977",
+      "workspaceHash": "8fd16a20772bc71e2b4b66a2cf93afe276831f67d10c3313ce0c9186d0ae1cf7",
+      "verifiedAt": "2026-11-19T12:14:45.632Z",
+      "eventId": "850cd72d-a8d2-41e1-92cb-1506583cac73"
+    },
+    "absorbed": [
+      "changes/CHG-145.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/selection.rs",
+      "packages/ridge-gui/src/term_view.rs",
+      "packages/ridge-gui/tests/selection_roundtrip.rs",
+      "specs/l4-term-panel-selection.md"
+    ],
+    "activated": [
+      "L4-TERM-PANEL-SELECTION"
+    ],
+    "archived": []
+  }
+}
