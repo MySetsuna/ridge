@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "1940a350-f994-4448-a0df-946d3a752c19",
+  "at": "2026-11-07T03:33:04.751Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-096",
+  "data": {
+    "changeId": "CHG-096",
+    "specHash": "7e31a1d8533133587e22bc5bb3e56a1770dbfbf9edda392181d0aca7c019f26b",
+    "approvedAt": "2026-11-07T03:33:04.748Z",
+    "source": "cli",
+    "actor": "Codex",
+    "confirmationRef": "明确已授权条件保存的 Core 命令互斥范围和进程外乐观检查边界",
+    "attributionVerified": false
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "7632a397-4add-4014-8a5e-52313f1ce863",
+  "at": "2026-11-06T03:36:25.031Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-088",
+  "data": {
+    "title": "统一 CLI 独立终端创建入口",
+    "implementation": "REQUIRED"
+  }
+}

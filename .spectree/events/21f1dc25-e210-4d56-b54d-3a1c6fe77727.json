@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "21f1dc25-e210-4d56-b54d-3a1c6fe77727",
+  "at": "2026-11-07T03:52:13.373Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-096",
+  "data": {
+    "changeId": "CHG-096",
+    "specHash": "6bccfbcf5f7d16c0bd933dfa580de16328e945296a32eda0d83e3aa6a33bb8f2",
+    "approvedAt": "2026-11-07T03:52:13.369Z",
+    "source": "cli",
+    "actor": "codex",
+    "confirmationRef": "user-authorized implementation and regression verification",
+    "attributionVerified": false
+  }
+}

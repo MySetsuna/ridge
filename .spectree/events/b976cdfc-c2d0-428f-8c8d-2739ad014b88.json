@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "b976cdfc-c2d0-428f-8c8d-2739ad014b88",
+  "at": "2026-11-07T02:32:47.541Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-091",
+  "buildId": "BUILD-8fdd6c3741dd",
+  "data": {
+    "previousBuildId": "BUILD-0b0d380e55d0",
+    "testEvidence": {
+      "buildId": "BUILD-0b0d380e55d0",
+      "workspaceHash": "dabf8843ea97d0d6dff8b414fbaee24d9dada0b75e2a679f6c465a27574f7095",
+      "verifiedAt": "2026-11-07T02:31:34.119Z",
+      "eventId": "82a44cae-b567-460d-b5c2-24a637560f52"
+    },
+    "absorbed": [
+      "changes/CHG-091.md",
+      "packages/remote/src/shared/transport/wsRemote.behavior.test.ts",
+      "packages/remote/src/shared/transport/wsRemote.ts",
+      "scripts/commune-global-ui-acceptance.mjs",
+      "specs/l4-commune-remote-delivery.md",
+      "src/lib/stores/hosts.connect.test.ts",
+      "src/lib/teammate/communeUiText.ts",
+      "src/remote/lib/CommuneMemberMessage.svelte",
+      "src/remote/lib/CommuneWorkspaceRoster.svelte",
+      "src/remote/lib/cloudRemote.test.ts",
+      "src/remote/lib/cloudRemote.ts",
+      "src/remote/lib/communeMemberDelivery.test.ts",
+      "src/remote/lib/communeMemberDelivery.ts"
+    ],
+    "activated": [
+      "L4-COMMUNE-REMOTE-DELIVERY"
+    ],
+    "archived": []
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "05cc57c7-d903-4e19-abf9-0d5d5adb82ff",
+  "at": "2026-11-06T03:44:39.912Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-088",
+  "data": {
+    "changeId": "CHG-088",
+    "specHash": "b4dfc22e1ef1d76206bb5805c0eb5bcabd64d90113395d48fb254539b6e38d98",
+    "approvedAt": "2026-11-06T03:44:39.908Z",
+    "source": "cli",
+    "actor": "Codex",
+    "confirmationRef": "User goal explicitly confirms CHG-088, affects binding and approval before implementation",
+    "attributionVerified": false
+  }
+}

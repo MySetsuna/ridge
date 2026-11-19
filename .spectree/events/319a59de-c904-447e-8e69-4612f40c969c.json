@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "319a59de-c904-447e-8e69-4612f40c969c",
+  "at": "2026-11-19T16:07:07.037Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-161",
+  "data": {
+    "title": "Mermaid 子集渲染入 egui：flowchart 解析/分层布局/画线渲染",
+    "implementation": "REQUIRED"
+  }
+}

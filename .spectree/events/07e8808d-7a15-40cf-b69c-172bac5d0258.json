@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "07e8808d-7a15-40cf-b69c-172bac5d0258",
+  "at": "2026-11-07T04:23:58.909Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-098",
+  "data": {
+    "changeId": "CHG-098",
+    "specHash": "124929474bf98bd05993f601d2edbf9b5fe5f3c7f478cc47daeb0ab76281d4c0",
+    "approvedAt": "2026-11-07T04:23:58.906Z",
+    "source": "cli",
+    "actor": "codex",
+    "confirmationRef": "user implementation goal and reviewed group dispatch retry boundaries",
+    "attributionVerified": false
+  }
+}

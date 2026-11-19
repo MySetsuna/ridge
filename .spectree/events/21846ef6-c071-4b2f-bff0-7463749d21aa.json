@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "id": "21846ef6-c071-4b2f-bff0-7463749d21aa",
+  "at": "2026-11-07T02:53:00.757Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-094",
+  "buildId": "BUILD-12d5be81c95e",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-12d5be81c95e",
+    "changeId": "CHG-094",
+    "specHash": "67de79e9845009dca7ab74274d532e4f3291c3791f483076737d82c2077acca9",
+    "workspaceHash": "3a302d311a0998634523ff4d768dbd4e7404b2d6964274e3bf2f228d5b9d5309",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "FAIL",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-COMMUNE-GROUP-USABILITY",
+        "checkId": "commune-group-usability-ui",
+        "command": [
+          "node",
+          "scripts/commune-global-ui-acceptance.mjs"
+        ],
+        "description": "真实 Kernel 和受控既有 ACP 会话上验证协作入口可见、跨来源成员选择、候选接入解释、已归组成员可见与原子移动、派发记录保留和窄屏可用性",
+        "status": "FAIL",
+        "exitCode": 1
+      }
+    ],
+    "valid": false,
+    "verifiedAt": "2026-11-07T02:53:00.756Z",
+    "diagnostics": [
+      {
+        "code": "ACCEPTANCE_E_FAILED",
+        "severity": "ERROR",
+        "message": "commune-group-usability-ui: exited with 1",
+        "nodeId": "L4-COMMUNE-GROUP-USABILITY"
+      }
+    ],
+    "fileChanges": [
+      {
+        "path": "scripts/commune-global-ui-acceptance.mjs",
+        "before": "03e7469514e3a85bb9122a2fd393ec466ff8dc659eea824c37e581bdf387d4ab",
+        "after": "d28ec7453efaeee1c1e945d90f8579aaff0286b004d9f0095a43a30605149402"
+      },
+      {
+        "path": "src/lib/i18n/messages/commune.ts",
+        "before": "5234b550848688f22cfba81f96837d246bf18bef216998a1e1cbee5f635d8e8e",
+        "after": "369b645768ed83d08b8a75ecf0e0d7e446608e9915ee652826e69d2c7a45810c"
+      },
+      {
+        "path": "src/lib/teammate/AgentCenterPanel.svelte",
+        "before": "391f24581d54c91d238328df339121775cc051c2a891ce266b8db24a535efdaf",
+        "after": "08a5289290df606c10ac3704ad6de9ce370458af5329095a8d3a2b4ae3b96ffa"
+      },
+      {
+        "path": "src/lib/teammate/HostCommuneGroups.svelte",
+        "before": "a28d6f24149176d5a21fe3ec7534014aab744bfdfb39c7c191ed068b346ad197",
+        "after": "3e0fa34f50d26779ac4178f42cf9957174c5b24b0a6150888630743f74315063"
+      },
+      {
+        "path": "src/lib/teammate/TerminalAgentRow.svelte",
+        "before": "53ced1c4bbc06fc46bc0611351ddce1837456e1959ad1036608ef898545a500e",
+        "after": "07891a1fedadd22d403645c50ff82db26a2ffa346534450d7736755b348d913f"
+      },
+      {
+        "path": "src/lib/teammate/communeVisual.css",
+        "before": "b9e68132928b641764a7940548885c577e26cd408ad813517a3bea0bd859d38e",
+        "after": "4c977a6368f846e46f4d69553a88f67195d0202ff6a592f52838dfcb2793ff0f"
+      },
+      {
+        "path": "src/lib/teammate/teammateGroups.svelte.ts",
+        "before": "c0e036509e842ffbcdb89b517fe4f183ecf40b2180d467ef9521e366910e23d4",
+        "after": "c658c27faf2edc0c97387ab609f72c9aa3733fd3afb38127e72ac7829a0be3a0"
+      },
+      {
+        "path": "src/lib/teammate/teammateGroups.test.ts",
+        "before": "ce0827bc0bfdcc64f4544ffff590292f06cd9774c9bcbc5f265b2d89bdeaeda5",
+        "after": "ab9c4d9ab7cdcde0a440614f708d5529d4c027ebf448468759989d587fd17b5f"
+      },
+      {
+        "path": "src/remote/lib/GlobalCommuneRoster.svelte",
+        "before": "6201f8776f60252bf362098c27d62c50695f8fcb950059e577ff61b5c2199a79",
+        "after": "8b4a932967802bd0924bb4a96cbbd73ce6942ec66bcc420fb18bb4496dba1ab4"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/21846ef6-c071-4b2f-bff0-7463749d21aa.log"
+  }
+}

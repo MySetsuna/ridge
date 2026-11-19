@@ -15,6 +15,7 @@ pub mod editor_tabs;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod git_panel;
 pub mod markdown_view;
+pub mod mermaid_view;
 pub mod input;
 pub mod search_bar;
 pub mod selection;

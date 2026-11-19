@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "f15c84e8-cd1e-40e9-9f57-5d9dd5b4856e",
+  "at": "2026-11-07T04:06:10.831Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-097",
+  "buildId": "BUILD-6e1c73f6b8cb",
+  "data": {
+    "previousBuildId": "BUILD-13e82897bb71",
+    "testEvidence": {
+      "buildId": "BUILD-13e82897bb71",
+      "workspaceHash": "ba49816452fceca45ceb436c935523d9245f949f60979f58f703b9ede4b7e9d8",
+      "verifiedAt": "2026-11-07T04:05:46.418Z",
+      "eventId": "6ab1196d-50a6-4911-a7f1-025649b40e28"
+    },
+    "absorbed": [
+      "changes/CHG-097.md",
+      "scripts/commune-permission-ui-acceptance.mjs",
+      "specs/l4-commune-connection-wizard.md",
+      "src/lib/teammate/CommuneConnectionDialog.svelte",
+      "src/lib/teammate/communeMembership.test.ts",
+      "src/lib/teammate/communeMembership.ts"
+    ],
+    "activated": [
+      "L4-COMMUNE-CONNECTION-WIZARD"
+    ],
+    "archived": []
+  }
+}

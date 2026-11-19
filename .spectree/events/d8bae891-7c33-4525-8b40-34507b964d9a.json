@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "d8bae891-7c33-4525-8b40-34507b964d9a",
+  "at": "2026-11-07T02:35:41.747Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-093",
+  "data": {
+    "changeId": "CHG-093",
+    "specHash": "a9a88ca2a007e76dc2a5eaa2010d46116a4db44bf4567bead6ebfead2081346b",
+    "approvedAt": "2026-11-07T02:35:41.744Z",
+    "source": "cli",
+    "actor": "Codex",
+    "confirmationRef": "用户明确报告并要求处理终端 cd 后 pane header CWD 不同步，复用 Runtime 既有目录契约",
+    "attributionVerified": false
+  }
+}

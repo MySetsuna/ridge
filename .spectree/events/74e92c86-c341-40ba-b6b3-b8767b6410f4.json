@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "74e92c86-c341-40ba-b6b3-b8767b6410f4",
+  "at": "2026-11-07T03:56:07.669Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-097",
+  "data": {
+    "changeId": "CHG-097",
+    "specHash": "4431212e78f73940aa1ad7212193f91c9d0971162452826e0f26e740bc418d44",
+    "approvedAt": "2026-11-07T03:56:07.666Z",
+    "source": "cli",
+    "actor": "codex",
+    "confirmationRef": "user implementation goal and reviewed Commune onboarding improvements",
+    "attributionVerified": false
+  }
+}

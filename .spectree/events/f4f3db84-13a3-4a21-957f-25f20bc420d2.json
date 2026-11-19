@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "id": "f4f3db84-13a3-4a21-957f-25f20bc420d2",
+  "at": "2026-11-07T04:27:57.626Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-098",
+  "buildId": "BUILD-59617375f8c3",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-59617375f8c3",
+    "changeId": "CHG-098",
+    "specHash": "124929474bf98bd05993f601d2edbf9b5fe5f3c7f478cc47daeb0ab76281d4c0",
+    "workspaceHash": "ac143939a5358c1ad3e9a9355229526d5f7f64550cfea771068be3bc7905b077",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-COMMUNE-GROUP-DISPATCH-INTENT",
+        "checkId": "group-intent-kernel-build",
+        "command": [
+          "cargo",
+          "build",
+          "--locked",
+          "-p",
+          "ridge-kernel",
+          "--bin",
+          "ridge-kernel"
+        ],
+        "description": "构建现有组派发幂等与冻结目标的真实 Runtime",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-COMMUNE-GROUP-DISPATCH-INTENT",
+        "checkId": "group-intent-fixture-build",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-kernel",
+          "--test",
+          "commune_registration",
+          "--no-run"
+        ],
+        "description": "构建既有 ACP 会话 fixture",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-COMMUNE-GROUP-DISPATCH-INTENT",
+        "checkId": "group-intent-ui",
+        "command": [
+          "node",
+          "scripts/commune-permission-ui-acceptance.mjs"
+        ],
+        "description": "真实组任务在提交后回执丢失、输入新草稿和组件重挂后，确认原派发不重复执行并保留新输入；回归审批、取消和产物",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-07T04:27:57.625Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "scripts/commune-permission-ui-acceptance.mjs",
+        "before": "d9683bbc950f6ec42bbdbb186144fa4666046d6282b0b510de4935ff52d71c1d",
+        "after": "8e11c63be92ef4f4d366d5eaa6216522a22f671943046f1f4c167e260ca569d8"
+      },
+      {
+        "path": "specs/l4-commune-group-dispatch-intent.md",
+        "before": "4e857934d615d4be881d67b058f772d6b57fc6bb22167974b44f73807c3218ec",
+        "after": "69a29843140dc3b927afd6f6ef4f84ed9a5ab86aecfacdbbfe0895d0436e9652"
+      },
+      {
+        "path": "src/lib/teammate/CommuneGroupTasks.svelte",
+        "before": "0c2d28ebe5d70e848091f095b7ddc62707ffeab7f5699ab0338c2415e9befc2d",
+        "after": "8352d8c216d60830a9b42862afe3a4d9e16e583ffeda37cd2829345b9dc72c1e"
+      },
+      {
+        "path": "src/lib/teammate/HostCommuneGroups.svelte",
+        "before": "de09f45a3e4d6f12f9a9f10a38ab81ae651344200147e27b8fca50b2f29f468a",
+        "after": "e767766371b1192b5058cf07d396f0e850e698bd72d49093a1ef686a2f371ce3"
+      },
+      {
+        "path": "src/lib/teammate/communeGroupDispatch.test.ts",
+        "before": null,
+        "after": "4aa085e3f18d9fde4de89cf71d0af51e683e4d6d7a93b47d26b4fee61d81110a"
+      },
+      {
+        "path": "src/lib/teammate/communeGroupDispatch.ts",
+        "before": null,
+        "after": "ff5ae1f9d50a5daeb910948ab4d92fafb00af3a7ef263158f68bce668bc650f0"
+      },
+      {
+        "path": "src/lib/teammate/communeUiText.ts",
+        "before": "ca32a515ce542d631211a6eb21355181d065fc3622e13dcbd450516d1b26d5ce",
+        "after": "ef30aa63c4d356145b9f9a7c6f7270fa378d3369f3b7797fa4a497f84008db63"
+      },
+      {
+        "path": "src/remote/lib/CommuneWorkspaceRoster.svelte",
+        "before": "dc4a4739c5eda7805a416f6aded33ebeee2bad9d66e5352c9f60c9a6a326288b",
+        "after": "0e284107f3af19a064fd9eec33185a949f7bec91b4a932341992c372b7eb4ddf"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/f4f3db84-13a3-4a21-957f-25f20bc420d2.log"
+  }
+}

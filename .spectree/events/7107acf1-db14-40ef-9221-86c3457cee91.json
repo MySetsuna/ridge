@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "7107acf1-db14-40ef-9221-86c3457cee91",
+  "at": "2026-11-07T02:42:58.115Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-094",
+  "data": {
+    "title": "打通 Commune 协作入口与编组成员选择",
+    "implementation": "REQUIRED"
+  }
+}

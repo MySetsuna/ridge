@@ -1275,5 +1275,17 @@
     "source": "cli",
     "actor": "user-authorized",
     "confirmationRef": "2026-11-19 /goal 全量重写授权：补 code_targets 之 acceptance_matrix.rs（flaky 定序修复），spec 语义不变"
+  },
+  {
+    "changeId": "CHG-161",
+    "specHash": "288380e8304902576fb0121844c12cc39fb2b0b0995785c92c9b8541a5ac3575",
+    "approvedAt": "2026-11-19T16:20:09.732Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-20 /goal 全量重写授权：Mermaid 子集渲染，精确路径已声明",
+    "derivedFrom": {
+      "buildId": "BUILD-e0c591beff52",
+      "specHash": "1271e4ebab59180c2687a9da7496fcb5ef123c542806da295ef2031abcf1da3d"
+    }
   }
 ]

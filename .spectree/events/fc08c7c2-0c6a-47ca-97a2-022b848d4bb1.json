@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "fc08c7c2-0c6a-47ca-97a2-022b848d4bb1",
+  "at": "2026-11-07T04:40:29.879Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-099",
+  "data": {
+    "title": "阻止向离线 Commune 成员新建组派发并保留回执确认",
+    "implementation": "REQUIRED"
+  }
+}

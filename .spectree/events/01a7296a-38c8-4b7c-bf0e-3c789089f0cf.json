@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "01a7296a-38c8-4b7c-bf0e-3c789089f0cf",
+  "at": "2026-11-07T03:01:53.974Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-095",
+  "data": {
+    "changeId": "CHG-095",
+    "specHash": "286fc488f52b4ef2afcc724b235c83c161c30fc5cba8bcbba0815eef27d06dd3",
+    "approvedAt": "2026-11-07T03:01:53.972Z",
+    "source": "cli",
+    "actor": "Codex",
+    "confirmationRef": "落实已授权迭代中的 PWA 未保存编辑保护，采用内存保护与显式保存/放弃/稍后，不新增草稿持久化",
+    "attributionVerified": false
+  }
+}

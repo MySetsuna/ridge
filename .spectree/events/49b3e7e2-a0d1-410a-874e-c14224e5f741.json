@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "49b3e7e2-a0d1-410a-874e-c14224e5f741",
+  "at": "2026-11-07T08:30:53.816Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-103",
+  "data": {
+    "title": "自动识别终端 Agent 并接入通用协作协议",
+    "implementation": "REQUIRED"
+  }
+}

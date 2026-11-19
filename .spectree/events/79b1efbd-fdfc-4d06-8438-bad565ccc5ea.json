@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "79b1efbd-fdfc-4d06-8438-bad565ccc5ea",
+  "at": "2026-11-07T02:34:29.517Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-092",
+  "data": {
+    "title": "重整 Commune 成员接入、协作入口与编组体验",
+    "implementation": "REQUIRED"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "9cb72d2b-cb1f-4e86-a059-4f36e845ef2a",
+  "at": "2026-11-07T02:57:59.867Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-094",
+  "data": {
+    "changeId": "CHG-094",
+    "specHash": "eecf54f2882d2f3a6c350fce11bda0f52f5cc63074110137682b42ee9c71f1aa",
+    "approvedAt": "2026-11-07T02:57:59.864Z",
+    "source": "completion_derived",
+    "actor": "Codex",
+    "confirmationRef": "落实已授权编组可用性修复，明确先建空组再移动成员的既有 Runtime 能力入口",
+    "derivedFrom": {
+      "buildId": "BUILD-2acdbe77f7e2",
+      "specHash": "31eb499e586148c841ca43759943bfdb66fa3177d26607f36c7faa00823ae5af"
+    },
+    "attributionVerified": false
+  }
+}

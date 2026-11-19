@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "id": "4e8e0638-f813-4b67-ba73-af306d285a93",
+  "at": "2026-11-07T07:16:57.173Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-100",
+  "buildId": "BUILD-ffa3f320d825",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-ffa3f320d825",
+    "changeId": "CHG-100",
+    "specHash": "77d75a294c244c797500aa43f53a93a412191f27de41b82df4201960a0baf7d9",
+    "workspaceHash": "534dede3a7234de5f9ac0d93e10aba85c92aaa9d9a00add800fe86d1c85b0433",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-CLOUD-ICE-NEGOTIATION-RELIABILITY",
+        "checkId": "controller-ice-ordering",
+        "command": [
+          "pnpm",
+          "exec",
+          "vitest",
+          "run",
+          "packages/remote/src/shared/cloud/controllerCloudProvider.test.ts"
+        ],
+        "description": "按浏览器限制验证 answer 前和应用中 ICE、队列上限、重连隔离及准确超时阶段",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-CLOUD-ICE-NEGOTIATION-RELIABILITY",
+        "checkId": "kernel-browser-rtc",
+        "command": [
+          "node",
+          "scripts/kernel-cloud-owner-acceptance.mjs"
+        ],
+        "description": "实际 Chromium 与 Rust Kernel，经候选先于 answer 的中继调度完成 RTC、加密、鉴权及原终端操作；不冒充公网实测",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-07T07:16:57.172Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/remote/src/shared/cloud/controllerCloudProvider.test.ts",
+        "before": "5f2d40e24608d5f32add61034f25582d660be99a3c2b198130a9505c08d18784",
+        "after": "e6438ce9314fc0c6b5c6eb2d276c3b4ecf105a9a5c93a0d365376725aeb2a965"
+      },
+      {
+        "path": "packages/remote/src/shared/cloud/controllerCloudProvider.ts",
+        "before": "f6e3163bd0ec6a6df9b7ef74a53a0d230fba3329f8857e1503321ac27aca90c3",
+        "after": "efbb235605e68130d5199d6778df1947af29a41286e5a30608240c49a054dba3"
+      },
+      {
+        "path": "scripts/kernel-cloud-owner-acceptance.mjs",
+        "before": "93ef50801e33a6cde7894ac53fff231554eb7246dd75fdecda2a2458a3c0105b",
+        "after": "dcafdf7682408587f879faf2184e378faf97d97b28799e2a40ce2ffd35333531"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/4e8e0638-f813-4b67-ba73-af306d285a93.log"
+  }
+}

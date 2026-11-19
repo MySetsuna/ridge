@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "2ff2b53b-6814-43a7-8c88-4da326b56077",
+  "at": "2026-11-07T02:09:07.981Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-091",
+  "data": {
+    "title": "修复 Remote Commune 单成员投递与回执恢复",
+    "implementation": "REQUIRED"
+  }
+}

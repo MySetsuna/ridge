@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "a8f80e1e-838c-4b81-bd38-365e012fe9ac",
+  "at": "2026-11-07T03:15:20.299Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-095",
+  "data": {
+    "changeId": "CHG-095",
+    "specHash": "cc9d8a4a56a15854a020ad89e6234ad871eae3994768faa99b6343e50133388f",
+    "approvedAt": "2026-11-07T03:15:20.297Z",
+    "source": "completion_derived",
+    "actor": "Codex",
+    "confirmationRef": "补齐真实 bootstrap 更新及 beforeunload 接线回归，保持原数据保护授权范围",
+    "derivedFrom": {
+      "buildId": "BUILD-f08caba8e3ea",
+      "specHash": "5622930a6fbc1584886d5d1a506d4cbc79e399b284a70ded65d52e861cf1a2f4"
+    },
+    "attributionVerified": false
+  }
+}

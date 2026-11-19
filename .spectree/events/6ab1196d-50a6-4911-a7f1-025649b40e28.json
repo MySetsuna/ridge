@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "id": "6ab1196d-50a6-4911-a7f1-025649b40e28",
+  "at": "2026-11-07T04:05:46.419Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-097",
+  "buildId": "BUILD-13e82897bb71",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-13e82897bb71",
+    "changeId": "CHG-097",
+    "specHash": "4431212e78f73940aa1ad7212193f91c9d0971162452826e0f26e740bc418d44",
+    "workspaceHash": "ba49816452fceca45ceb436c935523d9245f949f60979f58f703b9ede4b7e9d8",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-COMMUNE-CONNECTION-WIZARD",
+        "checkId": "connection-kernel-build",
+        "command": [
+          "cargo",
+          "build",
+          "--locked",
+          "-p",
+          "ridge-kernel",
+          "--bin",
+          "ridge-kernel"
+        ],
+        "description": "构建当前 Runtime 供真实接入验收使用",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-COMMUNE-CONNECTION-WIZARD",
+        "checkId": "connection-fixture-build",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-kernel",
+          "--test",
+          "commune_registration",
+          "--no-run"
+        ],
+        "description": "构建隔离的已运行 ACP 会话端点",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-COMMUNE-CONNECTION-WIZARD",
+        "checkId": "connection-ui",
+        "command": [
+          "node",
+          "scripts/commune-permission-ui-acceptance.mjs",
+          "--membership"
+        ],
+        "description": "真实 Chromium 文件选择、预览、错误重试、取消与既有会话注册及移出，不新建替身会话",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-07T04:05:46.418Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "scripts/commune-permission-ui-acceptance.mjs",
+        "before": "e3c46934d68838f24b1a24a0bccd7f5c67e07f4bd3afae7c569b9b157cd54d9b",
+        "after": "d9683bbc950f6ec42bbdbb186144fa4666046d6282b0b510de4935ff52d71c1d"
+      },
+      {
+        "path": "src/lib/teammate/CommuneConnectionDialog.svelte",
+        "before": null,
+        "after": "97b892472869235c204f15e274295080f0f2ebba8858dfd5e90d24fe90d6f89c"
+      },
+      {
+        "path": "src/lib/teammate/communeMembership.test.ts",
+        "before": "c34aa256566a2f7eb4b80f3c5bf92d55cb98f2cdb9c1df3c13581913a3e42b7c",
+        "after": "a60f1fce487b8c3b4cbbdf31fd13c3278b3344e302788e706e3a0935879c80b2"
+      },
+      {
+        "path": "src/lib/teammate/communeMembership.ts",
+        "before": "8fc57024cd9cc7db17ff0ffad1fc31339a0c7eee9c4df9cdf7b95cd7f49dffe1",
+        "after": "1abe3f6a958070d33098d8a2d5af9d9c0a6e3b7f5cbd7ccf3d8cff0cd0edd392"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/6ab1196d-50a6-4911-a7f1-025649b40e28.log"
+  }
+}

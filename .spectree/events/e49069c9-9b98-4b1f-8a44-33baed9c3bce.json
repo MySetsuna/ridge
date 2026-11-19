@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "e49069c9-9b98-4b1f-8a44-33baed9c3bce",
+  "at": "2026-11-07T06:24:42.206Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-092",
+  "data": {
+    "changeId": "CHG-092",
+    "specHash": "43243bb8a9aa7336a9638709936976f8d5952efecf39f218d40c3843b71abaf0",
+    "approvedAt": "2026-11-07T06:24:42.204Z",
+    "source": "cli",
+    "actor": "codex",
+    "confirmationRef": "沿用用户批准范围，核对既有 groupScope=host 读取入口并纳入目录、向导和派发回归门禁",
+    "attributionVerified": false
+  }
+}

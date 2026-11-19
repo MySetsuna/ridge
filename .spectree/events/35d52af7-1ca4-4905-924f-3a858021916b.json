@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "35d52af7-1ca4-4905-924f-3a858021916b",
+  "at": "2026-11-07T06:00:53.034Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-092",
+  "data": {
+    "changeId": "CHG-092",
+    "specHash": "14b74b9adc90ffa6474bbc0d49f396a4a6db1fadbd40bdf10102c00a96f75611",
+    "approvedAt": "2026-11-07T06:00:53.031Z",
+    "source": "cli",
+    "actor": "codex",
+    "confirmationRef": "同一用户批准范围内补齐 AppState 测试构造和既有 MCP 入组调用路径",
+    "attributionVerified": false
+  }
+}

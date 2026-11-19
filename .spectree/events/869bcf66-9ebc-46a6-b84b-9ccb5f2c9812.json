@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "869bcf66-9ebc-46a6-b84b-9ccb5f2c9812",
+  "at": "2026-11-07T03:20:36.427Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-096",
+  "data": {
+    "changeId": "CHG-096",
+    "specHash": "c356fc35da939e414d1126bcce76f1a056d25d1fda5b54ecf32e19a086c0d8b7",
+    "approvedAt": "2026-11-07T03:20:36.424Z",
+    "source": "cli",
+    "actor": "Codex",
+    "confirmationRef": "落实已授权审核迭代中的文件冲突保护，新增显式条件保存并保留旧调用，不扩大权限或新增文件持久化模型",
+    "attributionVerified": false
+  }
+}

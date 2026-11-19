@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "2f87861c-d816-404d-80ae-6eab7e2a1cd4",
+  "at": "2026-11-06T10:55:30.447Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-089",
+  "data": {
+    "changeId": "CHG-089",
+    "specHash": "9b26fb89dfb8bd4185827d5a9a2fb52fe6671d35b7a8aae7d54075f893740d95",
+    "approvedAt": "2026-11-06T10:55:30.444Z",
+    "source": "completion_derived",
+    "actor": "Codex",
+    "confirmationRef": "用户要求继续按草案推进文档整理和映射清理，按当前源码与已批准契约更新导览并保留历史",
+    "derivedFrom": {
+      "buildId": "BUILD-b541dc13075e",
+      "specHash": "1271ca4d3929e08c131f6f96b6bd8ef0cf4a904d38505c49bd1085362991101f"
+    },
+    "attributionVerified": false
+  }
+}

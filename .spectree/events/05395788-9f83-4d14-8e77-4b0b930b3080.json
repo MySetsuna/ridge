@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "05395788-9f83-4d14-8e77-4b0b930b3080",
+  "at": "2026-11-07T02:39:21.051Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-093",
+  "buildId": "BUILD-327efdda178c",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-327efdda178c",
+    "changeId": "CHG-093",
+    "specHash": "a9a88ca2a007e76dc2a5eaa2010d46116a4db44bf4567bead6ebfead2081346b",
+    "workspaceHash": "61a85274311b85f687af1199b9477066b3f94b47f235e905353607782486c182",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L3-RUNTIME-LIVE-CWD-PUSH",
+        "checkId": "live-cwd-runtime",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-kernel",
+          "--test",
+          "cwd_runtime"
+        ],
+        "description": "真实 shell cd 后不查询 CWD 即收到原 pane 的目录变化事件，验证快照、持久化、旧进程隔离及写回失败保护",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-07T02:39:21.050Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-kernel/src/processes.rs",
+        "before": "4f249c1d369c025a25c2d60c0789aca246f9a6579ba0d2a6853605a91353aeef",
+        "after": "d910bea581c1baf42ecb949b2c61873851ee2db04f2ac9156a195b901666344b"
+      },
+      {
+        "path": "packages/ridge-kernel/src/server.rs",
+        "before": "6a3bdc1fb51437f3c6595f0d707907f657096a2933ad79a8a6b53f1ae860c28d",
+        "after": "8d0c693088149017797b175bce61d16194e2520fa95f165fd250b60f15f975cd"
+      },
+      {
+        "path": "packages/ridge-kernel/tests/cwd_runtime.rs",
+        "before": "8ab1f74305c1eea10b32fe892c77f40f823e8eafc24795594e0283c4fc758276",
+        "after": "beb115e8957a348f4124f28edb651f2d1279b30f71f8a09f54d1ba7303e30cb6"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/05395788-9f83-4d14-8e77-4b0b930b3080.log"
+  }
+}

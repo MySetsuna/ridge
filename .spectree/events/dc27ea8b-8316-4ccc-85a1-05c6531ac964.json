@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "dc27ea8b-8316-4ccc-85a1-05c6531ac964",
+  "at": "2026-11-07T02:57:59.906Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-094",
+  "buildId": "BUILD-d67004855e0e",
+  "data": {
+    "previousBuildId": "BUILD-2acdbe77f7e2",
+    "testEvidence": {
+      "buildId": "BUILD-2acdbe77f7e2",
+      "workspaceHash": "e9430847e0bddc5523c12f9e9c50dde6a925b72d3f1bb107d98080a79df67832",
+      "verifiedAt": "2026-11-07T02:56:55.498Z",
+      "eventId": "ae28c486-56ed-4eb5-81c4-10f67f4b68f3"
+    },
+    "absorbed": [
+      "changes/CHG-094.md",
+      "scripts/commune-global-ui-acceptance.mjs",
+      "specs/l4-commune-group-usability.md",
+      "src/lib/i18n/messages/commune.ts",
+      "src/lib/teammate/AgentCenterPanel.svelte",
+      "src/lib/teammate/HostCommuneGroups.svelte",
+      "src/lib/teammate/TerminalAgentRow.svelte",
+      "src/lib/teammate/communeVisual.css",
+      "src/lib/teammate/teammateGroups.svelte.ts",
+      "src/lib/teammate/teammateGroups.test.ts",
+      "src/remote/lib/GlobalCommuneRoster.svelte"
+    ],
+    "activated": [
+      "L4-COMMUNE-GROUP-USABILITY"
+    ],
+    "archived": []
+  }
+}

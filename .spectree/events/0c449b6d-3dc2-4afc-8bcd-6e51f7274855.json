@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "0c449b6d-3dc2-4afc-8bcd-6e51f7274855",
+  "at": "2026-11-07T08:27:01.343Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-101",
+  "buildId": "BUILD-b6fbdea1ec80",
+  "data": {
+    "previousBuildId": "BUILD-197fd91f932f",
+    "testEvidence": {
+      "buildId": "BUILD-197fd91f932f",
+      "workspaceHash": "c4fd776b804780081815c449974dbc77f0d29b3c031193c770fefa837430b857",
+      "verifiedAt": "2026-11-07T08:26:07.755Z",
+      "eventId": "3ffd3bd6-806d-429c-9a07-e951c8f9cf66"
+    },
+    "absorbed": [
+      "changes/CHG-101.md",
+      "changes/CHG-102.md",
+      "scripts/commune-global-ui-acceptance.mjs",
+      "specs/l4-commune-group-responsive-state.md",
+      "src/lib/i18n/messages/commune.ts",
+      "src/lib/teammate/HostCommuneGroups.svelte",
+      "src/lib/teammate/teammateGroups.svelte.ts",
+      "src/lib/teammate/teammateGroups.test.ts"
+    ],
+    "activated": [
+      "L4-COMMUNE-GROUP-RESPONSIVE-STATE"
+    ],
+    "archived": []
+  }
+}

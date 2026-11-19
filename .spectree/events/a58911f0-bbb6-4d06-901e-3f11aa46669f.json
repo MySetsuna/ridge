@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "a58911f0-bbb6-4d06-901e-3f11aa46669f",
+  "at": "2026-11-07T03:37:50.726Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-096",
+  "data": {
+    "changeId": "CHG-096",
+    "specHash": "9cbd009e11e3f1e20a010c9fc274c62a151353505c8e2c574c66164be801d96d",
+    "approvedAt": "2026-11-07T03:37:50.723Z",
+    "source": "cli",
+    "actor": "Codex",
+    "confirmationRef": "采用 SHA-256 前置摘要实现已授权条件保存，避免重复传输旧文件，保持编辑器原文快照与既有权限边界",
+    "attributionVerified": false
+  }
+}

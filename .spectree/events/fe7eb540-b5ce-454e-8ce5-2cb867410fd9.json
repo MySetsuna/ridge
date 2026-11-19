@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "fe7eb540-b5ce-454e-8ce5-2cb867410fd9",
+  "at": "2026-11-07T04:28:48.942Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-098",
+  "buildId": "BUILD-39b44077bd8c",
+  "data": {
+    "previousBuildId": "BUILD-59617375f8c3",
+    "testEvidence": {
+      "buildId": "BUILD-59617375f8c3",
+      "workspaceHash": "ac143939a5358c1ad3e9a9355229526d5f7f64550cfea771068be3bc7905b077",
+      "verifiedAt": "2026-11-07T04:27:57.625Z",
+      "eventId": "f4f3db84-13a3-4a21-957f-25f20bc420d2"
+    },
+    "absorbed": [
+      "changes/CHG-098.md",
+      "scripts/commune-permission-ui-acceptance.mjs",
+      "specs/l4-commune-group-dispatch-intent.md",
+      "src/lib/teammate/CommuneGroupTasks.svelte",
+      "src/lib/teammate/HostCommuneGroups.svelte",
+      "src/lib/teammate/communeGroupDispatch.test.ts",
+      "src/lib/teammate/communeGroupDispatch.ts",
+      "src/lib/teammate/communeUiText.ts",
+      "src/remote/lib/CommuneWorkspaceRoster.svelte"
+    ],
+    "activated": [
+      "L4-COMMUNE-GROUP-DISPATCH-INTENT"
+    ],
+    "archived": []
+  }
+}

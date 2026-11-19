@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "f458de71-9bd9-4206-a64d-ea90a0cdcb22",
+  "at": "2026-11-07T03:42:30.693Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-096",
+  "data": {
+    "changeId": "CHG-096",
+    "specHash": "2e3207bc2be05d1cf081e52f00093bcc6cf2f97e4b31a041b57a16f3667d5e39",
+    "approvedAt": "2026-11-07T03:42:30.690Z",
+    "source": "cli",
+    "actor": "Codex",
+    "confirmationRef": "独立条件保存能力方法阻止旧适配器忽略前置条件，保持已授权数据保护目标与旧写接口兼容",
+    "attributionVerified": false
+  }
+}

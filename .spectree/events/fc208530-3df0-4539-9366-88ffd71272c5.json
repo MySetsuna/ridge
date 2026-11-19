@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "fc208530-3df0-4539-9366-88ffd71272c5",
+  "at": "2026-11-19T16:07:11.461Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-161",
+  "data": {
+    "changeId": "CHG-161",
+    "specHash": "1271e4ebab59180c2687a9da7496fcb5ef123c542806da295ef2031abcf1da3d",
+    "approvedAt": "2026-11-19T16:07:11.458Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-20 /goal 全量重写授权：Mermaid 子集渲染，精确路径已声明",
+    "attributionVerified": false
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "id": "82a44cae-b567-460d-b5c2-24a637560f52",
+  "at": "2026-11-07T02:31:34.120Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-091",
+  "buildId": "BUILD-0b0d380e55d0",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-0b0d380e55d0",
+    "changeId": "CHG-091",
+    "specHash": "b0cf50d45c63539128875f604ca5c067f4a9c5c356e229eaaa2b7673d5872162",
+    "workspaceHash": "dabf8843ea97d0d6dff8b414fbaee24d9dada0b75e2a679f6c465a27574f7095",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-COMMUNE-REMOTE-DELIVERY",
+        "checkId": "commune-remote-delivery-ui",
+        "command": [
+          "node",
+          "scripts/commune-global-ui-acceptance.mjs"
+        ],
+        "description": "真实受控 ACP 进程及 Kernel 上验证手机单成员消息、丢回执同键重试、连点防重和新草稿保留，同时保持跨来源编组、历史与 Remote 权限边界",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-07T02:31:34.119Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/remote/src/shared/transport/wsRemote.behavior.test.ts",
+        "before": "68db20448e6006798f8dce828d1362e56bcf3cfb67e3b5b4e0f100f40c53db5b",
+        "after": "b0cc4e53e6538b92f1b108bbcbd7442403011fc9a23662ca770ed39dab9bb2f4"
+      },
+      {
+        "path": "packages/remote/src/shared/transport/wsRemote.ts",
+        "before": "086c1f10bc21dded49b4962c5158bfdfd5ca1fcb295bc8fe10567c119ca29980",
+        "after": "2c978ea81509484c38ad9d10e64bd4cf60eff2e6890439ec2406c7503368bb14"
+      },
+      {
+        "path": "scripts/commune-global-ui-acceptance.mjs",
+        "before": "b42963a7bc21409987a38cbf3c798942ac422a9b4f17179fd0cae325a316dfe9",
+        "after": "03e7469514e3a85bb9122a2fd393ec466ff8dc659eea824c37e581bdf387d4ab"
+      },
+      {
+        "path": "specs/l4-commune-remote-delivery.md",
+        "before": "134f717ffcde00726e03d968bffc1f5a5644fe80040490ba8b57cc84297c0e8c",
+        "after": "d2b43779ed9fc0560ceca0ca3b22cf8b11010949c428e3e45c2bd13c76fc5e7f"
+      },
+      {
+        "path": "src/lib/stores/hosts.connect.test.ts",
+        "before": "ed633cf6a87c89349c4dcf7a9b33368341a5040673b745b0593afe900a49243e",
+        "after": "515c56aeaf628d65c9fdf55c3cf91da2f804ebc8a63fdb65c06dca00b697b607"
+      },
+      {
+        "path": "src/lib/teammate/communeUiText.ts",
+        "before": "ca1f65338833c85dcbe100a7e74e1bceb010f13001a3a8db60993011f9f45bb2",
+        "after": "ca32a515ce542d631211a6eb21355181d065fc3622e13dcbd450516d1b26d5ce"
+      },
+      {
+        "path": "src/remote/lib/CommuneMemberMessage.svelte",
+        "before": null,
+        "after": "3a1e091140da8f90a76710d69d8f583bb8ba390ee51f25c428f384ad6b521ad1"
+      },
+      {
+        "path": "src/remote/lib/CommuneWorkspaceRoster.svelte",
+        "before": "08391fa9c702e51f6aaef8e07a54b5799b0f27c1d7f72aad6dbfca59976fe87b",
+        "after": "dc4a4739c5eda7805a416f6aded33ebeee2bad9d66e5352c9f60c9a6a326288b"
+      },
+      {
+        "path": "src/remote/lib/cloudRemote.test.ts",
+        "before": "e8cdcb59813600a9e89410083128770726047c645db94d437cd9d184e283c124",
+        "after": "4021c2431fe75ac898002a3b3c866898e926e45c3d3b2053a4e89810c41f9f60"
+      },
+      {
+        "path": "src/remote/lib/cloudRemote.ts",
+        "before": "6ebeea16f8926bac62751954552aad520a9af9b7a9a351fa42466915ae1f0cd1",
+        "after": "50e2e9484f95dad2ba4ea74d8a61b6b998a2a4dab4edde057520908bbdcd04d2"
+      },
+      {
+        "path": "src/remote/lib/communeMemberDelivery.test.ts",
+        "before": null,
+        "after": "0212f399efbf2becb4b0d0dc24503bc89c3b023303f58f4cda4f9489d78c419c"
+      },
+      {
+        "path": "src/remote/lib/communeMemberDelivery.ts",
+        "before": null,
+        "after": "86abb070221786a225f1695c58dfae714d12c238e2f14fc4eec1e51e0b437e5e"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/82a44cae-b567-460d-b5c2-24a637560f52.log"
+  }
+}

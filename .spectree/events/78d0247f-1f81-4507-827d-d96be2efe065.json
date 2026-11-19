@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "78d0247f-1f81-4507-827d-d96be2efe065",
+  "at": "2026-11-07T03:09:13.233Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-095",
+  "data": {
+    "changeId": "CHG-095",
+    "specHash": "5622930a6fbc1584886d5d1a506d4cbc79e399b284a70ded65d52e861cf1a2f4",
+    "approvedAt": "2026-11-07T03:09:13.230Z",
+    "source": "cli",
+    "actor": "Codex",
+    "confirmationRef": "补齐真实 bootstrap 更新及 beforeunload 接线回归，保持原数据保护授权范围",
+    "attributionVerified": false
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "e1bc50e5-10f6-49ca-84fd-16b50c0b5b46",
+  "at": "2026-11-07T03:09:51.783Z",
+  "type": "verification_started",
+  "source": "local_operation",
+  "changeId": "CHG-095",
+  "buildId": "BUILD-f08caba8e3ea",
+  "data": {
+    "workspaceHash": "4ac6396fd57db65ff0f4efaf49a992323e05392c755c82734e61e25f4f26f58e"
+  }
+}

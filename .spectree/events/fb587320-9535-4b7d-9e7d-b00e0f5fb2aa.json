@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "fb587320-9535-4b7d-9e7d-b00e0f5fb2aa",
+  "at": "2026-11-06T09:11:07.702Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-088",
+  "data": {
+    "changeId": "CHG-088",
+    "specHash": "f001971d1399744e55b3777a7dc614deace91508970372a490daac5f81b4e6fe",
+    "approvedAt": "2026-11-06T09:11:07.699Z",
+    "source": "cli",
+    "actor": "Codex",
+    "confirmationRef": "User-authorized implementation and four real CLI entry acceptances; bind existing portable-pty as a dev dependency",
+    "attributionVerified": false
+  }
+}

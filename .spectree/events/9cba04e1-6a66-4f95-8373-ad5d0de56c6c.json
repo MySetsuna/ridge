@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "9cba04e1-6a66-4f95-8373-ad5d0de56c6c",
+  "at": "2026-11-07T07:19:59.252Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-101",
+  "data": {
+    "title": "分离 Commune 编组读取与写入状态并完善可恢复交互",
+    "implementation": "REQUIRED"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "08862029-654c-451b-9507-cabac34c1c97",
+  "at": "2026-11-07T03:19:40.237Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-096",
+  "data": {
+    "title": "为 Remote 编辑器增加条件保存与冲突保护",
+    "implementation": "REQUIRED"
+  }
+}

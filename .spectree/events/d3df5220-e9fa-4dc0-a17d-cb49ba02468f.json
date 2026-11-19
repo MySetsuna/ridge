@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "d3df5220-e9fa-4dc0-a17d-cb49ba02468f",
+  "at": "2026-11-07T04:14:55.957Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-098",
+  "data": {
+    "changeId": "CHG-098",
+    "specHash": "b10dadcd6af21f6b6859f5ef733f779202d35d158a41f007351c225b10fa9c01",
+    "approvedAt": "2026-11-07T04:14:55.947Z",
+    "source": "cli",
+    "actor": "codex",
+    "confirmationRef": "user implementation goal and group dispatch reliability review",
+    "attributionVerified": false
+  }
+}

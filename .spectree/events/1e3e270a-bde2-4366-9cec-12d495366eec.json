@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "1e3e270a-bde2-4366-9cec-12d495366eec",
+  "at": "2026-11-06T11:07:54.055Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-090",
+  "data": {
+    "changeId": "CHG-090",
+    "specHash": "ab526b07d8b7927d4f98f23769b5b577525df76433edf0d70d8d92443318eed4",
+    "approvedAt": "2026-11-06T11:07:54.052Z",
+    "source": "cli",
+    "actor": "Codex",
+    "confirmationRef": "扩展核对失效测试映射与九组既有迁移导出快照，提案保留原始声明，按 SpecTree SOP 确定性更新后重批",
+    "attributionVerified": false
+  }
+}

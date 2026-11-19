@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "cd3b6c97-1b66-454a-a8da-541c065cfa24",
+  "at": "2026-11-07T02:55:31.132Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-094",
+  "data": {
+    "changeId": "CHG-094",
+    "specHash": "31eb499e586148c841ca43759943bfdb66fa3177d26607f36c7faa00823ae5af",
+    "approvedAt": "2026-11-07T02:55:31.129Z",
+    "source": "cli",
+    "actor": "Codex",
+    "confirmationRef": "落实已授权编组可用性修复，明确先建空组再移动成员的既有 Runtime 能力入口",
+    "attributionVerified": false
+  }
+}

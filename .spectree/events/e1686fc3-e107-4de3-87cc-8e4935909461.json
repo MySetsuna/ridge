@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "e1686fc3-e107-4de3-87cc-8e4935909461",
+  "at": "2026-11-19T16:20:09.756Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-161",
+  "buildId": "BUILD-daaf10fcd485",
+  "data": {
+    "previousBuildId": "BUILD-e0c591beff52",
+    "testEvidence": {
+      "buildId": "BUILD-e0c591beff52",
+      "workspaceHash": "acf93d829d85c1c9bd227424461101914f7f0e72633eb7e83a6c514fdff69272",
+      "verifiedAt": "2026-11-19T16:20:06.083Z",
+      "eventId": "8aacf01a-c192-4003-ac5e-c3c9eb8b55bd"
+    },
+    "absorbed": [
+      "changes/CHG-161.md",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/markdown_view.rs",
+      "packages/ridge-gui/src/mermaid_view.rs",
+      "packages/ridge-gui/tests/mermaid_view.rs",
+      "specs/l4-gui-mermaid.md"
+    ],
+    "activated": [
+      "L4-GUI-MERMAID"
+    ],
+    "archived": []
+  }
+}

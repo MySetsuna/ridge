@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "13f0ff07-70bf-4d1e-b775-68cab0f52594",
+  "at": "2026-11-07T02:43:49.636Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-094",
+  "data": {
+    "changeId": "CHG-094",
+    "specHash": "67de79e9845009dca7ab74274d532e4f3291c3791f483076737d82c2077acca9",
+    "approvedAt": "2026-11-07T02:43:49.633Z",
+    "source": "cli",
+    "actor": "Codex",
+    "confirmationRef": "落实用户实现及重点规划要求中的现行协作入口、完整成员选择和编组易用性，保留待定版身份契约",
+    "attributionVerified": false
+  }
+}

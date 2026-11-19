@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "75700557-854a-4ec8-a580-2674f2613071",
+  "at": "2026-11-06T09:33:17.244Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-088",
+  "data": {
+    "changeId": "CHG-088",
+    "specHash": "b2aab435717d303f0ebe82b2efb2cdda2845e0240fdce5eddc539439b4bc41a9",
+    "approvedAt": "2026-11-06T09:33:17.239Z",
+    "source": "cli",
+    "actor": "Codex",
+    "confirmationRef": "User-authorized shared CLI command requires canonical mutating-set mirror parity and native-only regression",
+    "attributionVerified": false
+  }
+}

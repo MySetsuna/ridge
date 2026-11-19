@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "2b545d8e-77da-4f0a-b635-59b58e2f1d8c",
+  "at": "2026-11-07T07:01:16.592Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-092",
+  "buildId": "BUILD-05b4912a3c09",
+  "data": {
+    "previousBuildId": "BUILD-2df264d97395",
+    "testEvidence": {
+      "buildId": "BUILD-2df264d97395",
+      "workspaceHash": "834d1d598fa8ec97d92feb55bd6b69f3fb05a4010f919b35f381ed1f7234c711",
+      "verifiedAt": "2026-11-07T07:00:15.379Z",
+      "eventId": "c1da2260-4b6b-49ee-ad3e-1c76f1fdc395"
+    },
+    "absorbed": [
+      "changes/CHG-092.md",
+      "packages/remote/src/shared/transport/wsRemote.ts",
+      "packages/ridge-core/src/process_identity.rs",
+      "packages/ridge-kernel/src/agent_discovery.rs",
+      "packages/ridge-kernel/src/commune.rs",
+      "packages/ridge-kernel/src/commune_groups.rs",
+      "packages/ridge-kernel/src/commune_permissions.rs",
+      "packages/ridge-kernel/src/domain.rs",
+      "packages/ridge-kernel/src/kernel_mcp.rs",
+      "packages/ridge-kernel/src/server.rs",
+      "packages/ridge-kernel/tests/agent_catalog_runtime.rs",
+      "packages/ridge-kernel/tests/commune_registration.rs",
+      "scripts/commune-global-ui-acceptance.mjs",
+      "scripts/commune-permission-ui-acceptance.mjs",
+      "specs/l4-commune-organization-members.md",
+      "src/lib/i18n/messages/commune.ts",
+      "src/lib/teammate/AgentCenterPanel.svelte",
+      "src/lib/teammate/AgentMemberRow.svelte",
+      "src/lib/teammate/CommuneConnectionDialog.svelte",
+      "src/lib/teammate/HostCommuneGroups.svelte",
+      "src/lib/teammate/TerminalAgentRow.svelte",
+      "src/lib/teammate/communeMembership.ts",
+      "src/lib/teammate/teammateGroups.svelte.ts",
+      "src/lib/teammate/teammateGroups.test.ts",
+      "src/lib/teammate/teammateModel.ts",
+      "src/remote/lib/CommuneWorkspaceRoster.svelte"
+    ],
+    "activated": [
+      "L4-COMMUNE-ORGANIZATION-MEMBERS"
+    ],
+    "archived": []
+  }
+}

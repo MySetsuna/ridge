@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "b430b3e7-2c87-44b7-aae1-45185f361186",
+  "at": "2026-11-07T06:47:48.576Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-092",
+  "data": {
+    "changeId": "CHG-092",
+    "specHash": "b9d782214197a99e38cbf499faad3e6b27454e929aca004e139a996b1c1ef4cf",
+    "approvedAt": "2026-11-07T06:47:48.574Z",
+    "source": "cli",
+    "actor": "codex",
+    "confirmationRef": "按用户已批准的鉴权失败与重试验收范围，补齐精确连接归属尚不可观察时的有界等待，保留全部归属拒绝与进程代际校验",
+    "attributionVerified": false
+  }
+}

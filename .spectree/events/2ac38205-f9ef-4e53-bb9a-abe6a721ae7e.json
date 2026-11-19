@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "2ac38205-f9ef-4e53-bb9a-abe6a721ae7e",
+  "at": "2026-11-07T05:55:17.903Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-092",
+  "data": {
+    "changeId": "CHG-092",
+    "specHash": "8b9e69ade1861fde61a567572ff8c73eaa3988de17948b308593410d97acf2eb",
+    "approvedAt": "2026-11-07T05:55:17.892Z",
+    "source": "cli",
+    "actor": "codex",
+    "confirmationRef": "用户明确采用 CHG-092 草案，复用 agentId、v3 组文件、先编组后接入并归档迁移",
+    "attributionVerified": false
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "id": "5b483b8c-cc43-44c6-8786-4c4ca40d90ec",
+  "at": "2026-11-06T10:55:03.539Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-089",
+  "buildId": "BUILD-b541dc13075e",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-b541dc13075e",
+    "changeId": "CHG-089",
+    "specHash": "1271ca4d3929e08c131f6f96b6bd8ef0cf4a904d38505c49bd1085362991101f",
+    "workspaceHash": "a5fe41e6b17835f828c1fa24bd3595613b0ed48c6e49d09033bd02cd60d390b0",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L3-ARCHITECTURE-DOCUMENTATION",
+        "checkId": "architecture-docs",
+        "command": [
+          "node",
+          "scripts/check-architecture-docs.mjs"
+        ],
+        "description": "检查当前导览内部链接、必需契约与入口引用，历史副本明确标识且旧导览按原文归档",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L3-CLI-INDEPENDENT-TERMINAL-CREATION",
+        "checkId": "cli-terminal-creation-e2e",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-cli",
+          "--test",
+          "cli_terminal_create_e2e"
+        ],
+        "description": "真实 Kernel 上四个 CLI 入口的创建、鉴权及上线失败、部分写入回滚、丢包和并发重试验收",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L3-CLI-INDEPENDENT-TERMINAL-CREATION",
+        "checkId": "local-grant-expiry",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-remote",
+          "--lib",
+          "expired_local_grants_reject_replay_without_affecting_live_grants"
+        ],
+        "description": "共享授权验证器拒绝真实过期记录及其重放，保留同时有效的授权",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-06T10:55:03.538Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "README.md",
+        "before": "9289e852768e04774d8dd50586219b5d13598b65bb3a660086efe76734bafab2",
+        "after": "f5f4f477b3e00feeec90626c8d9e482ef43f54d8f78149c7fbf5278434443f14"
+      },
+      {
+        "path": "docs/architecture/00-overview.md",
+        "before": "d76d7eb2e911e844b822c1c33613b3b247d74184e9a7dfb4315e62bf5073d682",
+        "after": "95d0242c14da5b42a124758a4fe5b25990828d7e819501234794bc1d6fe6858d"
+      },
+      {
+        "path": "docs/architecture/10-kernel.md",
+        "before": "30470a8300d908a33f53426ccf639cf02cac70ad6d04ea7b460ffe7234ab569e",
+        "after": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511"
+      },
+      {
+        "path": "docs/architecture/20-rtp1-wire.md",
+        "before": "9c2d615ea450e35fe78a20fb0f9b3edb9e2f950a1abe6b173d7d17a7d5b93b49",
+        "after": "a91f506ecad8642b056d989751e66a54aba5b0af16e9a60d6455a7161ca0a202"
+      },
+      {
+        "path": "docs/architecture/30-remote-lifecycle.md",
+        "before": "21f25fe7b73f3af99632c3da2571252c0a3fb672fa8587668310634e8474d5dc",
+        "after": "a7caf82ac563dd893b7daec0a8e370cd3d5433ced45884e1bba0859b0f61bcc6"
+      },
+      {
+        "path": "docs/architecture/40-cli.md",
+        "before": "4d44a1bcaa861dc2efdc1dae1b58a4eada2cd1b3e19cb3b37e14eb2fc82933bc",
+        "after": "9d4c176e089b462ce6dfa383c50a2666a7dd60f54ea9fd6759152fb1c5338032"
+      },
+      {
+        "path": "docs/architecture/50-desktop-tauri.md",
+        "before": "6cf7f22c02bde5f818222b6db1027910d3f34bf5b48580d57f4f7a0675ddcd40",
+        "after": "d4b159800cf8fb518523ec6b9df4819f08819e2c9cea674d82b7d3b1b05c485a"
+      },
+      {
+        "path": "docs/architecture/60-data-flow.md",
+        "before": "c683ef4c63c2abe3cdd4b8751232d54d601ac8e5ec11fb7fa33a4eacf73b52cc",
+        "after": "fe23881159e49579055820d83a295ab7d7d7dd7efdb417c77973d0c4f3c009a2"
+      },
+      {
+        "path": "docs/architecture/70-runtime-epoch.md",
+        "before": "44b167f5c969b8c0bf1fab738a4f714dad5439607cb15efde21d5ac0eec32a87",
+        "after": "2a8893e0082946c74c749e959a3b823e906a52393d5b8fdb8887e7a818c711cd"
+      },
+      {
+        "path": "docs/architecture/80-security.md",
+        "before": "b77c9afb748f44f903b8eba048bbb2f867fd3d3ca2ffb7267998cc6834513d94",
+        "after": "1f14cd517dd8b4aafae6e5c50c56bb87e0bc7d078d698b066ccc26251348d84a"
+      },
+      {
+        "path": "docs/architecture/90-performance.md",
+        "before": "f25719999b635d4b92232d4c6b1d1dca83ea5e6ee25d0adf783610e6b2ea8c23",
+        "after": "6bc68b338bfafee504b5ab638c3035351e964c943599424a82c899e9741a8f4e"
+      },
+      {
+        "path": "docs/architecture/README.md",
+        "before": "5b87d047183d57890ae028613612857c6ced0059c281b1e1119fcc34dbb96030",
+        "after": "e324a4b77ab1fa714365102922fd22753e5c63f73275d9bf96d209329e548959"
+      },
+      {
+        "path": "docs/architecture/RIDGE-RUNTIME-FOUNDATION-FINAL.md",
+        "before": "9201851e710e440083d3b9b61018b44c2537e2dbff956405f56b26ccc2a35095",
+        "after": "9d751850d6d64013e37baa795dd337421044ad48c900692aa585a698b6a2b9f7"
+      },
+      {
+        "path": "docs/architecture/notes/README.md",
+        "before": null,
+        "after": "fbf0250d0c7c23db7941e957da5ef0a222f1dcc3e2446d64413a6b4d7f770b14"
+      },
+      {
+        "path": "docs/architecture/specs/L2-PERF-001.md",
+        "before": "55dca300facbd34bf3acf0f62c07cacf30241f5c8f1f72f1a2b9c6b3e96fb210",
+        "after": "a863770afd8c7477cf489ab158555e7b87640c306ff0b6e5fda5d6ff505546db"
+      },
+      {
+        "path": "docs/architecture/specs/L2-PROTO-001.md",
+        "before": "7d32953ba13bced1a65044a3910b404846b18549e3bd663d963ea5083b7befa4",
+        "after": "096bdd6ac4ea0b2f7d06ac31dc797b14a1622d2b00ca630a4bbae47548ac2dfd"
+      },
+      {
+        "path": "docs/architecture/specs/L2-REMOTE-001.md",
+        "before": "e51c2df73613b66d8b35ddd278e167b4bbe9ce3cdd2ea8bdbc7762513309b594",
+        "after": "c88c8a565b086e70a82e2a023205c56cf4e3433cb4d0796bf39a734e2be82bb0"
+      },
+      {
+        "path": "docs/architecture/specs/L2-TERM-001.md",
+        "before": "16f76fdae2583b88bcbeced67310f7f97156b72c63d91bb80ae2ccce5b00eb7b",
+        "after": "d9d6b58fc0e2554c941ccc8237289c6e5bb917668588a316eee8b6e1a80326d7"
+      },
+      {
+        "path": "scripts/check-architecture-docs.mjs",
+        "before": null,
+        "after": "15d715f39cf1041de658cbf0a7fe7cc1d0e100e212a387640d31c7f77ceb2505"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/5b483b8c-cc43-44c6-8786-4c4ca40d90ec.log"
+  }
+}

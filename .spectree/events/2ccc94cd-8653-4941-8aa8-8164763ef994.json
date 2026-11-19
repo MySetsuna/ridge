@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "id": "2ccc94cd-8653-4941-8aa8-8164763ef994",
+  "at": "2026-11-07T02:20:08.005Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-091",
+  "buildId": "BUILD-0102edee31b7",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-0102edee31b7",
+    "changeId": "CHG-091",
+    "specHash": "a8557627c400e47721b17e07d1301a6b30c330451966367ddbc7e8909d0fa8c4",
+    "workspaceHash": "b30ce9e31f03bd7a8db422bee401da9887eebf471ee76a3a92075627870187d8",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "FAIL",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-COMMUNE-REMOTE-DELIVERY",
+        "checkId": "commune-remote-delivery-ui",
+        "command": [
+          "node",
+          "scripts/commune-global-ui-acceptance.mjs"
+        ],
+        "status": "NOT_RUN",
+        "exitCode": null,
+        "error": "verification inputs changed"
+      }
+    ],
+    "valid": false,
+    "verifiedAt": "2026-11-07T02:20:08.004Z",
+    "diagnostics": [
+      {
+        "code": "TEST_E_WORKSPACE_CHANGED",
+        "severity": "ERROR",
+        "message": "managed files changed while verification commands were running; verify the resulting workspace again"
+      },
+      {
+        "code": "ACCEPTANCE_E_NOT_RUN",
+        "severity": "ERROR",
+        "message": "acceptance check was not executed: commune-remote-delivery-ui",
+        "nodeId": "L4-COMMUNE-REMOTE-DELIVERY"
+      }
+    ],
+    "fileChanges": [
+      {
+        "path": "packages/remote/src/shared/transport/wsRemote.behavior.test.ts",
+        "before": "68db20448e6006798f8dce828d1362e56bcf3cfb67e3b5b4e0f100f40c53db5b",
+        "after": "b0cc4e53e6538b92f1b108bbcbd7442403011fc9a23662ca770ed39dab9bb2f4"
+      },
+      {
+        "path": "packages/remote/src/shared/transport/wsRemote.ts",
+        "before": "086c1f10bc21dded49b4962c5158bfdfd5ca1fcb295bc8fe10567c119ca29980",
+        "after": "2c978ea81509484c38ad9d10e64bd4cf60eff2e6890439ec2406c7503368bb14"
+      },
+      {
+        "path": "scripts/commune-global-ui-acceptance.mjs",
+        "before": "b42963a7bc21409987a38cbf3c798942ac422a9b4f17179fd0cae325a316dfe9",
+        "after": "883a0d83c92a50435f04ed11d8a3d32d66ca190afe14c62315fb87e6c95d07ff"
+      },
+      {
+        "path": "src/lib/teammate/communeUiText.ts",
+        "before": "ca1f65338833c85dcbe100a7e74e1bceb010f13001a3a8db60993011f9f45bb2",
+        "after": "ca32a515ce542d631211a6eb21355181d065fc3622e13dcbd450516d1b26d5ce"
+      },
+      {
+        "path": "src/remote/lib/CommuneMemberMessage.svelte",
+        "before": null,
+        "after": "cee63c7df15f95aa7b91b4b45d7b0e428a7ffd09034e62cf3453d91a156ab0b0"
+      },
+      {
+        "path": "src/remote/lib/CommuneWorkspaceRoster.svelte",
+        "before": "08391fa9c702e51f6aaef8e07a54b5799b0f27c1d7f72aad6dbfca59976fe87b",
+        "after": "dc4a4739c5eda7805a416f6aded33ebeee2bad9d66e5352c9f60c9a6a326288b"
+      },
+      {
+        "path": "src/remote/lib/cloudRemote.test.ts",
+        "before": "e8cdcb59813600a9e89410083128770726047c645db94d437cd9d184e283c124",
+        "after": "4021c2431fe75ac898002a3b3c866898e926e45c3d3b2053a4e89810c41f9f60"
+      },
+      {
+        "path": "src/remote/lib/cloudRemote.ts",
+        "before": "6ebeea16f8926bac62751954552aad520a9af9b7a9a351fa42466915ae1f0cd1",
+        "after": "50e2e9484f95dad2ba4ea74d8a61b6b998a2a4dab4edde057520908bbdcd04d2"
+      },
+      {
+        "path": "src/remote/lib/communeMemberDelivery.test.ts",
+        "before": null,
+        "after": "abd749f17e44afb5179863958e08e36cf9c827ad41a51adf99818dc3f71d70a3"
+      },
+      {
+        "path": "src/remote/lib/communeMemberDelivery.ts",
+        "before": null,
+        "after": "b419e7316cac8470a5c11fcfa336e382ec0e9007e49fa8a302f3d6806dca8443"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/2ccc94cd-8653-4941-8aa8-8164763ef994.log"
+  }
+}

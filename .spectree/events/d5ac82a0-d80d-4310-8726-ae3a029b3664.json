@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "d5ac82a0-d80d-4310-8726-ae3a029b3664",
+  "at": "2026-11-06T11:08:39.257Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-090",
+  "data": {
+    "changeId": "CHG-090",
+    "specHash": "da66286a33e41ccdbd471e7a3f959f4b96611faa777da8dc6b7e81ce85140cd9",
+    "approvedAt": "2026-11-06T11:08:39.254Z",
+    "source": "cli",
+    "actor": "Codex",
+    "confirmationRef": "历史证据子树保留原始 Git blob 字节，局部禁止文本换行转换",
+    "attributionVerified": false
+  }
+}

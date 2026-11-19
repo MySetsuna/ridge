@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "c1740b36-49af-4f55-9e43-56645e01ce14",
+  "at": "2026-11-07T03:53:54.715Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-096",
+  "buildId": "BUILD-9d6dd113b34b",
+  "data": {
+    "previousBuildId": "BUILD-b765f8495c9e",
+    "testEvidence": {
+      "buildId": "BUILD-b765f8495c9e",
+      "workspaceHash": "ee6e89e6c5b7944a2c27a6a85782cebb6a157b0df5cb561e45cb407eef4a7371",
+      "verifiedAt": "2026-11-07T03:53:34.678Z",
+      "eventId": "1cd87f8d-5270-4548-b577-bfd7d64934c3"
+    },
+    "absorbed": [
+      "changes/CHG-096.md",
+      "packages/remote/src/shared/cloud/remoteAllowlist.test.ts",
+      "packages/remote/src/shared/cloud/remoteAllowlist.ts",
+      "packages/ridge-core/src/capability.rs",
+      "packages/ridge-core/src/dispatch.rs",
+      "packages/ridge-core/src/fs/commands.rs",
+      "scripts/remote-tabs-acceptance.mjs",
+      "specs/l4-remote-conditional-file-save.md",
+      "src/lib/i18n/messages/mobile.ts",
+      "src/lib/stores/hosts.connect.test.ts",
+      "src/lib/transport/fileContentHash.ts",
+      "src/lib/transport/tauri.test.ts",
+      "src/lib/transport/tauri.ts",
+      "src/lib/transport/types.ts",
+      "src/lib/transport/ws.test.ts",
+      "src/lib/transport/ws.ts",
+      "src/remote/lib/FileViewer.svelte",
+      "src/remote/lib/sidebarProvider.test.ts",
+      "src/remote/lib/sidebarProvider.ts",
+      "src/shared/sidebar/types.ts"
+    ],
+    "activated": [
+      "L4-REMOTE-CONDITIONAL-FILE-SAVE"
+    ],
+    "archived": []
+  }
+}

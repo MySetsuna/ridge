@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "d2d5ede2-52c1-4eb3-adf0-acb8d4aa8ec5",
+  "at": "2026-11-07T02:40:35.416Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-093",
+  "buildId": "BUILD-706157328385",
+  "data": {
+    "previousBuildId": "BUILD-327efdda178c",
+    "testEvidence": {
+      "buildId": "BUILD-327efdda178c",
+      "workspaceHash": "61a85274311b85f687af1199b9477066b3f94b47f235e905353607782486c182",
+      "verifiedAt": "2026-11-07T02:39:21.050Z",
+      "eventId": "05395788-9f83-4d14-8e77-4b0b930b3080"
+    },
+    "absorbed": [
+      "changes/CHG-093.md",
+      "packages/ridge-kernel/src/processes.rs",
+      "packages/ridge-kernel/src/server.rs",
+      "packages/ridge-kernel/tests/cwd_runtime.rs",
+      "specs/l3-runtime-live-cwd-push.md"
+    ],
+    "activated": [
+      "L3-RUNTIME-LIVE-CWD-PUSH"
+    ],
+    "archived": []
+  }
+}

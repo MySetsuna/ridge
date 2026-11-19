@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "320ba1c9-47a0-4ab5-927c-da3b8bac102a",
+  "at": "2026-11-06T09:43:51.355Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-090",
+  "data": {
+    "title": "清理现役规范及迁移基线的失效映射",
+    "implementation": "NOT_REQUIRED"
+  }
+}

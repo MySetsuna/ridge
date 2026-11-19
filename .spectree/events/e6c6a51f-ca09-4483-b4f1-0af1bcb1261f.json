@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "e6c6a51f-ca09-4483-b4f1-0af1bcb1261f",
+  "at": "2026-11-07T02:11:09.126Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-091",
+  "data": {
+    "changeId": "CHG-091",
+    "specHash": "a8557627c400e47721b17e07d1301a6b30c330451966367ddbc7e8909d0fa8c4",
+    "approvedAt": "2026-11-07T02:11:09.123Z",
+    "source": "cli",
+    "actor": "Codex",
+    "confirmationRef": "用户要求实现审核后的迭代，先完成既有单成员投递可靠性契约",
+    "attributionVerified": false
+  }
+}

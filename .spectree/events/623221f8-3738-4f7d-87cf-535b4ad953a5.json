@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "623221f8-3738-4f7d-87cf-535b4ad953a5",
+  "at": "2026-11-07T04:46:49.600Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-099",
+  "buildId": "BUILD-448e129dba7f",
+  "data": {
+    "previousBuildId": "BUILD-fa44799abe93",
+    "testEvidence": {
+      "buildId": "BUILD-fa44799abe93",
+      "workspaceHash": "be4f86ffe5918eaac5808299ce5aac081ec393b00f81ccf4e74870732bf41086",
+      "verifiedAt": "2026-11-07T04:45:44.600Z",
+      "eventId": "79cd5a6e-d90d-439a-9d0a-38e9c4308d6d"
+    },
+    "absorbed": [
+      "changes/CHG-099.md",
+      "scripts/commune-permission-ui-acceptance.mjs",
+      "specs/l4-commune-group-online-eligibility.md",
+      "src/lib/teammate/CommuneGroupTasks.svelte"
+    ],
+    "activated": [
+      "L4-COMMUNE-GROUP-ONLINE-ELIGIBILITY"
+    ],
+    "archived": []
+  }
+}

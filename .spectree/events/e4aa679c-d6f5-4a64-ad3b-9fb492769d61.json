@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "id": "e4aa679c-d6f5-4a64-ad3b-9fb492769d61",
+  "at": "2026-11-06T09:35:44.871Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-088",
+  "buildId": "BUILD-1354dc286215",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-1354dc286215",
+    "changeId": "CHG-088",
+    "specHash": "b2aab435717d303f0ebe82b2efb2cdda2845e0240fdce5eddc539439b4bc41a9",
+    "workspaceHash": "205c430263b8d798b2e706d1c2f23e0830be8cbebc2de61e00410f8e36ce3b80",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L3-CLI-INDEPENDENT-TERMINAL-CREATION",
+        "checkId": "cli-terminal-creation-e2e",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-cli",
+          "--test",
+          "cli_terminal_create_e2e"
+        ],
+        "description": "真实 Kernel 上四个 CLI 入口的创建、鉴权及上线失败、部分写入回滚、丢包和并发重试验收",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L3-CLI-INDEPENDENT-TERMINAL-CREATION",
+        "checkId": "local-grant-expiry",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-remote",
+          "--lib",
+          "expired_local_grants_reject_replay_without_affecting_live_grants"
+        ],
+        "description": "共享授权验证器拒绝真实过期记录及其重放，保留同时有效的授权",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-06T09:35:44.870Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "Cargo.lock",
+        "before": "e708ca95d5652cdc83f9835e3bca2853a62fb6790dd0809ef9fdfa32cca14037",
+        "after": "db9d1c00b5d4b7faa17e1e80583e03c828b774df239cab4bb21f1f2425626d7f"
+      },
+      {
+        "path": "packages/remote/src/shared/cloud/remoteAllowlist.test.ts",
+        "before": "18ff2bb92a949c7c5049f3ca22b00e6113bde8460e858ffc17bf8e91ea585dbe",
+        "after": "479aa657c599ce71ed727f73179a5dba2af5de69572e241450b367d630f5d6d5"
+      },
+      {
+        "path": "packages/remote/src/shared/cloud/remoteAllowlist.ts",
+        "before": "2121c2635b52389a693f5e53d69db3f9d2e12dda03e1fbda97d19849068683aa",
+        "after": "eae4c0bb9c4005d8a5eaa8b371a287f14a20b1b13965de203b598283aec63491"
+      },
+      {
+        "path": "packages/ridge-cli/Cargo.toml",
+        "before": "952748ffd544489fe73d9c4a673c5df4be0574d3ffa1c6b201cc98651bcce1e6",
+        "after": "b501a50d60536e14a7520ebc31a8b2844fc2256a1561d41c1b0a21f9ab0374c9"
+      },
+      {
+        "path": "packages/ridge-cli/src/daemon.rs",
+        "before": "3a361bbf60a99448ef9084ce6c09190e8ba8a3f408814192dcfc66894813c0d0",
+        "after": "b8dcd027962fee6fbb2a3afa8230c21432b8dacd404954392b7345bd5993445c"
+      },
+      {
+        "path": "packages/ridge-cli/src/tui/lan_session.rs",
+        "before": "a96837390fb244e27296de8af8b4e1d6b015e0e68d2d00ccde1cf3c50fbf7c7f",
+        "after": "78c0c1d3bc95f5bfb0f31863fde8fde32668f63ed317a177475b922d948b10a6"
+      },
+      {
+        "path": "packages/ridge-cli/src/tui/mod.rs",
+        "before": "b9b199c521a00b4d16dd064e990e9102cc057814e1667ba60318b527265fc207",
+        "after": "7655b19eba3cfbc8244394370ef1193f9a41a26c9d16c75aed44a22f3b33491c"
+      },
+      {
+        "path": "packages/ridge-cli/tests/cli_terminal_create_e2e.rs",
+        "before": null,
+        "after": "5093d1186d8f1d6a8c29b452d2b97f114ff24d88726c8c02ef34ce17a2c9c438"
+      },
+      {
+        "path": "packages/ridge-core/src/capability.rs",
+        "before": "b04093cff5c20606f5dee548f79d56650dc84b20acdc88d1fbd5d5d845e9b0a6",
+        "after": "c57942505340bbaba2169ccd5bbd1b778b0a51798be3bd9d26eaaef2fb04f9f7"
+      },
+      {
+        "path": "packages/ridge-kernel/src/business.rs",
+        "before": "cb5c84021cf8a5b733bb6c12955c48b06474472042af1dbddac1be3716714e2c",
+        "after": "6d745b7caeac0ce2c0313565631fc7e09e12920c670ebd1a9160c018f1842b56"
+      },
+      {
+        "path": "packages/ridge-kernel/src/cloud/manager.rs",
+        "before": "25b6a6e661d251f9ae268fb24b3593f68aec2a4036adfadb9bd3195d2735aa5e",
+        "after": "8fc7dc239ef599975cd250ef53450ed2f32b748456f316cf0eb594886c449f55"
+      },
+      {
+        "path": "packages/ridge-kernel/src/domain.rs",
+        "before": "7882481dc5aee8b755b559a66f4aabd16fc93ea32857ca2d1f81bc6c11b32b84",
+        "after": "3991b429095ab1e7bf025e8b7238a9c0cf550b2c37a6bb20baca84181a0eeb49"
+      },
+      {
+        "path": "packages/ridge-kernel/src/host.rs",
+        "before": "f18e524a2cbccd2b52e549851c31fe14cee2e23bec7fbbd3b3af89aca06cfbff",
+        "after": "74147bbd495ef26ec890500b678fd95d2191a911673ca9aa7162c23b8b84ad9d"
+      },
+      {
+        "path": "packages/ridge-remote/src/auth.rs",
+        "before": "e09e833b5a85431b27b0c7bf972a293f81f131fe62807e02b5b6ebfac05f1b5d",
+        "after": "27799facc6423c565f48209522e23de7171616ad96dba09e0f24c77954eea1d2"
+      },
+      {
+        "path": "specs/l3-cli-independent-terminal-creation.md",
+        "before": "d69f999f70a6adda0aeeb56aab10d8fb06d24e61f397f723deb763960211eac5",
+        "after": "e84c179bf6c208038492788f4f5e5a7be86e003fe9e37978b3880c9f333539c2"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/e4aa679c-d6f5-4a64-ad3b-9fb492769d61.log"
+  }
+}

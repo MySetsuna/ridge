@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "f2dc026b-133d-4f94-958c-59f3fdbe1bde",
+  "at": "2026-11-07T04:13:58.279Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-098",
+  "data": {
+    "title": "修复 Commune 组派发未确认时的重复执行与草稿丢失",
+    "implementation": "REQUIRED"
+  }
+}

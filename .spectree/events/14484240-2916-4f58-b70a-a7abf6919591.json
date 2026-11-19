@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "14484240-2916-4f58-b70a-a7abf6919591",
+  "at": "2026-11-07T03:15:20.318Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-095",
+  "buildId": "BUILD-6357728a98d7",
+  "data": {
+    "previousBuildId": "BUILD-f08caba8e3ea",
+    "testEvidence": {
+      "buildId": "BUILD-f08caba8e3ea",
+      "workspaceHash": "632a32fa5434746cc412ba757e4f1a38065d2f3a0a0e2ab8143e32ee0ef6e457",
+      "verifiedAt": "2026-11-07T03:13:56.932Z",
+      "eventId": "d26a48e2-96ed-4f46-8dd2-d89ae73fce6c"
+    },
+    "absorbed": [
+      "changes/CHG-095.md",
+      "scripts/remote-tabs-acceptance.mjs",
+      "specs/l4-remote-pwa-edit-protection.md",
+      "src/lib/i18n/messages/mobile.ts",
+      "src/remote/MainApp.svelte",
+      "src/remote/lib/FileViewer.svelte",
+      "src/remote/lib/pwaUpdate.test.ts",
+      "src/remote/lib/pwaUpdate.ts",
+      "src/remote/main.test.ts",
+      "src/remote/main.ts"
+    ],
+    "activated": [
+      "L4-REMOTE-PWA-EDIT-PROTECTION"
+    ],
+    "archived": []
+  }
+}

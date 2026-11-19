@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "1dfd373f-6c96-461f-8e0a-980a58218c7b",
+  "at": "2026-11-06T10:55:30.467Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-089",
+  "buildId": "BUILD-eafef8938255",
+  "data": {
+    "previousBuildId": "BUILD-b541dc13075e",
+    "testEvidence": {
+      "buildId": "BUILD-b541dc13075e",
+      "workspaceHash": "a5fe41e6b17835f828c1fa24bd3595613b0ed48c6e49d09033bd02cd60d390b0",
+      "verifiedAt": "2026-11-06T10:55:03.538Z",
+      "eventId": "5b483b8c-cc43-44c6-8786-4c4ca40d90ec"
+    },
+    "absorbed": [
+      "README.md",
+      "changes/CHG-089.md",
+      "docs/architecture/00-overview.md",
+      "docs/architecture/10-kernel.md",
+      "docs/architecture/20-rtp1-wire.md",
+      "docs/architecture/30-remote-lifecycle.md",
+      "docs/architecture/40-cli.md",
+      "docs/architecture/50-desktop-tauri.md",
+      "docs/architecture/60-data-flow.md",
+      "docs/architecture/70-runtime-epoch.md",
+      "docs/architecture/80-security.md",
+      "docs/architecture/90-performance.md",
+      "docs/architecture/README.md",
+      "docs/architecture/RIDGE-RUNTIME-FOUNDATION-FINAL.md",
+      "docs/architecture/notes/README.md",
+      "docs/architecture/specs/L2-PERF-001.md",
+      "docs/architecture/specs/L2-PROTO-001.md",
+      "docs/architecture/specs/L2-REMOTE-001.md",
+      "docs/architecture/specs/L2-TERM-001.md",
+      "scripts/check-architecture-docs.mjs",
+      "specs/l3-architecture-documentation.md"
+    ],
+    "activated": [
+      "L3-ARCHITECTURE-DOCUMENTATION"
+    ],
+    "archived": []
+  }
+}

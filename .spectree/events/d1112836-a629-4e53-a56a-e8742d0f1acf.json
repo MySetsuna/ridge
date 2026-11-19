@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "d1112836-a629-4e53-a56a-e8742d0f1acf",
+  "at": "2026-11-07T03:55:21.898Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-097",
+  "data": {
+    "title": "以连接文件向导接入既有 Commune 会话",
+    "implementation": "REQUIRED"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "0fe7385b-023a-4b33-9e6f-1b12f22e4b38",
+  "at": "2026-11-07T03:00:55.774Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-095",
+  "data": {
+    "title": "保护 Remote 未保存编辑免受 PWA 更新重载",
+    "implementation": "REQUIRED"
+  }
+}

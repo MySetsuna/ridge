@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "e77f3466-1a36-440c-808f-8dd0c6cb6a2f",
+  "at": "2026-11-07T07:20:58.169Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-101",
+  "data": {
+    "changeId": "CHG-101",
+    "specHash": "579d6b353e9b0319f32c2782b06e250895408187ec90360b08da6fe892aa6aaa",
+    "approvedAt": "2026-11-07T07:20:58.166Z",
+    "source": "cli",
+    "actor": "codex",
+    "confirmationRef": "用户目标 实现计划，承接已列 Commune 与手机交互可用性迭代，修复共享 busy，保持既有协议与持久化契约",
+    "attributionVerified": false
+  }
+}

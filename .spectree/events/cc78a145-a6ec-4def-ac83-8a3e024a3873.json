@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "cc78a145-a6ec-4def-ac83-8a3e024a3873",
+  "at": "2026-11-06T09:43:50.458Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-089",
+  "data": {
+    "title": "更新 docs 架构导览与权威契约引用",
+    "implementation": "REQUIRED"
+  }
+}

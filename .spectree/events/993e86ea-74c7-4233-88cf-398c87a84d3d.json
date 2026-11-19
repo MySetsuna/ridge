@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "993e86ea-74c7-4233-88cf-398c87a84d3d",
+  "at": "2026-11-07T03:28:24.531Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-096",
+  "data": {
+    "changeId": "CHG-096",
+    "specHash": "20d42c55fed93c4bb4db5e94afea1509344378ec85997d808a118edf477d04a9",
+    "approvedAt": "2026-11-07T03:28:24.528Z",
+    "source": "cli",
+    "actor": "Codex",
+    "confirmationRef": "条件保存验收需先构建当前 Kernel，沿用已授权文件冲突保护范围",
+    "attributionVerified": false
+  }
+}

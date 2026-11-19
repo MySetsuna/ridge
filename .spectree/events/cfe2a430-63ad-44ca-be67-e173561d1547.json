@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "cfe2a430-63ad-44ca-be67-e173561d1547",
+  "at": "2026-11-06T11:02:19.014Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-090",
+  "data": {
+    "changeId": "CHG-090",
+    "specHash": "22369c91f50599cf3f685e9b7c4ffbd36d70a0bf69c8a53c6ae28b44ceaa7492",
+    "approvedAt": "2026-11-06T11:02:19.011Z",
+    "source": "cli",
+    "actor": "Codex",
+    "confirmationRef": "用户要求按草案继续规范映射清理，补存精确 Git 历史证据，归档 CHG-070 已替代契约，保留未解决机制差异",
+    "attributionVerified": false
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "6bedab97-1453-4e69-9559-d2454f98f3bc",
+  "at": "2026-11-07T07:06:19.391Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-100",
+  "data": {
+    "title": "修复 Cloud Remote 候选地址提前到达导致协商丢失并细分超时阶段",
+    "implementation": "REQUIRED"
+  }
+}

@@ -1,27 +1,42 @@
 {
   "version": 1,
-  "changeId": "CHG-160",
-  "specHash": "7ed9b3f31552feeb0181eddbeded378340e6001501759499c4e0fdee92ddfb18",
+  "changeId": "CHG-161",
+  "specHash": "288380e8304902576fb0121844c12cc39fb2b0b0995785c92c9b8541a5ac3575",
   "units": [
     {
-      "id": "L4-GUI-COMMUNE-APPROVAL",
+      "id": "L4-GUI-MERMAID",
       "level": "L4",
-      "nodeHash": "f76b204d171144c9980126e43f5e782d98ffda81f8bccdeef9272e638c3afc1a",
+      "nodeHash": "1c143efe5fa2a1a17a70bba887074418be0e291ccc9ab69c4fe91df2820b3f3d",
       "codeTargets": [
         "Cargo.toml",
         "Cargo.lock",
         "packages/ridge-gui/Cargo.toml",
         "packages/ridge-gui/src/lib.rs",
-        "packages/ridge-gui/src/app.rs",
-        "packages/ridge-gui/src/commune_panel.rs",
-        "packages/ridge-gui/tests/acceptance_matrix.rs",
-        "packages/ridge-gui/tests/commune_approval.rs"
+        "packages/ridge-gui/src/markdown_view.rs",
+        "packages/ridge-gui/src/mermaid_view.rs",
+        "packages/ridge-gui/tests/mermaid_view.rs"
       ],
       "testTargets": [
-        "packages/ridge-gui/tests/commune_approval.rs"
+        "packages/ridge-gui/tests/mermaid_view.rs"
       ],
       "status": "LOCKED",
       "acceptanceChecks": [
+        {
+          "id": "mermaid-view",
+          "command": [
+            "cargo",
+            "+stable",
+            "test",
+            "--locked",
+            "-p",
+            "ridge-gui",
+            "--test",
+            "mermaid_view",
+            "--",
+            "--test-threads=1"
+          ],
+          "description": "flowchart 子集解析精确断言（方向/节点标签/边/边标签/多父层层数）+ 分层布局无重叠断言 + egui 画线渲染 smoke；不支持语法显式降级为代码块+说明（不冒充渲染）"
+        },
         {
           "id": "commune-approval",
           "command": [
@@ -36,7 +51,7 @@
             "--",
             "--test-threads=1"
           ],
-          "description": "真 Kernel commune 面：HITL 开关往返、决策列表显式空态、执行拒绝登记/列表/驱逐往返、编排健康读取，全部经命令封套 commune::dispatch 同链路"
+          "description": "审批回归"
         },
         {
           "id": "perf-baseline",
@@ -378,11 +393,10 @@
     "Cargo.lock",
     "Cargo.toml",
     "packages/ridge-gui/Cargo.toml",
-    "packages/ridge-gui/src/app.rs",
-    "packages/ridge-gui/src/commune_panel.rs",
     "packages/ridge-gui/src/lib.rs",
-    "packages/ridge-gui/tests/acceptance_matrix.rs",
-    "packages/ridge-gui/tests/commune_approval.rs"
+    "packages/ridge-gui/src/markdown_view.rs",
+    "packages/ridge-gui/src/mermaid_view.rs",
+    "packages/ridge-gui/tests/mermaid_view.rs"
   ],
   "testCommand": [
     "npm",
@@ -570,6 +584,7 @@
     "changes/CHG-158.md": "8583323f97ecd40f91499a7361b32c01be6404b2bf45fa160c4f821fb13e4f82",
     "changes/CHG-159.md": "43951d42471877d1ffedbb2fd86ddc9ea2287f1af04aa1e432aa83c7d85c9a1f",
     "changes/CHG-160.md": "f0becbe3aa44200a96bcc333fc8bf2fd0a303b074f7e066f8c452e9e00b51ff4",
+    "changes/CHG-161.md": "82585beba44efc34154caf19d5e1c8b37380ecac553c927964dbec338fd4f77f",
     "docs/architecture/00-overview.md": "95d0242c14da5b42a124758a4fe5b25990828d7e819501234794bc1d6fe6858d",
     "docs/architecture/10-kernel.md": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511",
     "docs/architecture/20-rtp1-wire.md": "a91f506ecad8642b056d989751e66a54aba5b0af16e9a60d6455a7161ca0a202",
@@ -988,9 +1003,10 @@
     "packages/ridge-gui/src/editor.rs": "baba7d8292172213410f0d9ad1b8d7701a7824162719a2d40edde66ae6e2e4b8",
     "packages/ridge-gui/src/git_panel.rs": "738706cc6d0e23226e549f5b6a2fc9aa893eac9d533c37f600b07b42ae28b8ee",
     "packages/ridge-gui/src/input.rs": "2a5a6c7db4cccb5aa657977f4cfdd5be1b9e3351a77af54256cfbac5e919647d",
-    "packages/ridge-gui/src/lib.rs": "282868c293b91fb554ab621fb350050909f86d3110f6b88276efb80d7c36445c",
+    "packages/ridge-gui/src/lib.rs": "e2c29fb249a6568a6e54289e147667916a0cbe976142d7e3981c29d9721596b6",
     "packages/ridge-gui/src/main.rs": "7e037361edab3cbabeaf72479cac64ed675321a31c19f4863cc8c8686caecaa9",
-    "packages/ridge-gui/src/markdown_view.rs": "6cd5c069c40c82f1b8177e2d852f7ee9848102c7addf092abad328bc5e9d798f",
+    "packages/ridge-gui/src/markdown_view.rs": "d0ee574aff4a5a8843555359926b8cbd57902b1527fdeb4efbe20d6dc0d46360",
+    "packages/ridge-gui/src/mermaid_view.rs": "b5dfca22e9eeb4d3c4b86c1e9e44025597ad9ed3d31153e18d19395a9b42697d",
     "packages/ridge-gui/src/search_bar.rs": "fc7e004fe34afb668d5de4df944e544f3b46e7d1cdcabbb5c4daf37556ef99b2",
     "packages/ridge-gui/src/selection.rs": "0de4d551adc76a35ce71380e653f37a24aa98fb79736ec61622332b50f91e8d5",
     "packages/ridge-gui/src/settings.rs": "e778b0437d9ca97ce87248d20df1b9202234f91d05e480313a565cdd75175927",
@@ -1006,6 +1022,7 @@
     "packages/ridge-gui/tests/editor_tabs.rs": "40c5c258d174b06ef2bb849f46320bb205bf0dd1ffc38bc3d6fe62b544f94855",
     "packages/ridge-gui/tests/git_panel.rs": "07883234ce8aa1f98bda2e99ae63144f4fe98173c7b62754fe760c29c30c0704",
     "packages/ridge-gui/tests/markdown_view.rs": "64ef945c6635a84912da66428ba401bb88d79e4fb0bc4153d5446f110e69b474",
+    "packages/ridge-gui/tests/mermaid_view.rs": "98170b334c4db289761581d79e22f64e7b3d0be348e2a137b1741dc5e1424c95",
     "packages/ridge-gui/tests/perf_baseline.rs": "61864c61d601b508c6b45afcb6817454a476d357ffcf4850200a77a792e96ff2",
     "packages/ridge-gui/tests/render_composite.rs": "dd3eef9934d6c18867b8c5c549d1ee646aba03fffe893e23f7b133eb1ccb23a9",
     "packages/ridge-gui/tests/search_highlight.rs": "42985ccc08ddf34f17534e04c1d98a47760d4df68f86fd10e134110208909535",
@@ -1614,6 +1631,7 @@
     "specs/l4-gui-editor.md": "e4609c1b7340f57fd61fc0e7de3b46f23e162e5e2aae5c87aa02f53c2e4a5d0f",
     "specs/l4-gui-git-panel.md": "3617142bb13f53323f013871ce56c90d1f3716340918f62062805668ce2ab5b8",
     "specs/l4-gui-markdown.md": "85c26fa089b0eb31f7f7b94914e4fe650ea01d9996607f1d6769b27507d2e03d",
+    "specs/l4-gui-mermaid.md": "d98d50fe89de9dac52bcf02b1e960ff8dd35b1bcff6054398e96dc98c825495c",
     "specs/l4-gui-render-composite.md": "c42c92d846aa2989eb25da62d1a9577db45e3d4701557e7428cd8b611c20e5c8",
     "specs/l4-gui-search.md": "44b7d0678d7d114fc2292da75015f8cb9ca93d9e565fc20784f0fa964aba0b2a",
     "specs/l4-gui-settings-theme.md": "4130cdac2ca1dd37384cc7210d1d976d14d1e8e1aeb35b5e30525396f2e0b9f1",
@@ -3101,6 +3119,6 @@
     "wdio.perf.conf.ts": "c553a74e6b33bf8c5733a9b362d2260c042ce18de26a295425f9cfec0bf6fce5",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-7d98d06664e9",
-  "manifestHash": "7d98d06664e9c5e836e002bb92de6730e5b7d86ab778a1f7c1e3b7bb285279fb"
+  "buildId": "BUILD-daaf10fcd485",
+  "manifestHash": "daaf10fcd485745f11c019328655ed2e37ceaccc71156898a41fd5d8b023c7ce"
 }

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "d6a8ba82-e8cc-4caa-a53d-0d0968c1fc9d",
+  "at": "2026-11-16T16:24:58.074Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-133",
+  "data": {
+    "title": "修复终端初始化恢复、Git 读取边界与 Commune 全局提示",
+    "implementation": "REQUIRED"
+  }
+}

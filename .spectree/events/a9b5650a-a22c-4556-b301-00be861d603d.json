@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "a9b5650a-a22c-4556-b301-00be861d603d",
+  "at": "2026-11-06T09:42:19.312Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-088",
+  "buildId": "BUILD-b4b26e40a3f1",
+  "data": {
+    "previousBuildId": "BUILD-1354dc286215",
+    "testEvidence": {
+      "buildId": "BUILD-1354dc286215",
+      "workspaceHash": "1eae56849238a6435332fa745fb532daeb7083929781726a2eea3df1d8ef5e88",
+      "verifiedAt": "2026-11-06T09:39:59.513Z",
+      "eventId": "6fb7e375-0c27-4563-9570-6fad9ace366f"
+    },
+    "absorbed": [
+      "Cargo.lock",
+      "changes/CHG-088.md",
+      "packages/remote/src/shared/cloud/remoteAllowlist.test.ts",
+      "packages/remote/src/shared/cloud/remoteAllowlist.ts",
+      "packages/ridge-cli/Cargo.toml",
+      "packages/ridge-cli/src/daemon.rs",
+      "packages/ridge-cli/src/tui/lan_session.rs",
+      "packages/ridge-cli/src/tui/mod.rs",
+      "packages/ridge-cli/tests/cli_terminal_create_e2e.rs",
+      "packages/ridge-core/src/capability.rs",
+      "packages/ridge-kernel/src/business.rs",
+      "packages/ridge-kernel/src/cloud/manager.rs",
+      "packages/ridge-kernel/src/domain.rs",
+      "packages/ridge-kernel/src/host.rs",
+      "packages/ridge-remote/src/auth.rs",
+      "specs/l3-cli-independent-terminal-creation.md"
+    ],
+    "activated": [
+      "L3-CLI-INDEPENDENT-TERMINAL-CREATION"
+    ],
+    "archived": []
+  }
+}

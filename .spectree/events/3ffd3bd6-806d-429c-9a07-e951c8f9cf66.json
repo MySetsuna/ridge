@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "id": "3ffd3bd6-806d-429c-9a07-e951c8f9cf66",
+  "at": "2026-11-07T08:26:07.756Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-101",
+  "buildId": "BUILD-197fd91f932f",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-197fd91f932f",
+    "changeId": "CHG-101",
+    "specHash": "d8bf2e90b764b58e634782288b173013c54291377e949206bee04e49496815e0",
+    "workspaceHash": "c4fd776b804780081815c449974dbc77f0d29b3c031193c770fefa837430b857",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-COMMUNE-GROUP-RESPONSIVE-STATE",
+        "checkId": "group-refresh-races",
+        "command": [
+          "pnpm",
+          "exec",
+          "vitest",
+          "run",
+          "src/lib/teammate/teammateGroups.test.ts"
+        ],
+        "description": "覆盖初次加载、后台读取中写入、过期读取与错误返回、写入并发拒绝、作用域切换、失败后显式重试及 legacy 迁移互斥",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-COMMUNE-GROUP-RESPONSIVE-STATE",
+        "checkId": "group-refresh-ui",
+        "command": [
+          "node",
+          "scripts/commune-global-ui-acceptance.mjs"
+        ],
+        "description": "生产 Commune 组件在后台读取挂起时仍可编辑与提交，读取旧回包不能回退新投影，窄屏状态可读且既有编组、派发、审批和接入回归成立",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-07T08:26:07.755Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "changes/CHG-101.md",
+        "before": "59beda07ae9ebbd200606f32d5576a9db2f3ecbe6a6f4dee0a936948fccf47bc",
+        "after": "b485ccf69af8888cdd28fd8e68934fc7442fefe6ac6d57f7b445391c37dfa910"
+      },
+      {
+        "path": "changes/CHG-102.md",
+        "before": null,
+        "after": "d810412244195025fb403973f03f6b9e37701b087ccb2b9978153d594e0672ed"
+      },
+      {
+        "path": "scripts/commune-global-ui-acceptance.mjs",
+        "before": "6c07965666877a91ca77e57d415923c9b9ea36cd6ec505719bd9b81ae6092ea3",
+        "after": "27f1bb87f9d02ef51816b83bbbac86a63f60effba7270ff87553c25a24dcb3a8"
+      },
+      {
+        "path": "src/lib/i18n/messages/commune.ts",
+        "before": "6c47312f6fe16c95450e1f97dc03df456b6b8ad78c301a1191d32a764362a911",
+        "after": "acaf9f149861d5e3c2356911b16986ad12699745ecf53ef4015600a969d0060f"
+      },
+      {
+        "path": "src/lib/teammate/HostCommuneGroups.svelte",
+        "before": "d3c53b2e9579078a3eca20843b5fef20b6bcc143e8c215ec7c197a000d1b3e7a",
+        "after": "90124d2dd8bc69bb1e58c863b11afb4f77d851c568b31eff4b4e65f7f088bdfe"
+      },
+      {
+        "path": "src/lib/teammate/teammateGroups.svelte.ts",
+        "before": "4b6a089f06ef41a02ae0e6aa02159a9e25e34ace5c29acb53cc005a374272ace",
+        "after": "f0a84583f14b91ac7fa3e7d2a5829e2b7a8bd81370c4f0f47a7e3a8490d6cf54"
+      },
+      {
+        "path": "src/lib/teammate/teammateGroups.test.ts",
+        "before": "be2c46eba5822170087a366a2f40316dd02d952a13d7da69a4873f8a33e34c1c",
+        "after": "ea185c1813d0fbbb170b562544211f20fb668766dfe5e75bfa87c34bea719f1b"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/3ffd3bd6-806d-429c-9a07-e951c8f9cf66.log"
+  }
+}

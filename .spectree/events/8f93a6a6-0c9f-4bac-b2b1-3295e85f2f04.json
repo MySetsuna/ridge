@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "id": "8f93a6a6-0c9f-4bac-b2b1-3295e85f2f04",
+  "at": "2026-11-07T03:08:21.281Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-095",
+  "buildId": "BUILD-b3630855bd5e",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-b3630855bd5e",
+    "changeId": "CHG-095",
+    "specHash": "286fc488f52b4ef2afcc724b235c83c161c30fc5cba8bcbba0815eef27d06dd3",
+    "workspaceHash": "603411ad945af7b0543c93a399b611a7f5a2ed9888fdd3953b43b29fb3138d87",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "FAIL",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-REMOTE-PWA-EDIT-PROTECTION",
+        "checkId": "pwa-file-editor-integration",
+        "command": [
+          "node",
+          "scripts/remote-tabs-acceptance.mjs"
+        ],
+        "description": "真实 Remote 文件组件与隔离 Kernel 上验证未保存/保存中更新拦截、保存和放弃动作、更新失败、断线与迟到回执保护；明确注入更新执行器以避免真实重载，实机生产 SW 另验",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": false,
+    "verifiedAt": "2026-11-07T03:08:21.281Z",
+    "diagnostics": [
+      {
+        "code": "TEST_E_FAILED",
+        "severity": "ERROR",
+        "message": "(node:13076) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:24404) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:22332) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:360) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:13432) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:24432) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:11432) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:2816) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1600) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:25888) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:20884) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/remote/main.test.ts > Remote bootstrap and service-worker recovery > mounts the app without preloading terminal ports, and marks standalone PWA\nTypeError: window.addEventListener is not a function\n ❯ src/remote/main.ts:90:8\n     88|\n     89| document.addEventListener('visibilitychange', flushUpdateWhenHidden);\n     90| window.addEventListener('beforeunload', event => {\n       |        ^\n     91|   if (!pwaEditsBlocked()) return;\n     92|   event.preventDefault();\n ❯ src/remote/main.test.ts:78:5\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯\n\n FAIL  src/remote/main.test.ts > Remote bootstrap and service-worker recovery > does not install a cache-version handler that clears Remote credentials\nTypeError: window.addEventListener is not a function\n ❯ src/remote/main.ts:90:8\n     88|\n     89| document.addEventListener('visibilitychange', flushUpdateWhenHidden);\n     90| window.addEventListener('beforeunload', event => {\n       |        ^\n     91|   if (!pwaEditsBlocked()) return;\n     92|   event.preventDefault();\n ❯ src/remote/main.test.ts:113:5\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯\n\n"
+      }
+    ],
+    "fileChanges": [
+      {
+        "path": "scripts/remote-tabs-acceptance.mjs",
+        "before": "280ea1917b286b141ccf86cc804dbd5dbbd68561fce595ed9aa7fd4824c25581",
+        "after": "78901c54165ae92b13f77a3880099f6b5daa0338788f9a7ece19e0172d85f533"
+      },
+      {
+        "path": "src/lib/i18n/messages/mobile.ts",
+        "before": "bb99d46a5f59ef2cbb10da81ba9fced286b176fc875dbe6013da66577ab862bf",
+        "after": "42245606673d21103d78e559016762b27903d0d2fce1265a474a5e03feeb4424"
+      },
+      {
+        "path": "src/remote/MainApp.svelte",
+        "before": "33d2dc987d91959ecb6988c1f09d04ae52f75da44e8e562d364a0cd545f1e0b1",
+        "after": "a1b30186c0bc47a7d4e81a8dca36b058b5a7b4da8544ab171837fffe49068902"
+      },
+      {
+        "path": "src/remote/lib/FileViewer.svelte",
+        "before": "5d8cf15489361c16c9e4e05ca8e6b833008ef7d609e173fddb4581e9a2ade3f7",
+        "after": "6e5663d435dcccce5a7423a1a44a8993530baed3ab539680d06f55b13ef2e1ee"
+      },
+      {
+        "path": "src/remote/lib/pwaUpdate.test.ts",
+        "before": null,
+        "after": "6589013e2d35b6245ec67757938f640c8a1889e951f2df4caec35237110eebab"
+      },
+      {
+        "path": "src/remote/lib/pwaUpdate.ts",
+        "before": "91b3181dab31b51a2d10291fb684e7cef8c24d44c0171126ae8a024734da7829",
+        "after": "59438c598abd9350c2364ee693a66a32935531460727c46f9d0ca986df42986b"
+      },
+      {
+        "path": "src/remote/main.ts",
+        "before": "a05741747019a610cc38422927513a5b718d962e16577f905d925f29cc78f872",
+        "after": "c80e3785691d42b05874c33c0f4e0c61fc1418f5e9323e09fa188664096c6249"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/8f93a6a6-0c9f-4bac-b2b1-3295e85f2f04.log"
+  }
+}

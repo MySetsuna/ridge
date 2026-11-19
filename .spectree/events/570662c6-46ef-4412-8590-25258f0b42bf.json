@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "570662c6-46ef-4412-8590-25258f0b42bf",
+  "at": "2026-11-07T04:41:09.867Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-099",
+  "data": {
+    "changeId": "CHG-099",
+    "specHash": "e369b5f0c5ccc4b76baa77ac97119754a54db05e320f03df1ca028fe8c72003e",
+    "approvedAt": "2026-11-07T04:41:09.863Z",
+    "source": "cli",
+    "actor": "codex",
+    "confirmationRef": "user implementation goal and consistency with existing single-member online gating",
+    "attributionVerified": false
+  }
+}

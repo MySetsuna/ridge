@@ -263,6 +263,27 @@ pub fn render(ui: &mut eframe::egui::Ui, blocks: &[Block]) {
                 ui.label(rich(spans));
             }
             Block::Code { language, code } => {
+                if language.as_deref() == Some("mermaid") {
+                    match crate::mermaid_view::parse(code) {
+                        Ok(mut diagram) => {
+                            crate::mermaid_view::layout(&mut diagram);
+                            crate::mermaid_view::draw(ui, &diagram);
+                        }
+                        Err(reason) => {
+                            ui.label(
+                                egui::RichText::new(format!(
+                                    "mermaid 子集未覆盖此图（{reason}），源码如下："
+                                ))
+                                .small()
+                                .weak(),
+                            );
+                            ui.add(
+                                egui::Label::new(egui::RichText::new(code).monospace()).wrap(),
+                            );
+                        }
+                    }
+                    continue;
+                }
                 if let Some(language) = language {
                     ui.label(egui::RichText::new(language).small().weak());
                 }

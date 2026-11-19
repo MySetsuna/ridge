@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "b033ad33-a6da-49d1-ba72-659e2a594ef9",
+  "at": "2026-11-07T07:18:36.058Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-100",
+  "buildId": "BUILD-4272a3e8127c",
+  "data": {
+    "previousBuildId": "BUILD-ffa3f320d825",
+    "testEvidence": {
+      "buildId": "BUILD-ffa3f320d825",
+      "workspaceHash": "534dede3a7234de5f9ac0d93e10aba85c92aaa9d9a00add800fe86d1c85b0433",
+      "verifiedAt": "2026-11-07T07:16:57.172Z",
+      "eventId": "4e8e0638-f813-4b67-ba73-af306d285a93"
+    },
+    "absorbed": [
+      "changes/CHG-100.md",
+      "packages/remote/src/shared/cloud/controllerCloudProvider.test.ts",
+      "packages/remote/src/shared/cloud/controllerCloudProvider.ts",
+      "scripts/kernel-cloud-owner-acceptance.mjs",
+      "specs/l4-cloud-ice-negotiation-reliability.md"
+    ],
+    "activated": [
+      "L4-CLOUD-ICE-NEGOTIATION-RELIABILITY"
+    ],
+    "archived": []
+  }
+}

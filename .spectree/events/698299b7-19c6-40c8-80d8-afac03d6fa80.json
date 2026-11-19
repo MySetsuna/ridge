@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "698299b7-19c6-40c8-80d8-afac03d6fa80",
+  "at": "2026-11-07T02:34:30.424Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-093",
+  "data": {
+    "title": "修复终端 cd 后 pane header CWD 主动同步",
+    "implementation": "REQUIRED"
+  }
+}
