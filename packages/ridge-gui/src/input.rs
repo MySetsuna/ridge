@@ -7,6 +7,58 @@
 //! a commit produces exactly one byte batch.
 
 use eframe::egui;
+
+/// Mobile input mode state machine (goal §五): scroll is the default;
+/// explicit selection and mouse modes are mutually exclusive — entering
+/// selection disables scroll gestures, entering mouse mode selects nothing,
+/// and each mode switch drops the previous mode's gestures.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum TouchMode {
+    Scroll,
+    Select,
+    Mouse,
+}
+
+impl Default for TouchMode {
+    fn default() -> Self {
+        TouchMode::Scroll
+    }
+}
+
+#[derive(Default)]
+pub struct TouchModes {
+    mode: TouchMode,
+}
+
+impl TouchModes {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn mode(&self) -> TouchMode {
+        self.mode
+    }
+
+    /// Scroll gestures apply only in Scroll mode.
+    pub fn scroll_enabled(&self) -> bool {
+        self.mode == TouchMode::Scroll
+    }
+
+    /// Explicit selection: disables scrolling until the mode changes.
+    pub fn begin_selection(&mut self) {
+        self.mode = TouchMode::Select;
+    }
+
+    /// Mouse mode: no selection semantics; the wheel drives history.
+    pub fn begin_mouse(&mut self) {
+        self.mode = TouchMode::Mouse;
+    }
+
+    /// Back to the default scroll mode.
+    pub fn end_explicit(&mut self) {
+        self.mode = TouchMode::Scroll;
+    }
+}
 use ridge_term::input::{encode, wrap_paste, KeyEvent};
 use ridge_term::term::modes::Modes;
 

@@ -1,0 +1,475 @@
+{
+  "version": 1,
+  "buildId": "BUILD-63e2b3ca3303",
+  "changeId": "CHG-162",
+  "specHash": "f1f2e0a5a722cb68ac78d181603656ff771229d60092672fa3a1db151205119c",
+  "workspaceHash": "8e62067b297edc582e0898707aba6075c139f71fbc54c308357f29fee5d5def2",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "acceptance-matrix2",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "acceptance_matrix2",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "IME 深测（多段 preedit 单次 commit、切 pane 清锚、归属唯一）；GPU 恢复语义（宿主重建后 PTY 存活、输出续流、零重复命令/零重复执行）；移动输入（滑动→滚动映射、选择/鼠标模式互斥）——全确定性真测",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "mermaid-view",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "mermaid_view",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "Mermaid 回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "commune-approval",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "commune_approval",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "审批回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "perf-baseline",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "perf_baseline",
+        "--",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "description": "性能回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "render-composite",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "render_composite",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "合流回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "visible-frame",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "visible_frame",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "渲染回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "web-target",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "web_target",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "web 回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "commune-panel",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "commune_panel",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "Commune 回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "editor-tabs",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "editor_tabs",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "标签回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "editor-replace",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "editor_replace",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "高亮/替换回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "editor-roundtrip",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "editor_roundtrip",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "编辑器回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "acceptance-matrix",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "acceptance_matrix",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "验收矩阵一回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "diff-view",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "diff_view",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "Diff 回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "markdown-view",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "markdown_view",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "Markdown 回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "search-highlight",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "search_highlight",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "搜索回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "settings-store",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "settings_store",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "设置回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "git-panel",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "git_panel",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "Git 回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "workspace-layout",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "workspace_layout",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "工作区回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "terminal-input",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "terminal_input",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "输入回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "selection-roundtrip",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "selection_roundtrip",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "选区回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "host-connection",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-client",
+        "--test",
+        "host_connection",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "Host 回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "web-target-build",
+      "command": [
+        "cargo",
+        "+stable",
+        "build",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--target",
+        "wasm32-unknown-unknown"
+      ],
+      "description": "wasm 回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "gui-entry-build",
+      "command": [
+        "cargo",
+        "+stable",
+        "build",
+        "--locked",
+        "-p",
+        "ridge-gui"
+      ],
+      "description": "原生构建回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "lint",
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "description": "仓库 lint",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-ACCEPTANCE-MATRIX-2",
+      "checkId": "typecheck",
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "description": "仓库类型检查",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-19T16:43:43.620Z",
+  "diagnostics": [],
+  "eventId": "694ebbf8-a88a-4d44-b017-cebf45c2ffc5"
+}

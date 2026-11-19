@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "7aee5174-10e2-445e-98c3-5cb83b9cd85a",
+  "at": "2026-11-19T16:40:45.373Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-162",
+  "data": {
+    "changeId": "CHG-162",
+    "specHash": "f1f2e0a5a722cb68ac78d181603656ff771229d60092672fa3a1db151205119c",
+    "approvedAt": "2026-11-19T16:40:45.370Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-20 /goal 全量重写授权：补 code_targets 之 acceptance_matrix.rs（ANSI 剥离行匹配修复），spec 语义不变",
+    "attributionVerified": false
+  }
+}

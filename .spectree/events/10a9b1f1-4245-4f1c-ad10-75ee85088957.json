@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "10a9b1f1-4245-4f1c-ad10-75ee85088957",
+  "at": "2026-11-19T16:22:12.806Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-162",
+  "data": {
+    "changeId": "CHG-162",
+    "specHash": "2af943be4f0979f6ded560db4274050216fc1efc15ee4e480b1c899b471b405f",
+    "approvedAt": "2026-11-19T16:22:12.803Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-20 /goal 全量重写授权：验收矩阵二，精确路径已声明",
+    "attributionVerified": false
+  }
+}

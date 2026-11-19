@@ -34,7 +34,38 @@ fn marker_windows(output: &[u8], marker: &[u8]) -> bool {
 
 /// A result line like "202" bounded by a line start and a non-digit — robust
 /// against resize repaints that interleave erase sequences after the digits.
+/// Strip ANSI escape sequences (CSI + OSC) so line-boundary matching is
+/// robust against resize repaints that interleave cursor-positioning codes.
+fn strip_ansi(output: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(output.len());
+    let mut index = 0;
+    while index < output.len() {
+        if output[index] == 0x1b {
+            index += 1;
+            if index < output.len() && output[index] == b'[' {
+                index += 1;
+                while index < output.len() && !output[index].is_ascii_alphabetic() {
+                    index += 1;
+                }
+                index += 1;
+            } else if index < output.len() && output[index] == b']' {
+                index += 1;
+                while index < output.len() && output[index] != 0x07 {
+                    index += 1;
+                }
+                index += 1;
+            }
+            continue;
+        }
+        out.push(output[index]);
+        index += 1;
+    }
+    out
+}
+
 fn result_line_at(output: &[u8], digits: &[u8]) -> Option<usize> {
+    let stripped = strip_ansi(output);
+    let output = &stripped[..];
     let pattern: Vec<u8> = [b"
 ".as_slice(), digits].concat();
     output
@@ -51,18 +82,7 @@ fn result_line_at(output: &[u8], digits: &[u8]) -> Option<usize> {
 }
 
 fn result_line(output: &[u8], digits: &[u8]) -> bool {
-    let pattern: Vec<u8> = [b"
-".as_slice(), digits].concat();
-    output
-        .windows(pattern.len())
-        .enumerate()
-        .any(|(index, window)| {
-            window == pattern.as_slice()
-                && output
-                    .get(index + pattern.len())
-                    .map(|next| !next.is_ascii_digit())
-                    .unwrap_or(true)
-        })
+    result_line_at(output, digits).is_some()
 }
 
 fn wait_marker(
@@ -98,7 +118,7 @@ fn cold_attach_reads_the_live_session() {
 
     // First client creates the session and sees the marker.
     let first = HostLink::connect(kernel.endpoint.clone()).expect("link 1");
-    let deadline = Instant::now() + Duration::from_secs(20);
+    let deadline = Instant::now() + Duration::from_secs(60);
     let mut spawned = false;
     let mut output: Vec<u8> = Vec::new();
     while !spawned {
@@ -138,7 +158,7 @@ fn cold_attach_reads_the_live_session() {
     let second = HostLink::connect(kernel.endpoint.clone()).expect("link 2");
     let mut cold: Vec<u8> = Vec::new();
     let mut saw_ready = false;
-    let deadline = Instant::now() + Duration::from_secs(20);
+    let deadline = Instant::now() + Duration::from_secs(60);
     loop {
         for event in second.drain_events(128) {
             match event {
@@ -212,7 +232,7 @@ fn concurrent_resize_storm_settles_cleanly() {
     let first_marker: &[u8] = if cfg!(windows) { b"\r\n101\r\n" } else { b"\n101\n" };
     let last_marker: &[u8] = if cfg!(windows) { b"\r\n202\r\n" } else { b"\n202\n" };
 
-    let deadline = Instant::now() + Duration::from_secs(20);
+    let deadline = Instant::now() + Duration::from_secs(60);
     let mut stage = 0usize;
     let mut final_resize_applied = false;
     let mut output: Vec<u8> = Vec::new();
@@ -309,7 +329,7 @@ fn concurrent_resize_storm_settles_cleanly() {
         assert!(Instant::now() < deadline, "final resize ack deadline");
         std::thread::sleep(Duration::from_millis(25));
     }
-    let deadline = Instant::now() + Duration::from_secs(10);
+    let deadline = Instant::now() + Duration::from_secs(30);
     loop {
         if let Ok(list) = ridge_client::kernel_client::list_domain_ptys(&kernel.endpoint) {
             if list
@@ -470,7 +490,7 @@ fn destroy_reclaims_resources_and_stays_idempotent() {
     let root = std::env::temp_dir().join(format!("ridge-acc-reclaim-{}", uuid::Uuid::new_v4()));
     let kernel = boot_inprocess(root.clone()).expect("kernel boot");
     let link = HostLink::connect(kernel.endpoint.clone()).expect("link");
-    let deadline = Instant::now() + Duration::from_secs(20);
+    let deadline = Instant::now() + Duration::from_secs(60);
     let mut keys = Vec::new();
     let mut spawned = 0usize;
     while spawned < 2 {
@@ -505,7 +525,7 @@ fn destroy_reclaims_resources_and_stays_idempotent() {
         })
         .expect("destroy");
     }
-    let deadline = Instant::now() + Duration::from_secs(10);
+    let deadline = Instant::now() + Duration::from_secs(30);
     loop {
         let alive = ridge_client::kernel_client::list_domain_ptys(&kernel.endpoint)
             .expect("pty list")

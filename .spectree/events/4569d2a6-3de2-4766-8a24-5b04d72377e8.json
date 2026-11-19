@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "4569d2a6-3de2-4766-8a24-5b04d72377e8",
+  "at": "2026-11-19T16:22:08.380Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-162",
+  "data": {
+    "title": "验收矩阵二：IME 归属深测、GPU 恢复语义、移动输入模式互斥",
+    "implementation": "REQUIRED"
+  }
+}

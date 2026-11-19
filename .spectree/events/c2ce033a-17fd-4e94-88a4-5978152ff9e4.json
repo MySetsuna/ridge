@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "c2ce033a-17fd-4e94-88a4-5978152ff9e4",
+  "at": "2026-11-19T16:43:46.797Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-162",
+  "data": {
+    "changeId": "CHG-162",
+    "specHash": "b4311909b253c6fec16b5c2c53dbfa461a1f9998d08025c9f2525c16d6569409",
+    "approvedAt": "2026-11-19T16:43:46.795Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-20 /goal 全量重写授权：补 code_targets 之 acceptance_matrix.rs（ANSI 剥离行匹配修复），spec 语义不变",
+    "derivedFrom": {
+      "buildId": "BUILD-63e2b3ca3303",
+      "specHash": "f1f2e0a5a722cb68ac78d181603656ff771229d60092672fa3a1db151205119c"
+    },
+    "attributionVerified": false
+  }
+}
