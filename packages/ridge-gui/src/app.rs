@@ -9,6 +9,7 @@ use ridge_client::ids::{PaneId, PaneKey, WorkspaceId};
 use ridge_client::{HostCommand, HostEvent, HostLink};
 
 use crate::git_panel::{GitService, GitSnapshot};
+use crate::settings::{parse_hotkey, Settings, SettingsStore, ThemeChoice};
 use crate::term_view::TermView;
 use crate::workspace::{Axis, Layout, Rect as SplitRect};
 
@@ -50,6 +51,8 @@ pub struct RidgeApp {
     git: Option<GitService>,
     git_snapshot: Option<GitSnapshot>,
     show_git: bool,
+    store: SettingsStore,
+    settings: Settings,
 }
 
 impl RidgeApp {
@@ -60,6 +63,12 @@ impl RidgeApp {
             endpoint,
             std::env::temp_dir().display().to_string(),
         ));
+        let settings_dir = std::env::var("LOCALAPPDATA")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(|_| std::env::temp_dir())
+            .join("ridge-gui");
+        let store = SettingsStore::new(settings_dir.join("settings.json"));
+        let settings = store.load();
         Self {
             link: Some(link),
             next_cmd: 1,
@@ -77,6 +86,8 @@ impl RidgeApp {
             git,
             git_snapshot: None,
             show_git: false,
+            store,
+            settings,
         }
     }
 
@@ -238,6 +249,33 @@ use ridge_client::ids::CommandId;
 impl eframe::App for RidgeApp {
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         self.drain_events();
+        // Theme chrome follows the persisted choice.
+        match self.settings.theme {
+            ThemeChoice::Dark => ui.ctx().set_visuals(egui::Visuals::dark()),
+            ThemeChoice::Light => ui.ctx().set_visuals(egui::Visuals::light()),
+        }
+        // Configurable hotkeys (settings keymap).
+        let actions: [&str; 4] = [
+            "split_horizontal",
+            "split_vertical",
+            "close_pane",
+            "toggle_git",
+        ];
+        for action in actions {
+            if let Some(label) = self.settings.keymap.get(action).cloned() {
+                if let Some((modifiers, key)) = parse_hotkey(&label) {
+                    if ui.input_mut(|input| input.consume_key(modifiers, key)) {
+                        match action {
+                            "split_horizontal" => self.split_and_spawn(Axis::Horizontal),
+                            "split_vertical" => self.split_and_spawn(Axis::Vertical),
+                            "close_pane" => self.close_focused(),
+                            "toggle_git" => self.show_git = !self.show_git,
+                            _ => {}
+                        }
+                    }
+                }
+            }
+        }
         let state = frame.wgpu_render_state();
 
         egui::Panel::top("toolbar").show_inside(ui, |ui| {
@@ -265,6 +303,21 @@ impl eframe::App for RidgeApp {
                 if self.show_git && ui.button("refresh").clicked() {
                     if let Some(git) = &mut self.git {
                         git.refresh();
+                    }
+                }
+                if ui
+                    .button(match self.settings.theme {
+                        ThemeChoice::Dark => "theme: dark",
+                        ThemeChoice::Light => "theme: light",
+                    })
+                    .clicked()
+                {
+                    self.settings.theme = match self.settings.theme {
+                        ThemeChoice::Dark => ThemeChoice::Light,
+                        ThemeChoice::Light => ThemeChoice::Dark,
+                    };
+                    if let Err(error) = self.store.save(&self.settings) {
+                        self.last_error = Some(error);
                     }
                 }
             });

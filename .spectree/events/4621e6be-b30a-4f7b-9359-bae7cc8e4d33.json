@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "id": "4621e6be-b30a-4f7b-9359-bae7cc8e4d33",
+  "at": "2026-11-19T12:46:43.122Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-148",
+  "buildId": "BUILD-452ac56f27da",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-452ac56f27da",
+    "changeId": "CHG-148",
+    "specHash": "1ecd384b37a8cd83342a6d572e0a766c09ccc498b9850eec826a903562c5232b",
+    "workspaceHash": "139c9f3a47d93f704e30a971d07303210115699a0e0121794458e466acd71e98",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-GUI-SETTINGS-THEME",
+        "checkId": "settings-store",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "settings_store",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "schema 版本化读写、临时文件+rename 原子更新、变更前 .bak 备份、损坏文件回退备份且不毁原数据、未知字段保留；主题与键绑定映射生效断言",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-SETTINGS-THEME",
+        "checkId": "git-panel",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "git_panel",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "Git 面板回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-SETTINGS-THEME",
+        "checkId": "workspace-layout",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "workspace_layout",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "工作区回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-SETTINGS-THEME",
+        "checkId": "terminal-input",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "terminal_input",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "输入回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-SETTINGS-THEME",
+        "checkId": "visible-frame",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "visible_frame",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "渲染回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-SETTINGS-THEME",
+        "checkId": "host-connection",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-client",
+          "--test",
+          "host_connection",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "Host 回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-SETTINGS-THEME",
+        "checkId": "gui-entry-build",
+        "command": [
+          "cargo",
+          "+stable",
+          "build",
+          "--locked",
+          "-p",
+          "ridge-gui"
+        ],
+        "description": "入口编译回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-SETTINGS-THEME",
+        "checkId": "lint",
+        "command": [
+          "npm",
+          "run",
+          "lint"
+        ],
+        "description": "仓库 lint",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GUI-SETTINGS-THEME",
+        "checkId": "typecheck",
+        "command": [
+          "npm",
+          "run",
+          "typecheck"
+        ],
+        "description": "仓库类型检查",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-19T12:46:43.120Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "55868bbc41d8593c730e93cbba76368dabd0566cbd3bfb66a0f2cd15b63cc3a9",
+        "after": "47c68d3a41bf374cfff29ca833ebeff705050601619468cbe4738eed24c8243c"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "245a06579cb9b12d1c45d8e0df455f7a52b47ef5e9cc49d204efdc93c106155a",
+        "after": "65db77e1a7e0fb384c3dd3f811453f35b48bd1dbedc92382bca0a69a66d4a8ac"
+      },
+      {
+        "path": "packages/ridge-gui/src/settings.rs",
+        "before": null,
+        "after": "e778b0437d9ca97ce87248d20df1b9202234f91d05e480313a565cdd75175927"
+      },
+      {
+        "path": "packages/ridge-gui/tests/settings_store.rs",
+        "before": null,
+        "after": "5b31dcdf229bc59813a9b96f00b2dd2eae8cbf6bac349a04722348b8a703a5b1"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/4621e6be-b30a-4f7b-9359-bae7cc8e4d33.log"
+  }
+}

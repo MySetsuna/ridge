@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "b6e96824-d42f-411e-91f1-9f8e540ddcd7",
+  "at": "2026-11-19T12:41:25.747Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-148",
+  "data": {
+    "title": "设置持久化（schema/原子/备份/回退）与主题/键绑定入 egui",
+    "implementation": "REQUIRED"
+  }
+}

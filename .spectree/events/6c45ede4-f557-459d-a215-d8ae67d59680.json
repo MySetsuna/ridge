@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "6c45ede4-f557-459d-a215-d8ae67d59680",
+  "at": "2026-11-19T12:46:46.986Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-148",
+  "buildId": "BUILD-c5b7f6217dea",
+  "data": {
+    "previousBuildId": "BUILD-452ac56f27da",
+    "testEvidence": {
+      "buildId": "BUILD-452ac56f27da",
+      "workspaceHash": "139c9f3a47d93f704e30a971d07303210115699a0e0121794458e466acd71e98",
+      "verifiedAt": "2026-11-19T12:46:43.120Z",
+      "eventId": "4621e6be-b30a-4f7b-9359-bae7cc8e4d33"
+    },
+    "absorbed": [
+      "changes/CHG-148.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/settings.rs",
+      "packages/ridge-gui/tests/settings_store.rs",
+      "specs/l4-gui-settings-theme.md"
+    ],
+    "activated": [
+      "L4-GUI-SETTINGS-THEME"
+    ],
+    "archived": []
+  }
+}

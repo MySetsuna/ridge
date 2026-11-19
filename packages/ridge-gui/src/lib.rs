@@ -10,6 +10,7 @@ pub mod app;
 pub mod git_panel;
 pub mod input;
 pub mod selection;
+pub mod settings;
 pub mod term_view;
 pub mod workspace;
 pub use app::RidgeApp;

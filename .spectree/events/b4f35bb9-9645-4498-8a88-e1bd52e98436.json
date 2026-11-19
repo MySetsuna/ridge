@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "b4f35bb9-9645-4498-8a88-e1bd52e98436",
+  "at": "2026-11-19T12:46:46.962Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-148",
+  "data": {
+    "changeId": "CHG-148",
+    "specHash": "97b7263bd29b9bf206bb004feb57b334707b462f1b83800a8803c3415ac52e76",
+    "approvedAt": "2026-11-19T12:46:46.959Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：设置持久化+主题/键绑定，精确路径已声明",
+    "derivedFrom": {
+      "buildId": "BUILD-452ac56f27da",
+      "specHash": "1ecd384b37a8cd83342a6d572e0a766c09ccc498b9850eec826a903562c5232b"
+    },
+    "attributionVerified": false
+  }
+}

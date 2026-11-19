@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "f9d44a40-48aa-4492-9268-61c0caf9d63b",
+  "at": "2026-11-19T12:41:30.013Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-148",
+  "data": {
+    "changeId": "CHG-148",
+    "specHash": "1ecd384b37a8cd83342a6d572e0a766c09ccc498b9850eec826a903562c5232b",
+    "approvedAt": "2026-11-19T12:41:30.010Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：设置持久化+主题/键绑定，精确路径已声明",
+    "attributionVerified": false
+  }
+}
