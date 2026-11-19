@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "65365678-821d-4591-85b2-f9ae2f30ce44",
+  "at": "2026-11-19T13:58:18.087Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-155",
+  "buildId": "BUILD-37e9b1e06928",
+  "data": {
+    "previousBuildId": "BUILD-8f2ce82e8379",
+    "testEvidence": {
+      "buildId": "BUILD-8f2ce82e8379",
+      "workspaceHash": "fa0fb58865074113c57f97d715d66d5c043f2126d8d07401972a13a48e8cf65a",
+      "verifiedAt": "2026-11-19T13:58:14.966Z",
+      "eventId": "329332cd-fa62-4393-90d9-f06ef7e6d902"
+    },
+    "absorbed": [
+      "changes/CHG-155.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/editor_tabs.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/tests/editor_tabs.rs",
+      "specs/l4-gui-editor-tabs.md"
+    ],
+    "activated": [
+      "L4-GUI-EDITOR-TABS"
+    ],
+    "archived": []
+  }
+}

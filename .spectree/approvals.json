@@ -1207,5 +1207,17 @@
       "buildId": "BUILD-bd6a8fc3b076",
       "specHash": "e457e863a9a9281900a877997107d3a20aa72a17fe10a7879642392fc9a02e87"
     }
+  },
+  {
+    "changeId": "CHG-155",
+    "specHash": "922438fbad4b78c311c3925411b5340b92a43e901f4801a4cd1fd9da2c5aa858",
+    "approvedAt": "2026-11-19T13:58:18.065Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：多标签编辑器，精确路径已声明",
+    "derivedFrom": {
+      "buildId": "BUILD-8f2ce82e8379",
+      "specHash": "716a84b6b14a3ab7684094fd0303292ac4fd194e214c8ed92eedbe3a43a40352"
+    }
   }
 ]

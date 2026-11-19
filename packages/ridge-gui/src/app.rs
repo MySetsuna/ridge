@@ -9,7 +9,8 @@ use ridge_client::ids::{PaneId, PaneKey, WorkspaceId};
 use ridge_client::{HostCommand, HostEvent, HostLink};
 
 use crate::diff_view::{self, DiffService, FileDiff};
-use crate::editor::{self, EditorDoc, EditorReply, EditorService, FindReplace};
+use crate::editor::{self, EditorReply, EditorService, FindReplace};
+use crate::editor_tabs::EditorTabs;
 use crate::git_panel::{GitService, GitSnapshot};
 use crate::settings::{parse_hotkey, Settings, SettingsStore, ThemeChoice};
 use crate::markdown_view::{self, Block as MdBlock};
@@ -68,8 +69,7 @@ pub struct RidgeApp {
     git_endpoint: ridge_client::KernelEndpoint,
     ed_path: String,
     editor: Option<EditorService>,
-    doc: Option<EditorDoc>,
-    doc_dirty: bool,
+    tabs: EditorTabs,
     ed_status: String,
     find_replace: FindReplace,
     show_diff: bool,
@@ -125,8 +125,7 @@ impl RidgeApp {
             git_endpoint,
             ed_path: String::new(),
             editor: None,
-            doc: None,
-            doc_dirty: false,
+            tabs: EditorTabs::new(),
             ed_status: String::new(),
             find_replace: FindReplace::default(),
             show_diff: false,
@@ -492,32 +491,54 @@ impl eframe::App for RidgeApp {
                     ui.text_edit_singleline(&mut self.ed_path);
                     if ui.button("open").clicked() {
                         if self.editor.is_none() {
-                            self.editor = Some(EditorService::new(
-                                self.git_endpoint.clone(),
-                            ));
+                            self.editor = Some(EditorService::new(self.git_endpoint.clone()));
                         }
                         if let Some(editor) = &mut self.editor {
-                            self.doc_dirty = false;
                             editor.open(self.ed_path.clone());
                         }
                     }
+                    let dirty = self
+                        .tabs
+                        .active_tab()
+                        .map(|tab| tab.dirty)
+                        .unwrap_or(false);
                     let save = ui.add_enabled(
-                        self.doc.is_some() && self.doc_dirty,
+                        self.tabs.active_tab().is_some() && dirty,
                         eframe::egui::Button::new("save"),
                     );
                     if save.clicked() {
-                        if let (Some(editor), Some(doc)) =
-                            (&mut self.editor, &self.doc)
+                        if let (Some(editor), Some(tab)) =
+                            (&mut self.editor, self.tabs.active_tab_mut())
                         {
                             editor.save(
-                                doc.path.clone(),
-                                doc.content.clone(),
-                                doc.base_sha.clone(),
+                                tab.doc.path.clone(),
+                                tab.doc.content.clone(),
+                                tab.doc.base_sha.clone(),
                             );
                         }
                     }
-                    if self.doc_dirty {
-                        ui.label("(modified)");
+                    if ui.button("diff active").clicked() {
+                        if let Some(path) = self.tabs.active_path() {
+                            self.diff_path = path.to_string();
+                            self.show_diff = true;
+                        }
+                    }
+                });
+                // Tab bar: one entry per open document, dirty state visible.
+                ui.horizontal_wrapped(|ui| {
+                    for (index, (path, dirty)) in self.tabs.paths().into_iter().enumerate() {
+                        let name = std::path::Path::new(&path)
+                            .file_name()
+                            .map(|n| n.to_string_lossy().into_owned())
+                            .unwrap_or(path.clone());
+                        let label = if dirty { format!("{name} •") } else { name };
+                        let selected = self.tabs.active_index() == index;
+                        if ui.selectable_label(selected, label).clicked() {
+                            self.tabs.switch(index);
+                        }
+                    }
+                    if ui.small_button("×").clicked() {
+                        self.tabs.close(self.tabs.active_index());
                     }
                 });
                 ui.label(&self.ed_status);
@@ -528,19 +549,17 @@ impl eframe::App for RidgeApp {
                                 if doc.is_binary {
                                     self.ed_status =
                                         format!("{} is binary — not editable", doc.path);
-                                    self.doc = None;
                                 } else {
                                     self.ed_status = format!("opened {}", doc.path);
-                                    self.doc = Some(doc);
-                                    self.doc_dirty = false;
+                                    self.tabs.open(doc);
                                 }
                             }
                             EditorReply::Saved { path } => {
                                 self.ed_status = format!("saved {path}");
-                                self.doc_dirty = false;
-                                if let Some(doc) = &mut self.doc {
-                                    doc.base_sha =
-                                        editor::sha256_hex(&doc.content.clone());
+                                if let Some(tab) = self.tabs.active_tab_mut() {
+                                    tab.dirty = false;
+                                    tab.doc.base_sha =
+                                        editor::sha256_hex(&tab.doc.content.clone());
                                 }
                             }
                             EditorReply::Failed { error } => {
@@ -549,63 +568,24 @@ impl eframe::App for RidgeApp {
                         }
                     }
                 }
-                if let Some(doc) = &mut self.doc {
+                if let Some(tab) = self.tabs.active_tab_mut() {
                     if editor::draw_find_replace(ui, &mut self.find_replace) {
                         let (text, count) = editor::replace_all(
-                            &doc.content,
+                            &tab.doc.content,
                             &self.find_replace.find,
                             &self.find_replace.replace,
                             self.find_replace.case_sensitive,
                         );
-                        doc.content = text;
-                        self.doc_dirty = self.doc_dirty || count > 0;
+                        tab.doc.content = text;
+                        tab.dirty = tab.dirty || count > 0;
                         self.ed_status = format!("replaced {count} occurrences");
                     }
-                    let response = editor::draw_editor_body(ui, doc);
+                    let response = editor::draw_editor_body(ui, &mut tab.doc);
                     if response.changed() {
-                        self.doc_dirty = true;
-                    }
-                }
-            });
-        }
-        if self.show_diff {
-            egui::Panel::right("diff_panel").show_inside(ui, |ui| {
-                ui.horizontal(|ui| {
-                    ui.label("file:");
-                    ui.text_edit_singleline(&mut self.diff_path);
-                    if ui
-                        .selectable_label(self.diff_staged, "staged")
-                        .clicked()
-                    {
-                        self.diff_staged = !self.diff_staged;
-                    }
-                    if ui.button("fetch").clicked() {
-                        if self.diff.is_none() {
-                            self.diff = Some(DiffService::new(self.git_endpoint.clone()));
-                        }
-                        if let Some(service) = &mut self.diff {
-                            let repo = std::env::temp_dir().display().to_string();
-                            service.fetch(
-                                repo,
-                                self.diff_path.clone(),
-                                self.diff_staged,
-                            );
+                        if let Some(tab) = self.tabs.active_tab_mut() {
+                            tab.dirty = true;
                         }
                     }
-                });
-                ui.label(&self.diff_status);
-                if let Some(service) = &mut self.diff {
-                    while let Some(result) = service.poll() {
-                        match result {
-                            Ok(diff) => self.diff_view = Some(diff),
-                            Err(error) => self.diff_status = error,
-                        }
-                    }
-                }
-                if let Some(diff) = &self.diff_view {
-                    egui::ScrollArea::vertical().show(ui, |ui| {
-                        diff_view::render(ui, diff);
-                    });
                 }
             });
         }

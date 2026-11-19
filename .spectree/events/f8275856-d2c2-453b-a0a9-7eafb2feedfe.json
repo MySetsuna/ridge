@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "f8275856-d2c2-453b-a0a9-7eafb2feedfe",
+  "at": "2026-11-19T13:52:11.432Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-155",
+  "data": {
+    "changeId": "CHG-155",
+    "specHash": "716a84b6b14a3ab7684094fd0303292ac4fd194e214c8ed92eedbe3a43a40352",
+    "approvedAt": "2026-11-19T13:52:11.426Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：多标签编辑器，精确路径已声明",
+    "attributionVerified": false
+  }
+}

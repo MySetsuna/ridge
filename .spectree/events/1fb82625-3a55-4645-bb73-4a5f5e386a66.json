@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "1fb82625-3a55-4645-bb73-4a5f5e386a66",
+  "at": "2026-11-19T13:52:07.223Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-155",
+  "data": {
+    "title": "多标签编辑器入 egui：标签生命周期/脏态保留/Diff 联动",
+    "implementation": "REQUIRED"
+  }
+}

@@ -9,6 +9,7 @@
 pub mod app;
 pub mod diff_view;
 pub mod editor;
+pub mod editor_tabs;
 pub mod git_panel;
 pub mod markdown_view;
 pub mod input;
