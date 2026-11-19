@@ -1171,5 +1171,17 @@
       "buildId": "BUILD-da9f05bed769",
       "specHash": "e6558cc1f63ed861ac0b4a8f190e0040311d87ddd9f439b709fc9b279857b433"
     }
+  },
+  {
+    "changeId": "CHG-152",
+    "specHash": "e1c62bfd30d96f903976e54c090deb2ba046f186cba6f93c35d13926ee847362",
+    "approvedAt": "2026-11-19T13:18:56.202Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：Diff 视图切片一，精确路径已声明",
+    "derivedFrom": {
+      "buildId": "BUILD-e1c114da217d",
+      "specHash": "f696535fd3384e322c8a9a55ce63cfcf0b92b3233897520633684d34a50c2012"
+    }
   }
 ]

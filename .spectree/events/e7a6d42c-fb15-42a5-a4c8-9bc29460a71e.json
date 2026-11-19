@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "e7a6d42c-fb15-42a5-a4c8-9bc29460a71e",
+  "at": "2026-11-19T13:12:43.580Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-152",
+  "data": {
+    "title": "Diff 视图切片一入 egui：逐文件 hunk 行级对比渲染",
+    "implementation": "REQUIRED"
+  }
+}

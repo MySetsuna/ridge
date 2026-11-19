@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "3e79c589-7c83-46e3-8fd1-de7b93fab9e6",
+  "at": "2026-11-19T13:13:12.241Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-152",
+  "data": {
+    "changeId": "CHG-152",
+    "specHash": "f696535fd3384e322c8a9a55ce63cfcf0b92b3233897520633684d34a50c2012",
+    "approvedAt": "2026-11-19T13:13:12.237Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：Diff 视图切片一，精确路径已声明",
+    "attributionVerified": false
+  }
+}

@@ -7,6 +7,7 @@
 //! live Host state only and never fakes a terminal.
 
 pub mod app;
+pub mod diff_view;
 pub mod editor;
 pub mod git_panel;
 pub mod markdown_view;

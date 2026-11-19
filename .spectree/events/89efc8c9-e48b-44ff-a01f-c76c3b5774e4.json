@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "89efc8c9-e48b-44ff-a01f-c76c3b5774e4",
+  "at": "2026-11-19T13:18:56.231Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-152",
+  "buildId": "BUILD-bed8c2e102c2",
+  "data": {
+    "previousBuildId": "BUILD-e1c114da217d",
+    "testEvidence": {
+      "buildId": "BUILD-e1c114da217d",
+      "workspaceHash": "50d644fb2fa94f3e53ce06d8d41ec59fa33c67ed034e0f57ed51b69bd25b1fc9",
+      "verifiedAt": "2026-11-19T13:18:53.151Z",
+      "eventId": "2e332098-2f1b-4331-b9a7-9977941924d6"
+    },
+    "absorbed": [
+      "changes/CHG-152.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/diff_view.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/tests/diff_view.rs",
+      "specs/l4-gui-diff.md"
+    ],
+    "activated": [
+      "L4-GUI-DIFF"
+    ],
+    "archived": []
+  }
+}

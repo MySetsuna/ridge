@@ -8,6 +8,7 @@ use std::collections::{HashMap, VecDeque};
 use ridge_client::ids::{PaneId, PaneKey, WorkspaceId};
 use ridge_client::{HostCommand, HostEvent, HostLink};
 
+use crate::diff_view::{self, DiffService, FileDiff};
 use crate::editor::{self, EditorDoc, EditorReply, EditorService};
 use crate::git_panel::{GitService, GitSnapshot};
 use crate::settings::{parse_hotkey, Settings, SettingsStore, ThemeChoice};
@@ -70,6 +71,12 @@ pub struct RidgeApp {
     doc: Option<EditorDoc>,
     doc_dirty: bool,
     ed_status: String,
+    show_diff: bool,
+    diff_path: String,
+    diff_staged: bool,
+    diff: Option<DiffService>,
+    diff_view: Option<FileDiff>,
+    diff_status: String,
 }
 
 impl RidgeApp {
@@ -120,6 +127,12 @@ impl RidgeApp {
             doc: None,
             doc_dirty: false,
             ed_status: String::new(),
+            show_diff: false,
+            diff_path: String::new(),
+            diff_staged: false,
+            diff: None,
+            diff_view: None,
+            diff_status: String::new(),
         }
     }
 
@@ -385,6 +398,9 @@ impl eframe::App for RidgeApp {
                 if ui.button("ed").clicked() {
                     self.show_ed = !self.show_ed;
                 }
+                if ui.button("diff").clicked() {
+                    self.show_diff = !self.show_diff;
+                }
                 if ui
                     .button(match self.settings.theme {
                         ThemeChoice::Dark => "theme: dark",
@@ -536,6 +552,47 @@ impl eframe::App for RidgeApp {
                     if response.changed() {
                         self.doc_dirty = true;
                     }
+                }
+            });
+        }
+        if self.show_diff {
+            egui::Panel::right("diff_panel").show_inside(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label("file:");
+                    ui.text_edit_singleline(&mut self.diff_path);
+                    if ui
+                        .selectable_label(self.diff_staged, "staged")
+                        .clicked()
+                    {
+                        self.diff_staged = !self.diff_staged;
+                    }
+                    if ui.button("fetch").clicked() {
+                        if self.diff.is_none() {
+                            self.diff = Some(DiffService::new(self.git_endpoint.clone()));
+                        }
+                        if let Some(service) = &mut self.diff {
+                            let repo = std::env::temp_dir().display().to_string();
+                            service.fetch(
+                                repo,
+                                self.diff_path.clone(),
+                                self.diff_staged,
+                            );
+                        }
+                    }
+                });
+                ui.label(&self.diff_status);
+                if let Some(service) = &mut self.diff {
+                    while let Some(result) = service.poll() {
+                        match result {
+                            Ok(diff) => self.diff_view = Some(diff),
+                            Err(error) => self.diff_status = error,
+                        }
+                    }
+                }
+                if let Some(diff) = &self.diff_view {
+                    egui::ScrollArea::vertical().show(ui, |ui| {
+                        diff_view::render(ui, diff);
+                    });
                 }
             });
         }
