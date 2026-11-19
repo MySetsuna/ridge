@@ -44,7 +44,6 @@
 //! `RenderHandle::newWithWebgpuFirst` propagates the
 //! explicit initialization error so the host can surface the failure.
 
-#![cfg(all(target_arch = "wasm32", feature = "webgpu"))]
 
 use std::cell::RefCell;
 use std::rc::Rc;

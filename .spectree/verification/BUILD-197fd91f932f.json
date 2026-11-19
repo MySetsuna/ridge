@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "buildId": "BUILD-197fd91f932f",
+  "changeId": "CHG-101",
+  "specHash": "d8bf2e90b764b58e634782288b173013c54291377e949206bee04e49496815e0",
+  "workspaceHash": "c4fd776b804780081815c449974dbc77f0d29b3c031193c770fefa837430b857",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-COMMUNE-GROUP-RESPONSIVE-STATE",
+      "checkId": "group-refresh-races",
+      "command": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/lib/teammate/teammateGroups.test.ts"
+      ],
+      "description": "覆盖初次加载、后台读取中写入、过期读取与错误返回、写入并发拒绝、作用域切换、失败后显式重试及 legacy 迁移互斥",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-COMMUNE-GROUP-RESPONSIVE-STATE",
+      "checkId": "group-refresh-ui",
+      "command": [
+        "node",
+        "scripts/commune-global-ui-acceptance.mjs"
+      ],
+      "description": "生产 Commune 组件在后台读取挂起时仍可编辑与提交，读取旧回包不能回退新投影，窄屏状态可读且既有编组、派发、审批和接入回归成立",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-07T08:26:07.755Z",
+  "diagnostics": [],
+  "eventId": "3ffd3bd6-806d-429c-9a07-e951c8f9cf66"
+}

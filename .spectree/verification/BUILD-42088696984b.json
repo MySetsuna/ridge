@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "buildId": "BUILD-42088696984b",
+  "changeId": "CHG-092",
+  "specHash": "43243bb8a9aa7336a9638709936976f8d5952efecf39f218d40c3843b71abaf0",
+  "workspaceHash": "6c15e9c2dc0a1ca93a66cd3170deb1533b72aca240ef5430b61b909665488dad",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "FAIL",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-COMMUNE-ORGANIZATION-MEMBERS",
+      "checkId": "organization-runtime",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-kernel",
+        "--test",
+        "commune_registration"
+      ],
+      "description": "真实 Runtime 的候选入组、身份复用、并发、只读与旧任务隔离，fixture 不代替外部 Agent",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-COMMUNE-ORGANIZATION-MEMBERS",
+      "checkId": "organization-storage",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-kernel",
+        "--lib",
+        "commune_groups"
+      ],
+      "description": "组文档 version 1/2/3、原子提交、归档、CAS 与迁移失败保护",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-COMMUNE-ORGANIZATION-MEMBERS",
+      "checkId": "organization-kernel-build",
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "-p",
+        "ridge-kernel",
+        "--bin",
+        "ridge-kernel"
+      ],
+      "description": "以当前源构建后续 UI 使用的真实 Kernel",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-COMMUNE-ORGANIZATION-MEMBERS",
+      "checkId": "organization-global-ui",
+      "command": [
+        "node",
+        "scripts/commune-global-ui-acceptance.mjs"
+      ],
+      "description": "Native/Remote 统一成员与候选先入组后接入、同名来源、成员移动与能力反馈",
+      "status": "FAIL",
+      "exitCode": 1
+    },
+    {
+      "nodeId": "L4-COMMUNE-ORGANIZATION-MEMBERS",
+      "checkId": "organization-catalog",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-kernel",
+        "--test",
+        "agent_catalog_runtime"
+      ],
+      "description": "Native/Remote 可信发现、只读投影、来源脱敏与工作区关闭后引用失效",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-COMMUNE-ORGANIZATION-MEMBERS",
+      "checkId": "organization-membership-ui",
+      "command": [
+        "node",
+        "scripts/commune-permission-ui-acceptance.mjs",
+        "--membership"
+      ],
+      "description": "真实 Runtime 的已有会话连接文件向导、鉴权与进程校验拒绝、修正重试和断开保留历史",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-COMMUNE-ORGANIZATION-MEMBERS",
+      "checkId": "organization-dispatch-regression",
+      "command": [
+        "node",
+        "scripts/commune-permission-ui-acceptance.mjs"
+      ],
+      "description": "审批、协议历史、旧工作区组兼容及 CHG-098/099 的失联回执确认保护",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": false,
+  "verifiedAt": "2026-11-07T06:39:16.808Z",
+  "diagnostics": [
+    {
+      "code": "ACCEPTANCE_E_FAILED",
+      "severity": "ERROR",
+      "message": "organization-global-ui: exited with 1",
+      "nodeId": "L4-COMMUNE-ORGANIZATION-MEMBERS"
+    }
+  ],
+  "eventId": "a130c54e-8567-4371-8707-9d69ff220dac"
+}

@@ -31,11 +31,11 @@
 //! [`end_frame`] then blits the complete frame to the current swap-chain image
 //! in one atomic present.
 
-#![cfg(all(target_arch = "wasm32", feature = "webgpu"))]
 
 use std::cell::RefCell;
 use std::rc::Rc;
 
+#[cfg(target_arch = "wasm32")]
 use web_sys::HtmlCanvasElement;
 
 use crate::term::grid::ScrollOp;
@@ -44,6 +44,8 @@ use super::backend::{scroll_copy_plan, ScrollCopyResult};
 use super::gpu_context::{GpuContext, WALLPAPER_UNIFORM_SIZE};
 use super::gpu_limits::validate_surface_extent;
 use super::wallpaper::cover_uv_transform;
+
+
 
 /// Pane viewport rectangle in **host-canvas device-pixel coordinates**.
 /// `is_empty()` is true when the pane is parked-by-clip (pulled to zero
@@ -257,13 +259,15 @@ fn create_blit_resources(
         label: Some("ridge-host-frame-blit-sampler"),
         mag_filter: wgpu::FilterMode::Nearest,
         min_filter: wgpu::FilterMode::Nearest,
-        mipmap_filter: wgpu::FilterMode::Nearest,
+        mipmap_filter: wgpu::MipmapFilterMode::Nearest,
         ..Default::default()
     });
     let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
         label: Some("ridge-host-frame-blit-pipeline-layout"),
-        bind_group_layouts: &[&bind_group_layout],
-        push_constant_ranges: &[],
+        bind_group_layouts: &[Some(&bind_group_layout)],
+        
+        immediate_size: 0,
+        
     });
     let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
         label: Some("ridge-host-frame-blit-pipeline"),
@@ -295,7 +299,7 @@ fn create_blit_resources(
                 write_mask: wgpu::ColorWrites::ALL,
             })],
         }),
-        multiview: None,
+        multiview_mask: None,
         cache: None,
     });
     let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
@@ -352,8 +356,10 @@ fn create_solid_resources(
     });
     let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
         label: Some("ridge-host-solid-pipeline-layout"),
-        bind_group_layouts: &[&layout],
-        push_constant_ranges: &[],
+        bind_group_layouts: &[Some(&layout)],
+        
+        immediate_size: 0,
+        
     });
     let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
         label: Some("ridge-host-solid-pipeline"),
@@ -380,7 +386,7 @@ fn create_solid_resources(
                 write_mask: wgpu::ColorWrites::ALL,
             })],
         }),
-        multiview: None,
+        multiview_mask: None,
         cache: None,
     });
     (buffer, pipeline, bind_group)
@@ -393,7 +399,7 @@ pub struct SurfaceHost {
     /// `init` calls `GpuContext::get_or_init_for_canvas().await?` first so all
     /// resources share one Device.
     ctx: Rc<RefCell<GpuContext>>,
-    surface: wgpu::Surface<'static>,
+    surface: Option<wgpu::Surface<'static>>,
     config: wgpu::SurfaceConfiguration,
     /// Background color used by the seed-clear pass. Updated by
     /// `begin_frame` so theme changes propagate across all panes
@@ -446,6 +452,7 @@ impl SurfaceHost {
     /// Returns `Err` if WebGPU/WebGL2 adapter or device acquisition fails, or
     /// `instance.create_surface` rejects the canvas. JS surfaces this as an
     /// actionable `WEBGPU_INIT_FAILED`; no panic crosses the wasm boundary.
+    #[cfg(target_arch = "wasm32")]
     pub async fn init(canvas: HtmlCanvasElement) -> Result<Rc<RefCell<Self>>, String> {
         let (ctx, surface) = GpuContext::get_or_init_for_canvas(canvas).await?;
         let (surface_format, surface_alpha_mode) = {
@@ -462,6 +469,7 @@ impl SurfaceHost {
             width: 1,
             height: 1,
             present_mode: wgpu::PresentMode::Fifo,
+            color_space: wgpu::SurfaceColorSpace::Srgb,
             // WebGPU prefers premultiplied alpha so compositor-recycled
             // pixels can fall through to the DOM. WebGL2 currently exposes
             // opaque only; choose the mode advertised by its surface.
@@ -543,7 +551,7 @@ impl SurfaceHost {
 
         Ok(Rc::new(RefCell::new(Self {
             ctx,
-            surface,
+            surface: Some(surface),
             config,
             frame_clear_color: wgpu::Color {
                 r: 0.0,
@@ -610,11 +618,12 @@ impl SurfaceHost {
         {
             let device_ptr: *const wgpu::Device =
                 &self.ctx.borrow().device as *const _;
-            let configure_result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                self.surface
-                    .configure(unsafe { &*device_ptr }, &self.config);
-            }));
-            if let Err(payload) = configure_result {
+            let configure_result = self.surface.as_ref().map(|surface| {
+                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    surface.configure(unsafe { &*device_ptr }, &self.config);
+                }))
+            });
+            if let Some(Err(payload)) = configure_result {
                 let msg = if let Some(s) = payload.downcast_ref::<&str>() {
                     (*s).to_string()
                 } else if let Some(s) = payload.downcast_ref::<String>() {
@@ -740,49 +749,23 @@ impl SurfaceHost {
             ctx.apply_pending_invalidate();
         }
 
-        let frame = match self.surface.get_current_texture() {
-            Ok(f) => f,
-            Err(wgpu::SurfaceError::Lost | wgpu::SurfaceError::Outdated) => {
-                // WebView2 can invalidate the swap chain without emitting a
-                // ResizeObserver event. Reconfigure immediately so the next
-                // RAF can acquire a fresh texture instead of staying blank.
-                // §A.8 AVD fix: same panic-trap pattern — a stale surface
-                // whose queue family shifted (rare, but observed during
-                // compositor recovery on software backends) must not
-                // propagate a panic past the wasm boundary. `Ref<Device>`
-                // isn't `UnwindSafe`, so we extract a raw pointer to
-                // the device BEFORE entering the panic trap; the device
-                // is owned by `Rc<RefCell<GpuContext>>` whose inner
-                // box outlives this stack frame, so the pointer is
-                // valid for the duration of the closure. The borrow
-                // is released as soon as the `let device_ref` line
-                // completes — the closure dereferences the raw
-                // pointer, not the `Ref`.
-                let device_ptr: *const wgpu::Device =
-                    &self.ctx.borrow().device as *const _;
-                let configure_result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    // SAFETY: `device_ptr` points into the
-                    // `GpuContext::device` field, which is owned by
-                    // the shared Rc held by `self.ctx`. The
-                    // SurfaceHost's own `ctx` keeps the GpuContext
-                    // alive for its full lifetime, and this stack
-                    // frame is shorter than that — no aliasing or
-                    // use-after-free possible.
-                    self.surface
-                        .configure(unsafe { &*device_ptr }, &self.config);
-                }));
-                if configure_result.is_err() {
-                    self.needs_full_seed = true;
-                    return false;
-                }
-                self.needs_full_seed = true;
+        let acquire = self
+            .surface
+            .as_ref()
+            .map(|surface| surface.get_current_texture());
+        let frame = match acquire {
+            None => None,
+            Some(wgpu::CurrentSurfaceTexture::Success(f))
+            | Some(wgpu::CurrentSurfaceTexture::Suboptimal(f)) => Some(f),
+            Some(wgpu::CurrentSurfaceTexture::Outdated | wgpu::CurrentSurfaceTexture::Lost) => {
+                
                 return false;
             }
-            Err(_) => return false,
+            Some(_) => return false,
         };
         let surface_view = frame
-            .texture
-            .create_view(&wgpu::TextureViewDescriptor::default());
+            .as_ref()
+            .map(|frame| frame.texture.create_view(&wgpu::TextureViewDescriptor::default()));
         let mut encoder =
             self.ctx
                 .borrow()
@@ -820,6 +803,7 @@ impl SurfaceHost {
                         color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                             view: &self.frame_store_view,
                             resolve_target: None,
+                            depth_slice: None,
                             ops: wgpu::Operations {
                                 load: wgpu::LoadOp::Load,
                                 store: wgpu::StoreOp::Store,
@@ -828,6 +812,7 @@ impl SurfaceHost {
                         depth_stencil_attachment: None,
                         timestamp_writes: None,
                         occlusion_query_set: None,
+                        multiview_mask: None,
                     });
                     pass.set_pipeline(&ctx.wallpaper_pipeline);
                     pass.set_bind_group(0, bg_group, &[]);
@@ -840,6 +825,7 @@ impl SurfaceHost {
                     color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                         view: &self.frame_store_view,
                         resolve_target: None,
+                        depth_slice: None,
                         ops: wgpu::Operations {
                             load: wgpu::LoadOp::Clear(self.frame_clear_color),
                             store: wgpu::StoreOp::Store,
@@ -848,13 +834,14 @@ impl SurfaceHost {
                     depth_stencil_attachment: None,
                     timestamp_writes: None,
                     occlusion_query_set: None,
+                    multiview_mask: None,
                 });
                 seed_recorded = true;
             }
         }
         self.full_seed_recorded = seed_recorded;
-        self.current_frame = Some(frame);
-        self.current_surface_view = Some(surface_view);
+        self.current_frame = frame;
+        self.current_surface_view = surface_view;
         self.current_encoder = Some(encoder);
         true
     }
@@ -883,6 +870,7 @@ impl SurfaceHost {
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                 view: &self.frame_store_view,
                 resolve_target: None,
+                depth_slice: None,
                 ops: wgpu::Operations {
                     load: wgpu::LoadOp::Load,
                     store: wgpu::StoreOp::Store,
@@ -891,6 +879,7 @@ impl SurfaceHost {
             depth_stencil_attachment: None,
             timestamp_writes: None,
             occlusion_query_set: None,
+            multiview_mask: None,
         });
         if let Some(bg_group) = ctx.wallpaper_bind_group.as_ref() {
             pass.set_pipeline(&ctx.wallpaper_pipeline);
@@ -955,7 +944,7 @@ impl SurfaceHost {
         };
         for copy in &plan.copies {
             encoder.copy_texture_to_texture(
-                wgpu::ImageCopyTexture {
+                wgpu::TexelCopyTextureInfo {
                     texture: &self.frame_store,
                     mip_level: 0,
                     origin: wgpu::Origin3d {
@@ -965,7 +954,7 @@ impl SurfaceHost {
                     },
                     aspect: wgpu::TextureAspect::All,
                 },
-                wgpu::ImageCopyTexture {
+                wgpu::TexelCopyTextureInfo {
                     texture: &self.frame_scroll_scratch,
                     mip_level: 0,
                     origin: wgpu::Origin3d {
@@ -984,7 +973,7 @@ impl SurfaceHost {
         }
         for copy in &plan.copies {
             encoder.copy_texture_to_texture(
-                wgpu::ImageCopyTexture {
+                wgpu::TexelCopyTextureInfo {
                     texture: &self.frame_scroll_scratch,
                     mip_level: 0,
                     origin: wgpu::Origin3d {
@@ -994,7 +983,7 @@ impl SurfaceHost {
                     },
                     aspect: wgpu::TextureAspect::All,
                 },
-                wgpu::ImageCopyTexture {
+                wgpu::TexelCopyTextureInfo {
                     texture: &self.frame_store,
                     mip_level: 0,
                     origin: wgpu::Origin3d {
@@ -1071,14 +1060,8 @@ impl SurfaceHost {
             Some(e) => e,
             None => return,
         };
-        let frame = match self.current_frame.take() {
-            Some(f) => f,
-            None => return,
-        };
-        let surface_view = match self.current_surface_view.take() {
-            Some(v) => v,
-            None => return,
-        };
+        let frame = self.current_frame.take();
+        let surface_view = self.current_surface_view.take();
         {
             let mut encoder = encoder;
             self.record_background_damage(&mut encoder);
@@ -1089,6 +1072,7 @@ impl SurfaceHost {
                     color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                         view: &self.frame_store_view,
                         resolve_target: None,
+                        depth_slice: None,
                         ops: wgpu::Operations {
                             load: wgpu::LoadOp::Load,
                             store: wgpu::StoreOp::Store,
@@ -1097,6 +1081,7 @@ impl SurfaceHost {
                     depth_stencil_attachment: None,
                     timestamp_writes: None,
                     occlusion_query_set: None,
+                    multiview_mask: None,
                 });
                 for pane in &queued_panes {
                     pass.set_viewport(
@@ -1121,10 +1106,12 @@ impl SurfaceHost {
                 drop(pass);
                 drop(ctx);
             }
+            if let Some(surface_view) = surface_view.as_ref() {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("ridge-host-frame-blit-pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                    view: &surface_view,
+                    view: surface_view,
+                    depth_slice: None,
                     resolve_target: None,
                     ops: wgpu::Operations {
                         load: wgpu::LoadOp::Clear(self.frame_clear_color),
@@ -1134,17 +1121,127 @@ impl SurfaceHost {
                 depth_stencil_attachment: None,
                 timestamp_writes: None,
                 occlusion_query_set: None,
+                multiview_mask: None,
             });
             pass.set_pipeline(&self.blit_pipeline);
             pass.set_bind_group(0, &self.blit_bind_group, &[]);
             pass.draw(0..4, 0..1);
             drop(pass);
+            }
             self.ctx.borrow().queue.submit(Some(encoder.finish()));
         }
         if self.full_seed_recorded {
             self.needs_full_seed = false;
             self.full_seed_recorded = false;
         }
-        frame.present();
+        if let Some(frame) = frame {
+            self.ctx.borrow().queue.present(frame);
+        }
+    }
+
+    /// Native eframe host (CHG-143): persistent offscreen frame store, no
+    /// swap chain - egui samples the frame store texture directly.
+    pub fn init_offscreen(
+        ctx: Rc<RefCell<GpuContext>>,
+        width_css: u32,
+        height_css: u32,
+        dpr: f32,
+    ) -> Result<Rc<RefCell<Self>>, String> {
+        let (surface_format, surface_alpha_mode) = {
+            let ctx_b = ctx.borrow();
+            (ctx_b.surface_format, ctx_b.surface_alpha_mode)
+        };
+        let config = wgpu::SurfaceConfiguration {
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+            format: surface_format,
+            width: 1,
+            height: 1,
+            present_mode: wgpu::PresentMode::Fifo,
+            color_space: wgpu::SurfaceColorSpace::Srgb,
+            alpha_mode: surface_alpha_mode,
+            view_formats: vec![],
+            desired_maximum_frame_latency: SURFACE_FRAME_LATENCY,
+        };
+        let (
+            frame_store,
+            frame_store_view,
+            frame_scroll_scratch,
+            blit_bind_group_layout,
+            blit_sampler,
+            blit_pipeline,
+            blit_bind_group,
+            solid_color_buffer,
+            solid_pipeline,
+            solid_bind_group,
+        ) = {
+            let ctx_b = ctx.borrow();
+            let (frame_store, frame_store_view) =
+                create_frame_target(&ctx_b.device, 1, 1, ctx_b.surface_format);
+            let (blit_bind_group_layout, blit_sampler, blit_pipeline, blit_bind_group) =
+                create_blit_resources(&ctx_b.device, &frame_store_view, ctx_b.surface_format);
+            let (solid_color_buffer, solid_pipeline, solid_bind_group) =
+                create_solid_resources(&ctx_b.device, ctx_b.surface_format);
+            ctx_b
+                .queue
+                .write_buffer(&solid_color_buffer, 0, &rgba_uniform_bytes([0, 0, 0, 255]));
+            (
+                frame_store,
+                frame_store_view,
+                create_scroll_scratch(&ctx_b.device, 1, 1, ctx_b.surface_format),
+                blit_bind_group_layout,
+                blit_sampler,
+                blit_pipeline,
+                blit_bind_group,
+                solid_color_buffer,
+                solid_pipeline,
+                solid_bind_group,
+            )
+        };
+        let host = Rc::new(RefCell::new(Self {
+            ctx,
+            surface: None,
+            config,
+            frame_clear_color: wgpu::Color {
+                r: 0.0,
+                g: 0.0,
+                b: 0.0,
+                a: 1.0,
+            },
+            frame_clear_rgba: [0, 0, 0, 255],
+            frame_store,
+            frame_store_view,
+            frame_scroll_scratch,
+            blit_bind_group_layout,
+            blit_sampler,
+            blit_pipeline,
+            blit_bind_group,
+            solid_color_buffer,
+            solid_pipeline,
+            solid_bind_group,
+            needs_full_seed: true,
+            full_seed_recorded: false,
+            current_frame: None,
+            current_surface_view: None,
+            current_encoder: None,
+            queued_panes: Vec::new(),
+            pending_background_damage: Vec::new(),
+        }));
+        host.borrow_mut().resize(width_css, height_css, dpr)?;
+        Ok(host)
+    }
+
+    /// Persistent offscreen frame target (egui native-texture bridge).
+    pub fn frame_store_view(&self) -> &wgpu::TextureView {
+        &self.frame_store_view
+    }
+
+    /// Frame store texture (GPU readback evidence path).
+    pub fn frame_store(&self) -> &wgpu::Texture {
+        &self.frame_store
+    }
+
+    /// Backing-pixel size of the frame store.
+    pub fn texture_size(&self) -> (u32, u32) {
+        (self.config.width, self.config.height)
     }
 }

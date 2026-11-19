@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "buildId": "BUILD-0102edee31b7",
+  "changeId": "CHG-091",
+  "specHash": "a8557627c400e47721b17e07d1301a6b30c330451966367ddbc7e8909d0fa8c4",
+  "workspaceHash": "cc7b6b0d5a67281e1fb3c4e13ff94b556fd247a911503f1c7c0cde95f4c0ba9e",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "FAIL",
+  "acceptanceStatus": "FAIL",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-COMMUNE-REMOTE-DELIVERY",
+      "checkId": "commune-remote-delivery-ui",
+      "command": [
+        "node",
+        "scripts/commune-global-ui-acceptance.mjs"
+      ],
+      "description": "真实受控 ACP 进程及 Kernel 上验证手机单成员消息、丢回执同键重试、连点防重和新草稿保留，同时保持跨来源编组、历史与 Remote 权限边界",
+      "status": "FAIL",
+      "exitCode": 1
+    }
+  ],
+  "valid": false,
+  "verifiedAt": "2026-11-07T02:21:47.905Z",
+  "diagnostics": [
+    {
+      "code": "TEST_E_FAILED",
+      "severity": "ERROR",
+      "message": "(node:4976) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:2336) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:6404) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:26296) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:9004) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:20980) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:16476) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:17356) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:24352) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:8012) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/lib/stores/hosts.connect.test.ts > hosts.connectHost transport onboarding > forgets a live Tauri host from kernel persistence before dropping its link\nError: Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".\n ❯ src/lib/stores/hosts.connect.test.ts:127:2\n    125|  });\n    126|\n    127|  it('forgets a live Tauri host from kernel persistence before dropping…\n       |  ^\n    128|   await hosts.connectHost('remote', 'LAN', '127.0.0.1:9527', '123456',…\n    129|   harness.isTauri.value = true;\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯\n\n FAIL  src/lib/stores/hosts.connect.test.ts > restores Kernel-owned host and original foreign view without another TOTP connection\nError: Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".\n ❯ src/lib/stores/hosts.connect.test.ts:201:1\n    199|\n    200|\n    201| it('restores Kernel-owned host and original foreign view without anoth…\n       | ^\n    202|   const { workspacePaneTrees } = await import('./paneTree');\n    203|   const { remotePaneBinding, unbindRemotePane } = await import('$lib/h…\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯\n\n"
+    },
+    {
+      "code": "ACCEPTANCE_E_FAILED",
+      "severity": "ERROR",
+      "message": "commune-remote-delivery-ui: exited with 1",
+      "nodeId": "L4-COMMUNE-REMOTE-DELIVERY"
+    }
+  ],
+  "eventId": "9a18bdaa-4b79-4560-9fc8-4a52b3d403f3"
+}

@@ -7,17 +7,17 @@
 
 pub mod backend;
 pub mod glyph_atlas;
-#[cfg(all(target_arch = "wasm32", feature = "webgpu"))]
+#[cfg(feature = "webgpu")]
 pub mod glyph_rasterizer;
-#[cfg(all(target_arch = "wasm32", feature = "webgpu"))]
+#[cfg(feature = "webgpu")]
 pub mod gpu_context;
 #[cfg(feature = "webgpu")]
 mod gpu_limits;
 pub mod renderer;
-#[cfg(all(target_arch = "wasm32", feature = "webgpu"))]
+#[cfg(feature = "webgpu")]
 pub mod surface_host;
 pub mod wallpaper;
-#[cfg(all(target_arch = "wasm32", feature = "webgpu"))]
+#[cfg(feature = "webgpu")]
 pub mod webgpu;
 
 /// Aspect-preserving "contain" fit of a glyph bitmap into a cell box.
@@ -125,15 +125,15 @@ mod fit_glyph_box_tests {
 // Shared GPU context (Round 3 §4.3 Phase A): one Device / Queue /
 // pipeline / atlas for the whole process. Per-pane WebGpuPaneBackend
 // borrows it via Rc<RefCell<>> instead of constructing its own copies.
-#[cfg(all(target_arch = "wasm32", feature = "webgpu"))]
+#[cfg(feature = "webgpu")]
 // Shared swap-chain host (Round 3 §4.3 Phase B): one wgpu::Surface
 // bound to the global host canvas in +page.svelte. Per-pane
 // WebGpuPaneBackend instances record each pane's draw clipped by its own
 // scissor rect. Single submit + present per frame regardless of pane count.
-#[cfg(all(target_arch = "wasm32", feature = "webgpu"))]
+#[cfg(feature = "webgpu")]
 // Glyph rasterizer (Round 3 §4.1.b). The host supplies selected system-font
 // bytes; cosmic-text/Swash rasterizes atlas misses without a browser 2D context.
-#[cfg(all(target_arch = "wasm32", feature = "webgpu"))]
+#[cfg(feature = "webgpu")]
 pub use backend::{CursorDraw, CursorStyle, FrameMetrics, RenderBackend, RowDraw, Theme};
 pub use renderer::Renderer;
 

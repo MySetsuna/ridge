@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "buildId": "BUILD-2acdbe77f7e2",
+  "changeId": "CHG-094",
+  "specHash": "31eb499e586148c841ca43759943bfdb66fa3177d26607f36c7faa00823ae5af",
+  "workspaceHash": "e9430847e0bddc5523c12f9e9c50dde6a925b72d3f1bb107d98080a79df67832",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-COMMUNE-GROUP-USABILITY",
+      "checkId": "commune-group-usability-ui",
+      "command": [
+        "node",
+        "scripts/commune-global-ui-acceptance.mjs"
+      ],
+      "description": "真实 Kernel 和受控既有 ACP 会话上验证协作入口可见、跨来源成员选择、候选接入解释、已归组成员可见与原子移动、派发记录保留和窄屏可用性",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-07T02:56:55.498Z",
+  "diagnostics": [],
+  "eventId": "ae28c486-56ed-4eb5-81c4-10f67f4b68f3"
+}

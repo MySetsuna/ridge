@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "buildId": "BUILD-b3630855bd5e",
+  "changeId": "CHG-095",
+  "specHash": "286fc488f52b4ef2afcc724b235c83c161c30fc5cba8bcbba0815eef27d06dd3",
+  "workspaceHash": "603411ad945af7b0543c93a399b611a7f5a2ed9888fdd3953b43b29fb3138d87",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "FAIL",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-REMOTE-PWA-EDIT-PROTECTION",
+      "checkId": "pwa-file-editor-integration",
+      "command": [
+        "node",
+        "scripts/remote-tabs-acceptance.mjs"
+      ],
+      "description": "真实 Remote 文件组件与隔离 Kernel 上验证未保存/保存中更新拦截、保存和放弃动作、更新失败、断线与迟到回执保护；明确注入更新执行器以避免真实重载，实机生产 SW 另验",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": false,
+  "verifiedAt": "2026-11-07T03:08:21.281Z",
+  "diagnostics": [
+    {
+      "code": "TEST_E_FAILED",
+      "severity": "ERROR",
+      "message": "(node:13076) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:24404) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:22332) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:360) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:13432) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:24432) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:11432) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:2816) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1600) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:25888) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:20884) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/remote/main.test.ts > Remote bootstrap and service-worker recovery > mounts the app without preloading terminal ports, and marks standalone PWA\nTypeError: window.addEventListener is not a function\n ❯ src/remote/main.ts:90:8\n     88|\n     89| document.addEventListener('visibilitychange', flushUpdateWhenHidden);\n     90| window.addEventListener('beforeunload', event => {\n       |        ^\n     91|   if (!pwaEditsBlocked()) return;\n     92|   event.preventDefault();\n ❯ src/remote/main.test.ts:78:5\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯\n\n FAIL  src/remote/main.test.ts > Remote bootstrap and service-worker recovery > does not install a cache-version handler that clears Remote credentials\nTypeError: window.addEventListener is not a function\n ❯ src/remote/main.ts:90:8\n     88|\n     89| document.addEventListener('visibilitychange', flushUpdateWhenHidden);\n     90| window.addEventListener('beforeunload', event => {\n       |        ^\n     91|   if (!pwaEditsBlocked()) return;\n     92|   event.preventDefault();\n ❯ src/remote/main.test.ts:113:5\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯\n\n"
+    }
+  ],
+  "eventId": "8f93a6a6-0c9f-4bac-b2b1-3295e85f2f04"
+}

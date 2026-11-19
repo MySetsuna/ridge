@@ -35,7 +35,7 @@ pub(super) fn fit_required_limits(
         max_buffer_size,
         max_vertex_attributes,
         max_vertex_buffer_array_stride,
-        max_inter_stage_shader_components,
+        max_inter_stage_shader_variables,
         max_color_attachments,
         max_color_attachment_bytes_per_sample,
         max_compute_workgroup_storage_size,
@@ -44,7 +44,6 @@ pub(super) fn fit_required_limits(
         max_compute_workgroup_size_y,
         max_compute_workgroup_size_z,
         max_compute_workgroups_per_dimension,
-        max_push_constant_size,
         max_non_sampler_bindings,
     );
     required.min_uniform_buffer_offset_alignment = required
@@ -96,7 +95,7 @@ mod tests {
 
         let fitted = fit_required_limits(requested, &supported);
 
-        assert_eq!(fitted.max_inter_stage_shader_components, 31);
+        assert_eq!(fitted.max_inter_stage_shader_variables, 31);
         assert_eq!(fitted.max_vertex_buffer_array_stride, 1024);
         assert_eq!(fitted.min_uniform_buffer_offset_alignment, 512);
         assert_eq!(fitted.min_storage_buffer_offset_alignment, 512);

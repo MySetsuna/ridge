@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "buildId": "BUILD-ffa3f320d825",
+  "changeId": "CHG-100",
+  "specHash": "77d75a294c244c797500aa43f53a93a412191f27de41b82df4201960a0baf7d9",
+  "workspaceHash": "534dede3a7234de5f9ac0d93e10aba85c92aaa9d9a00add800fe86d1c85b0433",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-CLOUD-ICE-NEGOTIATION-RELIABILITY",
+      "checkId": "controller-ice-ordering",
+      "command": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "packages/remote/src/shared/cloud/controllerCloudProvider.test.ts"
+      ],
+      "description": "按浏览器限制验证 answer 前和应用中 ICE、队列上限、重连隔离及准确超时阶段",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-CLOUD-ICE-NEGOTIATION-RELIABILITY",
+      "checkId": "kernel-browser-rtc",
+      "command": [
+        "node",
+        "scripts/kernel-cloud-owner-acceptance.mjs"
+      ],
+      "description": "实际 Chromium 与 Rust Kernel，经候选先于 answer 的中继调度完成 RTC、加密、鉴权及原终端操作；不冒充公网实测",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-07T07:16:57.172Z",
+  "diagnostics": [],
+  "eventId": "4e8e0638-f813-4b67-ba73-af306d285a93"
+}

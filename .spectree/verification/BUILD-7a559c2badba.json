@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "buildId": "BUILD-7a559c2badba",
+  "changeId": "CHG-143",
+  "specHash": "07adfaf86c7b167302b417c714ebe469cf20c3f16568108745d79fa1c9922707",
+  "workspaceHash": "8ab10224b57987a62f137cd99a1e2c0ef91179f8c509832b60406eda91a56771",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-TERM-VERTICAL-WGPU30",
+      "checkId": "visible-frame",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "visible_frame",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "真 PTY 输出经 VT 核心→RenderView→wgpu30 单栈离屏渲染，像素读回证明标记字形上屏（VISIBLE_FRAME），并存 PNG 证据",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-TERM-VERTICAL-WGPU30",
+      "checkId": "host-connection",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-client",
+        "--test",
+        "host_connection",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "既有 Host 连接回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-TERM-VERTICAL-WGPU30",
+      "checkId": "gui-entry-build",
+      "command": [
+        "cargo",
+        "+stable",
+        "build",
+        "--locked",
+        "-p",
+        "ridge-gui"
+      ],
+      "description": "入口编译回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-TERM-VERTICAL-WGPU30",
+      "checkId": "lint",
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "description": "仓库 lint",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-TERM-VERTICAL-WGPU30",
+      "checkId": "typecheck",
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "description": "仓库类型检查",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-19T11:56:02.666Z",
+  "diagnostics": [],
+  "eventId": "8ef78f3a-630b-4b4b-b1ed-298e0cd25364"
+}

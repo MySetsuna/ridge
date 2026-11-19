@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "buildId": "BUILD-59617375f8c3",
+  "changeId": "CHG-098",
+  "specHash": "124929474bf98bd05993f601d2edbf9b5fe5f3c7f478cc47daeb0ab76281d4c0",
+  "workspaceHash": "ac143939a5358c1ad3e9a9355229526d5f7f64550cfea771068be3bc7905b077",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-COMMUNE-GROUP-DISPATCH-INTENT",
+      "checkId": "group-intent-kernel-build",
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "-p",
+        "ridge-kernel",
+        "--bin",
+        "ridge-kernel"
+      ],
+      "description": "构建现有组派发幂等与冻结目标的真实 Runtime",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-COMMUNE-GROUP-DISPATCH-INTENT",
+      "checkId": "group-intent-fixture-build",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-kernel",
+        "--test",
+        "commune_registration",
+        "--no-run"
+      ],
+      "description": "构建既有 ACP 会话 fixture",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-COMMUNE-GROUP-DISPATCH-INTENT",
+      "checkId": "group-intent-ui",
+      "command": [
+        "node",
+        "scripts/commune-permission-ui-acceptance.mjs"
+      ],
+      "description": "真实组任务在提交后回执丢失、输入新草稿和组件重挂后，确认原派发不重复执行并保留新输入；回归审批、取消和产物",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-07T04:27:57.625Z",
+  "diagnostics": [],
+  "eventId": "f4f3db84-13a3-4a21-957f-25f20bc420d2"
+}

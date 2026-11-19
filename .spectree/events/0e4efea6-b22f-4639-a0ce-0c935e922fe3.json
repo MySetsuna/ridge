@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "0e4efea6-b22f-4639-a0ce-0c935e922fe3",
+  "at": "2026-11-19T10:58:15.392Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-143",
+  "data": {
+    "title": "终端纵向闭环：ridge-term 渲染栈 wgpu30 升级与 egui 呈现宿主（VISIBLE_FRAME 首证）",
+    "implementation": "REQUIRED"
+  }
+}

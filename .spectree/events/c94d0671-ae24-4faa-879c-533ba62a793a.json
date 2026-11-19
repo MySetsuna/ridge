@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "c94d0671-ae24-4faa-879c-533ba62a793a",
+  "at": "2026-11-19T11:56:05.738Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-143",
+  "buildId": "BUILD-6a5418a20742",
+  "data": {
+    "previousBuildId": "BUILD-7a559c2badba",
+    "testEvidence": {
+      "buildId": "BUILD-7a559c2badba",
+      "workspaceHash": "8ab10224b57987a62f137cd99a1e2c0ef91179f8c509832b60406eda91a56771",
+      "verifiedAt": "2026-11-19T11:56:02.666Z",
+      "eventId": "8ef78f3a-630b-4b4b-b1ed-298e0cd25364"
+    },
+    "absorbed": [
+      "Cargo.lock",
+      "changes/CHG-143.md",
+      "packages/ridge-gui/Cargo.toml",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/term_view.rs",
+      "packages/ridge-gui/tests/visible_frame.rs",
+      "packages/ridge-term/Cargo.toml",
+      "packages/ridge-term/src/render/glyph_rasterizer.rs",
+      "packages/ridge-term/src/render/gpu_context.rs",
+      "packages/ridge-term/src/render/gpu_limits.rs",
+      "packages/ridge-term/src/render/mod.rs",
+      "packages/ridge-term/src/render/renderer.rs",
+      "packages/ridge-term/src/render/surface_host.rs",
+      "packages/ridge-term/src/render/webgpu.rs",
+      "specs/l4-term-vertical-wgpu30.md"
+    ],
+    "activated": [
+      "L4-TERM-VERTICAL-WGPU30"
+    ],
+    "archived": []
+  }
+}

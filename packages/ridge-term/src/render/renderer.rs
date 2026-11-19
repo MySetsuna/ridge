@@ -165,13 +165,13 @@ pub struct HistoryOverlay {
     pub viewport_rows: usize,
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(target_arch = "wasm32", test, feature = "webgpu"))]
 pub(crate) const HISTORY_OVERLAY_COL_CAP: usize = 80;
 
 /// Shell history is an elevated surface, not another transparent terminal
 /// cell. Derive it from the active theme while forcing full opacity so a
 /// wallpaper or translucent terminal background can never bleed through.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(target_arch = "wasm32", test, feature = "webgpu"))]
 pub(crate) fn history_overlay_surface(bg: [u8; 4], fg: [u8; 4]) -> [u8; 4] {
     let mut color = [0u8; 4];
     for index in 0..3 {
@@ -181,7 +181,7 @@ pub(crate) fn history_overlay_surface(bg: [u8; 4], fg: [u8; 4]) -> [u8; 4] {
     color
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(target_arch = "wasm32", test, feature = "webgpu"))]
 #[allow(dead_code)]
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct HistoryOverlayGeometry {
@@ -196,12 +196,12 @@ pub(crate) struct HistoryOverlayGeometry {
     pub scrollbar_w: f32,
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(any(target_arch = "wasm32", feature = "webgpu"))]
 pub(crate) fn history_text(text: &str) -> String {
     text.replace(['\r', '\n'], " ↵ ")
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(any(target_arch = "wasm32", feature = "webgpu"))]
 pub(crate) fn history_text_width(text: &str) -> usize {
     text.chars()
         .map(|ch| if ch.is_ascii() { 1 } else { 2 })
@@ -211,7 +211,7 @@ pub(crate) fn history_text_width(text: &str) -> usize {
 
 /// Resolve the popup inside the pane-local cell rectangle. Prefer the
 /// requested anchor side, flip when the other side fits, then clamp.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(target_arch = "wasm32", test, feature = "webgpu"))]
 pub(crate) fn history_overlay_geometry(
     overlay: &HistoryOverlay,
     widest_cells: usize,
@@ -283,7 +283,7 @@ pub(crate) fn history_overlay_geometry(
     })
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(target_arch = "wasm32", test, feature = "webgpu"))]
 fn overlay_viewport(
     overlay: &HistoryOverlay,
     requested_visible: usize,
@@ -303,14 +303,14 @@ fn overlay_viewport(
     (width >= cell_w && height >= cell_h).then_some((width, height))
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(target_arch = "wasm32", test, feature = "webgpu"))]
 fn overlay_padding(viewport_w: f32, viewport_h: f32, cell_w: f32, cell_h: f32) -> (f32, f32) {
     let pad_w = (0.6 * cell_w).min(((viewport_w - cell_w) / 2.0).max(0.0));
     let pad_h = (0.35 * cell_h).min(((viewport_h - cell_h) / 2.0).max(0.0));
     (pad_w, pad_h)
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(target_arch = "wasm32", test, feature = "webgpu"))]
 fn overlay_scrollbar(
     viewport_w: f32,
     cell_w: f32,
@@ -330,7 +330,7 @@ fn overlay_scrollbar(
     }
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(target_arch = "wasm32", test, feature = "webgpu"))]
 fn overlay_placement(
     requested_above: bool,
     visible_count: usize,

@@ -20,6 +20,9 @@ pub struct RidgeApp {
     recent_bytes: usize,
     last_error: Option<String>,
     spawned: bool,
+    active_pane: Option<PaneKey>,
+    term: Option<crate::term_view::TermView>,
+    term_out: VecDeque<Vec<u8>>,
 }
 
 impl RidgeApp {
@@ -36,6 +39,9 @@ impl RidgeApp {
             recent_bytes: 0,
             last_error: None,
             spawned: false,
+            active_pane: None,
+            term: None,
+            term_out: VecDeque::new(),
         }
     }
 
@@ -87,13 +93,24 @@ impl RidgeApp {
                 }
                 HostEvent::PaneReady { pane, cols, rows } => {
                     self.pane = Some(pane);
+                    self.active_pane = Some(pane);
                     self.status = format!("pane ready {cols}x{rows}");
                     self.spawned = true;
                 }
-                HostEvent::Output { bytes, .. } => {
+                HostEvent::Output { pane, bytes } => {
                     self.output_bytes += bytes.len() as u64;
                     let text = String::from_utf8_lossy(&bytes);
                     self.push_recent(&text);
+                    if self.active_pane == Some(pane) {
+                        if let Some(term) = &mut self.term {
+                            term.feed(&bytes);
+                        } else {
+                            self.term_out.push_back(bytes.clone());
+                            while self.term_out.len() > 64 {
+                                self.term_out.pop_front();
+                            }
+                        }
+                    }
                 }
                 HostEvent::Lagged { .. } => {
                     self.status = "output lagged — snapshot resync required".into();
@@ -116,7 +133,7 @@ impl RidgeApp {
         }
     }
 
-    fn draw(&mut self, ui: &mut egui::Ui) {
+    fn draw(&mut self, ui: &mut egui::Ui, state: Option<&egui_wgpu::RenderState>) {
         ui.heading("Ridge · egui skeleton (CHG-142)");
         ui.separator();
         egui::Grid::new("host_status").num_columns(2).show(ui, |ui| {
@@ -188,18 +205,37 @@ impl RidgeApp {
                 }
             });
         ui.separator();
+        ui.label("terminal (wgpu 30 ridge-term stack)");
+        if let Some(state) = state {
+            if self.term.is_none() && self.spawned {
+                match crate::term_view::TermView::new(&state, 80, 24, 8.0, 16.0, 1.0) {
+                    Ok(mut view) => {
+                        let pending: Vec<Vec<u8>> = self.term_out.drain(..).collect();
+                        for bytes in pending {
+                            view.feed(&bytes);
+                        }
+                        self.term = Some(view);
+                    }
+                    Err(error) => self.last_error = Some(format!("term view: {error}")),
+                }
+            }
+            if let Some(term) = &mut self.term {
+                term.show(ui, state);
+            }
+        } else {
+            ui.small("wgpu render state unavailable - terminal pane pending");
+        }
         ui.small(
-            "Terminal rasterization, scrollback and IME arrive with the \
-             ridge-term vertical loop; this skeleton proves the Host link \
-             and shows live Host state only.",
+            "scrollback / selection / IME land in the next vertical slices; \
+             the pane above renders the live grid through cell.wgsl on wgpu 30.",
         );
     }
 }
 
 impl eframe::App for RidgeApp {
-    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         self.drain_events();
-        self.draw(ui);
+        self.draw(ui, frame.wgpu_render_state());
         // Bounded polling instead of a busy repaint loop.
         ui.ctx()
             .request_repaint_after(std::time::Duration::from_millis(200));

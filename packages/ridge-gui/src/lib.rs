@@ -7,4 +7,5 @@
 //! live Host state only and never fakes a terminal.
 
 pub mod app;
+pub mod term_view;
 pub use app::RidgeApp;

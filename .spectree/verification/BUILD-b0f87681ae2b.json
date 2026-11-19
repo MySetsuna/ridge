@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "buildId": "BUILD-b0f87681ae2b",
+  "changeId": "CHG-090",
+  "specHash": "da66286a33e41ccdbd471e7a3f959f4b96611faa777da8dc6b7e81ce85140cd9",
+  "workspaceHash": "21342a53173b7656b6fc9e9136549f577f307750397e481874cc99ef68ddc9d0",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L3-ARCHITECTURE-DOCUMENTATION",
+      "checkId": "architecture-docs",
+      "command": [
+        "node",
+        "scripts/check-architecture-docs.mjs"
+      ],
+      "description": "检查当前导览内部链接、必需契约与入口引用，历史副本明确标识且旧导览按原文归档",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L3-CLI-INDEPENDENT-TERMINAL-CREATION",
+      "checkId": "cli-terminal-creation-e2e",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-cli",
+        "--test",
+        "cli_terminal_create_e2e"
+      ],
+      "description": "真实 Kernel 上四个 CLI 入口的创建、鉴权及上线失败、部分写入回滚、丢包和并发重试验收",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L3-CLI-INDEPENDENT-TERMINAL-CREATION",
+      "checkId": "local-grant-expiry",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-remote",
+        "--lib",
+        "expired_local_grants_reject_replay_without_affecting_live_grants"
+      ],
+      "description": "共享授权验证器拒绝真实过期记录及其重放，保留同时有效的授权",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L3-SPEC-MAPPING-GOVERNANCE",
+      "checkId": "spec-mapping-audit",
+      "command": [
+        "node",
+        "scripts/check-spec-mappings.mjs"
+      ],
+      "description": "核对 98 份 Git 源证据、所有节点处置、现役测试路径及审计零失效目标",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-06T11:12:06.060Z",
+  "diagnostics": [],
+  "eventId": "972b2980-1910-4136-b1d5-13ec215c34df"
+}

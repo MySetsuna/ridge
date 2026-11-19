@@ -59,6 +59,7 @@ webgpu = [
     "dep:wasm-bindgen-futures",
     "dep:bytemuck",
     "ridge-term-font/browser",
+    "ridge-term-font/rasterizer",
 ]
 # The vendored ridge-signaling wire module gates ts-rs-only annotations behind
 # this feature. Ridge never enables it; declaring it keeps cfg checking clean.
@@ -87,9 +88,18 @@ serde-wasm-bindgen = "0.6"
 # (no std::time / std::io). Typical 80×24 cursor-blink frame ~10 B on
 # the wire vs ~3 KB JSON — drives most of the IPC bandwidth win.
 postcard = { version = "1", default-features = false, features = ["alloc"] }
+bytemuck = { version = "1", features = ["derive"], optional = true }
+wasm-bindgen-futures = { version = "0.4", optional = true }
+# bytemuck replaces two `unsafe transmute` blocks in webgpu.rs::end_frame
+# (TASKS §4.5.c). The `derive` feature lets CellInstance + FrameUniform
+# get `Pod` + `Zeroable` impls without hand-written unsafe blocks.
+wgpu = { version = "30", default-features = false, features = ["wgsl", "webgpu", "webgl"], optional = true }
+# wasm-bindgen-futures lets WebGpuBackend::new use `.await` on the
+# adapter / device request promises that wgpu returns through
+# wasm-bindgen.
 
 console_error_panic_hook = "0.1"
-wgpu-types = "23"
+wgpu-types = "30"
 
 # The WebGPU renderer uses web-sys. The render
 # module itself is gated on `target_arch = "wasm32"`, so native `cargo
@@ -111,15 +121,6 @@ web-sys = { version = "0.3", features = [
 # Vulkan/Metal/DX12), keeping the wasm bundle as small as possible
 # for a GPU-rendering crate. `default-features = false` prunes
 # native-OS bits that wouldn't link in wasm32 anyway.
-wgpu = { version = "23", default-features = false, features = ["webgpu", "webgl", "wgsl"], optional = true }
-# wasm-bindgen-futures lets WebGpuBackend::new use `.await` on the
-# adapter / device request promises that wgpu returns through
-# wasm-bindgen.
-wasm-bindgen-futures = { version = "0.4", optional = true }
-# bytemuck replaces two `unsafe transmute` blocks in webgpu.rs::end_frame
-# (TASKS §4.5.c). The `derive` feature lets CellInstance + FrameUniform
-# get `Pod` + `Zeroable` impls without hand-written unsafe blocks.
-bytemuck = { version = "1", features = ["derive"], optional = true }
 
 [dev-dependencies]
 # Native tests don't need wasm. Naga is the WGSL parser/validator wgpu

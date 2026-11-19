@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "89dc4617-b9e2-4f6d-8660-395942d208aa",
+  "at": "2026-11-19T10:59:11.585Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-143",
+  "data": {
+    "changeId": "CHG-143",
+    "specHash": "07adfaf86c7b167302b417c714ebe469cf20c3f16568108745d79fa1c9922707",
+    "approvedAt": "2026-11-19T10:59:11.574Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：终端纵向闭环第一段；补 affects=[L4-TERM-VERTICAL-WGPU30]（CHG-070 元数据先例），spec delta 不变",
+    "attributionVerified": false
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "id": "8ef78f3a-630b-4b4b-b1ed-298e0cd25364",
+  "at": "2026-11-19T11:56:02.668Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-143",
+  "buildId": "BUILD-7a559c2badba",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-7a559c2badba",
+    "changeId": "CHG-143",
+    "specHash": "07adfaf86c7b167302b417c714ebe469cf20c3f16568108745d79fa1c9922707",
+    "workspaceHash": "8ab10224b57987a62f137cd99a1e2c0ef91179f8c509832b60406eda91a56771",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-TERM-VERTICAL-WGPU30",
+        "checkId": "visible-frame",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "visible_frame",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "真 PTY 输出经 VT 核心→RenderView→wgpu30 单栈离屏渲染，像素读回证明标记字形上屏（VISIBLE_FRAME），并存 PNG 证据",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-TERM-VERTICAL-WGPU30",
+        "checkId": "host-connection",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-client",
+          "--test",
+          "host_connection",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "既有 Host 连接回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-TERM-VERTICAL-WGPU30",
+        "checkId": "gui-entry-build",
+        "command": [
+          "cargo",
+          "+stable",
+          "build",
+          "--locked",
+          "-p",
+          "ridge-gui"
+        ],
+        "description": "入口编译回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-TERM-VERTICAL-WGPU30",
+        "checkId": "lint",
+        "command": [
+          "npm",
+          "run",
+          "lint"
+        ],
+        "description": "仓库 lint",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-TERM-VERTICAL-WGPU30",
+        "checkId": "typecheck",
+        "command": [
+          "npm",
+          "run",
+          "typecheck"
+        ],
+        "description": "仓库类型检查",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-19T11:56:02.666Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "Cargo.lock",
+        "before": "1c9c091225d320719e1289afd07267852176c18388f959194c9762f791eec047",
+        "after": "901c778cfe6c86898376566145dd2e6b33070c7d19ad3962209eabf6273a7b18"
+      },
+      {
+        "path": "packages/ridge-gui/Cargo.toml",
+        "before": "6c2ea562bb6f9f93ef4dd7b5f01d67036061e2c975e0be3e4f4fe06a00b1d4a7",
+        "after": "18672b27467f1198ad8292d7b89a6705cf6cd486dd1890097e1d411c0eb9a474"
+      },
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "4cbcc2f166f788b90dc0782e80c97b342e08ade1a3d9e4a637a6a2ddaed348c2",
+        "after": "3b13c62fd60ee67f85854f23b8065af411d5c9103f29b84b6bec29ccd480bdab"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "c02fe4141c7b12d38bd4436b36de7bba842e38ad4e2c18d5b702aa1d6f8f756c",
+        "after": "b3343615b6bed974b8d8a7c220092aa50d35ea135123babc711f842300d2b7cc"
+      },
+      {
+        "path": "packages/ridge-gui/src/term_view.rs",
+        "before": null,
+        "after": "8bd80242ff48001b2da63d5c67c7e154b0e5bbc05230809711db6c169c048a7b"
+      },
+      {
+        "path": "packages/ridge-gui/tests/visible_frame.rs",
+        "before": null,
+        "after": "de293ad2396440fab78d6c5c613fe03298572c1a55694f86290e4737ade11b86"
+      },
+      {
+        "path": "packages/ridge-term/Cargo.toml",
+        "before": "d9f9b5ec543bc7f52780572a55e50da6188b5155aa63ea698864e763b355ebeb",
+        "after": "807e8efc24f44261ec150541875bfc4fbf8ea59774d9297ef51e7a10fd50f5da"
+      },
+      {
+        "path": "packages/ridge-term/src/render/glyph_rasterizer.rs",
+        "before": "03fadc84f46ca4b60683d5c56dc3f68e56151f9140cfb1f3c2381e97d3b9c287",
+        "after": "09b22509c30698bda88a2a9843de235fe9aecd66f0217ef8cc4aee9691e16f24"
+      },
+      {
+        "path": "packages/ridge-term/src/render/gpu_context.rs",
+        "before": "90c773d81be7150245e359c1782120f027c35afb2e58ebbd6293d2e949a5800c",
+        "after": "554cbf7c277372f5cfc9260d688e11fb0e92b145d9b07f7574db3c293df4bbda"
+      },
+      {
+        "path": "packages/ridge-term/src/render/gpu_limits.rs",
+        "before": "d4c363bea59de071255d580d92f3f7f93526314baa329f3e49d380eef64cc93e",
+        "after": "b4098425c7c7898826c604082bed175329cb11c548b43e981216aa52bd3596ea"
+      },
+      {
+        "path": "packages/ridge-term/src/render/mod.rs",
+        "before": "8602b5d20f181e1e39f335c0389c3a89022c209b16d0053167751810ab0914c8",
+        "after": "73131e4e83684cf1cdcc9cae9998bcbd8af4a8d4852f4134edffdf31f12b723f"
+      },
+      {
+        "path": "packages/ridge-term/src/render/renderer.rs",
+        "before": "d475c9fa9d41a683e8820874e8ca1d7454e923a14ac1f7b7cd7e25f7638553e3",
+        "after": "74271d766801554ac1dd378e2044152e59b012424cf2ee537d47f1abddc89b54"
+      },
+      {
+        "path": "packages/ridge-term/src/render/surface_host.rs",
+        "before": "3fded3a8afd12e70d9a75fe3f620be8f883ff1bfe7b86ed840059a8e096383da",
+        "after": "b1e94f9d29dd595224f12c4c61cbe43c2e8b6d91832889388159951473d41759"
+      },
+      {
+        "path": "packages/ridge-term/src/render/webgpu.rs",
+        "before": "603d796c0f33194c4bebd74ff9f533c0406fa1a3cad4d55771441476ab86f76b",
+        "after": "9770347e322bd5b655347395827da6e42afd87dcb57e5a2d1d9a2aa1b7d09775"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/8ef78f3a-630b-4b4b-b1ed-298e0cd25364.log"
+  }
+}

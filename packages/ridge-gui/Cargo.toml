@@ -14,6 +14,14 @@ path = "src/main.rs"
 # wgpu 30. ridge-term's wgpu 23 must be migrated before any of its GPU
 # objects join this stack (see L3-EGUI-CLIENT-RUNTIME).
 eframe = { version = "0.37", features = ["wgpu"] }
+egui-wgpu = "0.37"
+wgpu = "30"
+pollster = "0.4"
 ridge-client = { path = "../ridge-client" }
+ridge-term = { path = "../ridge-term", default-features = false, features = ["webgpu"] }
+ridge-term-font = { path = "../ridge-term-font", default-features = false, features = ["rasterizer"] }
 serde_json = "1"
 uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+png = "0.17"

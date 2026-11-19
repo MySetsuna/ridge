@@ -38,15 +38,16 @@
 //! uses WebGL2 through the same renderer API. Surface format, alpha mode, and
 //! device resolution limits come from that adapter and surface.
 
-#![cfg(all(target_arch = "wasm32", feature = "webgpu"))]
 
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
+#[cfg(target_arch = "wasm32")]
 use web_sys::HtmlCanvasElement;
 
 use super::glyph_atlas::{pick_evictable_layer, GlyphAtlas, GlyphEntry, GlyphKey};
 use super::glyph_rasterizer::{GlyphRasterizer, RasterizedGlyph};
+#[allow(unused_imports)]
 use super::gpu_limits::fit_required_limits;
 
 /// Atlas slot dimension floors in device pixels. `slot_w` is rounded up
@@ -218,6 +219,15 @@ impl RasterizedGlyphCache {
 }
 
 /// Per-process shared GPU resources. One instance for all panes.
+#[cfg(target_arch = "wasm32")]
+fn diag_log(text: &str) {
+    web_sys::console::log_1(&wasm_bindgen::JsValue::from_str(text));
+}
+#[cfg(not(target_arch = "wasm32"))]
+fn diag_log(text: &str) {
+    eprintln!("{text}");
+}
+
 pub struct GpuContext {
     pub instance: Rc<wgpu::Instance>,
     pub device: wgpu::Device,
@@ -370,6 +380,7 @@ impl GpuContext {
     /// ::newWithWebgpuFirst`) can report an explicit initialization
     /// error. Failure is not memoized — a flaky adapter on call N can
     /// succeed on call N+1.
+    #[cfg(target_arch = "wasm32")]
     pub async fn get_or_init_for_canvas(
         canvas: HtmlCanvasElement,
     ) -> Result<(Rc<RefCell<Self>>, wgpu::Surface<'static>), String> {
@@ -401,6 +412,7 @@ impl GpuContext {
     /// by `Rc` (post §A.8 the same `wgpu::Instance` may back many
     /// `GpuContext`s; cloning it isn't possible, so we keep the Rc
     /// alive inside the struct's lifetime).
+    #[cfg(target_arch = "wasm32")]
     async fn new(
         instance: Rc<wgpu::Instance>,
         compatible_surface: &wgpu::Surface<'_>,
@@ -501,6 +513,21 @@ impl GpuContext {
             .map_err(|e| format!("GpuContext: request_device failed: {e:?}"))?;
         // Adapter is no longer needed once we have device + queue.
         drop(adapter);
+        Self::build(instance, device, queue, surface_format, surface_alpha_mode, atlas_layers, backend_name)
+    }
+
+    /// Shared resource construction from an existing device/queue (CHG-143
+    /// native eframe path: one presentation host on eframe's Device/Queue).
+    #[allow(clippy::too_many_arguments)]
+    fn build(
+        instance: Rc<wgpu::Instance>,
+        device: wgpu::Device,
+        queue: wgpu::Queue,
+        surface_format: wgpu::TextureFormat,
+        surface_alpha_mode: wgpu::CompositeAlphaMode,
+        atlas_layers: u32,
+        backend_name: &'static str,
+    ) -> Result<Self, String> {
 
         let cell_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("ridge-cell-shader"),
@@ -544,8 +571,8 @@ impl GpuContext {
 
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("ridge-cell-pipeline-layout"),
-            bind_group_layouts: &[&cell_bind_group_layout],
-            push_constant_ranges: &[],
+            bind_group_layouts: &[Some(&cell_bind_group_layout)],
+            immediate_size: 0,
         });
 
         // CellInstance vertex layout. Field offsets must match the
@@ -604,7 +631,7 @@ impl GpuContext {
                 module: &cell_shader,
                 entry_point: Some("vs_main"),
                 compilation_options: wgpu::PipelineCompilationOptions::default(),
-                buffers: &[instance_buffer_layout],
+                buffers: &[Some(instance_buffer_layout)],
             },
             primitive: wgpu::PrimitiveState {
                 topology: wgpu::PrimitiveTopology::TriangleStrip,
@@ -647,7 +674,7 @@ impl GpuContext {
                     write_mask: wgpu::ColorWrites::ALL,
                 })],
             }),
-            multiview: None,
+            multiview_mask: None,
             cache: None,
         });
 
@@ -658,7 +685,7 @@ impl GpuContext {
             address_mode_w: wgpu::AddressMode::ClampToEdge,
             mag_filter: wgpu::FilterMode::Linear,
             min_filter: wgpu::FilterMode::Linear,
-            mipmap_filter: wgpu::FilterMode::Nearest,
+            mipmap_filter: wgpu::MipmapFilterMode::Nearest,
             ..Default::default()
         });
 
@@ -702,8 +729,8 @@ impl GpuContext {
         });
         let wallpaper_pl_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("ridge-wallpaper-pipeline-layout"),
-            bind_group_layouts: &[&wallpaper_bgl],
-            push_constant_ranges: &[],
+            bind_group_layouts: &[Some(&wallpaper_bgl)],
+            immediate_size: 0,
         });
         let wallpaper_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
             label: Some("ridge-wallpaper-pipeline"),
@@ -735,7 +762,7 @@ impl GpuContext {
                     write_mask: wgpu::ColorWrites::ALL,
                 })],
             }),
-            multiview: None,
+            multiview_mask: None,
             cache: None,
         });
         let wallpaper_sampler = device.create_sampler(&wgpu::SamplerDescriptor {
@@ -745,7 +772,7 @@ impl GpuContext {
             address_mode_w: wgpu::AddressMode::ClampToEdge,
             mag_filter: wgpu::FilterMode::Linear,
             min_filter: wgpu::FilterMode::Linear,
-            mipmap_filter: wgpu::FilterMode::Nearest,
+            mipmap_filter: wgpu::MipmapFilterMode::Nearest,
             ..Default::default()
         });
         let wallpaper_uniform = device.create_buffer(&wgpu::BufferDescriptor {
@@ -848,6 +875,30 @@ impl GpuContext {
         })
     }
 
+    /// Inject an external device/queue and target format (egui-wgpu's, per
+    /// the single-presentation-host rule: no second configure/acquire/present).
+    pub fn from_device(
+        device: wgpu::Device,
+        queue: wgpu::Queue,
+        surface_format: wgpu::TextureFormat,
+    ) -> Result<Rc<RefCell<Self>>, String> {
+        let atlas_layers = device
+            .limits()
+            .max_texture_array_layers
+            .clamp(ATLAS_LAYERS_MIN, ATLAS_LAYERS_MAX);
+        let instance = Rc::new(wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle()));
+        let ctx = Self::build(
+            instance,
+            device,
+            queue,
+            surface_format,
+            wgpu::CompositeAlphaMode::Opaque,
+            atlas_layers,
+            "egui-wgpu",
+        )?;
+        Ok(Rc::new(RefCell::new(ctx)))
+    }
+
     /// Compute the device-pixel atlas slot size required for the given
     /// (cell_w, cell_h, dpr). Wide CJK cells need ≥ `cell_w × dpr × 2`
     /// device pixels horizontally so the Swash atlas slot
@@ -918,14 +969,14 @@ impl GpuContext {
         });
         let (packed, bytes_per_row) = super::wallpaper::pack_rows_to_alignment(rgba, w, h);
         self.queue.write_texture(
-            wgpu::ImageCopyTexture {
+            wgpu::TexelCopyTextureInfo {
                 texture: &texture,
                 mip_level: 0,
                 origin: wgpu::Origin3d::ZERO,
                 aspect: wgpu::TextureAspect::All,
             },
             &packed,
-            wgpu::ImageDataLayout {
+            wgpu::TexelCopyBufferLayout {
                 offset: 0,
                 bytes_per_row: Some(bytes_per_row),
                 rows_per_image: Some(h),
@@ -1215,7 +1266,7 @@ impl GpuContext {
                     .get(layer as usize)
                     .copied()
                     .unwrap_or(false);
-                web_sys::console::log_1(&wasm_bindgen::JsValue::from_str(&format!(
+                diag_log(&format!(
                     "[ridge-term][atlas-race] OVERWRITE-AFTER-CITE layer={} new_glyph={:?} \
                      glyph_id=0x{:08x} frame_written={} evict_count={} total={} \
                      (a recorded draw will sample the wrong glyph this frame)",
@@ -1225,7 +1276,7 @@ impl GpuContext {
                     was_written,
                     self.atlas_eviction_count,
                     self.atlas_overwrite_after_cite,
-                )));
+                ));
             }
         }
 
@@ -1236,7 +1287,7 @@ impl GpuContext {
         let (upload, bytes_per_row) =
             super::wallpaper::pack_rows_to_alignment(&glyph.rgba, upload_width, upload_height);
         self.queue.write_texture(
-            wgpu::ImageCopyTexture {
+            wgpu::TexelCopyTextureInfo {
                 texture: &self.atlas_texture,
                 mip_level: 0,
                 origin: wgpu::Origin3d {
@@ -1247,7 +1298,7 @@ impl GpuContext {
                 aspect: wgpu::TextureAspect::All,
             },
             &upload,
-            wgpu::ImageDataLayout {
+            wgpu::TexelCopyBufferLayout {
                 offset: 0,
                 bytes_per_row: Some(bytes_per_row),
                 rows_per_image: Some(upload_height),

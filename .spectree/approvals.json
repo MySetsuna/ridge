@@ -1063,5 +1063,17 @@
       "buildId": "BUILD-42f21ca12e16",
       "specHash": "cf31ad71c468d1a2b74fd75553463d44cd9578c7e15e6bd968d4a4741e45e779"
     }
+  },
+  {
+    "changeId": "CHG-143",
+    "specHash": "9687149b89b09ef3428ad45fcaa48f2bcc4331f9a9e37eb7d439d13f91213e99",
+    "approvedAt": "2026-11-19T11:56:05.717Z",
+    "source": "completion_derived",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-19 /goal 全量重写授权：终端纵向闭环第一段；补 affects=[L4-TERM-VERTICAL-WGPU30]（CHG-070 元数据先例），spec delta 不变",
+    "derivedFrom": {
+      "buildId": "BUILD-7a559c2badba",
+      "specHash": "07adfaf86c7b167302b417c714ebe469cf20c3f16568108745d79fa1c9922707"
+    }
   }
 ]

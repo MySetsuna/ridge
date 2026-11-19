@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "buildId": "BUILD-327efdda178c",
+  "changeId": "CHG-093",
+  "specHash": "a9a88ca2a007e76dc2a5eaa2010d46116a4db44bf4567bead6ebfead2081346b",
+  "workspaceHash": "61a85274311b85f687af1199b9477066b3f94b47f235e905353607782486c182",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L3-RUNTIME-LIVE-CWD-PUSH",
+      "checkId": "live-cwd-runtime",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-kernel",
+        "--test",
+        "cwd_runtime"
+      ],
+      "description": "真实 shell cd 后不查询 CWD 即收到原 pane 的目录变化事件，验证快照、持久化、旧进程隔离及写回失败保护",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-07T02:39:21.050Z",
+  "diagnostics": [],
+  "eventId": "05395788-9f83-4d14-8e77-4b0b930b3080"
+}

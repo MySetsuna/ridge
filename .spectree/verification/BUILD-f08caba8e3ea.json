@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "buildId": "BUILD-f08caba8e3ea",
+  "changeId": "CHG-095",
+  "specHash": "5622930a6fbc1584886d5d1a506d4cbc79e399b284a70ded65d52e861cf1a2f4",
+  "workspaceHash": "632a32fa5434746cc412ba757e4f1a38065d2f3a0a0e2ab8143e32ee0ef6e457",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-REMOTE-PWA-EDIT-PROTECTION",
+      "checkId": "pwa-file-editor-integration",
+      "command": [
+        "node",
+        "scripts/remote-tabs-acceptance.mjs"
+      ],
+      "description": "真实 Remote 文件组件与隔离 Kernel 上验证未保存/保存中更新拦截、保存和放弃动作、更新失败、断线与迟到回执保护；明确注入更新执行器以避免真实重载，实机生产 SW 另验",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-07T03:13:56.932Z",
+  "diagnostics": [],
+  "eventId": "d26a48e2-96ed-4f46-8dd2-d89ae73fce6c"
+}
