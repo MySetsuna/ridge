@@ -28,30 +28,12 @@ use crate::markdown_view::{self, Block as MdBlock};
 use crate::search_bar::{SearchBar, SearchJump};
 use crate::term_view::{TermHost, TermView};
 use crate::workspace::{Axis, Layout, Rect as SplitRect};
+use crate::workspace_manager::{PaneSlot, WorkspaceAction, WorkspaceManager, WorkspaceStash};
 
 const RECENT_LINES: usize = 200;
 const DRAIN_BUDGET: usize = 128;
 const CELL_W: f32 = 8.0;
 const CELL_H: f32 = 16.0;
-
-struct PaneSlot {
-    key: Option<PaneKey>,
-    view: Option<TermView>,
-    pending: VecDeque<Vec<u8>>,
-    /// Last grid size sent to the Host for this pane (resize dispatch).
-    last_grid: Option<(u16, u16)>,
-}
-
-impl PaneSlot {
-    fn fresh() -> Self {
-        Self {
-            key: None,
-            view: None,
-            pending: VecDeque::new(),
-            last_grid: None,
-        }
-    }
-}
 
 /// Cell grid that fits a pane allocation (CHG-168): the PTY and the view
 /// follow the rendered rect, clamped to a usable minimum.
@@ -130,6 +112,12 @@ pub struct RidgeApp {
     recovery_stamp: Option<u64>,
     #[cfg(not(target_arch = "wasm32"))]
     recovery_at: std::time::Instant,
+    /// Multi-workspace model (CHG-169): the active workspace lives in the
+    /// layout/panes/focused fields; inactive ones stash in the manager.
+    manager: WorkspaceManager,
+    ws_tabs_ui: crate::workspace_tabs::TabsUiState,
+    ws_sidebar_ui: crate::workspace_sidebar::SidebarUiState,
+    show_ws_sidebar: bool,
     term_host: Option<std::rc::Rc<std::cell::RefCell<TermHost>>>,
     show_diff: bool,
     diff_path: String,
@@ -189,6 +177,10 @@ impl RidgeApp {
             md_rx: None,
             md_blocks: None,
             show_ed: false,
+            manager: WorkspaceManager::single(),
+            ws_tabs_ui: Default::default(),
+            ws_sidebar_ui: Default::default(),
+            show_ws_sidebar: false,
             term_host: None,
             git_endpoint,
             ed_path: String::new(),
@@ -251,6 +243,10 @@ impl RidgeApp {
             md_rx: None,
             md_blocks: None,
             show_ed: false,
+            manager: WorkspaceManager::single(),
+            ws_tabs_ui: Default::default(),
+            ws_sidebar_ui: Default::default(),
+            show_ws_sidebar: false,
             term_host: None,
             ed_path: String::new(),
             tabs: EditorTabs::new(),
@@ -303,6 +299,73 @@ impl RidgeApp {
                 }
             }
             self.focused = slot;
+        }
+    }
+
+    /// Apply one workspace action from the tabs/sidebar views (CHG-169).
+    fn apply_workspace_action(&mut self, action: WorkspaceAction) {
+        match action {
+            WorkspaceAction::Switch(index) => {
+                if index != self.manager.active && index < self.manager.entries.len() {
+                    let current = WorkspaceStash {
+                        layout: std::mem::replace(&mut self.layout, Layout::single()),
+                        panes: std::mem::take(&mut self.panes),
+                        focused: self.focused,
+                    };
+                    let incoming = self.manager.switch(index, current);
+                    self.layout = incoming.layout;
+                    self.panes = incoming.panes;
+                    self.focused = incoming.focused;
+                }
+            }
+            WorkspaceAction::New => {
+                let name = format!("workspace {}", self.manager.entries.len() + 1);
+                let index = self.manager.add(name);
+                self.apply_workspace_action(WorkspaceAction::Switch(index));
+            }
+            WorkspaceAction::Rename(index, name) => self.manager.rename(index, name),
+            WorkspaceAction::Close(index) => {
+                let doomed = if index == self.manager.active {
+                    let stashed = WorkspaceStash {
+                        layout: std::mem::replace(&mut self.layout, Layout::single()),
+                        panes: std::mem::take(&mut self.panes),
+                        focused: self.focused,
+                    };
+                    let _ = self.manager.close(index);
+                    self.focused = 0;
+                    // The new active workspace comes live out of its stash.
+                    let fresh = WorkspaceStash {
+                        layout: Layout::single(),
+                        panes: std::collections::HashMap::from([(0, PaneSlot::fresh())]),
+                        focused: 0,
+                    };
+                    let incoming = self.manager.entries[self.manager.active]
+                        .stash
+                        .take()
+                        .unwrap_or(fresh);
+                    self.layout = incoming.layout;
+                    self.panes = incoming.panes;
+                    self.focused = incoming.focused;
+                    Some(stashed)
+                } else {
+                    self.manager.close(index).flatten()
+                };
+                // Closing a workspace ends its Host sessions explicitly.
+                if let Some(stash) = doomed {
+                    for (_, slot) in stash.panes {
+                        if let Some(key) = slot.key {
+                            let id = self.fresh_id();
+                            self.dispatch(HostCommand::DestroyPane { id, pane: key });
+                        }
+                    }
+                }
+            }
+            WorkspaceAction::Reorder(from, to) => self.manager.reorder(from, to),
+            WorkspaceAction::Save(index) => {
+                if let Some(entry) = self.manager.entries.get_mut(index) {
+                    entry.saved = true;
+                }
+            }
         }
     }
 
@@ -545,6 +608,28 @@ impl eframe::App for RidgeApp {
         }
         let state = frame.wgpu_render_state();
 
+        // Workspace chrome (CHG-169): the tauri-era tab strip on top and
+        // the workspace sidebar on the left.
+        let mut ws_actions: Vec<WorkspaceAction> = Vec::new();
+        egui::Panel::top("ws_tabs").show_inside(ui, |ui| {
+            ws_actions.extend(crate::workspace_tabs::draw(
+                ui,
+                &self.manager,
+                &mut self.ws_tabs_ui,
+            ));
+        });
+        if self.show_ws_sidebar {
+            egui::Panel::left("ws_sidebar").show_inside(ui, |ui| {
+                ws_actions.extend(crate::workspace_sidebar::draw(
+                    ui,
+                    &self.manager,
+                    &mut self.ws_sidebar_ui,
+                ));
+            });
+        }
+        for action in ws_actions {
+            self.apply_workspace_action(action);
+        }
         egui::Panel::top("toolbar").show_inside(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(&self.status);
@@ -557,6 +642,9 @@ impl eframe::App for RidgeApp {
                 }
                 if ui.button("close pane").clicked() {
                     self.close_focused();
+                }
+                if ui.button("ws").clicked() {
+                    self.show_ws_sidebar = !self.show_ws_sidebar;
                 }
                 ui.separator();
                 if ui.button("git").clicked() {
@@ -1002,11 +1090,56 @@ impl eframe::App for RidgeApp {
                         egui::StrokeKind::Inside,
                     );
                 }
-                ui.scope_builder(egui::UiBuilder::new().max_rect(egui_rect), |ui| {
-                    let origin = (rect.x - area.min.x, rect.y - area.min.y);
+                // Pane header chrome (CHG-169): the tauri-era strip —
+                // title row plus the close action.
+                let header_h = 24.0_f32.min(egui_rect.height());
+                let header_rect = egui::Rect::from_min_max(
+                    egui_rect.min,
+                    egui::pos2(egui_rect.max.x, egui_rect.min.y + header_h),
+                );
+                let body_rect = egui::Rect::from_min_max(
+                    egui::pos2(egui_rect.min.x, egui_rect.min.y + header_h),
+                    egui_rect.max,
+                );
+                ui.painter().rect_filled(header_rect, 0.0, ui.visuals().faint_bg_color);
+                let mut close_pane = false;
+                ui.scope_builder(egui::UiBuilder::new().max_rect(header_rect), |ui| {
+                    ui.horizontal(|ui| {
+                        let title = self
+                            .manager
+                            .entries
+                            .get(self.manager.active)
+                            .map(|entry| entry.name.clone())
+                            .unwrap_or_default();
+                        ui.label(
+                            egui::RichText::new(format!("⊚ terminal · {title}"))
+                                .size(11.0)
+                                .weak(),
+                        );
+                        ui.with_layout(
+                            eframe::egui::Layout::right_to_left(eframe::egui::Align::Center),
+                            |ui| {
+                                close_pane = ui.small_button("×").clicked();
+                            },
+                        );
+                    });
+                });
+                if close_pane {
+                    self.finish_close(slot);
+                }
+                ui.scope_builder(egui::UiBuilder::new().max_rect(body_rect), |ui| {
+                    let origin = (
+                        body_rect.min.x - area.min.x,
+                        body_rect.min.y - area.min.y,
+                    );
                     if let (Some(state), Some(host)) = (&state, &self.term_host) {
                         let entry = self.panes.entry(slot).or_insert_with(PaneSlot::fresh);
-                        let grid = desired_grid(rect.w, rect.h, CELL_W, CELL_H);
+                        let grid = desired_grid(
+                            body_rect.width(),
+                            body_rect.height(),
+                            CELL_W,
+                            CELL_H,
+                        );
                         if entry.key.is_some() && entry.view.is_none() {
                             match TermView::new(
                                 host,

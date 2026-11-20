@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "3d3c7778-53db-4c2d-a8c1-bb69a8d15b2b",
+  "at": "2026-11-20T13:04:18.380Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-169",
+  "buildId": "BUILD-d10129aec231",
+  "data": {
+    "previousBuildId": "BUILD-bccaa93feb97",
+    "testEvidence": {
+      "buildId": "BUILD-bccaa93feb97",
+      "workspaceHash": "4075f32afd5d287eb9120b00e81c440aa8ef72f9639c90172fd1c8ca0664fc86",
+      "verifiedAt": "2026-11-20T13:03:52.639Z",
+      "eventId": "e5cd48af-a1ea-43bd-9e6b-669c4025d27f"
+    },
+    "absorbed": [
+      "changes/CHG-169.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/workspace_manager.rs",
+      "packages/ridge-gui/src/workspace_sidebar.rs",
+      "packages/ridge-gui/src/workspace_tabs.rs",
+      "packages/ridge-gui/tests/workspace_manager.rs",
+      "specs/l4-layout-replication.md"
+    ],
+    "activated": [
+      "L4-LAYOUT-REPLICATION"
+    ],
+    "archived": []
+  }
+}

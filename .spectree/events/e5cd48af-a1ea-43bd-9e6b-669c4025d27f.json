@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "id": "e5cd48af-a1ea-43bd-9e6b-669c4025d27f",
+  "at": "2026-11-20T13:03:52.641Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-169",
+  "buildId": "BUILD-bccaa93feb97",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-bccaa93feb97",
+    "changeId": "CHG-169",
+    "specHash": "cbfd538e019771bf0a14d905399a4b96d65b208a561d6166557f2106f06bba84",
+    "workspaceHash": "4075f32afd5d287eb9120b00e81c440aa8ef72f9639c90172fd1c8ca0664fc86",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-LAYOUT-REPLICATION",
+        "checkId": "workspace-manager",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "workspace_manager",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "多工作区隔离与标签操作回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-LAYOUT-REPLICATION",
+        "checkId": "workspace-layout",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "workspace_layout",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "分栏比例几何回归",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-20T13:03:52.639Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "31c074b5b1b22b467e9b23c62bce574a97aeb1f19afa3fb1a33b76d00454315e",
+        "after": "8b1d3bed2c83efe5374fb80654e40c47dbe7b062b5999f024c5ae78b50e0f665"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "853664c44b33edd209af93d66b9380a9ae5d6d984687e15ecf431572b482d7d5",
+        "after": "9686d46d4345a431184d5f341534260b69d9117c6cbddf8d5a2a5f87ca5f8887"
+      },
+      {
+        "path": "packages/ridge-gui/src/workspace_manager.rs",
+        "before": null,
+        "after": "f392a13c00362fb4aae3df5d1cac58dbdf24d275bad86a5d7e22e5a5cf77a7dc"
+      },
+      {
+        "path": "packages/ridge-gui/src/workspace_sidebar.rs",
+        "before": null,
+        "after": "4118325a8fc87bd95e91b446180e9c6a5c9ba0bfe1c36c7779d152090a062e20"
+      },
+      {
+        "path": "packages/ridge-gui/src/workspace_tabs.rs",
+        "before": null,
+        "after": "5e611bb6cbe48ac51515698a5073fcc7457a00633303949d8c7389e39e419c95"
+      },
+      {
+        "path": "packages/ridge-gui/tests/workspace_manager.rs",
+        "before": null,
+        "after": "75ed73b192db3d66e8d6794b091d63b4f2c7ffe1d5bcea6cbd78c4b658e17f50"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/e5cd48af-a1ea-43bd-9e6b-669c4025d27f.log"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "buildId": "BUILD-bccaa93feb97",
+  "changeId": "CHG-169",
+  "specHash": "cbfd538e019771bf0a14d905399a4b96d65b208a561d6166557f2106f06bba84",
+  "workspaceHash": "4075f32afd5d287eb9120b00e81c440aa8ef72f9639c90172fd1c8ca0664fc86",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-LAYOUT-REPLICATION",
+      "checkId": "workspace-manager",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "workspace_manager",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "多工作区隔离与标签操作回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-LAYOUT-REPLICATION",
+      "checkId": "workspace-layout",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "workspace_layout",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "分栏比例几何回归",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-20T13:03:52.639Z",
+  "diagnostics": [],
+  "eventId": "e5cd48af-a1ea-43bd-9e6b-669c4025d27f"
+}

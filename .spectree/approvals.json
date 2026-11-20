@@ -1369,5 +1369,16 @@
       "buildId": "BUILD-ef398bb2b5a2",
       "specHash": "e2360ff402188334da361d6106f15d1de7efdceba35a452c5f2468622e0859af"
     }
+  },
+  {
+    "changeId": "CHG-169",
+    "specHash": "a689d11669b71ce0332b8afaa67d23258519d39d64dcf22a9166c280da444e1e",
+    "approvedAt": "2026-11-20T13:04:18.359Z",
+    "source": "completion_derived",
+    "actor": "unattributed",
+    "derivedFrom": {
+      "buildId": "BUILD-bccaa93feb97",
+      "specHash": "cbfd538e019771bf0a14d905399a4b96d65b208a561d6166557f2106f06bba84"
+    }
   }
 ]

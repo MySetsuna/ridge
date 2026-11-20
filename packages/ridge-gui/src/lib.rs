@@ -27,6 +27,9 @@ pub mod selection;
 pub mod settings;
 pub mod term_view;
 pub mod workspace;
+pub mod workspace_manager;
+pub mod workspace_sidebar;
+pub mod workspace_tabs;
 #[cfg(target_arch = "wasm32")]
 pub mod web;
 pub use app::RidgeApp;

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "e45a761e-92e3-40ee-a43f-37d963e16de7",
+  "at": "2026-11-20T12:49:31.368Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-169",
+  "data": {
+    "title": "布局复刻：工作区标签/侧栏与 pane 头",
+    "implementation": "REQUIRED"
+  }
+}
