@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "f489f14f-72b7-4dda-9f04-5db6f8fe7919",
+  "at": "2026-11-20T12:20:42.808Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-168",
+  "buildId": "BUILD-12bfc6cc4d0f",
+  "data": {
+    "previousBuildId": "BUILD-ef398bb2b5a2",
+    "testEvidence": {
+      "buildId": "BUILD-ef398bb2b5a2",
+      "workspaceHash": "a2452e7b0f41a5e3a17e695a42d7db01cdc7bc181b4f37bfb86bf043d8847042",
+      "verifiedAt": "2026-11-20T12:20:18.174Z",
+      "eventId": "991bf1b5-b6fb-4011-91d1-98a54714b149"
+    },
+    "absorbed": [
+      "changes/CHG-168.md",
+      "packages/ridge-client/src/probe.rs",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/editor.rs",
+      "packages/ridge-gui/src/editor_recovery.rs",
+      "packages/ridge-gui/src/editor_tabs.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/main.rs",
+      "packages/ridge-gui/tests/desktop_parity.rs",
+      "packages/ridge-gui/tests/editor_recovery.rs",
+      "packages/ridge-gui/tests/editor_replace.rs",
+      "packages/ridge-gui/tests/editor_tabs.rs",
+      "specs/l4-editor-recovery-diff.md"
+    ],
+    "activated": [
+      "L4-EDITOR-RECOVERY-DIFF"
+    ],
+    "archived": []
+  }
+}

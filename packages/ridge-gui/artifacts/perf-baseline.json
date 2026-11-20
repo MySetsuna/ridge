@@ -1,11 +1,11 @@
 {
-  "feed_1000_lines_per_s": 68368.0,
-  "feed_100_lines_per_s": 70244.0,
-  "feed_5000_lines_per_s": 67987.0,
-  "frame_1pane_1000ms": 0.1,
-  "frame_1pane_100ms": 0.15,
-  "frame_1pane_5000ms": 0.1,
+  "feed_1000_lines_per_s": 72000.0,
+  "feed_100_lines_per_s": 59189.0,
+  "feed_5000_lines_per_s": 71775.0,
+  "frame_1pane_1000ms": 0.12,
+  "frame_1pane_100ms": 0.16,
+  "frame_1pane_5000ms": 0.12,
   "frame_2pane_1000ms": 0.1,
-  "hostlink_spawn_rtt_ms": 41.0,
-  "pipeline_construct_ms": 125.0
+  "hostlink_spawn_rtt_ms": 40.9,
+  "pipeline_construct_ms": 124.0
 }

@@ -95,4 +95,55 @@ impl EditorTabs {
             .map(|tab| (tab.doc.path.clone(), tab.dirty))
             .collect()
     }
+
+    /// Crash-recovery snapshot of every open tab (CHG-168).
+    pub fn snapshot(&self) -> Vec<crate::editor_recovery::RecoveredTab> {
+        self.tabs
+            .iter()
+            .map(|tab| crate::editor_recovery::RecoveredTab {
+                path: tab.doc.path.clone(),
+                content: tab.doc.content.clone(),
+                base_content: tab.doc.base_content.clone(),
+                base_sha: tab.doc.base_sha.clone(),
+                dirty: tab.dirty,
+            })
+            .collect()
+    }
+
+    /// Cheap full-state fingerprint (FNV-1a over every path, content and
+    /// dirty flag): the recovery snapshot rewrites only when this changes.
+    pub fn fingerprint(&self) -> u64 {
+        let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+        let mut mix = |bytes: &[u8]| {
+            for byte in bytes {
+                hash ^= u64::from(*byte);
+                hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+            }
+        };
+        for tab in &self.tabs {
+            mix(tab.doc.path.as_bytes());
+            mix(tab.doc.content.as_bytes());
+            mix(tab.doc.base_sha.as_bytes());
+            mix(&[u8::from(tab.dirty)]);
+        }
+        hash
+    }
+
+    /// Restore tabs from a crash-recovery snapshot (CHG-168): each entry
+    /// reopens verbatim, including unsaved content.
+    pub fn restore(&mut self, recovered: Vec<crate::editor_recovery::RecoveredTab>) {
+        for tab in recovered {
+            let doc = crate::editor::EditorDoc {
+                path: tab.path,
+                content: tab.content,
+                base_sha: tab.base_sha,
+                base_content: tab.base_content,
+                is_binary: false,
+            };
+            let index = self.open(doc);
+            if let Some(opened) = self.tabs.get_mut(index) {
+                opened.dirty = tab.dirty;
+            }
+        }
+    }
 }

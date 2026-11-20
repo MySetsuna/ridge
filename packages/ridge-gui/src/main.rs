@@ -52,12 +52,16 @@ fn run_self_check() -> ExitCode {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn run_gui() -> ExitCode {
-    // Skeleton wiring: an isolated in-process kernel + the shared HostLink.
-    // Shared-runtime discovery/attach (kernel surviving the UI) replaces this
-    // in the runtime-continuity rounds; detach semantics are already the
-    // default (dropping the link never destroys sessions).
-    let root = std::env::temp_dir().join(format!("ridge-gui-skeleton-{}", uuid::Uuid::new_v4()));
-    let kernel = match ridge_client::boot_inprocess(root) {
+    // Skeleton wiring: an in-process kernel + the shared HostLink. Kernel
+    // state stays in an isolated temp dir while the terminal sandbox covers
+    // the user's working directory (CHG-168: spawn cwd must live inside the
+    // kernel FS root or every pane is rejected as outside the sandbox).
+    // Shared-runtime discovery/attach replaces this in the runtime-
+    // continuity rounds; detach semantics are already the default.
+    let data_dir =
+        std::env::temp_dir().join(format!("ridge-gui-skeleton-{}", uuid::Uuid::new_v4()));
+    let fs_root = std::env::current_dir().unwrap_or_else(|_| std::env::temp_dir());
+    let kernel = match ridge_client::probe::boot_inprocess_roots(data_dir, fs_root) {
         Ok(kernel) => kernel,
         Err(error) => {
             eprintln!("kernel boot failed: {error}");
@@ -80,10 +84,13 @@ fn run_gui() -> ExitCode {
     let result = eframe::run_native(
         "Ridge",
         options,
-        Box::new(move |_cc| Ok(Box::new(ridge_gui::RidgeApp::new(
-                link,
-                kernel.endpoint.clone(),
-            )) as Box<dyn eframe::App>)),
+        Box::new(move |_cc| {
+            let mut app = ridge_gui::RidgeApp::new(link, kernel.endpoint.clone());
+            // The window-builder closure is dropped right after this call;
+            // the kernel guard must live inside the app or every pane dies.
+            app.keep_alive(Box::new(kernel));
+            Ok(Box::new(app) as Box<dyn eframe::App>)
+        }),
     );
     match result {
         Ok(()) => ExitCode::SUCCESS,

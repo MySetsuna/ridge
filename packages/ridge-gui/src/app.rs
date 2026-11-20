@@ -38,6 +38,8 @@ struct PaneSlot {
     key: Option<PaneKey>,
     view: Option<TermView>,
     pending: VecDeque<Vec<u8>>,
+    /// Last grid size sent to the Host for this pane (resize dispatch).
+    last_grid: Option<(u16, u16)>,
 }
 
 impl PaneSlot {
@@ -46,8 +48,17 @@ impl PaneSlot {
             key: None,
             view: None,
             pending: VecDeque::new(),
+            last_grid: None,
         }
     }
+}
+
+/// Cell grid that fits a pane allocation (CHG-168): the PTY and the view
+/// follow the rendered rect, clamped to a usable minimum.
+pub fn desired_grid(width: f32, height: f32, cell_w: f32, cell_h: f32) -> (u16, u16) {
+    let cols = (width / cell_w) as u16;
+    let rows = (height / cell_h) as u16;
+    (cols.max(2), rows.max(2))
 }
 
 pub struct RidgeApp {
@@ -106,6 +117,19 @@ pub struct RidgeApp {
     history: Option<HistoryService>,
     #[cfg(not(target_arch = "wasm32"))]
     history_view: Option<HistoryView>,
+    /// Lifetime guard: the in-process kernel must outlive the window-builder
+    /// closure (dropping it shut the kernel down and left every pane dead —
+    /// caught by live desktop E2E, CHG-168).
+    #[cfg(not(target_arch = "wasm32"))]
+    kernel_guard: Option<Box<dyn std::any::Any>>,
+    /// Crash recovery for the editor tabs (CHG-168): snapshots persist on
+    /// change (throttled) and clear only on a clean exit.
+    #[cfg(not(target_arch = "wasm32"))]
+    recovery: Option<crate::editor_recovery::RecoveryStore>,
+    #[cfg(not(target_arch = "wasm32"))]
+    recovery_stamp: Option<u64>,
+    #[cfg(not(target_arch = "wasm32"))]
+    recovery_at: std::time::Instant,
     term_host: Option<std::rc::Rc<std::cell::RefCell<TermHost>>>,
     show_diff: bool,
     diff_path: String,
@@ -128,6 +152,16 @@ impl RidgeApp {
             std::env::temp_dir().display().to_string(),
         ));
         let (store, settings) = shared_settings();
+        // Crash recovery (CHG-168): reopen whatever the last crash left.
+        let recovery = crate::editor_recovery::RecoveryStore::new(
+            settings_dir().join("editor-recovery.json"),
+        );
+        let mut tabs = EditorTabs::new();
+        let mut recovery_error = None;
+        match recovery.load() {
+            Ok(recovered) => tabs.restore(recovered),
+            Err(error) => recovery_error = Some(error),
+        }
         Self {
             link: Box::new(link),
             next_cmd: 1,
@@ -137,7 +171,7 @@ impl RidgeApp {
             events_seen: 0,
             recent: VecDeque::new(),
             recent_bytes: 0,
-            last_error: None,
+            last_error: recovery_error,
             layout: Layout::single(),
             panes,
             focused: 0,
@@ -159,7 +193,10 @@ impl RidgeApp {
             git_endpoint,
             ed_path: String::new(),
             editor: None,
-            tabs: EditorTabs::new(),
+            tabs,
+            recovery: Some(recovery),
+            recovery_stamp: None,
+            recovery_at: std::time::Instant::now(),
             ed_status: String::new(),
             find_replace: FindReplace::default(),
             show_commune: false,
@@ -172,6 +209,7 @@ impl RidgeApp {
             dispatch: DispatchState::default(),
             history: None,
             history_view: None,
+            kernel_guard: None,
             show_diff: false,
             diff_path: String::new(),
             diff_staged: false,
@@ -268,6 +306,37 @@ impl RidgeApp {
         }
     }
 
+    /// Keep a process-scoped resource (the in-process kernel) alive for the
+    /// app's lifetime; dropping it early breaks every pane (CHG-168).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn keep_alive(&mut self, guard: Box<dyn std::any::Any>) {
+        self.kernel_guard = Some(guard);
+    }
+
+    /// Throttled crash-recovery snapshot (CHG-168): at most every 2 s and
+    /// only when the tab state actually changed.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn maybe_snapshot_recovery(&mut self) {
+        if self.recovery_at.elapsed() < std::time::Duration::from_secs(2) {
+            return;
+        }
+        self.recovery_at = std::time::Instant::now();
+        if self.tabs.is_empty() {
+            return;
+        }
+        let fingerprint = self.tabs.fingerprint();
+        if self.recovery_stamp == Some(fingerprint) {
+            return;
+        }
+        let snapshot = self.tabs.snapshot();
+        if let Some(store) = &self.recovery {
+            match store.save(&snapshot) {
+                Ok(()) => self.recovery_stamp = Some(fingerprint),
+                Err(error) => self.last_error = Some(error),
+            }
+        }
+    }
+
     /// Workspace identity for the Commune surfaces: the focused pane's
     /// workspace once its terminal exists.
     #[cfg(not(target_arch = "wasm32"))]
@@ -280,12 +349,19 @@ impl RidgeApp {
 
     fn request_spawn(&mut self, slot: usize) {
         let id = self.fresh_id();
+        // The spawn cwd must live inside the kernel's FS root (the user's
+        // working directory in the desktop entry) or the sandbox rejects
+        // the terminal as outside the permitted roots (CHG-168).
+        let cwd = std::env::current_dir()
+            .unwrap_or_else(|_| std::env::temp_dir())
+            .display()
+            .to_string();
         self.dispatch(HostCommand::SpawnTerminal {
             id,
             workspace: WorkspaceId::new(),
             pane: PaneId::new(),
             entry: "dashboard".into(),
-            cwd: std::env::temp_dir().display().to_string(),
+            cwd,
         });
         self.pending_spawn.push_back(slot);
     }
@@ -422,18 +498,23 @@ impl RidgeApp {
 
 use ridge_client::ids::CommandId;
 
-fn shared_settings() -> (SettingsStore, Settings) {
-    let settings_dir = std::env::var("LOCALAPPDATA")
+fn settings_dir() -> std::path::PathBuf {
+    std::env::var("LOCALAPPDATA")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|_| std::env::temp_dir())
-        .join("ridge-gui");
-    let store = SettingsStore::new(settings_dir.join("settings.json"));
+        .join("ridge-gui")
+}
+
+fn shared_settings() -> (SettingsStore, Settings) {
+    let store = SettingsStore::new(settings_dir().join("settings.json"));
     let settings = store.load();
     (store, settings)
 }
 
 impl eframe::App for RidgeApp {
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        #[cfg(not(target_arch = "wasm32"))]
+        self.maybe_snapshot_recovery();
         self.drain_events();
         // Theme chrome follows the persisted choice.
         match self.settings.theme {
@@ -902,6 +983,7 @@ impl eframe::App for RidgeApp {
                     host.begin_frame();
                 }
             }
+            let mut resize_plans: Vec<(PaneKey, u16, u16)> = Vec::new();
             for (slot, rect) in rects {
                 let egui_rect = egui::Rect::from_min_max(
                     egui::pos2(rect.x, rect.y),
@@ -924,14 +1006,23 @@ impl eframe::App for RidgeApp {
                     let origin = (rect.x - area.min.x, rect.y - area.min.y);
                     if let (Some(state), Some(host)) = (&state, &self.term_host) {
                         let entry = self.panes.entry(slot).or_insert_with(PaneSlot::fresh);
+                        let grid = desired_grid(rect.w, rect.h, CELL_W, CELL_H);
                         if entry.key.is_some() && entry.view.is_none() {
-                            match TermView::new(host, 80, 24, CELL_W, CELL_H, origin) {
+                            match TermView::new(
+                                host,
+                                grid.0 as usize,
+                                grid.1 as usize,
+                                CELL_W,
+                                CELL_H,
+                                origin,
+                            ) {
                                 Ok(mut view) => {
                                     let pending: Vec<Vec<u8>> = entry.pending.drain(..).collect();
                                     for bytes in pending {
                                         view.feed(&bytes);
                                     }
                                     entry.view = Some(view);
+                                    entry.last_grid = Some(grid);
                                 }
                                 Err(error) => {
                                     self.last_error = Some(format!("term view: {error}"));
@@ -939,6 +1030,15 @@ impl eframe::App for RidgeApp {
                             }
                         }
                         if let Some(view) = &mut entry.view {
+                            // Follow the allocation (CHG-168): sync the view
+                            // grid and plan the PTY resize on change.
+                            if entry.last_grid != Some(grid) {
+                                view.resize(grid.0 as usize, grid.1 as usize);
+                                if let Some(key) = entry.key {
+                                    resize_plans.push((key, grid.0, grid.1));
+                                }
+                                entry.last_grid = Some(grid);
+                            }
                             view.set_origin(host, origin.0, origin.1);
                             view.tick();
                             view.show(ui, host, state);
@@ -953,6 +1053,10 @@ impl eframe::App for RidgeApp {
 
             if let Some(host) = &self.term_host {
                 host.borrow_mut().end_frame();
+            }
+            for (pane, cols, rows) in resize_plans {
+                let id = self.fresh_id();
+                self.dispatch(HostCommand::Resize { id, pane, cols, rows });
             }
             let events: Vec<egui::Event> = ui.ctx().input(|i| i.events.clone());
             let mut stdin_bytes: Vec<u8> = Vec::new();
@@ -977,5 +1081,14 @@ impl eframe::App for RidgeApp {
 
         ui.ctx()
             .request_repaint_after(std::time::Duration::from_millis(200));
+    }
+
+    fn on_exit(&mut self) {
+        // Clean exit clears the crash-recovery snapshot (CHG-168); a crash
+        // never reaches this hook and keeps the last snapshot.
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(store) = &self.recovery {
+            let _ = store.clear();
+        }
     }
 }

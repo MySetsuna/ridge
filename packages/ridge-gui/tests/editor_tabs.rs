@@ -14,8 +14,57 @@ fn doc(path: &str, content: &str) -> EditorDoc {
         path: path.to_string(),
         content: content.to_string(),
         base_sha: String::new(),
+        base_content: content.to_string(),
         is_binary: false,
     }
+}
+
+#[test]
+fn snapshot_restore_roundtrips_and_fingerprints() {
+    use ridge_gui::editor_recovery::{RecoveredTab};
+    let mut tabs = EditorTabs::new();
+    tabs.open(doc("a.rs", "alpha"));
+    let mut dirty = doc("b.md", "draft");
+    dirty.base_content = "as-read".into();
+    let index = tabs.open(dirty);
+    tabs.switch(index);
+    let snapshot = tabs.snapshot();
+    assert_eq!(snapshot.len(), 2);
+    assert_eq!(snapshot[1].base_content, "as-read", "diff base survives");
+
+    let fingerprint = tabs.fingerprint();
+    let mut restored = EditorTabs::new();
+    let recovered: Vec<RecoveredTab> = snapshot.clone();
+    restored.restore(recovered);
+    assert_eq!(restored.snapshot(), snapshot, "restore is verbatim");
+    assert_eq!(restored.fingerprint(), fingerprint, "state identity holds");
+
+    // Any content change moves the fingerprint.
+    if let Some(tab) = restored.active_tab_mut() {
+        tab.doc.content.push('!');
+    }
+    assert_ne!(restored.fingerprint(), fingerprint);
+}
+
+#[test]
+fn inline_diff_marks_added_changed_and_counts_drops() {
+    use ridge_gui::editor::{line_statuses, LineStatus};
+    // Replacement shows as Changed AND counts one dropped base line
+    // (documented semantics); pure insertions are Added; matches stay None.
+    let base = "a\nb\nc";
+    let current = "a\nX\nc\nd";
+    let (statuses, deleted) = line_statuses(base, current);
+    assert_eq!(
+        statuses,
+        vec![None, Some(LineStatus::Changed), None, Some(LineStatus::Added)],
+        "{statuses:?}"
+    );
+    assert_eq!(deleted, 1, "the replaced base line counts one drop");
+
+    // Clean content produces zero marks.
+    let (statuses, deleted) = line_statuses("same\ntext", "same\ntext");
+    assert_eq!(statuses, vec![None, None]);
+    assert_eq!(deleted, 0);
 }
 
 #[test]

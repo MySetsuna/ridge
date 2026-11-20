@@ -23,7 +23,135 @@ pub struct EditorDoc {
     pub content: String,
     /// SHA-256 (hex) of the content as read; the save precondition.
     pub base_sha: String,
+    /// The content as read: the base the inline diff compares against
+    /// (CHG-168).
+    pub base_content: String,
     pub is_binary: bool,
+}
+
+/// One inline-diff line verdict (CHG-168).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum LineStatus {
+    Added,
+    Changed,
+}
+
+/// Line-level diff of `current` against `base`: one verdict per current
+/// line plus how many base lines the alignment dropped (deleted or
+/// replaced — a replacement shows as `Changed` AND counts one drop).
+/// Exact LCS within a bounded window; beyond it a pairwise fallback keeps
+/// the verdicts honest and cheap (ponytail: full LCS would melt on huge
+/// files).
+pub fn line_statuses(base: &str, current: &str) -> (Vec<Option<LineStatus>>, usize) {
+    let base_lines: Vec<&str> = base.lines().collect();
+    let cur_lines: Vec<&str> = current.lines().collect();
+    const LCS_LIMIT: usize = 1500;
+    if base_lines.len() > LCS_LIMIT || cur_lines.len() > LCS_LIMIT {
+        let mut out = Vec::with_capacity(cur_lines.len());
+        for (index, line) in cur_lines.iter().enumerate() {
+            match base_lines.get(index) {
+                Some(base_line) if base_line == line => out.push(None),
+                Some(_) => out.push(Some(LineStatus::Changed)),
+                None => out.push(Some(LineStatus::Added)),
+            }
+        }
+        let deleted = base_lines.len().saturating_sub(cur_lines.len());
+        return (out, deleted);
+    }
+    // LCS over lines.
+    let (n, m) = (base_lines.len(), cur_lines.len());
+    let mut table = vec![vec![0u32; m + 1]; n + 1];
+    for i in (0..n).rev() {
+        for j in (0..m).rev() {
+            table[i][j] = if base_lines[i] == cur_lines[j] {
+                table[i + 1][j + 1] + 1
+            } else {
+                table[i + 1][j].max(table[i][j + 1])
+            };
+        }
+    }
+    let mut out = vec![None; m];
+    let mut deleted = 0usize;
+    let (mut i, mut j) = (0usize, 0usize);
+    while i < n && j < m {
+        if base_lines[i] == cur_lines[j] {
+            i += 1;
+            j += 1;
+        } else if table[i + 1][j] >= table[i][j + 1] {
+            deleted += 1;
+            i += 1;
+        } else {
+            // cur line j is inserted; changed when a base line nearby differs.
+            out[j] = Some(LineStatus::Added);
+            j += 1;
+        }
+    }
+    while j < m {
+        out[j] = Some(LineStatus::Added);
+        j += 1;
+    }
+    deleted += n - i;
+    // Refine "added" to "changed" where the walk paired a replacement.
+    for index in 0..m {
+        if out[index] == Some(LineStatus::Added) {
+            if base_lines.get(index).is_some_and(|base_line| *base_line != cur_lines[index]) {
+                out[index] = Some(LineStatus::Changed);
+            }
+        }
+    }
+    (out, deleted)
+}
+
+/// Paint added/changed lines behind the syntax colors (CHG-168): splits
+/// job sections at line boundaries and tints the marked ones.
+pub fn apply_line_backgrounds(
+    job: &mut eframe::egui::text::LayoutJob,
+    statuses: &[Option<LineStatus>],
+) {
+    use eframe::egui::Color32;
+    if statuses.iter().all(Option::is_none) {
+        return;
+    }
+    let added = Color32::from_rgba_unmultiplied(46, 125, 74, 96);
+    let changed = Color32::from_rgba_unmultiplied(151, 117, 32, 96);
+    // Line start char offsets in the job text.
+    let mut line_starts = vec![0usize];
+    for (index, ch) in job.text.char_indices() {
+        if ch == '\n' {
+            line_starts.push(index + 1);
+        }
+    }
+    let line_of = |char_index: usize| -> usize {
+        match line_starts.binary_search(&char_index) {
+            Ok(line) => line,
+            Err(position) => position.saturating_sub(1),
+        }
+    };
+    let sections = std::mem::take(&mut job.sections);
+    use eframe::egui::text::ByteIndex;
+    for mut section in sections {
+        let start: usize = section.byte_range.start.into();
+        let end: usize = section.byte_range.end.into();
+        let mut cursor = start;
+        while cursor < end {
+            let line = line_of(cursor);
+            let next_boundary = line_starts
+                .get(line + 1)
+                .copied()
+                .unwrap_or(job.text.len() + 1)
+                .min(end);
+            let mut piece = section.clone();
+            piece.byte_range = ByteIndex(cursor)..ByteIndex(next_boundary);
+            if let Some(status) = statuses.get(line).copied().flatten() {
+                piece.format.background = match status {
+                    LineStatus::Added => added,
+                    LineStatus::Changed => changed,
+                };
+            }
+            job.sections.push(piece);
+            cursor = next_boundary;
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -97,6 +225,7 @@ impl EditorService {
                     EditorReply::Opened(EditorDoc {
                         path,
                         base_sha: sha256_hex(&content),
+                        base_content: content.clone(),
                         content,
                         is_binary,
                     })
@@ -193,6 +322,7 @@ pub fn draw_editor_body(
     doc: &mut EditorDoc,
 ) -> eframe::egui::Response {
     let language = language_for(&doc.path).to_string();
+    let (statuses, deleted) = line_statuses(&doc.base_content, &doc.content);
     let mut layouter = move |ui: &eframe::egui::Ui,
                              text: &dyn eframe::egui::text_edit::TextBuffer,
                              wrap_width: f32| {
@@ -205,17 +335,22 @@ pub fn draw_editor_body(
             &code,
             &language,
         );
+        apply_line_backgrounds(&mut job, &statuses);
         job.wrap.max_width = wrap_width;
         ui.fonts_mut(|fonts| fonts.layout_job(job))
     };
-    ui.add(
+    let response = ui.add(
         eframe::egui::TextEdit::multiline(&mut doc.content)
             .font(eframe::egui::TextStyle::Monospace)
             .code_editor()
             .desired_rows(28)
             .lock_focus(true)
             .layouter(&mut layouter),
-    )
+    );
+    if deleted > 0 {
+        ui.small(format!("−{deleted} line(s) dropped vs disk"));
+    }
+    response
 }
 
 /// Find/replace bar state for the editor pane.

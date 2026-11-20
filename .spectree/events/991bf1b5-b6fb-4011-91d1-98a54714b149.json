@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "id": "991bf1b5-b6fb-4011-91d1-98a54714b149",
+  "at": "2026-11-20T12:20:18.176Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-168",
+  "buildId": "BUILD-ef398bb2b5a2",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-ef398bb2b5a2",
+    "changeId": "CHG-168",
+    "specHash": "e2360ff402188334da361d6106f15d1de7efdceba35a452c5f2468622e0859af",
+    "workspaceHash": "a2452e7b0f41a5e3a17e695a42d7db01cdc7bc181b4f37bfb86bf043d8847042",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-EDITOR-RECOVERY-DIFF",
+        "checkId": "editor-recovery",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "editor_recovery",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "恢复存储往返/损坏保全/清空回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-EDITOR-RECOVERY-DIFF",
+        "checkId": "inline-diff",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "editor_tabs",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "行内增改标注与删除计数回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-EDITOR-RECOVERY-DIFF",
+        "checkId": "desktop-parity",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "desktop_parity",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "内核守卫存活与 rect 驱动 resize 派发回归（用户桌面对实测暴露，并入本节点）",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-20T12:20:18.174Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "changes/CHG-168.md",
+        "before": "93dec716f2fabea23498b43c014c69049b632c10fcf2e74859a5b1af016e4818",
+        "after": "6ba2a44e77bab0500cc4fef596283f35d98de86424d73c6427043795cad2c690"
+      },
+      {
+        "path": "packages/ridge-client/src/probe.rs",
+        "before": "c1bb97e4f8ba57320abff342514599b95081e6b7ff10601b5eba9a2e7fd895d2",
+        "after": "7939a4128419d92ec8b029fee3763a84ceadda126a021d879036079f8585f70b"
+      },
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "fbff2e0adf28821b8e97a061a758eb94bc4eeabe743c1823dad0415c306e0d1b",
+        "after": "31c074b5b1b22b467e9b23c62bce574a97aeb1f19afa3fb1a33b76d00454315e"
+      },
+      {
+        "path": "packages/ridge-gui/src/editor.rs",
+        "before": "baba7d8292172213410f0d9ad1b8d7701a7824162719a2d40edde66ae6e2e4b8",
+        "after": "ec61261c7ee42556f8b51aaf9cbc80a4577675277e181c42d8a0b56605eb183b"
+      },
+      {
+        "path": "packages/ridge-gui/src/editor_recovery.rs",
+        "before": null,
+        "after": "ce3b35b72937684563e905036e8b0e5318916624be5c2b5496275be11afde7fc"
+      },
+      {
+        "path": "packages/ridge-gui/src/editor_tabs.rs",
+        "before": "acfd17d941c33b4e4b810b665956c41dc48d0ea29ba0764c07cc5fd55035c3ca",
+        "after": "694e0b67d802b9211c0194b366da9f48f1153810c580486e80960c5cb3b7f240"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "19dc168fa90c2b5eccfe16e8f3126ade0adbf568631286948928274f845ff422",
+        "after": "853664c44b33edd209af93d66b9380a9ae5d6d984687e15ecf431572b482d7d5"
+      },
+      {
+        "path": "packages/ridge-gui/src/main.rs",
+        "before": "7e037361edab3cbabeaf72479cac64ed675321a31c19f4863cc8c8686caecaa9",
+        "after": "4c53b8b5baf0b92148d1a398824d03d4c87e4436249392a037eb62cd10867fc4"
+      },
+      {
+        "path": "packages/ridge-gui/tests/desktop_parity.rs",
+        "before": null,
+        "after": "f6eeb9db6b70cb6bbaa8df8961721100b838b6b5f7d6f62a88a81e2d1e3e51bb"
+      },
+      {
+        "path": "packages/ridge-gui/tests/editor_recovery.rs",
+        "before": null,
+        "after": "28f9dde17941076a0c03f4f092fd3f5e7c24e7bca9d5ce4a91d4d3f0979db5b5"
+      },
+      {
+        "path": "packages/ridge-gui/tests/editor_replace.rs",
+        "before": "7fe7d49e57091b653c57f1d86da520fccd7919a5102688897640b24feffcda80",
+        "after": "444dacfa07e7449474fdb7019400ddce302577e13d40d07c54c797b79c08396a"
+      },
+      {
+        "path": "packages/ridge-gui/tests/editor_tabs.rs",
+        "before": "40c5c258d174b06ef2bb849f46320bb205bf0dd1ffc38bc3d6fe62b544f94855",
+        "after": "cff340f53aa3ebf93a194eda6cb499555f4b238c07cba397afb59c0f78473880"
+      },
+      {
+        "path": "specs/l4-editor-recovery-diff.md",
+        "before": "83f3743a90b33e86d01220de8ea3e94f59715f72dad529a2e46537172112e69c",
+        "after": "8ac0438c9366019870ac68ab14ae9f31013f097dd225313c98e04f46a59cfc3e"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/991bf1b5-b6fb-4011-91d1-98a54714b149.log"
+  }
+}

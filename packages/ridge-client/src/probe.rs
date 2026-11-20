@@ -31,6 +31,17 @@ pub struct OwnedKernel {
 
 /// Boot a kernel in-process under `root` and wait until it is healthy.
 pub fn boot_inprocess(root: PathBuf) -> Result<OwnedKernel, String> {
+    boot_inprocess_roots(root.clone(), root)
+}
+
+/// Boot with split roots (CHG-168): kernel state stays isolated in
+/// `data_dir` while the terminal/filesystem sandbox covers `fs_root` — the
+/// user's workspace, so spawned shells land somewhere useful instead of
+/// being rejected as outside the sandbox.
+pub fn boot_inprocess_roots(
+    data_dir: PathBuf,
+    fs_root: PathBuf,
+) -> Result<OwnedKernel, String> {
     // Kernel-side tracing events surface in probe runs and self-checks; the
     // kernel itself does not install a subscriber.
     let _ = tracing_subscriber::fmt()
@@ -39,17 +50,17 @@ pub fn boot_inprocess(root: PathBuf) -> Result<OwnedKernel, String> {
                 .unwrap_or_else(|_| "info".into()),
         )
         .try_init();
-    std::fs::create_dir_all(&root).map_err(|error| format!("create data root: {error}"))?;
+    std::fs::create_dir_all(&data_dir).map_err(|error| format!("create data root: {error}"))?;
     std::fs::write(
-        root.join("auth.json"),
+        data_dir.join("auth.json"),
         serde_json::json!({"token":"valid","device_name":"fixture","username":"owner"})
             .to_string(),
     )
     .map_err(|error| format!("write auth fixture: {error}"))?;
-    std::env::set_var("RIDGE_KERNEL_DATA_DIR", &root);
-    std::env::set_var("RIDGE_KERNEL_FS_ROOT", &root);
-    std::env::set_var("RIDGE_WORKSPACE_SAVE_DIR", &root);
-    std::env::set_var("RIDGE_AUTH_FILE", root.join("auth.json"));
+    std::env::set_var("RIDGE_KERNEL_DATA_DIR", &data_dir);
+    std::env::set_var("RIDGE_KERNEL_FS_ROOT", &fs_root);
+    std::env::set_var("RIDGE_WORKSPACE_SAVE_DIR", &data_dir);
+    std::env::set_var("RIDGE_AUTH_FILE", data_dir.join("auth.json"));
 
     let server = std::thread::Builder::new()
         .name("ridge-kernel-harness".into())
@@ -64,11 +75,11 @@ pub fn boot_inprocess(root: PathBuf) -> Result<OwnedKernel, String> {
 
     let deadline = Instant::now() + BOOT_DEADLINE;
     loop {
-        if let Ok(bytes) = std::fs::read(root.join("kernel.json")) {
+        if let Ok(bytes) = std::fs::read(data_dir.join("kernel.json")) {
             if let Ok(endpoint) = serde_json::from_slice::<KernelEndpoint>(&bytes) {
                 if endpoint.pid == std::process::id() && client::health_ok(&endpoint) {
                     return Ok(OwnedKernel {
-                        root,
+                        root: data_dir,
                         endpoint,
                         server: Some(server),
                     });

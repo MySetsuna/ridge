@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "buildId": "BUILD-ef398bb2b5a2",
+  "changeId": "CHG-168",
+  "specHash": "e2360ff402188334da361d6106f15d1de7efdceba35a452c5f2468622e0859af",
+  "workspaceHash": "a2452e7b0f41a5e3a17e695a42d7db01cdc7bc181b4f37bfb86bf043d8847042",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-EDITOR-RECOVERY-DIFF",
+      "checkId": "editor-recovery",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "editor_recovery",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "恢复存储往返/损坏保全/清空回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-EDITOR-RECOVERY-DIFF",
+      "checkId": "inline-diff",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "editor_tabs",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "行内增改标注与删除计数回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-EDITOR-RECOVERY-DIFF",
+      "checkId": "desktop-parity",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "desktop_parity",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "内核守卫存活与 rect 驱动 resize 派发回归（用户桌面对实测暴露，并入本节点）",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-20T12:20:18.174Z",
+  "diagnostics": [],
+  "eventId": "991bf1b5-b6fb-4011-91d1-98a54714b149"
+}

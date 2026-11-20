@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "id": "f9ccc6ea-101a-40a2-b350-f931c67ab019",
+  "at": "2026-11-20T11:28:29.727Z",
+  "type": "applied",
+  "source": "local_operation",
+  "changeId": "CHG-168",
+  "data": {
+    "added": [
+      "L4-EDITOR-RECOVERY-DIFF"
+    ],
+    "changed": [],
+    "retiring": [],
+    "patch": {
+      "changeId": "CHG-168",
+      "nodes": [
+        {
+          "id": "L4-EDITOR-RECOVERY-DIFF",
+          "level": "L4",
+          "title": "编辑器多标签崩溃恢复与行内 Diff",
+          "parent": "L3-EGUI-CLIENT-RUNTIME",
+          "codeTargets": [
+            "packages/ridge-gui/src/editor.rs",
+            "packages/ridge-gui/src/editor_tabs.rs",
+            "packages/ridge-gui/src/editor_recovery.rs",
+            "packages/ridge-gui/src/app.rs",
+            "packages/ridge-gui/tests/editor_recovery.rs",
+            "packages/ridge-gui/tests/editor_tabs.rs"
+          ],
+          "testTargets": [
+            "packages/ridge-gui/tests/editor_recovery.rs",
+            "packages/ridge-gui/tests/editor_tabs.rs"
+          ],
+          "body": "标签状态原子持久化+启动恢复（防丢不省）；行级 LCS 增/改行 layouter 底色标注、删除行计数、净文零标。",
+          "acceptanceChecks": [
+            {
+              "id": "editor-recovery",
+              "command": [
+                "cargo",
+                "+stable",
+                "test",
+                "--locked",
+                "-p",
+                "ridge-gui",
+                "--test",
+                "editor_recovery",
+                "--",
+                "--test-threads=1"
+              ],
+              "description": "恢复存储往返/损坏保全/清空回归"
+            },
+            {
+              "id": "inline-diff",
+              "command": [
+                "cargo",
+                "+stable",
+                "test",
+                "--locked",
+                "-p",
+                "ridge-gui",
+                "--test",
+                "editor_tabs",
+                "--",
+                "--test-threads=1"
+              ],
+              "description": "行内增改标注与删除计数回归"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    }
+  }
+}

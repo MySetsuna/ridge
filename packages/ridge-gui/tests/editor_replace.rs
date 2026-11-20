@@ -59,6 +59,7 @@ fn highlighted_editor_body_renders() {
         path: "demo.rs".to_string(),
         content: "fn main() {\n    let value = 42; // comment\n}\n".to_string(),
         base_sha: String::new(),
+        base_content: "fn main() {\n    let value = 42; // comment\n}\n".to_string(),
         is_binary: false,
     };
     let ctx = eframe::egui::Context::default();

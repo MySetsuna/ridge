@@ -15,6 +15,7 @@ pub mod commune_history;
 pub mod commune_topology;
 pub mod diff_view;
 pub mod editor;
+pub mod editor_recovery;
 pub mod editor_tabs;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod git_panel;

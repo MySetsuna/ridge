@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "3e1c5350-2c3a-4146-a503-53f3607c6b9d",
+  "at": "2026-11-20T11:28:26.826Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-168",
+  "data": {
+    "title": "编辑器多标签崩溃恢复与行内 Diff",
+    "implementation": "REQUIRED"
+  }
+}
