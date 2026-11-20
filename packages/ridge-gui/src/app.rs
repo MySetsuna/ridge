@@ -118,6 +118,14 @@ pub struct RidgeApp {
     ws_tabs_ui: crate::workspace_tabs::TabsUiState,
     ws_sidebar_ui: crate::workspace_sidebar::SidebarUiState,
     show_ws_sidebar: bool,
+    #[cfg(not(target_arch = "wasm32"))]
+    explorer: crate::explorer::ExplorerState,
+    #[cfg(not(target_arch = "wasm32"))]
+    explorer_service: Option<crate::explorer::ExplorerService>,
+    #[cfg(not(target_arch = "wasm32"))]
+    show_explorer: bool,
+    quick_open: crate::quick_open::QuickOpenState,
+    show_quick_open: bool,
     term_host: Option<std::rc::Rc<std::cell::RefCell<TermHost>>>,
     show_diff: bool,
     diff_path: String,
@@ -181,6 +189,14 @@ impl RidgeApp {
             ws_tabs_ui: Default::default(),
             ws_sidebar_ui: Default::default(),
             show_ws_sidebar: false,
+            #[cfg(not(target_arch = "wasm32"))]
+            explorer: Default::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            explorer_service: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            show_explorer: false,
+            quick_open: Default::default(),
+            show_quick_open: false,
             term_host: None,
             git_endpoint,
             ed_path: String::new(),
@@ -247,6 +263,14 @@ impl RidgeApp {
             ws_tabs_ui: Default::default(),
             ws_sidebar_ui: Default::default(),
             show_ws_sidebar: false,
+            #[cfg(not(target_arch = "wasm32"))]
+            explorer: Default::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            explorer_service: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            show_explorer: false,
+            quick_open: Default::default(),
+            show_quick_open: false,
             term_host: None,
             ed_path: String::new(),
             tabs: EditorTabs::new(),
@@ -300,6 +324,49 @@ impl RidgeApp {
             }
             self.focused = slot;
         }
+    }
+
+    /// Explorer root: the kernel FS root pairing (the user's working
+    /// directory in the desktop entry — CHG-168/170).
+    #[cfg(not(target_arch = "wasm32"))]
+    fn explorer_root(&self) -> String {
+        std::env::current_dir()
+            .unwrap_or_else(|_| std::env::temp_dir())
+            .display()
+            .to_string()
+    }
+
+    /// Open a file in the editor (shared by explorer and quick open).
+    #[cfg(not(target_arch = "wasm32"))]
+    fn open_editor_path(&mut self, path: String) {
+        self.ed_path = path;
+        if self.editor.is_none() {
+            self.editor = Some(EditorService::new(self.git_endpoint.clone()));
+        }
+        if let Some(editor) = &mut self.editor {
+            editor.open(self.ed_path.clone());
+        }
+    }
+
+    /// Quick-open candidates: everything the explorer tree has loaded
+    /// (files only) plus open tabs. The full index walk lands with the
+    /// search round.
+    fn quick_open_candidates(&self) -> Vec<String> {
+        let mut paths: Vec<String> = Vec::new();
+        #[cfg(not(target_arch = "wasm32"))]
+        for rows in self.explorer.pages.values() {
+            for row in rows {
+                if !row.is_dir {
+                    paths.push(row.path.clone());
+                }
+            }
+        }
+        for (path, _) in self.tabs.paths() {
+            paths.push(path);
+        }
+        paths.sort();
+        paths.dedup();
+        paths
     }
 
     /// Apply one workspace action from the tabs/sidebar views (CHG-169).
@@ -630,6 +697,60 @@ impl eframe::App for RidgeApp {
         for action in ws_actions {
             self.apply_workspace_action(action);
         }
+        // Quick open (CHG-170): Ctrl/Cmd+P, the tauri-era default.
+        let quick_open_hotkey = ui
+            .input_mut(|input| input.consume_key(egui::Modifiers::COMMAND, egui::Key::P));
+        if quick_open_hotkey {
+            self.show_quick_open = !self.show_quick_open;
+            if self.show_quick_open {
+                let candidates = self.quick_open_candidates();
+                self.quick_open.open_with(candidates);
+            }
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            // Explorer service pump (one-shot background fetches).
+            if self.explorer_service.is_none() {
+                self.explorer_service = Some(crate::explorer::ExplorerService::new(
+                    self.git_endpoint.clone(),
+                ));
+            }
+            let mut fetches: Vec<crate::explorer::FetchRequest> = Vec::new();
+            if let Some(service) = &mut self.explorer_service {
+                while let Some((path, append, result)) = service.poll() {
+                    match result {
+                        Ok(page) => self.explorer.ingest(&path, page, append),
+                        Err(error) => self.explorer.error = Some(error),
+                    }
+                }
+            }
+            if self.show_explorer {
+                let explorer_root = self.explorer_root();
+                egui::Panel::left("explorer_panel").show_inside(ui, |ui| {
+                    let (opened, requests) =
+                        crate::explorer::draw(ui, &explorer_root, &mut self.explorer);
+                    fetches.extend(requests);
+                    if let Some(path) = opened {
+                        self.open_editor_path(path);
+                    }
+                });
+            }
+            for request in fetches {
+                if let Some(service) = &mut self.explorer_service {
+                    service.fetch(request);
+                }
+            }
+        }
+        if self.show_quick_open {
+            if ui.input(|input| input.key_pressed(egui::Key::Escape)) {
+                self.show_quick_open = false;
+            } else if let Some(path) = crate::quick_open::draw(ui, &mut self.quick_open) {
+                self.show_quick_open = false;
+                let _ = path;
+                #[cfg(not(target_arch = "wasm32"))]
+                self.open_editor_path(path);
+            }
+        }
         egui::Panel::top("toolbar").show_inside(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(&self.status);
@@ -645,6 +766,17 @@ impl eframe::App for RidgeApp {
                 }
                 if ui.button("ws").clicked() {
                     self.show_ws_sidebar = !self.show_ws_sidebar;
+                }
+                #[cfg(not(target_arch = "wasm32"))]
+                if ui.button("expl").clicked() {
+                    self.show_explorer = !self.show_explorer;
+                }
+                if ui.button("^p").clicked() {
+                    self.show_quick_open = !self.show_quick_open;
+                    if self.show_quick_open {
+                        let candidates = self.quick_open_candidates();
+                        self.quick_open.open_with(candidates);
+                    }
                 }
                 ui.separator();
                 if ui.button("git").clicked() {

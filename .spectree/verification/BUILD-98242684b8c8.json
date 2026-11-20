@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "buildId": "BUILD-98242684b8c8",
+  "changeId": "CHG-170",
+  "specHash": "1e0a615f35ddba07850866e3bba39663d675320d6d7ad0a715b34b662a32e167",
+  "workspaceHash": "66f0056179ddea74ff4823abe50535738f74371e10682a8cb5e530cc78edecb2",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-EXPLORER-REPLICATION",
+      "checkId": "explorer",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "explorer",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "真 kernel 分页列目录/折叠语义回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-EXPLORER-REPLICATION",
+      "checkId": "quick-open",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "quick_open",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "模糊过滤排序纯函数回归",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-20T13:19:14.359Z",
+  "diagnostics": [],
+  "eventId": "be357dd9-f220-43a2-99b8-953fef774d1e"
+}

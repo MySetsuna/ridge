@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "4f2d3055-9645-4d2e-b5d4-d81be35322af",
+  "at": "2026-11-20T13:06:27.057Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-170",
+  "data": {
+    "title": "资源器复刻：文件树与快开",
+    "implementation": "REQUIRED"
+  }
+}

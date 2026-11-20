@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "238060ac-e478-4450-9e23-5b3fa0ba9b3d",
+  "at": "2026-11-20T13:19:34.394Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-170",
+  "buildId": "BUILD-86ba4e68b6ff",
+  "data": {
+    "previousBuildId": "BUILD-98242684b8c8",
+    "testEvidence": {
+      "buildId": "BUILD-98242684b8c8",
+      "workspaceHash": "66f0056179ddea74ff4823abe50535738f74371e10682a8cb5e530cc78edecb2",
+      "verifiedAt": "2026-11-20T13:19:14.359Z",
+      "eventId": "be357dd9-f220-43a2-99b8-953fef774d1e"
+    },
+    "absorbed": [
+      "changes/CHG-170.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/explorer.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/quick_open.rs",
+      "packages/ridge-gui/tests/explorer.rs",
+      "packages/ridge-gui/tests/quick_open.rs",
+      "specs/l4-explorer-replication.md"
+    ],
+    "activated": [
+      "L4-EXPLORER-REPLICATION"
+    ],
+    "archived": []
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "id": "be357dd9-f220-43a2-99b8-953fef774d1e",
+  "at": "2026-11-20T13:19:14.361Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-170",
+  "buildId": "BUILD-98242684b8c8",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-98242684b8c8",
+    "changeId": "CHG-170",
+    "specHash": "1e0a615f35ddba07850866e3bba39663d675320d6d7ad0a715b34b662a32e167",
+    "workspaceHash": "66f0056179ddea74ff4823abe50535738f74371e10682a8cb5e530cc78edecb2",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-EXPLORER-REPLICATION",
+        "checkId": "explorer",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "explorer",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "真 kernel 分页列目录/折叠语义回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-EXPLORER-REPLICATION",
+        "checkId": "quick-open",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "quick_open",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "模糊过滤排序纯函数回归",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-20T13:19:14.359Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "8b1d3bed2c83efe5374fb80654e40c47dbe7b062b5999f024c5ae78b50e0f665",
+        "after": "7af42983f98f12178924170a31d24bb54c26e6a9344e599f3b15f79603493137"
+      },
+      {
+        "path": "packages/ridge-gui/src/explorer.rs",
+        "before": null,
+        "after": "531f6ea4e936d41ea72338ca0b565fb00331bcf418b8d31eb1edceda0314663a"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "9686d46d4345a431184d5f341534260b69d9117c6cbddf8d5a2a5f87ca5f8887",
+        "after": "513165ea26dc1bf623f30de21f6a23672c02252883d41432df6f4bfadb1c5ae7"
+      },
+      {
+        "path": "packages/ridge-gui/src/quick_open.rs",
+        "before": null,
+        "after": "9af5c89e8b134897a498ec77c7a30f7e52d81c51426dd1448f7d44e1acca8d1e"
+      },
+      {
+        "path": "packages/ridge-gui/tests/explorer.rs",
+        "before": null,
+        "after": "982cdf58ba7b6f66e7aea17e6afebf2ca3ac877e490d41c530bda39b6e5b1ff6"
+      },
+      {
+        "path": "packages/ridge-gui/tests/quick_open.rs",
+        "before": null,
+        "after": "ec84b5d1beb8dae2c04f8d337b4f8ff3fe09c507a38ed9bdbec85d5aaa6791e7"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/be357dd9-f220-43a2-99b8-953fef774d1e.log"
+  }
+}
