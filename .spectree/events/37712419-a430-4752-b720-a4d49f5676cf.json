@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "37712419-a430-4752-b720-a4d49f5676cf",
+  "at": "2026-11-20T10:03:47.369Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-165",
+  "data": {
+    "title": "浏览器集成细化：断线重连与租约恢复",
+    "implementation": "REQUIRED"
+  }
+}

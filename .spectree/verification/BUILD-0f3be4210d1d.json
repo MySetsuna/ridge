@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "buildId": "BUILD-0f3be4210d1d",
+  "changeId": "CHG-165",
+  "specHash": "d2f03931c79a7ece803be0e7f80eb6c34a333882be32b6d398d73448ac351592",
+  "workspaceHash": "a6c02e68d0a57aefba4e2df81b4a031d820958dd3db3714202c9022f3f9652ce",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "NOT_RUN",
+  "acceptanceStatus": "NOT_RUN",
+  "acceptanceResults": [],
+  "valid": false,
+  "verifiedAt": "2026-11-20T10:17:09.170Z",
+  "diagnostics": [
+    {
+      "code": "POLICY_E_UNAUTHORIZED_DIFF",
+      "severity": "ERROR",
+      "message": "changed path is outside locked targets: packages/ridge-client/tests/attach_recovery.rs",
+      "path": "packages/ridge-client/tests/attach_recovery.rs"
+    }
+  ],
+  "eventId": "aa60509c-cac4-4777-b4cd-ea7770a70751"
+}

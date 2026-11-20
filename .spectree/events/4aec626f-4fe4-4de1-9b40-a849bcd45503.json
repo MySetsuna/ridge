@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "4aec626f-4fe4-4de1-9b40-a849bcd45503",
+  "at": "2026-11-20T10:18:51.927Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-165",
+  "buildId": "BUILD-7d679a5e1633",
+  "data": {
+    "previousBuildId": "BUILD-ddcb1d5394cc",
+    "testEvidence": {
+      "buildId": "BUILD-ddcb1d5394cc",
+      "workspaceHash": "26ffe68e3f270ee6965c7369a0edd05f7640e11bc317eee99f26e86ae5e4ff8d",
+      "verifiedAt": "2026-11-20T10:18:34.471Z",
+      "eventId": "7b07c975-733e-4725-91f2-b8253c05869a"
+    },
+    "absorbed": [
+      "changes/CHG-165.md",
+      "packages/ridge-client/src/transport.rs",
+      "packages/ridge-client/tests/attach_recovery.rs",
+      "packages/ridge-client/tests/reconnect_recovery.rs",
+      "packages/ridge-kernel/src/client.rs",
+      "specs/l4-web-link-recovery.md"
+    ],
+    "activated": [
+      "L4-WEB-LINK-RECOVERY"
+    ],
+    "archived": []
+  }
+}

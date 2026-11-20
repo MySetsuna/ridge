@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "aa60509c-cac4-4777-b4cd-ea7770a70751",
+  "at": "2026-11-20T10:17:09.172Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-165",
+  "buildId": "BUILD-0f3be4210d1d",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-0f3be4210d1d",
+    "changeId": "CHG-165",
+    "specHash": "d2f03931c79a7ece803be0e7f80eb6c34a333882be32b6d398d73448ac351592",
+    "workspaceHash": "a6c02e68d0a57aefba4e2df81b4a031d820958dd3db3714202c9022f3f9652ce",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "NOT_RUN",
+    "acceptanceStatus": "NOT_RUN",
+    "acceptanceResults": [],
+    "valid": false,
+    "verifiedAt": "2026-11-20T10:17:09.170Z",
+    "diagnostics": [
+      {
+        "code": "POLICY_E_UNAUTHORIZED_DIFF",
+        "severity": "ERROR",
+        "message": "changed path is outside locked targets: packages/ridge-client/tests/attach_recovery.rs",
+        "path": "packages/ridge-client/tests/attach_recovery.rs"
+      }
+    ],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-client/src/transport.rs",
+        "before": "964232d3dfdfef5417ee6766a20fcebd10f9d1e32f380df3f06f6b10f88eff8f",
+        "after": "60953155358096cecd66c7e78d9c7a6dd27e75b2739af5741482d403f48eb13f"
+      },
+      {
+        "path": "packages/ridge-client/tests/attach_recovery.rs",
+        "before": "b980e920087d0d5eb42d44752beac02dc46397eb2408299e42fba9945ee122a6",
+        "after": "44c50a6431a24f3aa1933db8c720ccd3e5304464823a21f774eeb4e73626ccab"
+      },
+      {
+        "path": "packages/ridge-client/tests/reconnect_recovery.rs",
+        "before": null,
+        "after": "338530e8985b98e874858aa856efadc79ded7e9f49a9215126e48c6bea15580b"
+      },
+      {
+        "path": "packages/ridge-kernel/src/client.rs",
+        "before": "d417a4e629ddc547bb5b50da9ba01f6d1afec6aa0a6f4b70bf324d5b37efdf73",
+        "after": "cb5c545e887d049825a93861711387cf55bb2a0c7cd5c96f496c8935f8250e47"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/aa60509c-cac4-4777-b4cd-ea7770a70751.log"
+  }
+}

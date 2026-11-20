@@ -21,7 +21,12 @@ const ATTACH_ATTEMPTS: usize = 3;
 
 /// Result of one output poll against a pane's lease.
 pub enum PollOutcome {
-    Data(Vec<u8>),
+    Data {
+        bytes: Vec<u8>,
+        /// Newest frame sequence in this batch, when the transport reports
+        /// one; a recovering client resumes its lease exactly from here.
+        latest_seq: Option<u64>,
+    },
     Timeout,
     Lagged,
 }
@@ -35,7 +40,9 @@ pub trait KernelTransport {
     fn write_stdin(&self, pane: &PaneKey, bytes: &[u8]) -> Result<(), String>;
     fn resize(&self, pane: &PaneKey, cols: u16, rows: u16) -> Result<(), String>;
     fn destroy(&self, pane: &PaneKey) -> Result<(), String>;
-    fn attach(&self, pane: &PaneKey) -> Result<Uuid, String>;
+    /// Attach (or re-attach) an output lease. `after_seq` resumes exactly
+    /// after that frame on recovery; `None` starts from the retained window.
+    fn attach(&self, pane: &PaneKey, after_seq: Option<u64>) -> Result<Uuid, String>;
     fn poll_output(
         &self,
         pane: &PaneKey,
@@ -101,8 +108,8 @@ impl KernelTransport for HttpKernelTransport {
         ridge_kernel::client::destroy_domain_pty(&self.endpoint, pane.pane.0)
     }
 
-    fn attach(&self, pane: &PaneKey) -> Result<Uuid, String> {
-        ridge_kernel::client::attach_domain_pty_output(&self.endpoint, pane.pane.0, None)
+    fn attach(&self, pane: &PaneKey, after_seq: Option<u64>) -> Result<Uuid, String> {
+        ridge_kernel::client::attach_domain_pty_output(&self.endpoint, pane.pane.0, after_seq)
     }
 
     fn poll_output(
@@ -112,16 +119,18 @@ impl KernelTransport for HttpKernelTransport {
         timeout_ms: u64,
         max_frames: usize,
     ) -> Result<PollOutcome, String> {
-        match ridge_kernel::client::poll_domain_pty_output(
+        match ridge_kernel::client::poll_domain_pty_output_seqed(
             &self.endpoint,
             pane.pane.0,
             lease,
             timeout_ms,
             max_frames,
         )? {
-            ridge_kernel::client::KernelPtyOutput::Data(bytes) => Ok(PollOutcome::Data(bytes)),
-            ridge_kernel::client::KernelPtyOutput::Timeout => Ok(PollOutcome::Timeout),
-            ridge_kernel::client::KernelPtyOutput::Lagged => Ok(PollOutcome::Lagged),
+            (ridge_kernel::client::KernelPtyOutput::Data(bytes), latest_seq) => {
+                Ok(PollOutcome::Data { bytes, latest_seq })
+            }
+            (ridge_kernel::client::KernelPtyOutput::Timeout, _) => Ok(PollOutcome::Timeout),
+            (ridge_kernel::client::KernelPtyOutput::Lagged, _) => Ok(PollOutcome::Lagged),
         }
     }
 }
@@ -129,6 +138,10 @@ impl KernelTransport for HttpKernelTransport {
 struct Watch {
     key: PaneKey,
     lease: Uuid,
+    /// Newest output frame seen; recovery resumes exactly after it.
+    last_seq: Option<u64>,
+    /// >0: recovering — the next poll slot re-attaches instead of polling.
+    recovery_attempts: usize,
 }
 
 /// Cooperative link: `send` queues ordered commands; `pump` performs one
@@ -230,7 +243,7 @@ impl<T: KernelTransport> CoopLink<T> {
                         let key = PaneKey::new(workspace, pane);
                         let mut attempt: Option<Result<Uuid, String>> = None;
                         for _ in 0..ATTACH_ATTEMPTS {
-                            match self.transport.attach(&key) {
+                            match self.transport.attach(&key, None) {
                                 Ok(lease) => {
                                     attempt = Some(Ok(lease));
                                     break;
@@ -240,7 +253,15 @@ impl<T: KernelTransport> CoopLink<T> {
                         }
                         match attempt.expect("attach attempts > 0") {
                             Ok(lease) => {
-                                self.watches.insert(pane.0, Watch { key, lease });
+                                self.watches.insert(
+                                    pane.0,
+                                    Watch {
+                                        key,
+                                        lease,
+                                        last_seq: None,
+                                        recovery_attempts: 0,
+                                    },
+                                );
                                 self.emit(HostEvent::PaneReady {
                                     pane: key,
                                     cols: 0,
@@ -313,24 +334,57 @@ impl<T: KernelTransport> CoopLink<T> {
             return;
         };
         let key = watch.key;
-        match self.transport.poll_output(&key, watch.lease, 60, 32) {
-            Ok(PollOutcome::Data(bytes)) => {
+        if watch.recovery_attempts > 0 {
+            // Bounded lease recovery on the same identity (CHG-165): resume
+            // exactly after the newest frame seen; never re-create.
+            match self.transport.attach(&key, watch.last_seq) {
+                Ok(lease) => {
+                    if let Some(watch) = self.watches.get_mut(&pane_id) {
+                        watch.lease = lease;
+                        watch.recovery_attempts = 0;
+                    }
+                }
+                Err(error) => {
+                    let attempts = self
+                        .watches
+                        .get_mut(&pane_id)
+                        .map(|watch| {
+                            watch.recovery_attempts += 1;
+                            watch.recovery_attempts
+                        })
+                        .unwrap_or(ATTACH_ATTEMPTS + 1);
+                    if attempts > ATTACH_ATTEMPTS {
+                        self.watches.remove(&pane_id);
+                        self.emit(HostEvent::PaneClosed { pane: key });
+                        self.emit(HostEvent::Fault {
+                            context: format!("recover {key}"),
+                            error,
+                        });
+                    }
+                }
+            }
+            return;
+        }
+        let lease = watch.lease;
+        match self.transport.poll_output(&key, lease, 60, 32) {
+            Ok(PollOutcome::Data { bytes, latest_seq }) => {
+                if let Some(watch) = self.watches.get_mut(&pane_id) {
+                    if latest_seq.is_some() {
+                        watch.last_seq = latest_seq;
+                    }
+                }
                 if !bytes.is_empty() {
-                    self.emit(HostEvent::Output {
-                        pane: key,
-                        bytes,
-                    });
+                    self.emit(HostEvent::Output { pane: key, bytes });
                 }
             }
             Ok(PollOutcome::Lagged) => self.emit(HostEvent::Lagged { pane: key }),
             Ok(PollOutcome::Timeout) => {}
-            Err(error) => {
-                self.watches.remove(&pane_id);
-                self.emit(HostEvent::PaneClosed { pane: key });
-                self.emit(HostEvent::Fault {
-                    context: format!("poll {key}"),
-                    error,
-                });
+            Err(_error) => {
+                // Transport failure is not pane death (CHG-165): enter
+                // bounded recovery instead of closing the session view.
+                if let Some(watch) = self.watches.get_mut(&pane_id) {
+                    watch.recovery_attempts = 1;
+                }
             }
         }
     }
@@ -443,12 +497,15 @@ impl KernelTransport for FetchKernelTransport {
             .map(|_| ())
     }
 
-    fn attach(&self, pane: &PaneKey) -> Result<Uuid, String> {
-        let value = ensure_ok(self.request(
-            "POST",
-            &format!("/v1/domain/ptys/{}/output", pane.pane.0),
-            None,
-        )?)?;
+    fn attach(&self, pane: &PaneKey, after_seq: Option<u64>) -> Result<Uuid, String> {
+        let path = match after_seq {
+            Some(seq) => format!(
+                "/v1/domain/ptys/{}/output?after_seq={seq}",
+                pane.pane.0
+            ),
+            None => format!("/v1/domain/ptys/{}/output", pane.pane.0),
+        };
+        let value = ensure_ok(self.request("POST", &path, None)?)?;
         value
             .get("lease_id")
             .and_then(|value| value.as_str())
@@ -478,6 +535,7 @@ impl KernelTransport for FetchKernelTransport {
         match value.get("kind").and_then(|value| value.as_str()) {
             Some("data") => {
                 let mut bytes = Vec::new();
+                let mut latest_seq = None;
                 let frames = value
                     .get("frames")
                     .and_then(|value| value.as_array())
@@ -491,8 +549,11 @@ impl KernelTransport for FetchKernelTransport {
                         .decode(data)
                         .map_err(|error| format!("bad frame base64: {error}"))?;
                     bytes.extend_from_slice(&decoded);
+                    if let Some(seq) = frame.get("seq").and_then(|value| value.as_u64()) {
+                        latest_seq = Some(seq);
+                    }
                 }
-                Ok(PollOutcome::Data(bytes))
+                Ok(PollOutcome::Data { bytes, latest_seq })
             }
             Some("lagged") => Ok(PollOutcome::Lagged),
             _ => Ok(PollOutcome::Timeout),

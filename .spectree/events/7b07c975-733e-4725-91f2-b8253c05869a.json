@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "id": "7b07c975-733e-4725-91f2-b8253c05869a",
+  "at": "2026-11-20T10:18:34.472Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-165",
+  "buildId": "BUILD-ddcb1d5394cc",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-ddcb1d5394cc",
+    "changeId": "CHG-165",
+    "specHash": "e64fe1bf885ff5f16497eb12a858fadeacdbf3788d33c87bea576e13406f3543",
+    "workspaceHash": "26ffe68e3f270ee6965c7369a0edd05f7640e11bc317eee99f26e86ae5e4ff8d",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-WEB-LINK-RECOVERY",
+        "checkId": "link-recovery",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-client",
+          "--test",
+          "reconnect_recovery",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "有界重连/精确续传/诚实终态单测",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-LINK-RECOVERY",
+        "checkId": "transport-coop",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-client",
+          "--test",
+          "transport_coop",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "协作链路全故事回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-LINK-RECOVERY",
+        "checkId": "web-smoke",
+        "command": [
+          "node",
+          "scripts/web-smoke.mjs"
+        ],
+        "description": "浏览器端到端回归（真 fetch×真 kernel）",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-20T10:18:34.471Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-client/src/transport.rs",
+        "before": "964232d3dfdfef5417ee6766a20fcebd10f9d1e32f380df3f06f6b10f88eff8f",
+        "after": "60953155358096cecd66c7e78d9c7a6dd27e75b2739af5741482d403f48eb13f"
+      },
+      {
+        "path": "packages/ridge-client/tests/attach_recovery.rs",
+        "before": "b980e920087d0d5eb42d44752beac02dc46397eb2408299e42fba9945ee122a6",
+        "after": "44c50a6431a24f3aa1933db8c720ccd3e5304464823a21f774eeb4e73626ccab"
+      },
+      {
+        "path": "packages/ridge-client/tests/reconnect_recovery.rs",
+        "before": null,
+        "after": "338530e8985b98e874858aa856efadc79ded7e9f49a9215126e48c6bea15580b"
+      },
+      {
+        "path": "packages/ridge-kernel/src/client.rs",
+        "before": "d417a4e629ddc547bb5b50da9ba01f6d1afec6aa0a6f4b70bf324d5b37efdf73",
+        "after": "cb5c545e887d049825a93861711387cf55bb2a0c7cd5c96f496c8935f8250e47"
+      },
+      {
+        "path": "specs/l4-web-link-recovery.md",
+        "before": "484abcccb94a49264fde394f6a39fe2e93d24d4ae73b58fc308024b5180da786",
+        "after": "1e86ff5d2aa94ae488b4e3e53fe127204808f0686f611f79a17ac8727a336e50"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/7b07c975-733e-4725-91f2-b8253c05869a.log"
+  }
+}

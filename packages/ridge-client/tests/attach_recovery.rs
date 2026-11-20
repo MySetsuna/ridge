@@ -48,7 +48,7 @@ impl KernelTransport for FlakyTransport {
         Ok(())
     }
 
-    fn attach(&self, _pane: &PaneKey) -> Result<Uuid, String> {
+    fn attach(&self, _pane: &PaneKey, _after_seq: Option<u64>) -> Result<Uuid, String> {
         let mut state = self.state.borrow_mut();
         state.attach_calls += 1;
         if state.attach_failures_left > 0 {

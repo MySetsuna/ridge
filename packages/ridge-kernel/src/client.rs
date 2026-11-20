@@ -956,13 +956,15 @@ pub fn attach_domain_pty_output(
     Ok(response.lease_id)
 }
 
-pub fn poll_domain_pty_output(
+/// Like [`poll_domain_pty_output`], but also reports the newest frame
+/// sequence so a recovering client can resume its lease exactly.
+pub fn poll_domain_pty_output_seqed(
     endpoint: &KernelEndpoint,
     pty_id: uuid::Uuid,
     lease_id: uuid::Uuid,
     timeout_ms: u64,
     max_frames: usize,
-) -> Result<KernelPtyOutput, String> {
+) -> Result<(KernelPtyOutput, Option<u64>), String> {
     let value = require_ok(request_json(
         endpoint,
         "GET",
@@ -974,10 +976,11 @@ pub fn poll_domain_pty_output(
         None,
     )?)?;
     match value.get("kind").and_then(Value::as_str) {
-        Some("timeout") => Ok(KernelPtyOutput::Timeout),
-        Some("lagged") => Ok(KernelPtyOutput::Lagged),
+        Some("timeout") => Ok((KernelPtyOutput::Timeout, None)),
+        Some("lagged") => Ok((KernelPtyOutput::Lagged, None)),
         Some("data") => {
             let mut data = Vec::new();
+            let mut latest = None;
             for frame in value
                 .get("frames")
                 .and_then(Value::as_array)
@@ -991,12 +994,26 @@ pub fn poll_domain_pty_output(
                     base64::Engine::decode(&base64::engine::general_purpose::STANDARD, encoded)
                         .map_err(|error| format!("decode kernel PTY output: {error}"))?,
                 );
+                if let Some(seq) = frame.get("seq").and_then(Value::as_u64) {
+                    latest = Some(seq);
+                }
             }
-            Ok(KernelPtyOutput::Data(data))
+            Ok((KernelPtyOutput::Data(data), latest))
         }
         Some(kind) => Err(format!("unknown kernel PTY output kind: {kind}")),
         None => Err("kernel PTY output missing kind".to_string()),
     }
+}
+
+pub fn poll_domain_pty_output(
+    endpoint: &KernelEndpoint,
+    pty_id: uuid::Uuid,
+    lease_id: uuid::Uuid,
+    timeout_ms: u64,
+    max_frames: usize,
+) -> Result<KernelPtyOutput, String> {
+    poll_domain_pty_output_seqed(endpoint, pty_id, lease_id, timeout_ms, max_frames)
+        .map(|(output, _)| output)
 }
 
 pub fn resync_domain_pty_output(

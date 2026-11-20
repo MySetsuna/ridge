@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "buildId": "BUILD-ddcb1d5394cc",
+  "changeId": "CHG-165",
+  "specHash": "e64fe1bf885ff5f16497eb12a858fadeacdbf3788d33c87bea576e13406f3543",
+  "workspaceHash": "26ffe68e3f270ee6965c7369a0edd05f7640e11bc317eee99f26e86ae5e4ff8d",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-WEB-LINK-RECOVERY",
+      "checkId": "link-recovery",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-client",
+        "--test",
+        "reconnect_recovery",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "有界重连/精确续传/诚实终态单测",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-WEB-LINK-RECOVERY",
+      "checkId": "transport-coop",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-client",
+        "--test",
+        "transport_coop",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "协作链路全故事回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-WEB-LINK-RECOVERY",
+      "checkId": "web-smoke",
+      "command": [
+        "node",
+        "scripts/web-smoke.mjs"
+      ],
+      "description": "浏览器端到端回归（真 fetch×真 kernel）",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-20T10:18:34.471Z",
+  "diagnostics": [],
+  "eventId": "7b07c975-733e-4725-91f2-b8253c05869a"
+}
