@@ -1,171 +1,23 @@
 {
   "version": 1,
-  "changeId": "CHG-164",
-  "specHash": "2b80327e8d803d1551ec174ed27ce2bb08c9343eed2f844be1b2f1f285f4946c",
+  "changeId": "CHG-133",
+  "specHash": "b5f6853c228c6679a4338140ab51c1b721c48063588d9eefdbebee898aa01e41",
   "units": [
     {
-      "id": "L4-WEB-ASSEMBLY",
+      "id": "L4-COMMUNE-GLOBAL-HISTORY-EMPTY",
       "level": "L4",
-      "nodeHash": "60f1471f1a7f155f9042a581fc284697a998d35b6089d30d899de7d741b8f2d3",
+      "nodeHash": "135a26c13ddb75c90d4fbcc200ec702c460a40202ed7a56c5b1ae55fd1e3911f",
       "codeTargets": [
-        "Cargo.toml",
-        "Cargo.lock",
-        "packages/ridge-gui/Cargo.toml",
-        "packages/ridge-client/Cargo.toml",
-        "packages/ridge-gui/src/web.rs",
-        "packages/ridge-gui/src/app.rs",
-        "packages/ridge-gui/src/lib.rs",
-        "packages/ridge-client/src/lib.rs",
-        "packages/ridge-client/src/transport.rs",
-        "packages/ridge-gui/web/index.html",
-        "scripts/web-smoke.mjs",
-        "packages/ridge-gui/tests/web_target.rs"
+        "packages/ridge-gui/src/commune_panel.rs",
+        "packages/ridge-gui/tests/commune_panel.rs"
       ],
       "testTargets": [
-        "packages/ridge-client/tests/transport_coop.rs",
-        "packages/ridge-gui/tests/web_target.rs"
+        "packages/ridge-gui/tests/commune_panel.rs"
       ],
       "status": "LOCKED",
       "acceptanceChecks": [
         {
-          "id": "web-smoke",
-          "command": [
-            "node",
-            "scripts/web-smoke.mjs"
-          ],
-          "description": "浏览器实测闭环：wasm-pack 装配→spawn 真 kernel→playwright Chromium 打开装配页→wasm 内同步协作泵走完整双标记主机故事→断言 SMOKE PASS（真 fetch 适配+真 kernel）"
-        },
-        {
-          "id": "transport-coop",
-          "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-client",
-            "--test",
-            "transport_coop",
-            "--",
-            "--test-threads=1"
-          ],
-          "description": "协作泵语义回归"
-        },
-        {
-          "id": "acceptance-matrix2",
-          "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-gui",
-            "--test",
-            "acceptance_matrix2",
-            "--",
-            "--test-threads=1"
-          ],
-          "description": "矩阵二回归"
-        },
-        {
-          "id": "mermaid-view",
-          "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-gui",
-            "--test",
-            "mermaid_view",
-            "--",
-            "--test-threads=1"
-          ],
-          "description": "Mermaid 回归"
-        },
-        {
-          "id": "commune-approval",
-          "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-gui",
-            "--test",
-            "commune_approval",
-            "--",
-            "--test-threads=1"
-          ],
-          "description": "审批回归"
-        },
-        {
-          "id": "perf-baseline",
-          "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-gui",
-            "--test",
-            "perf_baseline",
-            "--",
-            "--test-threads=1",
-            "--nocapture"
-          ],
-          "description": "性能回归"
-        },
-        {
-          "id": "render-composite",
-          "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-gui",
-            "--test",
-            "render_composite",
-            "--",
-            "--test-threads=1"
-          ],
-          "description": "合流回归"
-        },
-        {
-          "id": "visible-frame",
-          "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-gui",
-            "--test",
-            "visible_frame",
-            "--",
-            "--test-threads=1"
-          ],
-          "description": "渲染回归"
-        },
-        {
-          "id": "web-target",
-          "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-gui",
-            "--test",
-            "web_target",
-            "--",
-            "--test-threads=1"
-          ],
-          "description": "web 回归"
-        },
-        {
-          "id": "commune-panel",
+          "id": "commune-empty-global",
           "command": [
             "cargo",
             "+stable",
@@ -178,202 +30,87 @@
             "--",
             "--test-threads=1"
           ],
-          "description": "Commune 回归"
-        },
+          "description": "全局空态口径回归"
+        }
+      ]
+    },
+    {
+      "id": "L4-REMOTE-GIT-READ-ROOT-BOUNDARY",
+      "level": "L4",
+      "nodeHash": "1fa918c765befe26cc5b875a8140b43bd2af912ca56408f1850e067f75d0c0ac",
+      "codeTargets": [
+        "packages/ridge-core/src/dispatch.rs",
+        "packages/ridge-kernel/tests/git_commands_runtime.rs"
+      ],
+      "testTargets": [
+        "packages/ridge-core/src/dispatch.rs",
+        "packages/ridge-kernel/tests/git_commands_runtime.rs"
+      ],
+      "status": "LOCKED",
+      "acceptanceChecks": [
         {
-          "id": "editor-tabs",
+          "id": "scoped-git-admission",
           "command": [
             "cargo",
             "+stable",
             "test",
             "--locked",
             "-p",
-            "ridge-gui",
-            "--test",
-            "editor_tabs",
-            "--",
-            "--test-threads=1"
+            "ridge-core",
+            "--lib",
+            "scoped_git_reads"
           ],
-          "description": "标签回归"
+          "description": "仓库根 admission 单测"
         },
         {
-          "id": "editor-replace",
+          "id": "scoped-git-runtime",
           "command": [
             "cargo",
             "+stable",
             "test",
             "--locked",
             "-p",
-            "ridge-gui",
+            "ridge-kernel",
             "--test",
-            "editor_replace",
+            "git_commands_runtime",
             "--",
             "--test-threads=1"
           ],
-          "description": "高亮/替换回归"
-        },
+          "description": "内核命令通道 scoped Git 回归"
+        }
+      ]
+    },
+    {
+      "id": "L4-TERMINAL-INITIALIZATION-RECOVERY",
+      "level": "L4",
+      "nodeHash": "baba43ebae9732fd56e3847709d1c5205edb1433e52499940d7d036cd20c8011",
+      "codeTargets": [
+        "packages/ridge-kernel/src/client.rs",
+        "packages/ridge-client/src/transport.rs",
+        "packages/ridge-client/tests/attach_recovery.rs"
+      ],
+      "testTargets": [
+        "packages/ridge-kernel/src/client.rs",
+        "packages/ridge-client/tests/attach_recovery.rs"
+      ],
+      "status": "LOCKED",
+      "acceptanceChecks": [
         {
-          "id": "editor-roundtrip",
+          "id": "font-deadline",
           "command": [
             "cargo",
             "+stable",
             "test",
             "--locked",
             "-p",
-            "ridge-gui",
-            "--test",
-            "editor_roundtrip",
-            "--",
-            "--test-threads=1"
+            "ridge-kernel",
+            "--lib",
+            "font_manifest_can_finish_after_the_ordinary_command_read_deadline"
           ],
-          "description": "编辑器回归"
+          "description": "字体清单读时限回归（真实 socket 超默认时限）"
         },
         {
-          "id": "acceptance-matrix",
-          "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-gui",
-            "--test",
-            "acceptance_matrix",
-            "--",
-            "--test-threads=1"
-          ],
-          "description": "矩阵一回归"
-        },
-        {
-          "id": "diff-view",
-          "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-gui",
-            "--test",
-            "diff_view",
-            "--",
-            "--test-threads=1"
-          ],
-          "description": "Diff 回归"
-        },
-        {
-          "id": "markdown-view",
-          "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-gui",
-            "--test",
-            "markdown_view",
-            "--",
-            "--test-threads=1"
-          ],
-          "description": "Markdown 回归"
-        },
-        {
-          "id": "search-highlight",
-          "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-gui",
-            "--test",
-            "search_highlight",
-            "--",
-            "--test-threads=1"
-          ],
-          "description": "搜索回归"
-        },
-        {
-          "id": "settings-store",
-          "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-gui",
-            "--test",
-            "settings_store",
-            "--",
-            "--test-threads=1"
-          ],
-          "description": "设置回归"
-        },
-        {
-          "id": "git-panel",
-          "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-gui",
-            "--test",
-            "git_panel",
-            "--",
-            "--test-threads=1"
-          ],
-          "description": "Git 回归"
-        },
-        {
-          "id": "workspace-layout",
-          "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-gui",
-            "--test",
-            "workspace_layout",
-            "--",
-            "--test-threads=1"
-          ],
-          "description": "工作区回归"
-        },
-        {
-          "id": "terminal-input",
-          "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-gui",
-            "--test",
-            "terminal_input",
-            "--",
-            "--test-threads=1"
-          ],
-          "description": "输入回归"
-        },
-        {
-          "id": "selection-roundtrip",
-          "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-gui",
-            "--test",
-            "selection_roundtrip",
-            "--",
-            "--test-threads=1"
-          ],
-          "description": "选区回归"
-        },
-        {
-          "id": "host-connection",
+          "id": "attach-recovery",
           "command": [
             "cargo",
             "+stable",
@@ -382,73 +119,23 @@
             "-p",
             "ridge-client",
             "--test",
-            "host_connection",
+            "attach_recovery",
             "--",
             "--test-threads=1"
           ],
-          "description": "Host 回归"
-        },
-        {
-          "id": "web-target-build",
-          "command": [
-            "cargo",
-            "+stable",
-            "build",
-            "--locked",
-            "-p",
-            "ridge-gui",
-            "--target",
-            "wasm32-unknown-unknown"
-          ],
-          "description": "wasm 回归"
-        },
-        {
-          "id": "gui-entry-build",
-          "command": [
-            "cargo",
-            "+stable",
-            "build",
-            "--locked",
-            "-p",
-            "ridge-gui"
-          ],
-          "description": "原生构建回归"
-        },
-        {
-          "id": "lint",
-          "command": [
-            "npm",
-            "run",
-            "lint"
-          ],
-          "description": "仓库 lint"
-        },
-        {
-          "id": "typecheck",
-          "command": [
-            "npm",
-            "run",
-            "typecheck"
-          ],
-          "description": "仓库类型检查"
+          "description": "有界附着重试回归（flaky attach 三败一成/全败）"
         }
       ]
     }
   ],
   "allowedPaths": [
-    "Cargo.lock",
-    "Cargo.toml",
-    "packages/ridge-client/Cargo.toml",
-    "packages/ridge-client/src/lib.rs",
     "packages/ridge-client/src/transport.rs",
-    "packages/ridge-client/tests/transport_coop.rs",
-    "packages/ridge-gui/Cargo.toml",
-    "packages/ridge-gui/src/app.rs",
-    "packages/ridge-gui/src/lib.rs",
-    "packages/ridge-gui/src/web.rs",
-    "packages/ridge-gui/tests/web_target.rs",
-    "packages/ridge-gui/web/index.html",
-    "scripts/web-smoke.mjs"
+    "packages/ridge-client/tests/attach_recovery.rs",
+    "packages/ridge-core/src/dispatch.rs",
+    "packages/ridge-gui/src/commune_panel.rs",
+    "packages/ridge-gui/tests/commune_panel.rs",
+    "packages/ridge-kernel/src/client.rs",
+    "packages/ridge-kernel/tests/git_commands_runtime.rs"
   ],
   "testCommand": [
     "npm",
@@ -609,7 +296,7 @@
     "changes/CHG-130.md": "e1db17b2eddba9845e3cc912988c9a3df1021295ae74217aa54b13ad722996e0",
     "changes/CHG-131.md": "0856bdc03ccb99973ee97f6d91985c3041ebe12fd2aef4024599a60820344155",
     "changes/CHG-132.md": "e2deb227f5e195cf156dec63e77258c7aab093c2931984257e46d0f01df05c0c",
-    "changes/CHG-133.md": "cfa117039594345bf5db0c8083bd292411d4132ef7f73273e514ed014d84dd6c",
+    "changes/CHG-133.md": "97e038fde4a9a0b5d4eaf8ebf7660aa186f4cb33729539e003fa35e38aa7c7b4",
     "changes/CHG-134.md": "b174e55bc237642798236b8407ccc64572191f1081fffe2c3d34ff5d281c8f52",
     "changes/CHG-135.md": "48d12ada5fdedf5b86a502cf848741a6195eb9018fdbcb4366ab575d0ee2cd18",
     "changes/CHG-136.md": "93aeb56b16d049efcd0b99d977ddaafba8d38a42e72cf9325844c9050d4cb4c6",
@@ -997,7 +684,8 @@
     "packages/ridge-client/src/ids.rs": "6f7894690af81b0e95fd3c62ae06caf8c42e87dcf469de94e15ab1802fe90498",
     "packages/ridge-client/src/lib.rs": "da8ac2d4cd05e5860aa7b80e6026ccd32c394329f76bdb00cb3f86317cada827",
     "packages/ridge-client/src/probe.rs": "c1bb97e4f8ba57320abff342514599b95081e6b7ff10601b5eba9a2e7fd895d2",
-    "packages/ridge-client/src/transport.rs": "5ab939e27472f70c5071da1a370e086b2a6cc74d606d09bd09db00cbd30b2b56",
+    "packages/ridge-client/src/transport.rs": "964232d3dfdfef5417ee6766a20fcebd10f9d1e32f380df3f06f6b10f88eff8f",
+    "packages/ridge-client/tests/attach_recovery.rs": "b980e920087d0d5eb42d44752beac02dc46397eb2408299e42fba9945ee122a6",
     "packages/ridge-client/tests/host_connection.rs": "50eb05b33c750650d125bcaf7865abf8edd788d0964b181aa3dc5ded72d90b31",
     "packages/ridge-client/tests/transport_coop.rs": "70dd428e80ea2b2957a17fc7db525f67726471b0eb224ce221321f26e8d9af7a",
     "packages/ridge-core/bash.exe.stackdump": "1fc1ccde43b2fedd708ae5c06a27b0d45c14168c2d22d894fd8d601cc87db030",
@@ -1015,7 +703,7 @@
     "packages/ridge-core/src/commands/workspace.rs": "3fad9484e2de2c9888945a114228de3373d82070b6ff8bcbbf3cbc1fe355bec2",
     "packages/ridge-core/src/ctx.rs": "2d33414a52eaa846245ef65b294ef389a1a42706b80c8c57affa28f1432ccec3",
     "packages/ridge-core/src/device_identity.rs": "463658824d55348d1626c277c6e3af4764f522c0bca56ac778f627e28a7841bb",
-    "packages/ridge-core/src/dispatch.rs": "17087f01b805ebd9a6d9759472a6f51dca52efe83e72296f1c6626eceffc679a",
+    "packages/ridge-core/src/dispatch.rs": "07a99461cb897fe9a9d806597df6bab8b90c4a47dd1e7cac93e5e489e847df9d",
     "packages/ridge-core/src/error.rs": "978426451b3526c48e097c71b583a73bc30543f4490c9ddfad19bce4faeaf0da",
     "packages/ridge-core/src/external_spawn_registry.rs": "599c8dd9619b84a73b5e9e4611dda8efea7b7ec6d80127049758edd2353652e6",
     "packages/ridge-core/src/fs/commands.rs": "e7d224c3bc771704a27a4457b75f16e91d62df24d12739e51443a94f67613430",
@@ -1054,7 +742,7 @@
     "packages/ridge-core/src/workspace/pane_tree.rs": "598e17f6c797ee65794b9dabace3b6f16536f3d21d6a5974d5f920007022c0b4",
     "packages/ridge-gui/Cargo.toml": "9fa885ca194017dff609edfaf981e34be76f7c9caccb8c9f52e4fc2e3eaf3aec",
     "packages/ridge-gui/src/app.rs": "1ad07a594f4e7304f684e5673f58213dc7b961b37a1ad32c51853665edc5d56e",
-    "packages/ridge-gui/src/commune_panel.rs": "3c188f98de88eb26e6af1893fb79ab36012b1f4311ef001dd73f30dc232bdf80",
+    "packages/ridge-gui/src/commune_panel.rs": "53e726c44e6fa434f0f63c23912503d79b7baee5e0136eb297bd77dcf36c1882",
     "packages/ridge-gui/src/diff_view.rs": "04c3165858a0d4073f36bb57086d23538e32d1c8cf249b3f20c224ed8ac7b8ac",
     "packages/ridge-gui/src/editor_tabs.rs": "acfd17d941c33b4e4b810b665956c41dc48d0ea29ba0764c07cc5fd55035c3ca",
     "packages/ridge-gui/src/editor.rs": "baba7d8292172213410f0d9ad1b8d7701a7824162719a2d40edde66ae6e2e4b8",
@@ -1073,7 +761,7 @@
     "packages/ridge-gui/tests/acceptance_matrix.rs": "3e103ad6a01ca23b96fed48cd01396aa73f4b31b777e8badb6dce19a4db981e1",
     "packages/ridge-gui/tests/acceptance_matrix2.rs": "f0f590e32656eafbcda64c85c3731c41ad62c42b42597d414a3a826551685d11",
     "packages/ridge-gui/tests/commune_approval.rs": "d7a39e75a49cbd0316f699c351ea17a8a00f5d5f4809b7889001f72be420d1e3",
-    "packages/ridge-gui/tests/commune_panel.rs": "23ec7eb77a43b6233d145a37d5c6b31ecfd9ef3dd7bfd03a8991d8cd17c2fdc3",
+    "packages/ridge-gui/tests/commune_panel.rs": "e836adbbf0e2600afe65ab2108d1c74ebd0abf8a32f867d959579bec93b5bd24",
     "packages/ridge-gui/tests/diff_view.rs": "7081039f8f04a167fc6ca639630a54dea57d5d957a623ffbe099b6054ddcceab",
     "packages/ridge-gui/tests/editor_replace.rs": "7fe7d49e57091b653c57f1d86da520fccd7919a5102688897640b24feffcda80",
     "packages/ridge-gui/tests/editor_roundtrip.rs": "47bb03ade6f628943eddc33fae2ba6a64c7db4f7d8737d3f8f52ec46074f9ff9",
@@ -1100,7 +788,7 @@
     "packages/ridge-kernel/src/app_server.rs": "ce0abe7953c116abe01e1f6a63306e7630cf242faea5a5b18bc9878064b3fb7e",
     "packages/ridge-kernel/src/auth_client.rs": "f260d21d4734edb4ee8f3c06e0ec5265d49a8637f7dbd1a43ad05bb9b6e75574",
     "packages/ridge-kernel/src/business.rs": "6d745b7caeac0ce2c0313565631fc7e09e12920c670ebd1a9160c018f1842b56",
-    "packages/ridge-kernel/src/client.rs": "47dc8d489220833305fc3c4e09105387c933ac568aeac233c5df66cc626dcb19",
+    "packages/ridge-kernel/src/client.rs": "d417a4e629ddc547bb5b50da9ba01f6d1afec6aa0a6f4b70bf324d5b37efdf73",
     "packages/ridge-kernel/src/clipboard_assets.rs": "009dca9ef25528cc53516203584c16df7e76340801ea589ce9924d1c56b5e114",
     "packages/ridge-kernel/src/cloud/chunk.rs": "65ad117638fff3ee95027031165f1cec5b483da31181d69b367555bcc40d90d9",
     "packages/ridge-kernel/src/cloud/connection.rs": "5ae19f3edae1080168a536dc7163ae4f0242a003f7b7bd4d7177f535dd892379",
@@ -1199,7 +887,7 @@
     "packages/ridge-kernel/tests/fs_watch_runtime.rs": "9863cfab5c306790b149c85153ce6318995b38ed5c090086a1b37c0e7931ec1d",
     "packages/ridge-kernel/tests/gateway_permissions_runtime.rs": "d4974a1f808e006d89841c71c2367ea78c5eb642f400912b874b568eaccb5702",
     "packages/ridge-kernel/tests/gateway_settings_runtime.rs": "8625ceb6cb27c1b8277c89e8f33f69dc70abf2f1412a5a3dde79b270fe3352a2",
-    "packages/ridge-kernel/tests/git_commands_runtime.rs": "2dd996422766728cd843167c8f105da7f8861d415159c8a1e334ca1a7dffc120",
+    "packages/ridge-kernel/tests/git_commands_runtime.rs": "fa556cf1d2aeb72ab43c9ff5acbefee0b64eaf4b2de6e8c71224d2482bd441d6",
     "packages/ridge-kernel/tests/headless_runtime.rs": "6f4976568f59547fb668a89bc9ee688588f1c0d14085a0d599c012002b6acf5f",
     "packages/ridge-kernel/tests/host_topology_runtime.rs": "4b9505b7113a5b87bdec2819c413f8f4ed04154fe8de64bc8fab3571bfb1b89f",
     "packages/ridge-kernel/tests/installer_runtime.rs": "c60e1a07bc597ad2201a9f15b141ae3153f9804262e228aea10a6e94c7cbe4be",
@@ -1666,6 +1354,7 @@
     "specs/l4-commune-automatic-agent-connection.md": "c58db9b7ea804eab0a2e1c2dd3a11ca92d0d09267ecdd6f3c2a996de3f15b0bc",
     "specs/l4-commune-connection-wizard.md": "ac47dd56014c877d19799b2c88692feedd11c705342995d0dfd95da64ebc0185",
     "specs/l4-commune-executable-image.md": "b466605696afbafc421ac3d0fefa6313773009402ab26d19c9e3e78f7140e815",
+    "specs/l4-commune-global-history-empty.md": "9e927314450433c0af48000f06091591ac5595e96b27539c24257bb389b7ae01",
     "specs/l4-commune-group-dispatch-intent.md": "1d723e23a9cab9b678562dcf3faa3de57c18b5ce190e0fe799c1f8735a82d566",
     "specs/l4-commune-group-online-eligibility.md": "bc43433f1dfc998cce8938fd873aa166c10415bb6e1bde76a47099707ef779e0",
     "specs/l4-commune-group-responsive-state.md": "3e3a50eb67c54f0feca6c7a5271ce52f75a54bf3630631bf727da8159148f858",
@@ -1704,6 +1393,7 @@
     "specs/l4-remote-clipboard-source-isolation.md": "f556b8a9d944e3d764a0a3f5c1821da5895f16159156ab9137adb70ba9b510f6",
     "specs/l4-remote-conditional-file-save.md": "b1e2499b02a0a17fa950ee4519188ea115b5834da16f134396c0ac63ed8ad57f",
     "specs/l4-remote-create-pane-navigation-fence.md": "8ea397d4e86c7866c3d2168fa8f76448ffa54e941e42a6735cb5c96120587738",
+    "specs/l4-remote-git-read-root-boundary.md": "1f34c5601708bd5262f5a6c52b19f9caceae8f44a4638a68af84b4928e90742d",
     "specs/l4-remote-initial-input-continuity.md": "96820104d3b4d23249a56ef3d2c36aa62ad252b1c275c0c9d6de9c0c7d87c5b1",
     "specs/l4-remote-preconnection-update.md": "33144fc540c3b063a413874a612c8f3455c4e90bfeb9c602096156e9de15ca9f",
     "specs/l4-remote-protocol-source-verification.md": "bbdaaf49f6aa9908100ba26be703a833c494d170c6b4f60cac7e94cfe526c180",
@@ -1717,6 +1407,7 @@
     "specs/l4-term-panel-input.md": "0776b097296f71d871d660fc6b256e08929a555fd42836aaa61c3264b3b23612",
     "specs/l4-term-panel-selection.md": "883457a3d7e59669ec9a0158252e4abce63ff190c9c77d9d5b36484a5238ee97",
     "specs/l4-term-vertical-wgpu30.md": "909cb75dab35f8e220fef143cfd31fc8e64d61450eaf9db0f247a8992fd2bf35",
+    "specs/l4-terminal-initialization-recovery.md": "cd436eea46d5accd870869e871afd3e0dc690bc4ba3ac45369cf87b067a547fb",
     "specs/l4-terminal-viewport-repaint.md": "e8f1c81143d8cb8ec4245a7f489519cb83ec6a2aa5a87b06f70fdca670f879ea",
     "specs/l4-web-assembly.md": "9c1bc8cc4cc8cc9ec5c0b8fbf4098dbaebb3ed7ed730ab11b4c572c3911d3668",
     "specs/l4-web-transport.md": "dd2a73292e83f6fc19f81e65037eb020d64ee45e3dc067513285c5665884961e",
@@ -3181,6 +2872,6 @@
     "wdio.perf.conf.ts": "c553a74e6b33bf8c5733a9b362d2260c042ce18de26a295425f9cfec0bf6fce5",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-325896f8c07c",
-  "manifestHash": "325896f8c07cfc0666e33925be3fb0a03b6c014501d6550c3f5f74949d655de5"
+  "buildId": "BUILD-629c9a143ae7",
+  "manifestHash": "629c9a143ae7851d9decf45c87d94819d32ea28f9e82d1187cb689e4174e6a80"
 }

@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "buildId": "BUILD-a6cc381cdaa9",
+  "changeId": "CHG-133",
+  "specHash": "dfc60da004c5a883e1388676dcfa854d106afeaa15ea146b9153d3d591a8225f",
+  "workspaceHash": "3dc093dbea07c1b8a550a63711c248b50fb8017f8a78126b43a32cee30c48f3c",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-COMMUNE-GLOBAL-HISTORY-EMPTY",
+      "checkId": "commune-empty-global",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "commune_panel",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "全局空态口径回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-REMOTE-GIT-READ-ROOT-BOUNDARY",
+      "checkId": "scoped-git-admission",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-core",
+        "--lib",
+        "scoped_git_reads"
+      ],
+      "description": "仓库根 admission 单测",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-REMOTE-GIT-READ-ROOT-BOUNDARY",
+      "checkId": "scoped-git-runtime",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-kernel",
+        "--test",
+        "git_commands_runtime",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "内核命令通道 scoped Git 回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-TERMINAL-INITIALIZATION-RECOVERY",
+      "checkId": "font-deadline",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-kernel",
+        "--lib",
+        "font_manifest_can_finish_after_the_ordinary_command_read_deadline"
+      ],
+      "description": "字体清单读时限回归（真实 socket 超默认时限）",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-TERMINAL-INITIALIZATION-RECOVERY",
+      "checkId": "attach-recovery",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-client",
+        "--test",
+        "attach_recovery",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "有界附着重试回归（flaky attach 三败一成/全败）",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-20T10:01:58.733Z",
+  "diagnostics": [],
+  "eventId": "89cf78bf-2813-4af2-b0f4-f7098089874f"
+}

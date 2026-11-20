@@ -60,6 +60,10 @@ impl CommuneService {
     }
 }
 
+/// Global-scope empty roster label (CHG-133): members aggregate ALL
+/// workspaces, so the empty state must not claim workspace-local scope.
+pub const EMPTY_ROSTER_LABEL: &str = "no members registered (all workspaces)";
+
 /// Render the read-only roster: leader marker, member name/role/pane, and
 /// protocol binding details for any identity a member has committed.
 pub fn draw(ui: &mut eframe::egui::Ui, view: Option<&RosterView>) {
@@ -69,7 +73,7 @@ pub fn draw(ui: &mut eframe::egui::Ui, view: Option<&RosterView>) {
         return;
     };
     if view.roster.is_empty() {
-        ui.label("no members registered");
+        ui.label(EMPTY_ROSTER_LABEL);
         return;
     }
     for member in &view.roster {

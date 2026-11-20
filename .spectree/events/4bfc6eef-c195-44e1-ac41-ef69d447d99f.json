@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "id": "4bfc6eef-c195-44e1-ac41-ef69d447d99f",
+  "at": "2026-11-20T09:46:49.417Z",
+  "type": "applied",
+  "source": "local_operation",
+  "changeId": "CHG-133",
+  "data": {
+    "added": [
+      "L4-COMMUNE-GLOBAL-HISTORY-EMPTY",
+      "L4-REMOTE-GIT-READ-ROOT-BOUNDARY",
+      "L4-TERMINAL-INITIALIZATION-RECOVERY"
+    ],
+    "changed": [],
+    "retiring": [],
+    "patch": {
+      "changeId": "CHG-133",
+      "nodes": [
+        {
+          "id": "L4-TERMINAL-INITIALIZATION-RECOVERY",
+          "level": "L4",
+          "title": "终端初始化失败可恢复且不重建运行进程",
+          "parent": "L3-TERMINAL-VISUAL-INPUT-REPAIR",
+          "codeTargets": [
+            "packages/ridge-kernel/src/client.rs",
+            "packages/ridge-client/src/transport.rs",
+            "packages/ridge-client/tests/attach_recovery.rs"
+          ],
+          "testTargets": [
+            "packages/ridge-kernel/src/client.rs",
+            "packages/ridge-client/tests/attach_recovery.rs"
+          ],
+          "body": "只读 load_terminal_font_faces 使用 35 秒有限读时限，普通命令维持默认。传输层 create 成功后 attach 有界重试（≤3），保持工作区/pane/PTY 身份，不重建运行进程；穷尽返回显式失败。重复触发复用创建身份（内核幂等），丢弃链路停止附着。",
+          "acceptanceChecks": [
+            {
+              "id": "font-deadline",
+              "command": [
+                "cargo",
+                "+stable",
+                "test",
+                "--locked",
+                "-p",
+                "ridge-kernel",
+                "--lib",
+                "font_manifest_can_finish_after_the_ordinary_command_read_deadline"
+              ],
+              "description": "字体清单读时限回归（真实 socket 超默认时限）"
+            },
+            {
+              "id": "attach-recovery",
+              "command": [
+                "cargo",
+                "+stable",
+                "test",
+                "--locked",
+                "-p",
+                "ridge-client",
+                "--test",
+                "attach_recovery",
+                "--",
+                "--test-threads=1"
+              ],
+              "description": "有界附着重试回归（flaky attach 三败一成/全败）"
+            }
+          ]
+        },
+        {
+          "id": "L4-REMOTE-GIT-READ-ROOT-BOUNDARY",
+          "level": "L4",
+          "title": "Git 读取与发现遵守实际仓库根授权",
+          "parent": "L3-REMOTE-INTERACTION-RELIABILITY",
+          "codeTargets": [
+            "packages/ridge-core/src/dispatch.rs",
+            "packages/ridge-kernel/tests/git_commands_runtime.rs"
+          ],
+          "testTargets": [
+            "packages/ridge-core/src/dispatch.rs",
+            "packages/ridge-kernel/tests/git_commands_runtime.rs"
+          ],
+          "body": "有界 RootScope 下 Git 读、状态与仓库发现核对实际向上解析的仓库根；参数在 roots 内但仓库在 roots 外返回 outside_sandbox，不得借子目录读父仓库。共同 admission 约束各调用方；无界本机行为与授权根内子目录访问不变。",
+          "acceptanceChecks": [
+            {
+              "id": "scoped-git-admission",
+              "command": [
+                "cargo",
+                "+stable",
+                "test",
+                "--locked",
+                "-p",
+                "ridge-core",
+                "--lib",
+                "scoped_git_reads"
+              ],
+              "description": "仓库根 admission 单测"
+            },
+            {
+              "id": "scoped-git-runtime",
+              "command": [
+                "cargo",
+                "+stable",
+                "test",
+                "--locked",
+                "-p",
+                "ridge-kernel",
+                "--test",
+                "git_commands_runtime",
+                "--",
+                "--test-threads=1"
+              ],
+              "description": "内核命令通道 scoped Git 回归"
+            }
+          ]
+        },
+        {
+          "id": "L4-COMMUNE-GLOBAL-HISTORY-EMPTY",
+          "level": "L4",
+          "title": "Commune 空态符合全局聚合口径",
+          "parent": "L3-REMOTE-INTERACTION-RELIABILITY",
+          "codeTargets": [
+            "packages/ridge-gui/src/commune_panel.rs",
+            "packages/ridge-gui/tests/commune_panel.rs"
+          ],
+          "testTargets": [
+            "packages/ridge-gui/tests/commune_panel.rs"
+          ],
+          "body": "成员、编组与历史聚合所有工作区；空态文案明确全局口径（all workspaces），不得误称只属当前工作区。本轮不改查询接口、协议与持久化。",
+          "acceptanceChecks": [
+            {
+              "id": "commune-empty-global",
+              "command": [
+                "cargo",
+                "+stable",
+                "test",
+                "--locked",
+                "-p",
+                "ridge-gui",
+                "--test",
+                "commune_panel",
+                "--",
+                "--test-threads=1"
+              ],
+              "description": "全局空态口径回归"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    }
+  }
+}

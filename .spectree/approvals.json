@@ -962,11 +962,14 @@
   },
   {
     "changeId": "CHG-133",
-    "specHash": "8820f8c4504a9e90d0c69cafc28e65384b4d7986643b7dfc6017e22a2a852bd6",
-    "approvedAt": "2026-11-19T08:31:29.884Z",
-    "source": "cli",
-    "actor": "user-authorized",
-    "confirmationRef": "本轮全量重写目标授权（2026-11-19 /goal）；绑定当前 spec hash 以清退 CHG-133 空 delta 草稿占位，其主题已由 CHG-139/140/141 覆盖，terminal init recovery gap 保留至新变更"
+    "specHash": "b5f6853c228c6679a4338140ab51c1b721c48063588d9eefdbebee898aa01e41",
+    "approvedAt": "2026-11-20T10:02:17.592Z",
+    "source": "completion_derived",
+    "actor": "unattributed",
+    "derivedFrom": {
+      "buildId": "BUILD-a6cc381cdaa9",
+      "specHash": "dfc60da004c5a883e1388676dcfa854d106afeaa15ea146b9153d3d591a8225f"
+    }
   },
   {
     "changeId": "CHG-134",

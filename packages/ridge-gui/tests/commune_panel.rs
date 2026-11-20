@@ -25,6 +25,15 @@ fn wait_view(service: &mut CommuneService, what: &str) -> RosterView {
 }
 
 #[test]
+fn empty_roster_label_declares_the_global_scope() {
+    // The roster aggregates every workspace (CHG-133): the empty state must
+    // say so and must never re-scope itself to the current workspace.
+    let label = ridge_gui::commune_panel::EMPTY_ROSTER_LABEL;
+    assert!(label.contains("all workspaces"), "{label}");
+    assert!(!label.contains("this workspace"), "{label}");
+}
+
+#[test]
 fn commune_panel_reads_a_real_roster() {
     let root = std::env::temp_dir().join(format!("ridge-commune-{}", uuid::Uuid::new_v4()));
     let kernel = boot_inprocess(root.clone()).expect("kernel boot");

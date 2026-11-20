@@ -15,6 +15,9 @@ use uuid::Uuid;
 
 const CMD_QUEUE_CAP: usize = 256;
 const EVENT_QUEUE_CAP: usize = 1024;
+/// Bounded attach recovery (CHG-133): a failed attach after a successful
+/// create retries on the SAME identity — never re-creating the process.
+const ATTACH_ATTEMPTS: usize = 3;
 
 /// Result of one output poll against a pane's lease.
 pub enum PollOutcome {
@@ -223,27 +226,39 @@ impl<T: KernelTransport> CoopLink<T> {
                     "cwd": cwd,
                 });
                 match self.transport.create_terminal(args) {
-                    Ok(()) => match self.transport.attach(&PaneKey::new(workspace, pane)) {
-                        Ok(lease) => {
-                            let key = PaneKey::new(workspace, pane);
-                            self.watches.insert(pane.0, Watch { key, lease });
-                            self.emit(HostEvent::PaneReady {
-                                pane: key,
-                                cols: 0,
-                                rows: 0,
-                            });
-                            self.emit(HostEvent::CommandFinished {
-                                id,
-                                ok: true,
-                                error: None,
-                            });
+                    Ok(()) => {
+                        let key = PaneKey::new(workspace, pane);
+                        let mut attempt: Option<Result<Uuid, String>> = None;
+                        for _ in 0..ATTACH_ATTEMPTS {
+                            match self.transport.attach(&key) {
+                                Ok(lease) => {
+                                    attempt = Some(Ok(lease));
+                                    break;
+                                }
+                                Err(error) => attempt = Some(Err(error)),
+                            }
                         }
-                        Err(error) => self.emit(HostEvent::CommandFinished {
-                            id,
-                            ok: false,
-                            error: Some(error),
-                        }),
-                    },
+                        match attempt.expect("attach attempts > 0") {
+                            Ok(lease) => {
+                                self.watches.insert(pane.0, Watch { key, lease });
+                                self.emit(HostEvent::PaneReady {
+                                    pane: key,
+                                    cols: 0,
+                                    rows: 0,
+                                });
+                                self.emit(HostEvent::CommandFinished {
+                                    id,
+                                    ok: true,
+                                    error: None,
+                                });
+                            }
+                            Err(error) => self.emit(HostEvent::CommandFinished {
+                                id,
+                                ok: false,
+                                error: Some(error),
+                            }),
+                        }
+                    }
                     Err(error) => self.emit(HostEvent::CommandFinished {
                         id,
                         ok: false,

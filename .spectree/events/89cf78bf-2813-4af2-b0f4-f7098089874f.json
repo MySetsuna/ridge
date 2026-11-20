@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "id": "89cf78bf-2813-4af2-b0f4-f7098089874f",
+  "at": "2026-11-20T10:01:58.735Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-133",
+  "buildId": "BUILD-a6cc381cdaa9",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-a6cc381cdaa9",
+    "changeId": "CHG-133",
+    "specHash": "dfc60da004c5a883e1388676dcfa854d106afeaa15ea146b9153d3d591a8225f",
+    "workspaceHash": "3dc093dbea07c1b8a550a63711c248b50fb8017f8a78126b43a32cee30c48f3c",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-COMMUNE-GLOBAL-HISTORY-EMPTY",
+        "checkId": "commune-empty-global",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "commune_panel",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "全局空态口径回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-REMOTE-GIT-READ-ROOT-BOUNDARY",
+        "checkId": "scoped-git-admission",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-core",
+          "--lib",
+          "scoped_git_reads"
+        ],
+        "description": "仓库根 admission 单测",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-REMOTE-GIT-READ-ROOT-BOUNDARY",
+        "checkId": "scoped-git-runtime",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-kernel",
+          "--test",
+          "git_commands_runtime",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "内核命令通道 scoped Git 回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-TERMINAL-INITIALIZATION-RECOVERY",
+        "checkId": "font-deadline",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-kernel",
+          "--lib",
+          "font_manifest_can_finish_after_the_ordinary_command_read_deadline"
+        ],
+        "description": "字体清单读时限回归（真实 socket 超默认时限）",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-TERMINAL-INITIALIZATION-RECOVERY",
+        "checkId": "attach-recovery",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-client",
+          "--test",
+          "attach_recovery",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "有界附着重试回归（flaky attach 三败一成/全败）",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-20T10:01:58.733Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-client/src/transport.rs",
+        "before": "5ab939e27472f70c5071da1a370e086b2a6cc74d606d09bd09db00cbd30b2b56",
+        "after": "964232d3dfdfef5417ee6766a20fcebd10f9d1e32f380df3f06f6b10f88eff8f"
+      },
+      {
+        "path": "packages/ridge-client/tests/attach_recovery.rs",
+        "before": null,
+        "after": "b980e920087d0d5eb42d44752beac02dc46397eb2408299e42fba9945ee122a6"
+      },
+      {
+        "path": "packages/ridge-core/src/dispatch.rs",
+        "before": "17087f01b805ebd9a6d9759472a6f51dca52efe83e72296f1c6626eceffc679a",
+        "after": "07a99461cb897fe9a9d806597df6bab8b90c4a47dd1e7cac93e5e489e847df9d"
+      },
+      {
+        "path": "packages/ridge-gui/src/commune_panel.rs",
+        "before": "3c188f98de88eb26e6af1893fb79ab36012b1f4311ef001dd73f30dc232bdf80",
+        "after": "53e726c44e6fa434f0f63c23912503d79b7baee5e0136eb297bd77dcf36c1882"
+      },
+      {
+        "path": "packages/ridge-gui/tests/commune_panel.rs",
+        "before": "23ec7eb77a43b6233d145a37d5c6b31ecfd9ef3dd7bfd03a8991d8cd17c2fdc3",
+        "after": "e836adbbf0e2600afe65ab2108d1c74ebd0abf8a32f867d959579bec93b5bd24"
+      },
+      {
+        "path": "packages/ridge-kernel/src/client.rs",
+        "before": "47dc8d489220833305fc3c4e09105387c933ac568aeac233c5df66cc626dcb19",
+        "after": "d417a4e629ddc547bb5b50da9ba01f6d1afec6aa0a6f4b70bf324d5b37efdf73"
+      },
+      {
+        "path": "packages/ridge-kernel/tests/git_commands_runtime.rs",
+        "before": "2dd996422766728cd843167c8f105da7f8861d415159c8a1e334ca1a7dffc120",
+        "after": "fa556cf1d2aeb72ab43c9ff5acbefee0b64eaf4b2de6e8c71224d2482bd441d6"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/89cf78bf-2813-4af2-b0f4-f7098089874f.log"
+  }
+}

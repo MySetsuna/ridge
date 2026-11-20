@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "168b8e3c-bd6c-45a3-abfb-91dd0594fb3b",
+  "at": "2026-11-20T10:02:17.621Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-133",
+  "buildId": "BUILD-629c9a143ae7",
+  "data": {
+    "previousBuildId": "BUILD-a6cc381cdaa9",
+    "testEvidence": {
+      "buildId": "BUILD-a6cc381cdaa9",
+      "workspaceHash": "3dc093dbea07c1b8a550a63711c248b50fb8017f8a78126b43a32cee30c48f3c",
+      "verifiedAt": "2026-11-20T10:01:58.733Z",
+      "eventId": "89cf78bf-2813-4af2-b0f4-f7098089874f"
+    },
+    "absorbed": [
+      "changes/CHG-133.md",
+      "packages/ridge-client/src/transport.rs",
+      "packages/ridge-client/tests/attach_recovery.rs",
+      "packages/ridge-core/src/dispatch.rs",
+      "packages/ridge-gui/src/commune_panel.rs",
+      "packages/ridge-gui/tests/commune_panel.rs",
+      "packages/ridge-kernel/src/client.rs",
+      "packages/ridge-kernel/tests/git_commands_runtime.rs",
+      "specs/l4-commune-global-history-empty.md",
+      "specs/l4-remote-git-read-root-boundary.md",
+      "specs/l4-terminal-initialization-recovery.md"
+    ],
+    "activated": [
+      "L4-COMMUNE-GLOBAL-HISTORY-EMPTY",
+      "L4-REMOTE-GIT-READ-ROOT-BOUNDARY",
+      "L4-TERMINAL-INITIALIZATION-RECOVERY"
+    ],
+    "archived": []
+  }
+}
