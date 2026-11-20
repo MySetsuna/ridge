@@ -25,13 +25,123 @@ pub fn start() {
             canvas,
             options,
             Box::new(|_cc| {
-                Ok(Box::new(crate::RidgeApp::new(
-                    ridge_client::HostLink::disconnected(),
-                )) as Box<dyn eframe::App>)
+                Ok(Box::new(crate::RidgeApp::new(Box::new(
+                    ridge_client::DisconnectedLink,
+                ))) as Box<dyn eframe::App>)
             }),
         );
         if let Err(error) = start.await {
             eprintln!("eframe web start failed: {error:?}");
         }
     });
+}
+
+
+/// Browser smoke (CHG-164): runs the cooperative web transport through the
+/// full two-marker host story SYNCHRONOUSLY (one fetch per pump) and
+/// returns a verdict line for the page/test to assert. This exercises the
+/// real browser fetch adapter against a real kernel.
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub fn ridge_web_smoke(kernel: String, token: String, cwd: String) -> String {
+    use ridge_client::events::{HostCommand, HostEvent};
+    use ridge_client::ids::{CommandId, PaneId, PaneKey, WorkspaceId};
+    use ridge_client::transport::{CoopLink, FetchKernelTransport, LinkPort};
+    let mut link = CoopLink::new(FetchKernelTransport {
+        base: kernel,
+        token,
+    });
+    let mut epoch = String::new();
+    let mut output = Vec::new();
+    let mut errors = String::new();
+    let workspace = WorkspaceId::new();
+    let pane = PaneId::new();
+    let key = PaneKey::new(workspace, pane);
+    let deadline = js_sys::Date::now() + 85_000.0;
+    let mut spawned = false;
+    let mut sent = false;
+    let mut marker = false;
+    loop {
+        link.pump();
+        for event in link.drain_events() {
+            match event {
+                HostEvent::Connected { runtime_epoch } => {
+                    epoch = runtime_epoch.to_string();
+                    let _ = link.send(HostCommand::SpawnTerminal {
+                        id: CommandId(1),
+                        workspace,
+                        pane,
+                        entry: "dashboard".into(),
+                        cwd: cwd.clone(),
+                    });
+                    spawned = true;
+                }
+                HostEvent::PaneReady { .. } if !sent => {
+                    // Cross-shell probe: cmd runs `set /a`, pwsh/sh run the
+                    // arithmetic subexpression; each prints exactly 3033 and
+                    // the echoed input never contains the result text.
+                    let _ = link.send(HostCommand::WriteStdin {
+                        id: CommandId(2),
+                        pane: key,
+                        bytes: b"set /a 3000+33\r\necho $((3000+33))\r\n".to_vec(),
+                    });
+                    sent = true;
+                }
+                HostEvent::Output { bytes, .. } => output.extend_from_slice(&bytes),
+                HostEvent::CommandFinished { ok: false, error, .. } => {
+                    errors.push_str(&error.unwrap_or_default());
+                    errors.push(';');
+                }
+                _ => {}
+            }
+        }
+        if strip_ansi(&output).windows(6).any(|w| w == b"\n3033\n") {
+            marker = true;
+            break;
+        }
+        if js_sys::Date::now() > deadline {
+            break;
+        }
+    }
+    if spawned && sent && marker {
+        format!("SMOKE PASS: connected epoch={epoch} marker=3033")
+    } else {
+        format!(
+            "SMOKE FAIL: spawned={spawned} sent={sent} marker={marker} errors={errors} out={:?}",
+            String::from_utf8_lossy(&output)
+        )
+    }
+}
+
+/// ANSI/OSC-stripped bytes with bare `\n` line ends. The marker matches a
+/// whole line in this cleaned stream, so the echoed input (whose arithmetic
+/// text never contains the result) cannot false-positive, and color codes
+/// or soft wraps around the prompt cannot hide the real result line.
+fn strip_ansi(input: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(input.len());
+    let mut i = 0;
+    while i < input.len() {
+        match input[i] {
+            0x1b => {
+                i += 1;
+                if i < input.len() && input[i] == b'[' {
+                    i += 1;
+                    while i < input.len() && !matches!(input[i], 0x40..=0x7e) {
+                        i += 1;
+                    }
+                    i += 1;
+                } else if i < input.len() && input[i] == b']' {
+                    while i < input.len() && input[i] != 0x07 {
+                        i += 1;
+                    }
+                    i += 1;
+                }
+            }
+            b'\r' | 0x07 => i += 1,
+            byte => {
+                out.push(byte);
+                i += 1;
+            }
+        }
+    }
+    out
 }

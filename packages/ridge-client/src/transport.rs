@@ -218,7 +218,8 @@ impl<T: KernelTransport> CoopLink<T> {
                     "paneId": pane.0,
                     "runtimeEpoch": self.epoch.as_ref().map(|e| e.0.clone()).unwrap_or_default(),
                     "entry": entry,
-                    "shell": shell(),
+                    // No shell: the kernel resolves its host-native shell
+                    // (COMSPEC/SHELL); a wasm target cannot know the host OS.
                     "cwd": cwd,
                 });
                 match self.transport.create_terminal(args) {
@@ -337,7 +338,7 @@ pub struct FetchKernelTransport {
 impl FetchKernelTransport {
     fn request(&self, method: &str, path: &str, body: Option<&Value>) -> Result<Value, String> {
         let xhr = web_sys::XmlHttpRequest::new().map_err(|error| format!("{error:?}"))?;
-        xhr.open(method, &format!("{}{}", self.base, path))
+        xhr.open_with_async(method, &format!("{}{}", self.base, path), false)
             .map_err(|error| format!("{error:?}"))?;
         xhr.set_request_header("content-type", "application/json")
             .map_err(|error| format!("{error:?}"))?;
@@ -361,6 +362,21 @@ impl FetchKernelTransport {
     }
 }
 
+/// Domain responses report failures as `{"ok":false,"error":..}` with HTTP
+/// 200; surface those as errors instead of silent success.
+#[cfg(target_arch = "wasm32")]
+fn ensure_ok(value: Value) -> Result<Value, String> {
+    if value.get("ok").and_then(Value::as_bool) == Some(true) {
+        Ok(value)
+    } else {
+        Err(match value.get("error") {
+            Some(Value::String(message)) => message.clone(),
+            Some(error) => serde_json::to_string(error).unwrap_or_default(),
+            None => value.to_string(),
+        })
+    }
+}
+
 #[cfg(target_arch = "wasm32")]
 impl KernelTransport for FetchKernelTransport {
     fn status_epoch(&self) -> Result<String, String> {
@@ -380,50 +396,46 @@ impl KernelTransport for FetchKernelTransport {
             "roots": [],
             "connectionId": Uuid::new_v4(),
         });
-        let response = self.request("POST", "/v1/domain/commands", Some(&request))?;
-        if response.get("ok").and_then(|value| value.as_bool()) == Some(true) {
-            Ok(())
-        } else {
-            Err(response.to_string())
-        }
+        ensure_ok(self.request("POST", "/v1/domain/commands", Some(&request))?).map(|_| ())
     }
 
     fn write_stdin(&self, pane: &PaneKey, bytes: &[u8]) -> Result<(), String> {
+        use base64::Engine;
         let body = serde_json::json!({
-            "bytes": serde_json::Value::String(String::from_utf8_lossy(bytes).into_owned()),
-            "workspaceId": pane.workspace.0,
+            "data_b64": base64::engine::general_purpose::STANDARD.encode(bytes),
+            "workspace_id": pane.workspace.0,
         });
-        self.request(
+        ensure_ok(self.request(
             "POST",
             &format!("/v1/domain/ptys/{}/write", pane.pane.0),
             Some(&body),
-        )
+        )?)
         .map(|_| ())
     }
 
     fn resize(&self, pane: &PaneKey, cols: u16, rows: u16) -> Result<(), String> {
         let body = serde_json::json!({"cols": cols, "rows": rows});
-        self.request(
+        ensure_ok(self.request(
             "POST",
             &format!("/v1/domain/ptys/{}/resize", pane.pane.0),
             Some(&body),
-        )
+        )?)
         .map(|_| ())
     }
 
     fn destroy(&self, pane: &PaneKey) -> Result<(), String> {
-        self.request("DELETE", &format!("/v1/domain/ptys/{}", pane.pane.0), None)
+        ensure_ok(self.request("DELETE", &format!("/v1/domain/ptys/{}", pane.pane.0), None)?)
             .map(|_| ())
     }
 
     fn attach(&self, pane: &PaneKey) -> Result<Uuid, String> {
-        let value = self.request(
-            "GET",
+        let value = ensure_ok(self.request(
+            "POST",
             &format!("/v1/domain/ptys/{}/output", pane.pane.0),
             None,
-        )?;
+        )?)?;
         value
-            .get("lease")
+            .get("lease_id")
             .and_then(|value| value.as_str())
             .and_then(|value| Uuid::parse_str(value).ok())
             .ok_or_else(|| "output lease missing".to_string())
@@ -436,32 +448,84 @@ impl KernelTransport for FetchKernelTransport {
         timeout_ms: u64,
         max_frames: usize,
     ) -> Result<PollOutcome, String> {
-        let value = self.request(
+        use base64::Engine;
+        let value = ensure_ok(self.request(
             "GET",
             &format!(
-                "/v1/domain/ptys/{}/output?after_seq=0&lease={}&timeout_ms={}&max_frames={}",
-                pane.pane.0, lease, timeout_ms, max_frames
+                "/v1/domain/ptys/{}/output/{}?timeout_ms={}&max_frames={}",
+                pane.pane.0,
+                lease,
+                timeout_ms.min(1000),
+                max_frames.clamp(1, 128)
             ),
             None,
-        )?;
+        )?)?;
         match value.get("kind").and_then(|value| value.as_str()) {
-            Some("data") => Ok(PollOutcome::Data(
-                value
-                    .get("bytes")
-                    .and_then(|value| value.as_str())
-                    .map(|text| text.as_bytes().to_vec())
-                    .unwrap_or_default(),
-            )),
+            Some("data") => {
+                let mut bytes = Vec::new();
+                let frames = value
+                    .get("frames")
+                    .and_then(|value| value.as_array())
+                    .ok_or_else(|| "kernel PTY output missing frames".to_string())?;
+                for frame in frames {
+                    let data = frame
+                        .get("data_b64")
+                        .and_then(|value| value.as_str())
+                        .unwrap_or_default();
+                    let decoded = base64::engine::general_purpose::STANDARD
+                        .decode(data)
+                        .map_err(|error| format!("bad frame base64: {error}"))?;
+                    bytes.extend_from_slice(&decoded);
+                }
+                Ok(PollOutcome::Data(bytes))
+            }
             Some("lagged") => Ok(PollOutcome::Lagged),
             _ => Ok(PollOutcome::Timeout),
         }
     }
 }
 
-fn shell() -> &'static str {
-    if cfg!(windows) {
-        "cmd.exe"
-    } else {
-        "/bin/sh"
+
+/// One port the UI talks to, three implementations: the thread HostLink
+/// (native), the cooperative pump (web/async hosts), and an honest
+/// disconnected stub. `pump` drives cooperative links one request per
+/// call; the thread link ignores it.
+pub trait LinkPort {
+    fn send(&mut self, command: HostCommand) -> Result<(), String>;
+    fn drain_events(&mut self) -> Vec<HostEvent>;
+    fn pump(&mut self) {}
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl LinkPort for crate::HostLink {
+    fn send(&mut self, command: HostCommand) -> Result<(), String> {
+        crate::HostLink::send(self, command)
+    }
+    fn drain_events(&mut self) -> Vec<HostEvent> {
+        crate::HostLink::drain_events(self, 128)
+    }
+}
+
+impl<T: KernelTransport> LinkPort for CoopLink<T> {
+    fn send(&mut self, command: HostCommand) -> Result<(), String> {
+        CoopLink::send(self, command)
+    }
+    fn drain_events(&mut self) -> Vec<HostEvent> {
+        CoopLink::drain_events(self)
+    }
+    fn pump(&mut self) {
+        CoopLink::pump(self);
+    }
+}
+
+/// Honest disconnected port: every command fails explicitly.
+pub struct DisconnectedLink;
+
+impl LinkPort for DisconnectedLink {
+    fn send(&mut self, _command: HostCommand) -> Result<(), String> {
+        Err("host link is disconnected".into())
+    }
+    fn drain_events(&mut self) -> Vec<HostEvent> {
+        Vec::new()
     }
 }

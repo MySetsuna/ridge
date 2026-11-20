@@ -91,26 +91,23 @@ fn coop_link_drives_the_full_host_story() {
     assert!(finished.contains(&1) && finished.contains(&2), "{events:?}");
 
     // Ordered stdins: each pane receives exactly its own marker.
-    let win_a: &[u8] = if cfg!(windows) {
-        b"\r\n1212\r\n"
-    } else {
-        b"\n1212\n"
-    };
-    let win_b: &[u8] = if cfg!(windows) {
-        b"\r\n1313\r\n"
-    } else {
-        b"\n1313\n"
-    };
+    // Markers match whole lines in the ANSI-stripped stream: color codes and
+    // prompt soft wraps cannot hide the result, and the echoed arithmetic
+    // input never contains the result text.
+    let win_a: &[u8] = b"\n1212\n";
+    let win_b: &[u8] = b"\n1313\n";
     link.send(HostCommand::WriteStdin {
         id: CommandId(3),
         pane: key_a,
-        bytes: b"set /a 1200+12\r\n".to_vec(),
+        // Cross-shell probe (cmd `set /a` + pwsh/sh `$(())`): the kernel
+        // resolves its host shell; both idioms print exactly 1212.
+        bytes: b"set /a 1200+12\r\necho $((1200+12))\r\n".to_vec(),
     })
     .expect("stdin a");
     link.send(HostCommand::WriteStdin {
         id: CommandId(4),
         pane: key_b,
-        bytes: b"set /a 1300+13\r\n".to_vec(),
+        bytes: b"set /a 1300+13\r\necho $((1300+13))\r\n".to_vec(),
     })
     .expect("stdin b");
     let mut output_a: Vec<u8> = Vec::new();
@@ -126,12 +123,18 @@ fn coop_link_drives_the_full_host_story() {
                 }
             }
         }
-        output_a.windows(win_a.len()).any(|w| w == win_a)
-            && output_b.windows(win_b.len()).any(|w| w == win_b)
+        strip_ansi(&output_a).windows(win_a.len()).any(|w| w == win_a)
+            && strip_ansi(&output_b).windows(win_b.len()).any(|w| w == win_b)
     });
     // Ownership: each marker lives only in its own pane's stream.
-    assert!(!output_a.windows(win_b.len()).any(|w| w == win_b), "A clean");
-    assert!(!output_b.windows(win_a.len()).any(|w| w == win_a), "B clean");
+    assert!(
+        !strip_ansi(&output_a).windows(win_b.len()).any(|w| w == win_b),
+        "A clean"
+    );
+    assert!(
+        !strip_ansi(&output_b).windows(win_a.len()).any(|w| w == win_a),
+        "B clean"
+    );
     let _ = events;
 
     // Destroy A: PaneClosed arrives, B stays alive and streaming.
@@ -149,14 +152,10 @@ fn coop_link_drives_the_full_host_story() {
     link.send(HostCommand::WriteStdin {
         id: CommandId(6),
         pane: key_b,
-        bytes: b"set /a 1400+13\r\n".to_vec(),
+        bytes: b"set /a 1400+13\r\necho $((1400+13))\r\n".to_vec(),
     })
     .expect("stdin b2");
-    let win_b2: &[u8] = if cfg!(windows) {
-        b"\r\n1413\r\n"
-    } else {
-        b"\n1413\n"
-    };
+    let win_b2: &[u8] = b"\n1413\n";
     let deadline = Instant::now() + Duration::from_secs(30);
     pump_until(&mut link, deadline, |events| {
         for event in events.iter() {
@@ -166,7 +165,7 @@ fn coop_link_drives_the_full_host_story() {
                 }
             }
         }
-        output_b.windows(win_b2.len()).any(|w| w == win_b2)
+        strip_ansi(&output_b).windows(win_b2.len()).any(|w| w == win_b2)
     });
 
     // Idempotent cleanup: a second destroy of A is explicit, not a panic.
@@ -178,4 +177,35 @@ fn coop_link_drives_the_full_host_story() {
         .any(|info| info.pty_id == pane_b.0);
     assert!(alive_b, "pane B survives pane A's destroy");
     let _ = ridge_client::kernel_client::destroy_domain_pty(&kernel.endpoint, pane_b.0);
+}
+
+/// ANSI/OSC-stripped bytes with bare `\n` line ends (marker anchor).
+fn strip_ansi(input: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(input.len());
+    let mut i = 0;
+    while i < input.len() {
+        match input[i] {
+            0x1b => {
+                i += 1;
+                if i < input.len() && input[i] == b'[' {
+                    i += 1;
+                    while i < input.len() && !matches!(input[i], 0x40..=0x7e) {
+                        i += 1;
+                    }
+                    i += 1;
+                } else if i < input.len() && input[i] == b']' {
+                    while i < input.len() && input[i] != 0x07 {
+                        i += 1;
+                    }
+                    i += 1;
+                }
+            }
+            b'\r' | 0x07 => i += 1,
+            byte => {
+                out.push(byte);
+                i += 1;
+            }
+        }
+    }
+    out
 }

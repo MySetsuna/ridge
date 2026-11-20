@@ -6,6 +6,7 @@ use eframe::egui;
 use std::collections::{HashMap, VecDeque};
 
 use ridge_client::ids::{PaneId, PaneKey, WorkspaceId};
+use ridge_client::transport::LinkPort;
 use ridge_client::{HostCommand, HostEvent, HostLink};
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -46,7 +47,7 @@ impl PaneSlot {
 }
 
 pub struct RidgeApp {
-    link: Option<HostLink>,
+    link: Box<dyn LinkPort>,
     next_cmd: u64,
     status: String,
     runtime_epoch: Option<String>,
@@ -114,7 +115,7 @@ impl RidgeApp {
         ));
         let (store, settings) = shared_settings();
         Self {
-            link: Some(link),
+            link: Box::new(link),
             next_cmd: 1,
             status: "connecting".into(),
             runtime_epoch: None,
@@ -164,12 +165,12 @@ impl RidgeApp {
     /// Web build: the same shell without the kernel-backed services (their
     /// browser transport lands with the wasm HostLink slice).
     #[cfg(target_arch = "wasm32")]
-    pub fn new(link: HostLink) -> Self {
+    pub fn new(link: Box<dyn LinkPort>) -> Self {
         let mut panes = HashMap::new();
         panes.insert(0, PaneSlot::fresh());
         let (store, settings) = shared_settings();
         Self {
-            link: Some(link),
+            link,
             next_cmd: 1,
             status: "connecting".into(),
             runtime_epoch: None,
@@ -213,11 +214,7 @@ impl RidgeApp {
     }
 
     fn dispatch(&mut self, command: HostCommand) {
-        let Some(link) = self.link.as_ref() else {
-            self.last_error = Some("host link is gone".into());
-            return;
-        };
-        if let Err(error) = link.send(command) {
+        if let Err(error) = self.link.send(command) {
             self.last_error = Some(error);
         }
     }
@@ -332,10 +329,8 @@ impl RidgeApp {
     }
 
     fn drain_events(&mut self) {
-        let Some(link) = self.link.as_ref() else {
-            return;
-        };
-        for event in link.drain_events(DRAIN_BUDGET) {
+        self.link.pump();
+        for event in self.link.drain_events() {
             self.events_seen += 1;
             match event {
                 HostEvent::Connected { runtime_epoch } => {

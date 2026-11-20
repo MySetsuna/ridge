@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "9ebc44b5-d9be-4132-80ce-f0bcfe8632fb",
+  "at": "2026-11-19T17:05:40.208Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-164",
+  "data": {
+    "changeId": "CHG-164",
+    "specHash": "ea73ffb840f543f59b3076bb3a0ffa1ce6adee8d97f891c84fd6b5e09896dc37",
+    "approvedAt": "2026-11-19T17:05:40.205Z",
+    "source": "cli",
+    "actor": "user-authorized",
+    "confirmationRef": "2026-11-20 /goal 全量重写授权：Web 装配轮，精确路径已声明",
+    "attributionVerified": false
+  }
+}

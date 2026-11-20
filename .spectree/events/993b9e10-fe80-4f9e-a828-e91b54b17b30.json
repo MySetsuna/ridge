@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "993b9e10-fe80-4f9e-a828-e91b54b17b30",
+  "at": "2026-11-20T09:36:00.496Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-164",
+  "buildId": "BUILD-325896f8c07c",
+  "data": {
+    "previousBuildId": "BUILD-b3800aecde0d",
+    "testEvidence": {
+      "buildId": "BUILD-b3800aecde0d",
+      "workspaceHash": "a4196ea12bd3fa4dc7843e7edcfb26ad089e80e504df1589df8e8d3c0e480883",
+      "verifiedAt": "2026-11-20T09:35:36.247Z",
+      "eventId": "15117ed9-0ffc-47bd-b07a-0db0cb681d12"
+    },
+    "absorbed": [
+      "Cargo.lock",
+      "changes/CHG-164.md",
+      "packages/ridge-client/Cargo.toml",
+      "packages/ridge-client/src/transport.rs",
+      "packages/ridge-client/tests/transport_coop.rs",
+      "packages/ridge-gui/Cargo.toml",
+      "packages/ridge-gui/src/web.rs",
+      "packages/ridge-gui/tests/web_target.rs",
+      "scripts/web-smoke.mjs",
+      "specs/l4-web-assembly.md"
+    ],
+    "activated": [
+      "L4-WEB-ASSEMBLY"
+    ],
+    "archived": []
+  }
+}

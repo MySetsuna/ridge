@@ -6919,6 +6919,7 @@ dependencies = [
 name = "ridge-client"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "ridge-kernel",
  "serde",
  "serde_json",
@@ -6962,6 +6963,7 @@ dependencies = [
  "eframe",
  "egui-wgpu",
  "egui_extras",
+ "js-sys",
  "png 0.17.16",
  "pollster 0.4.0",
  "pulldown-cmark",

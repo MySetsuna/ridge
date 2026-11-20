@@ -46,10 +46,10 @@ fn entry_gating_keeps_native_paths_out_of_wasm() {
     )
     .expect("ridge-client lib.rs");
 
-    // The wasm entry is the shared shell with a disconnected link, and the
-    // native probe never enters the wasm build.
+    // The wasm entry is the shared shell with an honest disconnected link,
+    // and the native probe never enters the wasm build.
     assert!(main_rs.contains("#[cfg(target_arch = \"wasm32\")]"), "wasm branch exists");
-    assert!(web_rs.contains("HostLink::disconnected()"), "honest disconnected start");
+    assert!(web_rs.contains("DisconnectedLink"), "honest disconnected start");
     assert!(
         client_lib.contains("#[cfg(not(target_arch = \"wasm32\"))]\npub mod probe;"),
         "probe stays native-only"

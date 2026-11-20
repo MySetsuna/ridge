@@ -22,7 +22,7 @@ pub use ids::{
 };
 #[cfg(not(target_arch = "wasm32"))]
 pub use probe::{boot_inprocess, OwnedKernel, SelfCheckReport};
-pub use transport::{CoopLink, KernelTransport, PollOutcome};
+pub use transport::{CoopLink, DisconnectedLink, KernelTransport, LinkPort, PollOutcome};
 
 /// The kernel-side client contract (endpoint discovery, HTTP commands, output
 /// leases) re-exported so presentation crates depend on `ridge-client` only.

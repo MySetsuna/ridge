@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "e2712975-513b-4bd6-b37c-f74575815e3a",
+  "at": "2026-11-19T17:00:59.529Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-164",
+  "data": {
+    "title": "Web 装配轮：wasm-pack 装配、本地静态页、浏览器实测闭环",
+    "implementation": "REQUIRED"
+  }
+}
