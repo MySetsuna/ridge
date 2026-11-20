@@ -37,6 +37,13 @@ pub fn start() {
 }
 
 
+/// Tiny liveness export for the offline shell probe (CHG-166): proves the
+/// wasm bundle runs from the cached shell with no network at all.
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub fn ridge_web_ping() -> String {
+    "PONG".into()
+}
+
 /// Browser smoke (CHG-164): runs the cooperative web transport through the
 /// full two-marker host story SYNCHRONOUSLY (one fetch per pump) and
 /// returns a verdict line for the page/test to assert. This exercises the

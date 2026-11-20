@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "bca04133-668b-49e2-8f32-e44c1bc03418",
+  "at": "2026-11-20T10:20:15.147Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-166",
+  "data": {
+    "title": "PWA 版本绑定与离线壳",
+    "implementation": "REQUIRED"
+  }
+}

@@ -13,11 +13,16 @@
   </head>
   <body>
     <canvas id="ridge-canvas"></canvas>
+    <script src="version.js"></script>
     <script type="module">
       // Bundle glue (wasm-bindgen output) attaches here in the packaging
-      // round; the manifest and service worker are bound to this same shell.
+      // round; the manifest and service worker bind to the same shell
+      // version source (version.js).
       if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("sw.js").catch(() => {});
+        navigator.serviceWorker
+          .register("sw.js")
+          .then((registration) => registration.update())
+          .catch(() => {});
       }
     </script>
   </body>

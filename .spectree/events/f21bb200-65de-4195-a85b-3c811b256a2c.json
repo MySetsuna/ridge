@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "id": "f21bb200-65de-4195-a85b-3c811b256a2c",
+  "at": "2026-11-20T11:10:41.937Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-166",
+  "buildId": "BUILD-bb475285a706",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-bb475285a706",
+    "changeId": "CHG-166",
+    "specHash": "4343138e9ec109514f25f29064455654232867b9e2d33316e77e645258a9a45a",
+    "workspaceHash": "29647408e29c25163068cb6edc19b64a0082c386735256131af8a61152ebfd87",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-WEB-PWA-SHELL",
+        "checkId": "pwa-shell",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "web_target",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "版本单源绑定与离线回退形态回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-WEB-PWA-SHELL",
+        "checkId": "web-smoke",
+        "command": [
+          "node",
+          "scripts/web-smoke.mjs"
+        ],
+        "description": "浏览器端到端（含离线重载段）",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-20T11:10:41.936Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/web.rs",
+        "before": "2d83f088adf0b155d3dab76ee67a11618590255eeb42730cb50aa196861d7f2f",
+        "after": "d74fdaa0bd6fe877d9bc91eae17857d0a6679e11128a567c6afdf7d6f0d211a8"
+      },
+      {
+        "path": "packages/ridge-gui/tests/web_target.rs",
+        "before": "20333560b6ec0baa3b5d4b97562d1251a070391c58ff8b02b26dd22886212a6f",
+        "after": "790143d052b87925b6c3bff5f5295bab387e1674f1fec82df04dd2aac8cc4dd8"
+      },
+      {
+        "path": "packages/ridge-gui/web/index.html",
+        "before": "635d28b00e3e094832acea9e4cba7c388977155757123ec2cfc241c019bffa3c",
+        "after": "bb1994503e744e0b98dbadb54b0cb487c77b544ef8185fc6e5e9c127beb82c9b"
+      },
+      {
+        "path": "packages/ridge-gui/web/sw.js",
+        "before": "2cc71d7a052fc5c89cf07938ca5a463f997c20909ce0e058e03e6829ba15e353",
+        "after": "39773be902386bc4e83bb33df303ba2b6ecc43fc41635fa915bee85d0b832310"
+      },
+      {
+        "path": "packages/ridge-gui/web/version.js",
+        "before": null,
+        "after": "9742126d09838bf4df843d3af80e57d2dba1f0d8a816664b029812f2c0cff98f"
+      },
+      {
+        "path": "scripts/web-smoke.mjs",
+        "before": "11b3a734a26c05af10508e9a7d8b45ee538ce204fd2cb3bbfd6798e7ba079cab",
+        "after": "0bff8cabe4e6eccad6c56439423e53ecd4c51044cbf87073e923f7a8864ea739"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/f21bb200-65de-4195-a85b-3c811b256a2c.log"
+  }
+}

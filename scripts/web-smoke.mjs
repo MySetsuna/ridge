@@ -4,7 +4,7 @@
 // the SMOKE PASS verdict is asserted. Exits non-zero on any failure.
 import { spawn, execFileSync } from "node:child_process";
 import { createServer } from "node:http";
-import { mkdtempSync, writeFileSync, existsSync, readFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync, existsSync, readFileSync, copyFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -74,6 +74,20 @@ window.__SMOKE__ = ridge_web_smoke("", ${JSON.stringify(endpoint.token)}, ${JSON
 document.getElementById("out").textContent = window.__SMOKE__;
 </script></body></html>`;
 writeFileSync(path.join(dist, "smoke.html"), pageSource);
+// Offline probe page (CHG-166): the wasm bundle must run from the cached
+// shell with no network at all.
+const offlineSource = `<!doctype html><html><body><div id="out">offline</div>
+<script type="module">
+import init, { ridge_web_ping } from "./ridge_gui.js";
+await init({ module_or_path: "./ridge_gui_bg.wasm" });
+window.__OFFLINE__ = ridge_web_ping();
+document.getElementById("out").textContent = window.__OFFLINE__;
+</script></body></html>`;
+writeFileSync(path.join(dist, "offline.html"), offlineSource);
+// The product shell (index/sw/manifest/version) ships beside the bundle.
+for (const file of ["index.html", "manifest.webmanifest", "sw.js", "version.js"]) {
+  copyFileSync(path.join(root, "packages", "ridge-gui", "web", file), path.join(dist, file));
+}
 // Same-origin proxy: the product topology serves the web bundle from the
 // kernel's origin; the smoke keeps that property (no CORS) by proxying the
 // kernel contract paths through the page's own origin.
@@ -137,6 +151,44 @@ try {
     timeout: 300000,
   });
   verdict = await page.evaluate(() => window.__SMOKE__);
+  if (verdict.startsWith("SMOKE PASS")) {
+    // Offline shell probe (CHG-166): register the product service worker,
+    // let it cache the shell and bundle as the pages load, then reload
+    // fully offline — the wasm bundle must still run.
+    try {
+      console.log("[probe] index");
+      await page.goto(`http://127.0.0.1:${staticPort}/index.html`, {
+        waitUntil: "load",
+      });
+      console.log("[probe] sw-ready");
+      await Promise.race([
+        page.evaluate(() => navigator.serviceWorker.ready.then(() => "ready")),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("sw-ready 20s timeout")), 20000),
+        ),
+      ]);
+      console.log("[probe] cache online");
+      await page.goto(`http://127.0.0.1:${staticPort}/offline.html`, {
+        waitUntil: "load",
+      });
+      await page.waitForFunction(() => window.__OFFLINE__ !== undefined, null, {
+        timeout: 60000,
+      });
+      console.log("[probe] offline reload");
+      await page.context().setOffline(true);
+      await page.goto(`http://127.0.0.1:${staticPort}/offline.html`, {
+        waitUntil: "load",
+      });
+      await page.waitForFunction(() => window.__OFFLINE__ === "PONG", null, {
+        timeout: 60000,
+      });
+      verdict += " offline=PONG";
+    } catch (error) {
+      verdict += ` offline=FAIL: ${error.message}; console=${JSON.stringify(consoleLines.slice(-8))}`;
+      console.error("[probe]", error.message);
+    }
+    await page.context().setOffline(false);
+  }
 } catch (error) {
   const stage = await Promise.race([
     page.evaluate(() => window.__STAGE__ ?? "no-stage"),
@@ -151,6 +203,6 @@ try {
 }
 
 console.log(verdict);
-if (!verdict.startsWith("SMOKE PASS")) {
+if (!verdict.startsWith("SMOKE PASS") || verdict.includes("offline=FAIL")) {
   process.exitCode = 1;
 }

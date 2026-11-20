@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "b8d415f7-19fa-4de2-8a01-d10b4d3ddf7e",
+  "at": "2026-11-20T11:10:56.050Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-166",
+  "buildId": "BUILD-686d63112017",
+  "data": {
+    "previousBuildId": "BUILD-bb475285a706",
+    "testEvidence": {
+      "buildId": "BUILD-bb475285a706",
+      "workspaceHash": "29647408e29c25163068cb6edc19b64a0082c386735256131af8a61152ebfd87",
+      "verifiedAt": "2026-11-20T11:10:41.936Z",
+      "eventId": "f21bb200-65de-4195-a85b-3c811b256a2c"
+    },
+    "absorbed": [
+      "changes/CHG-166.md",
+      "packages/ridge-gui/src/web.rs",
+      "packages/ridge-gui/tests/web_target.rs",
+      "packages/ridge-gui/web/index.html",
+      "packages/ridge-gui/web/sw.js",
+      "packages/ridge-gui/web/version.js",
+      "scripts/web-smoke.mjs",
+      "specs/l4-web-pwa-shell.md"
+    ],
+    "activated": [
+      "L4-WEB-PWA-SHELL"
+    ],
+    "archived": []
+  }
+}

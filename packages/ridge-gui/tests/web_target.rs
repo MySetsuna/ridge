@@ -18,11 +18,12 @@ fn pwa_shell_binds_one_identity() {
     let manifest_raw =
         std::fs::read_to_string(web_dir().join("manifest.webmanifest")).expect("manifest");
     let sw = std::fs::read_to_string(web_dir().join("sw.js")).expect("sw.js");
+    let version = std::fs::read_to_string(web_dir().join("version.js")).expect("version.js");
 
     // index.html binds the manifest and the canvas the wasm entry draws into.
     assert!(index.contains(r#"href="manifest.webmanifest""#), "manifest link");
     assert!(index.contains(r#"id="ridge-canvas""#), "canvas mount");
-    assert!(index.contains(r#"serviceWorker.register("sw.js")"#), "sw registration");
+    assert!(index.contains(r#"register("sw.js")"#), "sw registration");
 
     // One app identity across manifest + sw cache name + page title.
     let manifest: serde_json::Value =
@@ -31,8 +32,30 @@ fn pwa_shell_binds_one_identity() {
     assert_eq!(manifest["short_name"], "Ridge");
     assert_eq!(manifest["display"], "standalone");
     assert!(index.contains("<title>Ridge</title>"), "title binds identity");
-    assert!(sw.contains("ridge-shell-v1"), "cache identity matches the shell");
+
+    // Version binding (CHG-166): one source, no hardcoded cache identity.
+    assert!(
+        version.contains("RIDGE_SHELL_VERSION"),
+        "version source defines the identity"
+    );
+    assert!(sw.contains(r#"importScripts("./version.js")"#), "sw binds the version source");
+    assert!(sw.contains("RIDGE_SHELL_VERSION"), "cache name derives from the version");
+    assert!(sw.contains("ridge-shell-"), "cache identity keeps the shell prefix");
+    assert!(!sw.contains("ridge-shell-v1"), "no stale hardcoded cache name");
+    assert!(index.contains("version.js"), "page loads the same version source");
     assert!(sw.contains("manifest.webmanifest"), "sw caches the manifest");
+}
+
+#[test]
+fn offline_shell_falls_back_and_fails_explicitly() {
+    let sw = std::fs::read_to_string(web_dir().join("sw.js")).expect("sw.js");
+    // Navigations fall back to the cached application shell; uncached
+    // requests fail with an explicit 503 instead of an empty response;
+    // kernel/session data is never cached.
+    assert!(sw.contains(r#"request.mode === "navigate""#), "navigation shell fallback");
+    assert!(sw.contains("caches.match(\"./index.html\")"), "shell is the fallback");
+    assert!(sw.contains("status: 503"), "explicit offline failure");
+    assert!(sw.contains(r#"/v1/"#), "live kernel data stays out of the cache");
 }
 
 #[test]

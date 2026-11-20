@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "d740d184-598e-4f42-b977-21315c9dbf68",
+  "at": "2026-11-20T10:20:18.007Z",
+  "type": "applied",
+  "source": "local_operation",
+  "changeId": "CHG-166",
+  "data": {
+    "added": [
+      "L4-WEB-PWA-SHELL"
+    ],
+    "changed": [],
+    "retiring": [],
+    "patch": {
+      "changeId": "CHG-166",
+      "nodes": [
+        {
+          "id": "L4-WEB-PWA-SHELL",
+          "level": "L4",
+          "title": "PWA 版本绑定与离线应用壳",
+          "parent": "L3-EGUI-CLIENT-RUNTIME",
+          "codeTargets": [
+            "packages/ridge-gui/web/version.js",
+            "packages/ridge-gui/web/sw.js",
+            "packages/ridge-gui/web/index.html",
+            "packages/ridge-gui/src/web.rs",
+            "packages/ridge-gui/tests/web_target.rs",
+            "scripts/web-smoke.mjs"
+          ],
+          "testTargets": [
+            "packages/ridge-gui/tests/web_target.rs"
+          ],
+          "body": "缓存名绑版本单源（version.js），激活原子切换清旧；导航回退缓存壳，未命中 503 显式；离线重载实测 wasm bundle 可运行。",
+          "acceptanceChecks": [
+            {
+              "id": "pwa-shell",
+              "command": [
+                "cargo",
+                "+stable",
+                "test",
+                "--locked",
+                "-p",
+                "ridge-gui",
+                "--test",
+                "web_target",
+                "--",
+                "--test-threads=1"
+              ],
+              "description": "版本单源绑定与离线回退形态回归"
+            },
+            {
+              "id": "web-smoke",
+              "command": [
+                "node",
+                "scripts/web-smoke.mjs"
+              ],
+              "description": "浏览器端到端（含离线重载段）"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    }
+  }
+}

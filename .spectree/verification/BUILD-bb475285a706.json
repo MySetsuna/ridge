@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "buildId": "BUILD-bb475285a706",
+  "changeId": "CHG-166",
+  "specHash": "4343138e9ec109514f25f29064455654232867b9e2d33316e77e645258a9a45a",
+  "workspaceHash": "29647408e29c25163068cb6edc19b64a0082c386735256131af8a61152ebfd87",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-WEB-PWA-SHELL",
+      "checkId": "pwa-shell",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "web_target",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "版本单源绑定与离线回退形态回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-WEB-PWA-SHELL",
+      "checkId": "web-smoke",
+      "command": [
+        "node",
+        "scripts/web-smoke.mjs"
+      ],
+      "description": "浏览器端到端（含离线重载段）",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-20T11:10:41.936Z",
+  "diagnostics": [],
+  "eventId": "f21bb200-65de-4195-a85b-3c811b256a2c"
+}
