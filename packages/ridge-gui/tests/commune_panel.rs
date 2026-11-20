@@ -9,9 +9,187 @@
 use std::time::{Duration, Instant};
 
 use ridge_client::probe::boot_inprocess;
-use ridge_gui::commune_panel::{CommuneService, RosterView};
+use ridge_gui::commune_panel::{commune_call, CommuneService, RosterView};
+use ridge_gui::commune_topology::{self, TopologyService, TopologyView};
 use ridge_kernel::client;
 use serde_json::json;
+
+#[test]
+fn topology_projects_roster_groups_and_tasks() {
+    let root = std::env::temp_dir().join(format!("ridge-commune-{}", uuid::Uuid::new_v4()));
+    let kernel = boot_inprocess(root.clone()).expect("kernel boot");
+    let endpoint = kernel.endpoint.clone();
+
+    // Create a REAL workspace through the terminal lifecycle, then commit a
+    // member identity into it.
+    let workspace = uuid::Uuid::new_v4().to_string();
+    let pane = uuid::Uuid::new_v4().to_string();
+    let status = client::request_json(&endpoint, "GET", "/v1/status", None).expect("status");
+    let epoch = status["runtime_epoch"].as_str().unwrap_or_default().to_string();
+    let created = client::request_json(
+        &endpoint,
+        "POST",
+        "/v1/domain/commands",
+        Some(&json!({
+            "method": "create_independent_terminal",
+            "args": {
+                "workspaceId": workspace,
+                "paneId": pane,
+                "runtimeEpoch": epoch,
+                "entry": "dashboard",
+                "cwd": root.display().to_string(),
+            },
+            "native": true,
+            "roots": [],
+            "connectionId": uuid::Uuid::new_v4(),
+        })),
+    )
+    .expect("create terminal");
+    assert_eq!(created.get("ok").and_then(|v| v.as_bool()), Some(true), "{created}");
+    let response = client::request_json(
+        &endpoint,
+        "POST",
+        "/v1/domain/agents/roster",
+        Some(&json!({"id": "agent-topo", "name": "claude", "pane_id": 1})),
+    )
+    .expect("roster add");
+    assert_eq!(response.get("ok").and_then(|v| v.as_bool()), Some(true));
+    let commit = client::request_json(
+        &endpoint,
+        "POST",
+        "/v1/domain/agents/identities/commit",
+        Some(&json!({
+            "agent_id": "agent-topo",
+            "session_id": "sess-topo",
+            "workspace_id": workspace,
+            "pane_id": "pane-1",
+            "cwd": "C:/work/repo",
+            "executable": "claude",
+            "argv": [],
+            "generation": 3,
+            "lease": "lease-topo",
+            "lifecycle": "Online",
+            "online": true,
+            "last_seen_unix_ms": 1763500000000u64,
+            "capabilities": ["chat"],
+        })),
+    )
+    .expect("identity commit");
+    assert_eq!(commit.get("ok").and_then(|v| v.as_bool()), Some(true));
+
+    // Both topology scopes project the honest kernel shape.
+    let mut service = TopologyService::new(endpoint.clone(), Some(workspace.clone()));
+    service.refresh();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+    let view: TopologyView = loop {
+        if let Some(view) = service.poll() {
+            break view;
+        }
+        assert!(std::time::Instant::now() < deadline, "topology deadline");
+        std::thread::sleep(std::time::Duration::from_millis(25));
+    };
+    let host = view.host.expect("host scope");
+    assert!(host["groups"].is_array(), "host groups: {host}");
+    assert!(host["groupTasks"].is_array(), "host group tasks: {host}");
+    let workspace_projection = view.workspace.expect("workspace scope");
+    assert!(
+        workspace_projection["groups"].is_array()
+            && workspace_projection["groupTasks"].is_array()
+            && workspace_projection["roster"].is_array(),
+        "workspace projection shape: {workspace_projection}"
+    );
+}
+
+#[test]
+fn dispatch_refuses_dead_bindings_and_bad_identities_honestly() {
+    let root = std::env::temp_dir().join(format!("ridge-commune-{}", uuid::Uuid::new_v4()));
+    let kernel = boot_inprocess(root.clone()).expect("kernel boot");
+    let endpoint = kernel.endpoint.clone();
+
+    // A registered member with a committed identity but NO live session.
+    let response = client::request_json(
+        &endpoint,
+        "POST",
+        "/v1/domain/agents/roster",
+        Some(&json!({"id": "agent-dead", "name": "codex", "pane_id": 2})),
+    )
+    .expect("roster add");
+    assert_eq!(response.get("ok").and_then(|v| v.as_bool()), Some(true));
+    let commit = client::request_json(
+        &endpoint,
+        "POST",
+        "/v1/domain/agents/identities/commit",
+        Some(&json!({
+            "agent_id": "agent-dead",
+            "session_id": "sess-dead",
+            "workspace_id": "ws-dead",
+            "pane_id": "pane-2",
+            "cwd": "C:/work/repo",
+            "executable": "codex",
+            "argv": [],
+            "generation": 7,
+            "lease": "lease-dead",
+            "lifecycle": "Online",
+            "online": true,
+            "last_seen_unix_ms": 1763500000000u64,
+            "capabilities": ["chat"],
+        })),
+    )
+    .expect("identity commit");
+    assert_eq!(commit.get("ok").and_then(|v| v.as_bool()), Some(true));
+
+    // Exact identity, dead binding: the kernel refuses verbatim — nothing
+    // pretends to have been queued.
+    let member = json!({"agentId": "agent-dead", "generation": 7, "lease": "lease-dead"});
+    let refusal = commune_topology::dispatch_message(&endpoint, "ws-dead", &member, "hello")
+        .expect_err("dead binding must be refused");
+    assert!(
+        refusal.contains("no longer live"),
+        "honest refusal, got: {refusal}"
+    );
+
+    // Missing generation: the exact-identity gate refuses before anything.
+    let incomplete = json!({"agentId": "agent-dead", "lease": "lease-dead"});
+    let refusal = commune_topology::dispatch_message(&endpoint, "ws-dead", &incomplete, "hello")
+        .expect_err("incomplete identity must be refused");
+    assert!(
+        refusal.contains("exact generation and lease"),
+        "identity gate, got: {refusal}"
+    );
+}
+
+#[test]
+fn history_reads_committed_workspace_memory() {
+    let root = std::env::temp_dir().join(format!("ridge-commune-{}", uuid::Uuid::new_v4()));
+    let kernel = boot_inprocess(root.clone()).expect("kernel boot");
+    let endpoint = kernel.endpoint.clone();
+    let workspace = uuid::Uuid::new_v4().to_string();
+
+    // Commit real memory content through the kernel contract.
+    commune_call(
+        &endpoint,
+        "set_workspace_memory",
+        json!({"workspaceId": workspace, "goal": "ship the rewrite", "tasks": ["t1", "t2"]}),
+    )
+    .expect("memory write");
+
+    let mut service = ridge_gui::commune_history::HistoryService::new(
+        endpoint.clone(),
+        workspace.clone(),
+    );
+    service.refresh();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+    let view = loop {
+        if let Some(view) = service.poll() {
+            break view;
+        }
+        assert!(std::time::Instant::now() < deadline, "history deadline");
+        std::thread::sleep(std::time::Duration::from_millis(25));
+    };
+    let document = view.document.expect("memory read");
+    assert_eq!(document["goal"], "ship the rewrite", "{document}");
+    assert_eq!(document["tasks"], json!(["t1", "t2"]), "{document}");
+}
 
 fn wait_view(service: &mut CommuneService, what: &str) -> RosterView {
     let deadline = Instant::now() + Duration::from_secs(15);

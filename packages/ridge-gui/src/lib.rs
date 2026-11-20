@@ -9,6 +9,10 @@
 pub mod app;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod commune_panel;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod commune_history;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod commune_topology;
 pub mod diff_view;
 pub mod editor;
 pub mod editor_tabs;

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "37f82076-e1e0-4478-beeb-50564319c9a9",
+  "at": "2026-11-20T11:13:02.397Z",
+  "type": "applied",
+  "source": "local_operation",
+  "changeId": "CHG-167",
+  "data": {
+    "added": [
+      "L4-COMMUNE-DISPATCH-HISTORY"
+    ],
+    "changed": [],
+    "retiring": [],
+    "patch": {
+      "changeId": "CHG-167",
+      "nodes": [
+        {
+          "id": "L4-COMMUNE-DISPATCH-HISTORY",
+          "level": "L4",
+          "title": "Commune 拓扑派发与历史交互面",
+          "parent": "L3-COMMUNE-PROTOCOL-MEMBERSHIP",
+          "codeTargets": [
+            "packages/ridge-gui/src/commune_topology.rs",
+            "packages/ridge-gui/src/commune_history.rs",
+            "packages/ridge-gui/src/commune_panel.rs",
+            "packages/ridge-gui/src/lib.rs",
+            "packages/ridge-gui/tests/commune_panel.rs"
+          ],
+          "testTargets": [
+            "packages/ridge-gui/tests/commune_panel.rs"
+          ],
+          "body": "get_teammate_topology 双 scope 投影 groups/roster/groupTasks；send_agent_message 全契约接线、拒答与校验如实呈现；workspace memory 文档读取列示。",
+          "acceptanceChecks": [
+            {
+              "id": "commune-dispatch-history",
+              "command": [
+                "cargo",
+                "+stable",
+                "test",
+                "--locked",
+                "-p",
+                "ridge-gui",
+                "--test",
+                "commune_panel",
+                "--",
+                "--test-threads=1"
+              ],
+              "description": "真 kernel 拓扑/派发/历史交互面回归"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    }
+  }
+}

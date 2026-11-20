@@ -12,6 +12,10 @@ use ridge_client::{HostCommand, HostEvent, HostLink};
 #[cfg(not(target_arch = "wasm32"))]
 use crate::commune_panel::{self, ApprovalService, ApprovalView, CommuneService, RosterView};
 #[cfg(not(target_arch = "wasm32"))]
+use crate::commune_history::{HistoryService, HistoryView};
+#[cfg(not(target_arch = "wasm32"))]
+use crate::commune_topology::{DispatchState, TopologyService, TopologyView};
+#[cfg(not(target_arch = "wasm32"))]
 use crate::diff_view::{self, DiffService, FileDiff};
 use crate::editor::{self, FindReplace};
 #[cfg(not(target_arch = "wasm32"))]
@@ -92,6 +96,16 @@ pub struct RidgeApp {
     commune: Option<CommuneService>,
     #[cfg(not(target_arch = "wasm32"))]
     commune_view: Option<RosterView>,
+    #[cfg(not(target_arch = "wasm32"))]
+    topology: Option<TopologyService>,
+    #[cfg(not(target_arch = "wasm32"))]
+    topology_view: Option<TopologyView>,
+    #[cfg(not(target_arch = "wasm32"))]
+    dispatch: DispatchState,
+    #[cfg(not(target_arch = "wasm32"))]
+    history: Option<HistoryService>,
+    #[cfg(not(target_arch = "wasm32"))]
+    history_view: Option<HistoryView>,
     term_host: Option<std::rc::Rc<std::cell::RefCell<TermHost>>>,
     show_diff: bool,
     diff_path: String,
@@ -153,6 +167,11 @@ impl RidgeApp {
             approval_view: None,
             commune: None,
             commune_view: None,
+            topology: None,
+            topology_view: None,
+            dispatch: DispatchState::default(),
+            history: None,
+            history_view: None,
             show_diff: false,
             diff_path: String::new(),
             diff_staged: false,
@@ -247,6 +266,16 @@ impl RidgeApp {
             }
             self.focused = slot;
         }
+    }
+
+    /// Workspace identity for the Commune surfaces: the focused pane's
+    /// workspace once its terminal exists.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn commune_workspace(&self) -> Option<String> {
+        self.panes
+            .get(&self.focused)
+            .and_then(|slot| slot.key)
+            .map(|key| key.workspace.0.to_string())
     }
 
     fn request_spawn(&mut self, slot: usize) {
@@ -488,6 +517,26 @@ impl eframe::App for RidgeApp {
                         if let Some(service) = &mut self.commune {
                             service.refresh();
                         }
+                        if self.topology.is_none() {
+                            self.topology = Some(TopologyService::new(
+                                self.git_endpoint.clone(),
+                                self.commune_workspace(),
+                            ));
+                        }
+                        if let Some(service) = &mut self.topology {
+                            service.refresh();
+                        }
+                        if self.history.is_none() {
+                            if let Some(workspace) = self.commune_workspace() {
+                                self.history = Some(HistoryService::new(
+                                    self.git_endpoint.clone(),
+                                    workspace,
+                                ));
+                            }
+                        }
+                        if let Some(service) = &mut self.history {
+                            service.refresh();
+                        }
                     }
                 }
                 if ui
@@ -593,8 +642,47 @@ impl eframe::App for RidgeApp {
                     if let Some(service) = &mut self.approvals {
                         service.refresh();
                     }
+                    if let Some(service) = &mut self.topology {
+                        service.refresh();
+                    }
+                    if let Some(service) = &mut self.history {
+                        service.refresh();
+                    }
                 }
                 commune_panel::draw(ui, self.commune_view.as_ref());
+                ui.separator();
+                if self.topology.is_none() {
+                    self.topology = Some(TopologyService::new(
+                        self.git_endpoint.clone(),
+                        self.commune_workspace(),
+                    ));
+                }
+                if let Some(service) = &mut self.topology {
+                    while let Some(view) = service.poll() {
+                        self.topology_view = Some(view);
+                    }
+                }
+                crate::commune_topology::draw(
+                    ui,
+                    &self.git_endpoint,
+                    self.topology_view.as_ref(),
+                    &mut self.dispatch,
+                );
+                ui.separator();
+                if self.history.is_none() {
+                    if let Some(workspace) = self.commune_workspace() {
+                        self.history = Some(HistoryService::new(
+                            self.git_endpoint.clone(),
+                            workspace,
+                        ));
+                    }
+                }
+                if let Some(service) = &mut self.history {
+                    while let Some(view) = service.poll() {
+                        self.history_view = Some(view);
+                    }
+                }
+                crate::commune_history::draw(ui, self.history_view.as_ref());
                 ui.separator();
                 if self.approvals.is_none() {
                     self.approvals = Some(ApprovalService::new(self.git_endpoint.clone()));

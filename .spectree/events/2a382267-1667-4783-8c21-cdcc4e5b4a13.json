@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "id": "2a382267-1667-4783-8c21-cdcc4e5b4a13",
+  "at": "2026-11-20T11:27:06.097Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-167",
+  "buildId": "BUILD-4dd125d7dfe8",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-4dd125d7dfe8",
+    "changeId": "CHG-167",
+    "specHash": "9ef58fbfcb20fdd46768aac9e55164a1d8bcec43ae3f9fce4a4e72f730ceb9b1",
+    "workspaceHash": "c51b2359b199a019de847d68f83c1e0b85d403fb4563837437ec664cc86affb6",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-COMMUNE-DISPATCH-HISTORY",
+        "checkId": "commune-dispatch-history",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "commune_panel",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "真 kernel 拓扑/派发/历史交互面回归",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-20T11:27:06.095Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "1ad07a594f4e7304f684e5673f58213dc7b961b37a1ad32c51853665edc5d56e",
+        "after": "fbff2e0adf28821b8e97a061a758eb94bc4eeabe743c1823dad0415c306e0d1b"
+      },
+      {
+        "path": "packages/ridge-gui/src/commune_history.rs",
+        "before": null,
+        "after": "f2fbfea77b45dbb4be9ea28c34266183f5fdc2c29819011137d315f8ee4395a4"
+      },
+      {
+        "path": "packages/ridge-gui/src/commune_topology.rs",
+        "before": null,
+        "after": "3a7441fa37b63e33f60609b4209561990313334fc51fed8c8474d150d214e3cf"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "e2c29fb249a6568a6e54289e147667916a0cbe976142d7e3981c29d9721596b6",
+        "after": "19dc168fa90c2b5eccfe16e8f3126ade0adbf568631286948928274f845ff422"
+      },
+      {
+        "path": "packages/ridge-gui/tests/commune_panel.rs",
+        "before": "e836adbbf0e2600afe65ab2108d1c74ebd0abf8a32f867d959579bec93b5bd24",
+        "after": "c7164798e948a723c828fd7d400eb9848651206a51323d06e25bee89b462a3d4"
+      },
+      {
+        "path": "specs/l4-commune-dispatch-history.md",
+        "before": "dca713443b92479f8b93f74cbd7838b9cdeb161817d9d3f372793861ee8fec45",
+        "after": "c927bc21d9cb365645af6f77a4fb1ff0d2f227762fd991472dc0e36390955f34"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/2a382267-1667-4783-8c21-cdcc4e5b4a13.log"
+  }
+}

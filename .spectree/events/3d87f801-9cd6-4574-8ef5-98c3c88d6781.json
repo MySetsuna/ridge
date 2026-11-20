@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "3d87f801-9cd6-4574-8ef5-98c3c88d6781",
+  "at": "2026-11-20T11:12:59.532Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-167",
+  "data": {
+    "title": "Commune 拓扑派发与历史交互面",
+    "implementation": "REQUIRED"
+  }
+}

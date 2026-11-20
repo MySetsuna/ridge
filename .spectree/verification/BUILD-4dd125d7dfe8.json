@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-4dd125d7dfe8",
+  "changeId": "CHG-167",
+  "specHash": "9ef58fbfcb20fdd46768aac9e55164a1d8bcec43ae3f9fce4a4e72f730ceb9b1",
+  "workspaceHash": "c51b2359b199a019de847d68f83c1e0b85d403fb4563837437ec664cc86affb6",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-COMMUNE-DISPATCH-HISTORY",
+      "checkId": "commune-dispatch-history",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "commune_panel",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "真 kernel 拓扑/派发/历史交互面回归",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-20T11:27:06.095Z",
+  "diagnostics": [],
+  "eventId": "2a382267-1667-4783-8c21-cdcc4e5b4a13"
+}

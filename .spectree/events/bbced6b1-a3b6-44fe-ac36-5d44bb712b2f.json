@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "bbced6b1-a3b6-44fe-ac36-5d44bb712b2f",
+  "at": "2026-11-20T11:27:28.502Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-167",
+  "buildId": "BUILD-ac53635e0a85",
+  "data": {
+    "previousBuildId": "BUILD-4dd125d7dfe8",
+    "testEvidence": {
+      "buildId": "BUILD-4dd125d7dfe8",
+      "workspaceHash": "c51b2359b199a019de847d68f83c1e0b85d403fb4563837437ec664cc86affb6",
+      "verifiedAt": "2026-11-20T11:27:06.095Z",
+      "eventId": "2a382267-1667-4783-8c21-cdcc4e5b4a13"
+    },
+    "absorbed": [
+      "changes/CHG-167.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/commune_history.rs",
+      "packages/ridge-gui/src/commune_topology.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/tests/commune_panel.rs",
+      "specs/l4-commune-dispatch-history.md"
+    ],
+    "activated": [
+      "L4-COMMUNE-DISPATCH-HISTORY"
+    ],
+    "archived": []
+  }
+}
