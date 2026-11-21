@@ -1,28 +1,26 @@
 {
   "version": 1,
-  "changeId": "CHG-189",
-  "specHash": "44c9b0689a870f94300e82aa3497041b62b485329dc8d70e93dc31acb5d746a7",
+  "changeId": "CHG-190",
+  "specHash": "f591ed048ac87ff162b10df238a8fa4361fe874a157b3fc6a3cedcf4f3d06703",
   "units": [
     {
-      "id": "L4-INTERACTION-CONTRACTS",
+      "id": "L4-EDITOR-DIFF-ENGINE",
       "level": "L4",
-      "nodeHash": "61b7b6ed02e5b46635c90f4b02b2accfb0dfe5def2aa4348b4f96d274e901cd1",
+      "nodeHash": "98bc672b7758ef6cf298c2abd73d4380fe62ff9bddc148fa203365f7e5c812be",
       "codeTargets": [
-        "packages/ridge-gui/src/app.rs",
-        "packages/ridge-gui/src/git_panel.rs",
-        "packages/ridge-gui/src/workspace_tabs.rs",
-        "packages/ridge-gui/src/i18n_catalog.rs",
-        "packages/ridge-gui/tests/interaction_contract.rs",
-        "packages/ridge-gui/tests/git_panel.rs"
+        "packages/ridge-gui/src/diff_engine.rs",
+        "packages/ridge-gui/src/editor.rs",
+        "packages/ridge-gui/src/diff_view.rs",
+        "packages/ridge-gui/src/lib.rs",
+        "packages/ridge-gui/tests/diff_engine.rs"
       ],
       "testTargets": [
-        "packages/ridge-gui/tests/interaction_contract.rs",
-        "packages/ridge-gui/tests/git_panel.rs"
+        "packages/ridge-gui/tests/diff_engine.rs"
       ],
-      "status": "LOCKED",
+      "status": "DRAFT",
       "acceptanceChecks": [
         {
-          "id": "interaction_contracts",
+          "id": "diff_engine",
           "command": [
             "cargo",
             "+stable",
@@ -31,38 +29,21 @@
             "-p",
             "ridge-gui",
             "--test",
-            "interaction_contract",
+            "diff_engine",
             "--",
             "--test-threads=1"
           ],
-          "description": "菜单集/热键/快键提示纯契约回归"
-        },
-        {
-          "id": "git_panel_ops",
-          "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-gui",
-            "--test",
-            "git_panel",
-            "--",
-            "--test-threads=1"
-          ],
-          "description": "git 写枚举扩充（fetch/pull/push/sync）契约与真回路"
+          "description": "Myers 差分/词级差分/括号配对纯测（含 CJK 与超 LCS 截断规模）"
         }
       ]
     }
   ],
   "allowedPaths": [
-    "packages/ridge-gui/src/app.rs",
-    "packages/ridge-gui/src/git_panel.rs",
-    "packages/ridge-gui/src/i18n_catalog.rs",
-    "packages/ridge-gui/src/workspace_tabs.rs",
-    "packages/ridge-gui/tests/git_panel.rs",
-    "packages/ridge-gui/tests/interaction_contract.rs"
+    "packages/ridge-gui/src/diff_engine.rs",
+    "packages/ridge-gui/src/diff_view.rs",
+    "packages/ridge-gui/src/editor.rs",
+    "packages/ridge-gui/src/lib.rs",
+    "packages/ridge-gui/tests/diff_engine.rs"
   ],
   "testCommand": [
     "npm",
@@ -959,6 +940,7 @@
     "changes/CHG-187.md": "4eaa96240474a7132273ef671376520591af6c55ef97a68064c67eab75e8f7c1",
     "changes/CHG-188.md": "ee4f15e22c7f76e6e4c702631cc79928b66afaf517fd25b61b10ae7a9d34de45",
     "changes/CHG-189.md": "c63b5a66b0cb513c3164e78e94f7bb8ddec5293f7b848e2d104b46a124c55342",
+    "changes/CHG-190.md": "4f1bd77f52a0315eef8d4ae1e171a136bf8c5d94072a4ddc7221bde0adb632bd",
     "docs/architecture/00-overview.md": "95d0242c14da5b42a124758a4fe5b25990828d7e819501234794bc1d6fe6858d",
     "docs/architecture/10-kernel.md": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511",
     "docs/architecture/20-rtp1-wire.md": "a91f506ecad8642b056d989751e66a54aba5b0af16e9a60d6455a7161ca0a202",
@@ -1817,6 +1799,7 @@
     "specs/l4-desktop-release-toolchain.md": "e519085112d7c646334789fba704ef9abb02d22ce96c8f13c020308c649e022c",
     "specs/l4-desktop-terminal-navigation-focus.md": "ee51dd37afd75580ace3dc0e0f2eeeba6d27bcd478c92b9f97e02c4461655dc4",
     "specs/l4-dialog-toast.md": "62a9b2ff23d3c667dbdfbf3af276b430ab7bc3bc0e0905209e8ee5a3560147bb",
+    "specs/l4-editor-diff-engine.md": "943ebc08468f3ebca459662b551375b29b188feec81ad5df8602551667d95a48",
     "specs/l4-editor-recovery-diff.md": "9812e465785d105601d1ff54ae3bfe80f98db663fc57e9d96089ecf4d62d3a6a",
     "specs/l4-explorer-read-recovery.md": "ef88c83f6ddd0decf4f68bb83a4540d3571c2e7b2575a22b52d2678acb851db8",
     "specs/l4-explorer-replication.md": "52e327590ab852797c4c190fbd826e8e5051a8cff4ec39bd292da719a686aca7",
@@ -2895,6 +2878,6 @@
     "vitest.config.ts": "7c7bf962b409bc6d06aa015e9364b2b735a5471d380a6e9b612b3edc6cfb4126",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-30c64809c0eb",
-  "manifestHash": "30c64809c0eb021945f5c37162b7e75dfe60f1530f1882b557e48fbeef8679aa"
+  "buildId": "BUILD-62648d30585f",
+  "manifestHash": "62648d30585fe5b2272240747f2c91cdcb9b50e59205545620552ff47a1b4e9c"
 }

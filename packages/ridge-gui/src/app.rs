@@ -229,6 +229,8 @@ pub struct RidgeApp {
     mobile_section: crate::mobile::MobileSection,
     /// Per-pane semantic state from kernel events (CHG-186).
     pane_meta: HashMap<usize, PaneMeta>,
+    /// Editor caret byte offset (CHG-190: bracket/current-line highlights).
+    editor_cursor: usize,
     /// Active sidebar section (CHG-187).
     sidebar_section: SidebarSection,
     /// Focus protocol state (CHG-183): (pane, in?) of the last emission.
@@ -392,6 +394,7 @@ impl RidgeApp {
             drag_pane: None,
             mobile_section: crate::mobile::MobileSection::Terminal,
             pane_meta: HashMap::new(),
+            editor_cursor: 0,
             sidebar_section: SidebarSection::Files,
             focus_state: None,
             zoom_pane: None,
@@ -480,6 +483,7 @@ impl RidgeApp {
             drag_pane: None,
             mobile_section: crate::mobile::MobileSection::Terminal,
             pane_meta: HashMap::new(),
+            editor_cursor: 0,
             sidebar_section: SidebarSection::Files,
             focus_state: None,
             zoom_pane: None,
@@ -2503,12 +2507,17 @@ impl eframe::App for RidgeApp {
                         tab.dirty = tab.dirty || count > 0;
                         self.ed_status = format!("replaced {count} occurrences");
                     }
-                    let response = editor::draw_editor_body_sized(
-                        ui,
-                        &mut tab.doc,
-                        self.settings.editor_font_size as f32,
-                    );
-                    if response.changed() {
+                    let mut body_changed = false;
+                    egui::ScrollArea::vertical().show(ui, |ui| {
+                        let response = editor::draw_editor_body_sized(
+                            ui,
+                            &mut tab.doc,
+                            self.settings.editor_font_size as f32,
+                            &mut self.editor_cursor,
+                        );
+                        body_changed = response.changed();
+                    });
+                    if body_changed {
                         if let Some(tab) = self.tabs.active_tab_mut() {
                             tab.dirty = true;
                         }

@@ -1600,5 +1600,12 @@
       "buildId": "BUILD-9ae2957db788",
       "specHash": "5b3e81cbc6dde305afa53cf40ddc82e9dda659116628a971ee9f2429de897d0f"
     }
+  },
+  {
+    "changeId": "CHG-190",
+    "specHash": "f591ed048ac87ff162b10df238a8fa4361fe874a157b3fc6a3cedcf4f3d06703",
+    "approvedAt": "2026-11-21T15:12:36.823Z",
+    "source": "cli",
+    "actor": "unattributed"
   }
 ]

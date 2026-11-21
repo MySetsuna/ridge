@@ -29,7 +29,8 @@ pub struct EditorDoc {
     pub is_binary: bool,
 }
 
-/// One inline-diff line verdict (CHG-168).
+/// One inline-diff line verdict (CHG-168; CHG-190 rides the self-built
+/// Myers engine — the old LCS cutoff is gone).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum LineStatus {
     Added,
@@ -37,69 +38,21 @@ pub enum LineStatus {
 }
 
 /// Line-level diff of `current` against `base`: one verdict per current
-/// line plus how many base lines the alignment dropped (deleted or
-/// replaced — a replacement shows as `Changed` AND counts one drop).
-/// Exact LCS within a bounded window; beyond it a pairwise fallback keeps
-/// the verdicts honest and cheap (ponytail: full LCS would melt on huge
-/// files).
+/// line plus how many base lines the alignment dropped. A delete paired
+/// with an insert collapses into `Changed` (pure deletes count).
 pub fn line_statuses(base: &str, current: &str) -> (Vec<Option<LineStatus>>, usize) {
-    let base_lines: Vec<&str> = base.lines().collect();
-    let cur_lines: Vec<&str> = current.lines().collect();
-    const LCS_LIMIT: usize = 1500;
-    if base_lines.len() > LCS_LIMIT || cur_lines.len() > LCS_LIMIT {
-        let mut out = Vec::with_capacity(cur_lines.len());
-        for (index, line) in cur_lines.iter().enumerate() {
-            match base_lines.get(index) {
-                Some(base_line) if base_line == line => out.push(None),
-                Some(_) => out.push(Some(LineStatus::Changed)),
-                None => out.push(Some(LineStatus::Added)),
-            }
-        }
-        let deleted = base_lines.len().saturating_sub(cur_lines.len());
-        return (out, deleted);
-    }
-    // LCS over lines.
-    let (n, m) = (base_lines.len(), cur_lines.len());
-    let mut table = vec![vec![0u32; m + 1]; n + 1];
-    for i in (0..n).rev() {
-        for j in (0..m).rev() {
-            table[i][j] = if base_lines[i] == cur_lines[j] {
-                table[i + 1][j + 1] + 1
-            } else {
-                table[i + 1][j].max(table[i][j + 1])
-            };
-        }
-    }
-    let mut out = vec![None; m];
-    let mut deleted = 0usize;
-    let (mut i, mut j) = (0usize, 0usize);
-    while i < n && j < m {
-        if base_lines[i] == cur_lines[j] {
-            i += 1;
-            j += 1;
-        } else if table[i + 1][j] >= table[i][j + 1] {
-            deleted += 1;
-            i += 1;
-        } else {
-            // cur line j is inserted; changed when a base line nearby differs.
-            out[j] = Some(LineStatus::Added);
-            j += 1;
-        }
-    }
-    while j < m {
-        out[j] = Some(LineStatus::Added);
-        j += 1;
-    }
-    deleted += n - i;
-    // Refine "added" to "changed" where the walk paired a replacement.
-    for index in 0..m {
-        if out[index] == Some(LineStatus::Added) {
-            if base_lines.get(index).is_some_and(|base_line| *base_line != cur_lines[index]) {
-                out[index] = Some(LineStatus::Changed);
-            }
-        }
-    }
-    (out, deleted)
+    let old: Vec<&str> = base.lines().collect();
+    let new: Vec<&str> = current.lines().collect();
+    let (statuses, deleted) = crate::diff_engine::line_statuses(&old, &new);
+    let mapped = statuses
+        .into_iter()
+        .map(|status| match status {
+            Some(crate::diff_engine::LineStatus::Changed) => Some(LineStatus::Changed),
+            Some(crate::diff_engine::LineStatus::Added) => Some(LineStatus::Added),
+            Some(crate::diff_engine::LineStatus::Deleted) | None => None,
+        })
+        .collect();
+    (mapped, deleted)
 }
 
 /// Paint added/changed lines behind the syntax colors (CHG-168): splits
@@ -319,23 +272,84 @@ pub fn draw_editor_body(
     ui: &mut eframe::egui::Ui,
     doc: &mut EditorDoc,
 ) -> eframe::egui::Response {
-    draw_editor_body_sized(ui, doc, 13.0)
+    let mut cursor = 0usize;
+    draw_editor_body_sized(ui, doc, 13.0, &mut cursor)
+}
+
+/// The byte span of the line containing `offset`.
+fn byte_span_of_line(text: &str, offset: usize) -> (usize, usize) {
+    let offset = offset.min(text.len());
+    let start = text[..offset].rfind('\n').map(|i| i + 1).unwrap_or(0);
+    let end = text[offset..]
+        .find('\n')
+        .map(|i| offset + i)
+        .unwrap_or(text.len());
+    (start, end)
+}
+
+/// Fill byte spans behind the syntax colors (CHG-190): splits job
+/// sections at span boundaries and tints the covered ones.
+fn split_and_fill(
+    job: &mut eframe::egui::text::LayoutJob,
+    spans: &[(usize, usize)],
+    fill: eframe::egui::Color32,
+) {
+    use eframe::egui::text::ByteIndex;
+    if spans.is_empty() {
+        return;
+    }
+    let sections = std::mem::take(&mut job.sections);
+    for section in sections {
+        let start: usize = section.byte_range.start.into();
+        let end: usize = section.byte_range.end.into();
+        let mut cursor = start;
+        while cursor < end {
+            // Next cut: the nearest span boundary ahead (or section end).
+            let mut next = end;
+            let mut covered = false;
+            for (s, e) in spans {
+                if cursor >= *s && cursor < *e {
+                    covered = true;
+                    next = next.min(*e);
+                } else if *s > cursor {
+                    next = next.min(*s);
+                }
+            }
+            let mut piece = section.clone();
+            piece.byte_range = ByteIndex(cursor)..ByteIndex(next);
+            if covered {
+                piece.format.background = fill;
+            }
+            job.sections.push(piece);
+            cursor = next;
+        }
+    }
 }
 
 /// Editor body widget: monospace multi-line text with real syntect syntax
 /// highlighting (egui_extras memoized layout job through the TextEdit
-/// layouter) and dirty tracking. `font_size` is the settings editor font
-/// size (CSS px).
+/// layouter), dirty tracking, a line-number gutter, current-line and
+/// bracket-pair highlights (CHG-190). `cursor` tracks the caret byte
+/// offset across frames (egui exposes the caret after render).
 pub fn draw_editor_body_sized(
     ui: &mut eframe::egui::Ui,
     doc: &mut EditorDoc,
     font_size: f32,
+    cursor: &mut usize,
 ) -> eframe::egui::Response {
+    let font_size = font_size.clamp(8.0, 32.0);
     let language = language_for(&doc.path).to_string();
     let (statuses, deleted) = line_statuses(&doc.base_content, &doc.content);
+    // Bracket pair at the caret + the caret's line (one frame lag is the
+    // egui edit-widget contract).
+    let brackets = crate::diff_engine::matching_bracket(&doc.content, *cursor)
+        .map(|(open, close)| [(open, open + 1), (close, close + 1)])
+        .unwrap_or_default();
+    let caret_line = byte_span_of_line(&doc.content, *cursor);
+    let statuses_for_job = statuses.clone();
     let mut layouter = move |ui: &eframe::egui::Ui,
                              text: &dyn eframe::egui::text_edit::TextBuffer,
-                             wrap_width: f32| {
+                             _wrap_width: f32| {
         let code = text.as_str().to_string();
         let theme = egui_extras::syntax_highlighting::CodeTheme::default();
         let mut job = egui_extras::syntax_highlighting::highlight(
@@ -345,18 +359,69 @@ pub fn draw_editor_body_sized(
             &code,
             &language,
         );
-        apply_line_backgrounds(&mut job, &statuses);
-        job.wrap.max_width = wrap_width;
+        apply_line_backgrounds(&mut job, &statuses_for_job);
+        split_and_fill(
+            &mut job,
+            &[caret_line],
+            eframe::egui::Color32::from_gray(255).gamma_multiply(0.05),
+        );
+        split_and_fill(
+            &mut job,
+            &brackets,
+            eframe::egui::Color32::from_rgb(0x36, 0xc2, 0x6e).gamma_multiply(0.45),
+        );
+        // Unwrapped rows keep the gutter numbers aligned (CHG-190).
+        job.wrap.max_width = f32::INFINITY;
         ui.fonts_mut(|fonts| fonts.layout_job(job))
     };
-    let response = ui.add(
-        eframe::egui::TextEdit::multiline(&mut doc.content)
-            .font(eframe::egui::FontId::monospace(font_size.clamp(8.0, 32.0)))
-            .code_editor()
-            .desired_rows(28)
-            .lock_focus(true)
-            .layouter(&mut layouter),
-    );
+    let total_lines = doc.content.split('\n').count();
+    let row_h = ui.fonts_mut(|fonts| fonts.row_height(&eframe::egui::FontId::monospace(font_size)));
+    let mut output = None;
+    ui.horizontal_top(|ui| {
+        // Line-number gutter.
+        let gutter_w = 26.0 + (total_lines as f32).log10().max(1.0) * font_size * 0.7;
+        let height = total_lines as f32 * row_h + 14.0;
+        let (gutter_rect, _) = ui.allocate_exact_size(
+            eframe::egui::vec2(gutter_w, height),
+            eframe::egui::Sense::hover(),
+        );
+        let painter = ui.painter_at(gutter_rect);
+        for (index, status) in statuses.iter().enumerate() {
+            let y = gutter_rect.min.y + 6.0 + index as f32 * row_h;
+            let color = match status {
+                Some(LineStatus::Added) => eframe::egui::Color32::from_rgb(0x3f, 0xb9, 0x50),
+                Some(LineStatus::Changed) => eframe::egui::Color32::from_rgb(0xd2, 0x99, 0x22),
+                None => eframe::egui::Color32::GRAY,
+            };
+            painter.text(
+                eframe::egui::pos2(gutter_rect.max.x - 6.0, y),
+                eframe::egui::Align2::RIGHT_TOP,
+                format!("{}", index + 1),
+                eframe::egui::FontId::monospace(font_size),
+                color,
+            );
+        }
+        output = Some(
+            eframe::egui::TextEdit::multiline(&mut doc.content)
+                .font(eframe::egui::FontId::monospace(font_size))
+                .code_editor()
+                .desired_rows(total_lines.max(2))
+                .lock_focus(true)
+                .layouter(&mut layouter)
+                .show(ui),
+        );
+    });
+    let output = output.expect("editor body rendered");
+    if let Some(range) = output.cursor_range {
+        let char_index: usize = range.primary.index.into();
+        *cursor = doc
+            .content
+            .char_indices()
+            .nth(char_index)
+            .map(|(byte, _)| byte)
+            .unwrap_or(doc.content.len());
+    }
+    let response = output.response.response;
     if deleted > 0 {
         ui.small(crate::i18n::t_fmt(
             "editor.dropped_fmt",

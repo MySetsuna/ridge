@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "c3ae1c1d-f7e8-45fa-bc02-6bc92af863ab",
+  "at": "2026-11-21T15:12:08.481Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-190",
+  "data": {
+    "title": "Self-built editor chrome and diff engine",
+    "implementation": "REQUIRED"
+  }
+}

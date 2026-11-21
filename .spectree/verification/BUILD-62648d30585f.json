@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "buildId": "BUILD-62648d30585f",
+  "changeId": "CHG-190",
+  "specHash": "f591ed048ac87ff162b10df238a8fa4361fe874a157b3fc6a3cedcf4f3d06703",
+  "workspaceHash": "9458a462e7dc19186060a79eb4642a2c835a146735a2d3b19f13c84f22a9a310",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "NOT_RUN",
+  "acceptanceStatus": "NOT_RUN",
+  "acceptanceResults": [],
+  "valid": false,
+  "verifiedAt": "2026-11-21T15:30:09.698Z",
+  "diagnostics": [
+    {
+      "code": "POLICY_E_UNAUTHORIZED_DIFF",
+      "severity": "ERROR",
+      "message": "changed path is outside locked targets: packages/ridge-gui/src/app.rs",
+      "path": "packages/ridge-gui/src/app.rs"
+    }
+  ],
+  "eventId": "165ddad8-268c-4e3d-ac58-d59851b69db3"
+}
