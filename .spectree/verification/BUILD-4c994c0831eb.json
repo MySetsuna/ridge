@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-4c994c0831eb",
+  "changeId": "CHG-180",
+  "specHash": "515787cf811fb1737b2ac0cccac636ba961fde38187277c0b803a7e834196ecd",
+  "workspaceHash": "a4612e45302f37873fceb278df185b7db95245191a7c0262c308f1a44fbbd0fd",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-DIALOG-TOAST",
+      "checkId": "dialog_toast",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "dialog_toast",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "对话框状态机/轻提示队列纯模型回归",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T11:12:38.738Z",
+  "diagnostics": [],
+  "eventId": "83f142eb-1ef5-477a-b0c8-0ba9eaa08907"
+}

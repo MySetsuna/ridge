@@ -46,6 +46,12 @@ pub const ZH: &[(&str, &str)] = &[
     ("hosts.status_connected", "已连接"),
     ("hosts.status_disconnected", "未连接"),
     ("hosts.status_error", "错误"),
+    // ── dialogs / toasts ──
+    ("dialog.title", "提示"),
+    ("dialog.ok", "确定"),
+    ("dialog.cancel", "取消"),
+    ("toast.done", "完成"),
+    ("hosts.remove_confirm_fmt", "移除主机 {name}？"),
     // ── workspace tabs / sidebar ──
     ("tabs.saved_tooltip", "已本地保存"),
     ("ws.title", "工作区"),
@@ -262,6 +268,12 @@ pub const EN: &[(&str, &str)] = &[
     ("hosts.status_connected", "connected"),
     ("hosts.status_disconnected", "disconnected"),
     ("hosts.status_error", "error"),
+    // ── dialogs / toasts ──
+    ("dialog.title", "Ridge"),
+    ("dialog.ok", "OK"),
+    ("dialog.cancel", "Cancel"),
+    ("toast.done", "done"),
+    ("hosts.remove_confirm_fmt", "Remove host {name}?"),
     // ── workspace tabs / sidebar ──
     ("tabs.saved_tooltip", "saved locally"),
     ("ws.title", "WORKSPACES"),

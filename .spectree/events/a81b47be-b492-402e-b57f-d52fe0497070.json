@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "a81b47be-b492-402e-b57f-d52fe0497070",
+  "at": "2026-11-21T11:12:57.866Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-180",
+  "buildId": "BUILD-ec260a3f0431",
+  "data": {
+    "previousBuildId": "BUILD-4c994c0831eb",
+    "testEvidence": {
+      "buildId": "BUILD-4c994c0831eb",
+      "workspaceHash": "a4612e45302f37873fceb278df185b7db95245191a7c0262c308f1a44fbbd0fd",
+      "verifiedAt": "2026-11-21T11:12:38.738Z",
+      "eventId": "83f142eb-1ef5-477a-b0c8-0ba9eaa08907"
+    },
+    "absorbed": [
+      "changes/CHG-180.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/dialog_toast.rs",
+      "packages/ridge-gui/src/i18n_catalog.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/tests/dialog_toast.rs",
+      "specs/l4-dialog-toast.md"
+    ],
+    "activated": [
+      "L4-DIALOG-TOAST"
+    ],
+    "archived": []
+  }
+}

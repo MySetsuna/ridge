@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "id": "83f142eb-1ef5-477a-b0c8-0ba9eaa08907",
+  "at": "2026-11-21T11:12:38.739Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-180",
+  "buildId": "BUILD-4c994c0831eb",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-4c994c0831eb",
+    "changeId": "CHG-180",
+    "specHash": "515787cf811fb1737b2ac0cccac636ba961fde38187277c0b803a7e834196ecd",
+    "workspaceHash": "a4612e45302f37873fceb278df185b7db95245191a7c0262c308f1a44fbbd0fd",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-DIALOG-TOAST",
+        "checkId": "dialog_toast",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "dialog_toast",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "对话框状态机/轻提示队列纯模型回归",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-21T11:12:38.738Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "9963aff9e121af4d61ec1afdd9fc2151fc906efd1fbef6fc5cfa931b1f1d4d87",
+        "after": "597f84baf30f66c3585a6bc2fc4fdcfb0e1e83cbf2e3ca9a66b38250ed97e4f2"
+      },
+      {
+        "path": "packages/ridge-gui/src/dialog_toast.rs",
+        "before": null,
+        "after": "9509aa5ed729dda660cde80f04bcaf14cd88f1b7adb92510e6d20079bf903cf8"
+      },
+      {
+        "path": "packages/ridge-gui/src/i18n_catalog.rs",
+        "before": "89792260d5b4528d552ad57e1f789473beb95b263989a91d8540646a85d2f170",
+        "after": "0d7a4a4b87065f4b03ea7eca20644e06d55a2fc14f38cbe093272882d6719494"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "3720fd2cde9772ad339a84efd2b47f5582d2cd3638d4a80f9423fb8c0e88803a",
+        "after": "9e81efb0e408aeae1e074932ff07bc4a6dbbf912a6a3059c66f534487478eff3"
+      },
+      {
+        "path": "packages/ridge-gui/tests/dialog_toast.rs",
+        "before": null,
+        "after": "f38adcb2d6fcc4ecc86c2303b9c97280488c95b8646f1aeb066a136e6084e97f"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/83f142eb-1ef5-477a-b0c8-0ba9eaa08907.log"
+  }
+}

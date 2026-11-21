@@ -43,6 +43,7 @@ pub mod test_support;
 pub mod titlebar;
 pub mod workspace;
 pub mod mobile;
+pub mod dialog_toast;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod pane_pills;
 #[cfg(not(target_arch = "wasm32"))]

@@ -29,6 +29,7 @@ use crate::search_service::SearchService;
 use crate::search_view::SearchViewState;
 #[cfg(not(target_arch = "wasm32"))]
 use crate::hosts_panel::{HostsAction, HostsPanelState, HostsService};
+use crate::dialog_toast::{DialogState, ToastKind, Toasts};
 use crate::settings::{parse_hotkey, Settings, SettingsStore};
 use crate::settings_panel::SettingsPanel;
 use crate::markdown_view::{self, Block as MdBlock};
@@ -91,6 +92,12 @@ pub struct RidgeApp {
     #[cfg(not(target_arch = "wasm32"))]
     hosts_state: HostsPanelState,
     show_hosts: bool,
+    /// Modal dialog + toast queue (CHG-180).
+    dialog: DialogState,
+    toasts: Toasts,
+    /// Host removal waiting on the confirm dialog.
+    #[cfg(not(target_arch = "wasm32"))]
+    pending_host_remove: Option<String>,
     store: SettingsStore,
     settings: Settings,
     settings_panel: SettingsPanel,
@@ -218,6 +225,9 @@ impl RidgeApp {
             hosts: None,
             hosts_state: HostsPanelState::default(),
             show_hosts: false,
+            dialog: DialogState::default(),
+            toasts: Toasts::default(),
+            pending_host_remove: None,
             drag_pane: None,
             mobile_section: crate::mobile::MobileSection::Terminal,
             store,
@@ -299,6 +309,8 @@ impl RidgeApp {
             show_git: false,
             show_search_panel: false,
             show_hosts: false,
+            dialog: DialogState::default(),
+            toasts: Toasts::default(),
             drag_pane: None,
             mobile_section: crate::mobile::MobileSection::Terminal,
             store,
@@ -731,8 +743,22 @@ impl RidgeApp {
             // A finished mutation refreshes the repo view (CHG-174).
             if let Some(result) = git.poll_mutation() {
                 match result {
-                    Ok(()) => git.refresh(),
-                    Err(error) => self.last_error = Some(format!("git: {error}")),
+                    Ok(()) => {
+                        git.refresh();
+                        self.toasts.push(
+                            ToastKind::Success,
+                            crate::i18n::t("toast.done"),
+                            crate::dialog_toast::now_ms(),
+                        );
+                    }
+                    Err(error) => {
+                        self.toasts.push(
+                            ToastKind::Error,
+                            error.clone(),
+                            crate::dialog_toast::now_ms(),
+                        );
+                        self.last_error = Some(format!("git: {error}"));
+                    }
                 }
             }
         }
@@ -750,8 +776,22 @@ impl RidgeApp {
             }
             if let Some(result) = service.poll_action() {
                 match result {
-                    Ok(()) => service.refresh(),
-                    Err(error) => self.hosts_state.error = Some(error),
+                    Ok(()) => {
+                        service.refresh();
+                        self.toasts.push(
+                            ToastKind::Success,
+                            crate::i18n::t("toast.done"),
+                            crate::dialog_toast::now_ms(),
+                        );
+                    }
+                    Err(error) => {
+                        self.toasts.push(
+                            ToastKind::Error,
+                            error.clone(),
+                            crate::dialog_toast::now_ms(),
+                        );
+                        self.hosts_state.error = Some(error);
+                    }
                 }
             }
         }
@@ -1167,6 +1207,24 @@ impl eframe::App for RidgeApp {
         }
         let state = frame.wgpu_render_state();
 
+        // Dialogs + toasts (CHG-180) float above both shells.
+        self.dialog.draw(ui.ctx());
+        self.toasts.draw(ui.ctx(), crate::dialog_toast::now_ms());
+        #[cfg(not(target_arch = "wasm32"))]
+        if !self.dialog.open() {
+            if let Some(answer) = self.dialog.result.take() {
+                if let Some(id) = self.pending_host_remove.take() {
+                    if answer {
+                        if let Some(service) = &mut self.hosts_service {
+                            if !service.act(&HostsAction::Remove(id)) {
+                                service.refresh();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // Responsive shell (CHG-178): phone widths get the mobile layout
         // (bottom nav + single column); desktop keeps the dock.
         if crate::mobile::layout_mode(ui.max_rect().width())
@@ -1452,9 +1510,21 @@ impl eframe::App for RidgeApp {
                 })
                 .inner;
             for action in actions {
-                if let Some(service) = &mut self.hosts_service {
-                    if !service.act(&action) {
-                        service.refresh();
+                match action {
+                    // Destructive: confirm first (CHG-180).
+                    HostsAction::Remove(id) => {
+                        self.pending_host_remove = Some(id.clone());
+                        self.dialog.confirm(crate::i18n::t_fmt(
+                            "hosts.remove_confirm_fmt",
+                            &[("name", &id)],
+                        ));
+                    }
+                    other => {
+                        if let Some(service) = &mut self.hosts_service {
+                            if !service.act(&other) {
+                                service.refresh();
+                            }
+                        }
                     }
                 }
             }

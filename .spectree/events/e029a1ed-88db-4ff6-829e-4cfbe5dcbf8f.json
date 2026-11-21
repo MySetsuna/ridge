@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "e029a1ed-88db-4ff6-829e-4cfbe5dcbf8f",
+  "at": "2026-11-21T11:05:31.656Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-180",
+  "data": {
+    "title": "Dialogs and toasts",
+    "implementation": "REQUIRED"
+  }
+}
