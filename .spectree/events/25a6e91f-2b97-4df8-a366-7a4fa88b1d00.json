@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "25a6e91f-2b97-4df8-a366-7a4fa88b1d00",
+  "at": "2026-11-21T15:35:48.069Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-190",
+  "buildId": "BUILD-62648d30585f",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-62648d30585f",
+    "changeId": "CHG-190",
+    "specHash": "f591ed048ac87ff162b10df238a8fa4361fe874a157b3fc6a3cedcf4f3d06703",
+    "workspaceHash": "bb6c9a170261b49894f4bb593c6207b9aff8f26172b790a722251ba18639b6d8",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "NOT_RUN",
+    "acceptanceStatus": "NOT_RUN",
+    "acceptanceResults": [],
+    "valid": false,
+    "verifiedAt": "2026-11-21T15:35:48.067Z",
+    "diagnostics": [
+      {
+        "code": "POLICY_E_UNAUTHORIZED_DIFF",
+        "severity": "ERROR",
+        "message": "changed path is outside locked targets: packages/ridge-gui/src/app.rs",
+        "path": "packages/ridge-gui/src/app.rs"
+      }
+    ],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "2de3c0ac0fb0a7aa43d483bfd0b2190034e73618f461a9c7c02eeec82dd873fa",
+        "after": "b8e9f88d039d2c15e915ff6ed5064ff55c39247b2a3e4bef0ecb0ff68e77c4cc"
+      },
+      {
+        "path": "packages/ridge-gui/src/diff_engine.rs",
+        "before": null,
+        "after": "a36ca9c98365cbe89b35af3a0b8c7e784ca51219cea43b21f9d3e497e6c0e4ae"
+      },
+      {
+        "path": "packages/ridge-gui/src/diff_view.rs",
+        "before": "cd61602f25b45d4930407670d0d8df0776c5b6ab61b3983dbb48e077960836b9",
+        "after": "524116d5a1ef34470517e99fb3d4f8bac8258eb76dc4214d80e994259029370c"
+      },
+      {
+        "path": "packages/ridge-gui/src/editor.rs",
+        "before": "5648511654abd92d75d338c0ece4202130003ce71acc5fd4084cf08bb990347f",
+        "after": "3a828471882f3bf14a7ad6d7264413a6a1f5b5c171e688d43f48cf31fcf356c4"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "c138c84fc33a6dc2914556e5ff65caf1b41e1adac8745bff003ecf08a06e1386",
+        "after": "6a1ba94a661cd5536508853ec61a695d61a1a67a87a5fadad996493b8fad5f44"
+      },
+      {
+        "path": "packages/ridge-gui/tests/diff_engine.rs",
+        "before": null,
+        "after": "6c0fd1b97ff7ac2d4d545f7a7e4a00d360deb3ead5547552d6888eb1e8981b58"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/25a6e91f-2b97-4df8-a366-7a4fa88b1d00.log"
+  }
+}

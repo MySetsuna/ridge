@@ -38,21 +38,26 @@ pub enum LineStatus {
 }
 
 /// Line-level diff of `current` against `base`: one verdict per current
-/// line plus how many base lines the alignment dropped. A delete paired
-/// with an insert collapses into `Changed` (pure deletes count).
+/// line plus how many base lines the alignment dropped. Document
+/// semantics (test-pinned): a replacement shows as `Changed` AND counts
+/// one drop; pure insertions are `Added`; matches stay `None`.
 pub fn line_statuses(base: &str, current: &str) -> (Vec<Option<LineStatus>>, usize) {
     let old: Vec<&str> = base.lines().collect();
     let new: Vec<&str> = current.lines().collect();
     let (statuses, deleted) = crate::diff_engine::line_statuses(&old, &new);
+    let mut drops = deleted;
     let mapped = statuses
         .into_iter()
         .map(|status| match status {
-            Some(crate::diff_engine::LineStatus::Changed) => Some(LineStatus::Changed),
+            Some(crate::diff_engine::LineStatus::Changed) => {
+                drops += 1;
+                Some(LineStatus::Changed)
+            }
             Some(crate::diff_engine::LineStatus::Added) => Some(LineStatus::Added),
             Some(crate::diff_engine::LineStatus::Deleted) | None => None,
         })
         .collect();
-    (mapped, deleted)
+    (mapped, drops)
 }
 
 /// Paint added/changed lines behind the syntax colors (CHG-168): splits

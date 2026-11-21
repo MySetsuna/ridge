@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-5d72e47e4cca",
+  "changeId": "CHG-190",
+  "specHash": "f075d17e653b09ab28dec627d37164fada9a38d299f989f75d2090bd8eac1898",
+  "workspaceHash": "f2fba3de08f5f04b1667f0e5e8fcbd79dcc7371225d75ef47921dd63aff119e6",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-EDITOR-DIFF-ENGINE",
+      "checkId": "diff_engine",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "diff_engine",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "Myers 差分/词级差分/括号配对纯测（含 CJK 与超 LCS 截断规模）",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T15:36:55.154Z",
+  "diagnostics": [],
+  "eventId": "b9ad2a94-7039-4aa8-955c-2e555665a831"
+}

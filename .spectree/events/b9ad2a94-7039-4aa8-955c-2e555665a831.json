@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "id": "b9ad2a94-7039-4aa8-955c-2e555665a831",
+  "at": "2026-11-21T15:36:55.155Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-190",
+  "buildId": "BUILD-5d72e47e4cca",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-5d72e47e4cca",
+    "changeId": "CHG-190",
+    "specHash": "f075d17e653b09ab28dec627d37164fada9a38d299f989f75d2090bd8eac1898",
+    "workspaceHash": "f2fba3de08f5f04b1667f0e5e8fcbd79dcc7371225d75ef47921dd63aff119e6",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-EDITOR-DIFF-ENGINE",
+        "checkId": "diff_engine",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "diff_engine",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "Myers 差分/词级差分/括号配对纯测（含 CJK 与超 LCS 截断规模）",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-21T15:36:55.154Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "2de3c0ac0fb0a7aa43d483bfd0b2190034e73618f461a9c7c02eeec82dd873fa",
+        "after": "b8e9f88d039d2c15e915ff6ed5064ff55c39247b2a3e4bef0ecb0ff68e77c4cc"
+      },
+      {
+        "path": "packages/ridge-gui/src/diff_engine.rs",
+        "before": null,
+        "after": "a36ca9c98365cbe89b35af3a0b8c7e784ca51219cea43b21f9d3e497e6c0e4ae"
+      },
+      {
+        "path": "packages/ridge-gui/src/diff_view.rs",
+        "before": "cd61602f25b45d4930407670d0d8df0776c5b6ab61b3983dbb48e077960836b9",
+        "after": "524116d5a1ef34470517e99fb3d4f8bac8258eb76dc4214d80e994259029370c"
+      },
+      {
+        "path": "packages/ridge-gui/src/editor.rs",
+        "before": "5648511654abd92d75d338c0ece4202130003ce71acc5fd4084cf08bb990347f",
+        "after": "3a828471882f3bf14a7ad6d7264413a6a1f5b5c171e688d43f48cf31fcf356c4"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "c138c84fc33a6dc2914556e5ff65caf1b41e1adac8745bff003ecf08a06e1386",
+        "after": "6a1ba94a661cd5536508853ec61a695d61a1a67a87a5fadad996493b8fad5f44"
+      },
+      {
+        "path": "packages/ridge-gui/tests/diff_engine.rs",
+        "before": null,
+        "after": "6c0fd1b97ff7ac2d4d545f7a7e4a00d360deb3ead5547552d6888eb1e8981b58"
+      },
+      {
+        "path": "specs/l4-editor-diff-engine.md",
+        "before": "943ebc08468f3ebca459662b551375b29b188feec81ad5df8602551667d95a48",
+        "after": "c8a916e62ee01f4ba0d16174780cafe91e6a7ce3284a7aad95f80efde49a2127"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/b9ad2a94-7039-4aa8-955c-2e555665a831.log"
+  }
+}

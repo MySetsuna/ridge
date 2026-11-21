@@ -11,7 +11,8 @@
     "packages/ridge-gui/src/editor.rs",
     "packages/ridge-gui/src/diff_view.rs",
     "packages/ridge-gui/src/lib.rs",
-    "packages/ridge-gui/tests/diff_engine.rs"
+    "packages/ridge-gui/tests/diff_engine.rs",
+    "packages/ridge-gui/src/app.rs"
    ],
    "testTargets": [
     "packages/ridge-gui/tests/diff_engine.rs"

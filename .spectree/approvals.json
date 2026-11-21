@@ -1603,9 +1603,13 @@
   },
   {
     "changeId": "CHG-190",
-    "specHash": "f591ed048ac87ff162b10df238a8fa4361fe874a157b3fc6a3cedcf4f3d06703",
-    "approvedAt": "2026-11-21T15:12:36.823Z",
-    "source": "cli",
-    "actor": "unattributed"
+    "specHash": "7450a3c5667534b29d0afe94e54bf9be0d440722c47163bab36f00b040565aef",
+    "approvedAt": "2026-11-21T15:37:16.455Z",
+    "source": "completion_derived",
+    "actor": "unattributed",
+    "derivedFrom": {
+      "buildId": "BUILD-5d72e47e4cca",
+      "specHash": "f075d17e653b09ab28dec627d37164fada9a38d299f989f75d2090bd8eac1898"
+    }
   }
 ]
