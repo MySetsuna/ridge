@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "buildId": "BUILD-43e31352a1a5",
+  "changeId": "CHG-174",
+  "specHash": "b73b52bef0047d39bfc3514fc0d7d3e84d084346e3072bbfba88d240c3d2126a",
+  "workspaceHash": "67124ee9288ff433fc296be749d5e27de1a9fcf413dfc3b5e376cf9451bbfe7a",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-GIT-GRAPH-SCM",
+      "checkId": "git_graph",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "git_graph",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "图谱 lane 布局纯算法回归（旧 GitGraph.test.ts 移植）",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-GIT-GRAPH-SCM",
+      "checkId": "git_panel",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "git_panel",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "git 面读写回路（内核真仓读 + stage/commit 真回路）",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T09:41:05.411Z",
+  "diagnostics": [],
+  "eventId": "cec6678c-ad18-4242-a38f-7a9219911fb4"
+}

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "4a281b56-1da5-4d4c-bbc6-00c99b27d890",
+  "at": "2026-11-21T09:41:28.191Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-174",
+  "buildId": "BUILD-5708fd895679",
+  "data": {
+    "previousBuildId": "BUILD-43e31352a1a5",
+    "testEvidence": {
+      "buildId": "BUILD-43e31352a1a5",
+      "workspaceHash": "67124ee9288ff433fc296be749d5e27de1a9fcf413dfc3b5e376cf9451bbfe7a",
+      "verifiedAt": "2026-11-21T09:41:05.411Z",
+      "eventId": "cec6678c-ad18-4242-a38f-7a9219911fb4"
+    },
+    "absorbed": [
+      "changes/CHG-174.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/git_graph.rs",
+      "packages/ridge-gui/src/git_panel.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/tests/git_graph.rs",
+      "packages/ridge-gui/tests/git_panel.rs",
+      "specs/l4-git-graph-scm.md"
+    ],
+    "activated": [
+      "L4-GIT-GRAPH-SCM"
+    ],
+    "archived": []
+  }
+}

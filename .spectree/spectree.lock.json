@@ -1,33 +1,28 @@
 {
   "version": 1,
-  "changeId": "CHG-173",
-  "specHash": "d1bb17e146eec49428352f5a0a864fa0b354d09d07091980a3aed298bdb0e8ed",
+  "changeId": "CHG-174",
+  "specHash": "0a0f4b4205eed533e552462d77042c01ad88ba4a2f303c5467db51f3eb23020c",
   "units": [
     {
-      "id": "L4-SETTINGS-CENTER",
+      "id": "L4-GIT-GRAPH-SCM",
       "level": "L4",
-      "nodeHash": "f24a2d95e0fb9f18f54e0f06cecc18f6d418450cced5e72779ae8ab612df5678",
+      "nodeHash": "8f5e91baddd65af57b9fce8b5414c9d695dbd6a5d624383b305820d51862169b",
       "codeTargets": [
-        "packages/ridge-gui/src/settings.rs",
-        "packages/ridge-gui/src/theme_model.rs",
-        "packages/ridge-gui/src/settings_panel.rs",
-        "packages/ridge-gui/src/custom_theme_modal.rs",
-        "packages/ridge-gui/src/toggle.rs",
+        "packages/ridge-gui/src/git_graph.rs",
+        "packages/ridge-gui/src/git_panel.rs",
         "packages/ridge-gui/src/app.rs",
-        "packages/ridge-gui/src/term_view.rs",
-        "packages/ridge-gui/src/editor.rs",
         "packages/ridge-gui/src/lib.rs",
-        "packages/ridge-gui/tests/settings_center.rs",
-        "packages/ridge-gui/tests/settings_store.rs"
+        "packages/ridge-gui/tests/git_graph.rs",
+        "packages/ridge-gui/tests/git_panel.rs"
       ],
       "testTargets": [
-        "packages/ridge-gui/tests/settings_center.rs",
-        "packages/ridge-gui/tests/settings_store.rs"
+        "packages/ridge-gui/tests/git_graph.rs",
+        "packages/ridge-gui/tests/git_panel.rs"
       ],
-      "status": "DRAFT",
+      "status": "LOCKED",
       "acceptanceChecks": [
         {
-          "id": "settings_center",
+          "id": "git_graph",
           "command": [
             "cargo",
             "+stable",
@@ -36,14 +31,14 @@
             "-p",
             "ridge-gui",
             "--test",
-            "settings_center",
+            "git_graph",
             "--",
             "--test-threads=1"
           ],
-          "description": "主题模型映射/表单组装/栅格与 cwd 判定纯函数回归"
+          "description": "图谱 lane 布局纯算法回归（旧 GitGraph.test.ts 移植）"
         },
         {
-          "id": "settings_store",
+          "id": "git_panel",
           "command": [
             "cargo",
             "+stable",
@@ -52,27 +47,22 @@
             "-p",
             "ridge-gui",
             "--test",
-            "settings_store",
+            "git_panel",
             "--",
             "--test-threads=1"
           ],
-          "description": "设置持久化 schema v2 前向兼容回归"
+          "description": "git 面读写回路（内核真仓读 + stage/commit 真回路）"
         }
       ]
     }
   ],
   "allowedPaths": [
     "packages/ridge-gui/src/app.rs",
-    "packages/ridge-gui/src/custom_theme_modal.rs",
-    "packages/ridge-gui/src/editor.rs",
+    "packages/ridge-gui/src/git_graph.rs",
+    "packages/ridge-gui/src/git_panel.rs",
     "packages/ridge-gui/src/lib.rs",
-    "packages/ridge-gui/src/settings.rs",
-    "packages/ridge-gui/src/settings_panel.rs",
-    "packages/ridge-gui/src/term_view.rs",
-    "packages/ridge-gui/src/theme_model.rs",
-    "packages/ridge-gui/src/toggle.rs",
-    "packages/ridge-gui/tests/settings_center.rs",
-    "packages/ridge-gui/tests/settings_store.rs"
+    "packages/ridge-gui/tests/git_graph.rs",
+    "packages/ridge-gui/tests/git_panel.rs"
   ],
   "testCommand": [
     "npm",
@@ -273,6 +263,7 @@
     "changes/CHG-171.md": "19e7727584f0242c0aef2dfc672567564bc07b855e584e16b36e12c9988f5b52",
     "changes/CHG-172.md": "4a55d46292c4f6a413ce01cf7c45fa0ae72f692b8f209bbf1b3d35f3aba898e1",
     "changes/CHG-173.md": "e1a12073bf788a8cd7dcf23f4e93db3e8e079403e210e4ccc7cd2416ff005435",
+    "changes/CHG-174.md": "84dec07271010592cab26f58984ee42f0e7cd3a52cb62be836bd54114f5ad7d9",
     "docs/architecture/00-overview.md": "95d0242c14da5b42a124758a4fe5b25990828d7e819501234794bc1d6fe6858d",
     "docs/architecture/10-kernel.md": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511",
     "docs/architecture/20-rtp1-wire.md": "a91f506ecad8642b056d989751e66a54aba5b0af16e9a60d6455a7161ca0a202",
@@ -688,7 +679,7 @@
     "packages/ridge-core/src/workspace/mode.rs": "c9fa4739511c4abcb2667e77a9de9d68e62690e662ed6585cd4f2359c176c4f6",
     "packages/ridge-core/src/workspace/pane_tree.rs": "598e17f6c797ee65794b9dabace3b6f16536f3d21d6a5974d5f920007022c0b4",
     "packages/ridge-gui/Cargo.toml": "9fa885ca194017dff609edfaf981e34be76f7c9caccb8c9f52e4fc2e3eaf3aec",
-    "packages/ridge-gui/src/app.rs": "694de7ec3a4a477cfe96a9f8e5ba5e12abbcbdd6ed1fb3f5638cf2870cd29312",
+    "packages/ridge-gui/src/app.rs": "35ade45c1ef9f264ba3cb045f13571cd9ca2aa86b51c8a478cb84713d4b06059",
     "packages/ridge-gui/src/commune_history.rs": "f2fbfea77b45dbb4be9ea28c34266183f5fdc2c29819011137d315f8ee4395a4",
     "packages/ridge-gui/src/commune_panel.rs": "53e726c44e6fa434f0f63c23912503d79b7baee5e0136eb297bd77dcf36c1882",
     "packages/ridge-gui/src/commune_topology.rs": "3a7441fa37b63e33f60609b4209561990313334fc51fed8c8474d150d214e3cf",
@@ -698,9 +689,10 @@
     "packages/ridge-gui/src/editor_tabs.rs": "694e0b67d802b9211c0194b366da9f48f1153810c580486e80960c5cb3b7f240",
     "packages/ridge-gui/src/editor.rs": "45c63486e2e42f9a71a9afb866476793f6701741315ea4d661608b809a625f18",
     "packages/ridge-gui/src/explorer.rs": "cae6d3aa581aa65f22b201bff8528e8d0b131d7b69f886cfc43e9994117955fc",
-    "packages/ridge-gui/src/git_panel.rs": "738706cc6d0e23226e549f5b6a2fc9aa893eac9d533c37f600b07b42ae28b8ee",
+    "packages/ridge-gui/src/git_graph.rs": "f94bed2a7b7762e59c8623ccf3cad7ff6a5ff4096338ab2183f0fee0af4de9ba",
+    "packages/ridge-gui/src/git_panel.rs": "24c5bdab70f0bf41cec3b3b0f5d331d547e29d1259e3d5992b1b70db2082e997",
     "packages/ridge-gui/src/input.rs": "3a215e0c3c3cf67f9fa2e66b7b7b09acad7e53ef4cb243b21e60576b962e46f9",
-    "packages/ridge-gui/src/lib.rs": "22a681babcbf7014de531477d986d15c4cfb959f80ce0475970254dc72eaa1e2",
+    "packages/ridge-gui/src/lib.rs": "f97d7d1d59bc6427a96fcb333adfac3772cf8d067f9b8e48180f8dc0573a5145",
     "packages/ridge-gui/src/main.rs": "c4273043a01559f451f757af4b490cfa160a391ea6da5fa33d797c23679e01c3",
     "packages/ridge-gui/src/markdown_view.rs": "d0ee574aff4a5a8843555359926b8cbd57902b1527fdeb4efbe20d6dc0d46360",
     "packages/ridge-gui/src/mermaid_view.rs": "b5dfca22e9eeb4d3c4b86c1e9e44025597ad9ed3d31153e18d19395a9b42697d",
@@ -729,7 +721,8 @@
     "packages/ridge-gui/tests/editor_roundtrip.rs": "47bb03ade6f628943eddc33fae2ba6a64c7db4f7d8737d3f8f52ec46074f9ff9",
     "packages/ridge-gui/tests/editor_tabs.rs": "cff340f53aa3ebf93a194eda6cb499555f4b238c07cba397afb59c0f78473880",
     "packages/ridge-gui/tests/explorer.rs": "982cdf58ba7b6f66e7aea17e6afebf2ca3ac877e490d41c530bda39b6e5b1ff6",
-    "packages/ridge-gui/tests/git_panel.rs": "07883234ce8aa1f98bda2e99ae63144f4fe98173c7b62754fe760c29c30c0704",
+    "packages/ridge-gui/tests/git_graph.rs": "b16cd53bc4c9b679fc6444b985e309d0f8ffdb21bfed5469b1947e4399f32d01",
+    "packages/ridge-gui/tests/git_panel.rs": "0eec6b57c2e77686543976aa44721c5dbea37294a781b07d8f09405fbcbf6d21",
     "packages/ridge-gui/tests/markdown_view.rs": "64ef945c6635a84912da66428ba401bb88d79e4fb0bc4153d5446f110e69b474",
     "packages/ridge-gui/tests/mermaid_view.rs": "98170b334c4db289761581d79e22f64e7b3d0be348e2a137b1741dc5e1424c95",
     "packages/ridge-gui/tests/perf_baseline.rs": "61864c61d601b508c6b45afcb6817454a476d357ffcf4850200a77a792e96ff2",
@@ -1346,6 +1339,7 @@
     "specs/l4-explorer-read-recovery.md": "ef88c83f6ddd0decf4f68bb83a4540d3571c2e7b2575a22b52d2678acb851db8",
     "specs/l4-explorer-replication.md": "52e327590ab852797c4c190fbd826e8e5051a8cff4ec39bd292da719a686aca7",
     "specs/l4-frameless-chrome.md": "d9049ef2e456b98221194530079b127cc319fb3a86502c73ee909392fde0db0b",
+    "specs/l4-git-graph-scm.md": "98c11db8b1c307d46849525b406061efc93cbbba52a4fd29b0d2e71c89f992ac",
     "specs/l4-gui-commune-approval.md": "54a25af8186c95634c93730794fb38022e0f8304d40082202caf1b5629662796",
     "specs/l4-gui-commune.md": "10bcf2c9b9d8e9a6d93ede7b35a85d1275c5e6d5a1f3b4ece42a5381da25559b",
     "specs/l4-gui-diff.md": "6d6e0936f60357c393c46420bc40dd90a136ba32c59218c886a4d50228bfc001",
@@ -2850,6 +2844,6 @@
     "wdio.perf.conf.ts": "c553a74e6b33bf8c5733a9b362d2260c042ce18de26a295425f9cfec0bf6fce5",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-b582584ae528",
-  "manifestHash": "b582584ae52807ed67cede7c3493a8e04f50e646d787f257b091f2a9d5808334"
+  "buildId": "BUILD-5708fd895679",
+  "manifestHash": "5708fd89567974fef329c90a33486dcf1139a6d6ae94abcc4be56203183c11bc"
 }

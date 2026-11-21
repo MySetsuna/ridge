@@ -22,7 +22,7 @@ use crate::editor::{self, FindReplace};
 use crate::editor::{EditorReply, EditorService};
 use crate::editor_tabs::EditorTabs;
 #[cfg(not(target_arch = "wasm32"))]
-use crate::git_panel::{GitService, GitSnapshot};
+use crate::git_panel::{GitAction, GitPanelState, GitService, GitSnapshot};
 use crate::settings::{parse_hotkey, Settings, SettingsStore};
 use crate::settings_panel::SettingsPanel;
 use crate::markdown_view::{self, Block as MdBlock};
@@ -66,6 +66,8 @@ pub struct RidgeApp {
     git: Option<GitService>,
     #[cfg(not(target_arch = "wasm32"))]
     git_snapshot: Option<GitSnapshot>,
+    #[cfg(not(target_arch = "wasm32"))]
+    git_panel_state: GitPanelState,
     show_git: bool,
     store: SettingsStore,
     settings: Settings,
@@ -182,6 +184,7 @@ impl RidgeApp {
             pending_spawn: VecDeque::new(),
             git,
             git_snapshot: None,
+            git_panel_state: GitPanelState::default(),
             show_git: false,
             store,
             settings,
@@ -1002,11 +1005,28 @@ impl eframe::App for RidgeApp {
                 if let Some(snapshot) = git.poll() {
                     self.git_snapshot = Some(snapshot);
                 }
+                // A finished mutation refreshes the repo view (CHG-174).
+                if let Some(result) = git.poll_mutation() {
+                    match result {
+                        Ok(()) => git.refresh(),
+                        Err(error) => self.last_error = Some(format!("git: {error}")),
+                    }
+                }
             }
             if self.show_git {
-                egui::Panel::right("git_panel").show_inside(ui, |ui| {
-                    GitService::draw(ui, self.git_snapshot.as_ref());
-                });
+                let actions = egui::Panel::right("git_panel")
+                    .show_inside(ui, |ui| {
+                        GitService::draw(ui, self.git_snapshot.as_ref(), &mut self.git_panel_state)
+                    })
+                    .inner;
+                for action in actions {
+                    if let Some(git) = &mut self.git {
+                        // Non-mutations (Refresh) fall through to a read.
+                        if !git.mutate(&action) {
+                            git.refresh();
+                        }
+                    }
+                }
             }
         }
 

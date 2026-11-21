@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "20e36800-14ec-4f3e-9f11-ece0f754d6e9",
+  "at": "2026-11-21T09:22:09.977Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-174",
+  "data": {
+    "title": "Git graph and staging interactions",
+    "implementation": "REQUIRED"
+  }
+}

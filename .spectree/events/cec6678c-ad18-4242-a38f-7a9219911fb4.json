@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "id": "cec6678c-ad18-4242-a38f-7a9219911fb4",
+  "at": "2026-11-21T09:41:05.413Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-174",
+  "buildId": "BUILD-43e31352a1a5",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-43e31352a1a5",
+    "changeId": "CHG-174",
+    "specHash": "b73b52bef0047d39bfc3514fc0d7d3e84d084346e3072bbfba88d240c3d2126a",
+    "workspaceHash": "67124ee9288ff433fc296be749d5e27de1a9fcf413dfc3b5e376cf9451bbfe7a",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-GIT-GRAPH-SCM",
+        "checkId": "git_graph",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "git_graph",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "图谱 lane 布局纯算法回归（旧 GitGraph.test.ts 移植）",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-GIT-GRAPH-SCM",
+        "checkId": "git_panel",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "git_panel",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "git 面读写回路（内核真仓读 + stage/commit 真回路）",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-21T09:41:05.411Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "694de7ec3a4a477cfe96a9f8e5ba5e12abbcbdd6ed1fb3f5638cf2870cd29312",
+        "after": "35ade45c1ef9f264ba3cb045f13571cd9ca2aa86b51c8a478cb84713d4b06059"
+      },
+      {
+        "path": "packages/ridge-gui/src/git_graph.rs",
+        "before": null,
+        "after": "f94bed2a7b7762e59c8623ccf3cad7ff6a5ff4096338ab2183f0fee0af4de9ba"
+      },
+      {
+        "path": "packages/ridge-gui/src/git_panel.rs",
+        "before": "738706cc6d0e23226e549f5b6a2fc9aa893eac9d533c37f600b07b42ae28b8ee",
+        "after": "24c5bdab70f0bf41cec3b3b0f5d331d547e29d1259e3d5992b1b70db2082e997"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "22a681babcbf7014de531477d986d15c4cfb959f80ce0475970254dc72eaa1e2",
+        "after": "f97d7d1d59bc6427a96fcb333adfac3772cf8d067f9b8e48180f8dc0573a5145"
+      },
+      {
+        "path": "packages/ridge-gui/tests/git_graph.rs",
+        "before": null,
+        "after": "b16cd53bc4c9b679fc6444b985e309d0f8ffdb21bfed5469b1947e4399f32d01"
+      },
+      {
+        "path": "packages/ridge-gui/tests/git_panel.rs",
+        "before": "07883234ce8aa1f98bda2e99ae63144f4fe98173c7b62754fe760c29c30c0704",
+        "after": "0eec6b57c2e77686543976aa44721c5dbea37294a781b07d8f09405fbcbf6d21"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/cec6678c-ad18-4242-a38f-7a9219911fb4.log"
+  }
+}
