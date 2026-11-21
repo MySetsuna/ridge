@@ -73,6 +73,8 @@ pub struct RidgeApp {
     #[cfg(not(target_arch = "wasm32"))]
     git_panel_state: GitPanelState,
     show_git: bool,
+    /// Dock drag in flight (CHG-177): the pane being dragged.
+    drag_pane: Option<usize>,
     #[cfg(not(target_arch = "wasm32"))]
     search_service: Option<SearchService>,
     #[cfg(not(target_arch = "wasm32"))]
@@ -200,6 +202,7 @@ impl RidgeApp {
             search_service,
             search_view: Default::default(),
             show_search_panel: false,
+            drag_pane: None,
             store,
             settings,
             settings_panel: SettingsPanel::new(),
@@ -278,6 +281,7 @@ impl RidgeApp {
             pending_spawn: VecDeque::new(),
             show_git: false,
             show_search_panel: false,
+            drag_pane: None,
             store,
             settings,
             settings_panel: SettingsPanel::new(),
@@ -1412,6 +1416,29 @@ impl eframe::App for RidgeApp {
                         egui::StrokeKind::Inside,
                     );
                 }
+                // Dock drag & drop (CHG-177): highlight the drop zone
+                // under the pointer; release re-layouts the split tree.
+                let pointer = ui.input(|input| input.pointer.hover_pos());
+                if let (Some(from), Some(pointer)) = (self.drag_pane, pointer) {
+                    if from != slot && egui_rect.contains(pointer) {
+                        let zone = crate::workspace::zone_for(rect, pointer.x, pointer.y);
+                        let band = crate::workspace::zone_band(rect, zone);
+                        let band_rect = egui::Rect::from_min_max(
+                            egui::pos2(band.x, band.y),
+                            egui::pos2(band.x + band.w, band.y + band.h),
+                        );
+                        ui.painter().rect_filled(
+                            band_rect,
+                            4.0,
+                            ui.visuals().selection.bg_fill.gamma_multiply(0.35),
+                        );
+                        if ui.input(|input| input.pointer.any_released()) {
+                            if self.layout.move_pane(from, slot, zone) {
+                                self.drag_pane = None;
+                            }
+                        }
+                    }
+                }
                 // Pane header chrome (CHG-169): the tauri-era strip —
                 // title row plus the close action.
                 let header_h = 24.0_f32.min(egui_rect.height());
@@ -1434,11 +1461,56 @@ impl eframe::App for RidgeApp {
                             .get(self.manager.active)
                             .map(|entry| entry.name.clone())
                             .unwrap_or_default();
-                        let response = ui.label(
-                            egui::RichText::new(format!("⊚ terminal · {title}"))
-                                .size(11.0)
-                                .weak(),
+                        let response = ui.add(
+                            egui::Label::new(
+                                egui::RichText::new(format!("⊚ terminal · {title}"))
+                                    .size(11.0)
+                                    .weak(),
+                            )
+                            .sense(egui::Sense::click_and_drag()),
                         );
+                        // Dock drag source (CHG-177).
+                        if response.drag_started() {
+                            self.drag_pane = Some(slot);
+                        }
+                        // Pane git pill (CHG-177): branch + diff summary
+                        // with a checkout dropdown.
+                        #[cfg(not(target_arch = "wasm32"))]
+                        if let Some(snapshot) = &self.git_snapshot {
+                            if let Some(status) = &snapshot.status {
+                                if status.is_git_repo {
+                                    let branch =
+                                        status.current_branch.as_deref().unwrap_or("(detached)");
+                                    let label = crate::pane_pills::pill_label(
+                                        branch,
+                                        snapshot.diff_summary.as_ref(),
+                                    );
+                                    let actions = crate::pane_pills::draw_git_pill(
+                                        ui,
+                                        &label,
+                                        snapshot.branches.as_ref(),
+                                        branch,
+                                    );
+                                    for action in actions {
+                                        match action {
+                                            crate::pane_pills::PillAction::OpenScm => {
+                                                self.show_git = true;
+                                            }
+                                            crate::pane_pills::PillAction::Refresh => {
+                                                if let Some(git) = &mut self.git {
+                                                    git.refresh();
+                                                }
+                                            }
+                                            crate::pane_pills::PillAction::Checkout(name) => {
+                                                if let Some(git) = &mut self.git {
+                                                    git.mutate(&GitAction::Checkout(name));
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         // The tauri-era pane chrome menu (CHG-172).
                         response.context_menu(|ui| {
                             for (label, action) in crate::titlebar::pane_menu_items() {

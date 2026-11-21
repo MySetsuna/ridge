@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "1dda92a1-6c1e-4871-b0b2-163427c9750d",
+  "at": "2026-11-21T10:39:50.928Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-177",
+  "buildId": "BUILD-583284f501bf",
+  "data": {
+    "previousBuildId": "BUILD-990f2d66d58c",
+    "testEvidence": {
+      "buildId": "BUILD-990f2d66d58c",
+      "workspaceHash": "896eff66bf8db420f7f2942378c224f94b4ccc6c2ec2c9b961023ba82a0ee679",
+      "verifiedAt": "2026-11-21T10:39:26.404Z",
+      "eventId": "89e050f3-e271-48bb-8a92-d311556f617f"
+    },
+    "absorbed": [
+      "changes/CHG-177.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/i18n_catalog.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/pane_pills.rs",
+      "packages/ridge-gui/src/workspace.rs",
+      "packages/ridge-gui/tests/pane_dock.rs",
+      "specs/l4-pane-pills-dock.md"
+    ],
+    "activated": [
+      "L4-PANE-PILLS-DOCK"
+    ],
+    "archived": []
+  }
+}

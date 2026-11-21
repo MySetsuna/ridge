@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "e20be3fb-2c0a-4c4d-9047-a95f2c946a19",
+  "at": "2026-11-21T10:27:27.428Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-177",
+  "data": {
+    "title": "Pane pills and dock drag-and-drop",
+    "implementation": "REQUIRED"
+  }
+}

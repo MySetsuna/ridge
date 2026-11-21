@@ -31,6 +31,59 @@ pub struct Layout {
 
 pub const SPLITTER: f32 = 4.0;
 
+/// Where a dropped pane lands relative to its target (dock drag & drop).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum DropZone {
+    Left,
+    Right,
+    Top,
+    Bottom,
+    Center,
+}
+
+/// Drop-zone quadrant of a point inside `rect`: the outer 25% bands map
+/// to edges, the middle cross maps to Center.
+pub fn zone_for(rect: Rect, x: f32, y: f32) -> DropZone {
+    let band_x = rect.w * 0.25;
+    let band_y = rect.h * 0.25;
+    if x < rect.x + band_x {
+        DropZone::Left
+    } else if x >= rect.x + rect.w - band_x {
+        DropZone::Right
+    } else if y < rect.y + band_y {
+        DropZone::Top
+    } else if y >= rect.y + rect.h - band_y {
+        DropZone::Bottom
+    } else {
+        DropZone::Center
+    }
+}
+
+/// The highlight band of a drop zone inside `rect` (Center = whole pane).
+pub fn zone_band(rect: Rect, zone: DropZone) -> Rect {
+    match zone {
+        DropZone::Left => Rect {
+            w: rect.w * 0.25,
+            ..rect
+        },
+        DropZone::Right => Rect {
+            x: rect.x + rect.w * 0.75,
+            w: rect.w * 0.25,
+            ..rect
+        },
+        DropZone::Top => Rect {
+            h: rect.h * 0.25,
+            ..rect
+        },
+        DropZone::Bottom => Rect {
+            y: rect.y + rect.h * 0.75,
+            h: rect.h * 0.25,
+            ..rect
+        },
+        DropZone::Center => rect,
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Rect {
     pub x: f32,
@@ -73,6 +126,45 @@ impl Layout {
         let old = std::mem::replace(&mut self.root, Node::Leaf(0));
         self.root = remove_leaf(old, slot).unwrap_or_else(|| Node::Leaf(0));
         true
+    }
+
+    /// Dock drag & drop: move leaf `from` onto `zone` of leaf `to`. Edge
+    /// zones re-split the target (the mover lands in the zone's half);
+    /// Center swaps the two leaves' positions. Slot ids stay stable so
+    /// pane ownership follows the move. Refuses self-drops and unknown
+    /// slots.
+    pub fn move_pane(&mut self, from: usize, to: usize, zone: DropZone) -> bool {
+        if from == to || !self.has_leaf(from) || !self.has_leaf(to) {
+            return false;
+        }
+        if zone == DropZone::Center {
+            return swap_leaves(&mut self.root, from, to);
+        }
+        // Remove the mover (its old split collapses), then re-split the
+        // target with the mover on the zone's side.
+        let old = std::mem::replace(&mut self.root, Node::Leaf(0));
+        let Some(tree) = remove_leaf(old, from) else {
+            return false;
+        };
+        self.root = tree;
+        let (axis, mover_first) = match zone {
+            DropZone::Left => (Axis::Horizontal, true),
+            DropZone::Right => (Axis::Horizontal, false),
+            DropZone::Top => (Axis::Vertical, true),
+            DropZone::Bottom => (Axis::Vertical, false),
+            DropZone::Center => unreachable!("center handled above"),
+        };
+        insert_at(&mut self.root, to, from, axis, mover_first)
+    }
+
+    fn has_leaf(&self, slot: usize) -> bool {
+        fn walk(node: &Node, slot: usize) -> bool {
+            match node {
+                Node::Leaf(current) => *current == slot,
+                Node::Split { first, second, .. } => walk(first, slot) || walk(second, slot),
+            }
+        }
+        walk(&self.root, slot)
     }
 
     /// Leaf rects for the allotted rectangle (paint order).
@@ -190,6 +282,57 @@ fn remove_leaf(node: Node, slot: usize) -> Option<Node> {
             }
         }
     }
+}
+
+/// Replace Leaf(target) with a split holding the mover on `mover_first`'s
+/// side (dock drop on an edge).
+fn insert_at(node: &mut Node, target: usize, mover: usize, axis: Axis, mover_first: bool) -> bool {
+    match node {
+        Node::Leaf(current) if *current == target => {
+            let (first, second) = if mover_first {
+                (Node::Leaf(mover), Node::Leaf(*current))
+            } else {
+                (Node::Leaf(*current), Node::Leaf(mover))
+            };
+            *node = Node::Split {
+                axis,
+                ratio: 0.5,
+                first: Box::new(first),
+                second: Box::new(second),
+            };
+            true
+        }
+        Node::Leaf(_) => false,
+        Node::Split { first, second, .. } => {
+            insert_at(first, target, mover, axis, mover_first)
+                || insert_at(second, target, mover, axis, mover_first)
+        }
+    }
+}
+
+/// Swap two leaves' slot ids in place (dock drop on center).
+fn swap_leaves(node: &mut Node, a: usize, b: usize) -> bool {
+    fn walk(node: &mut Node, a: usize, b: usize, found_a: &mut bool, found_b: &mut bool) {
+        match node {
+            Node::Leaf(current) => {
+                if *current == a {
+                    *current = b;
+                    *found_a = true;
+                } else if *current == b {
+                    *current = a;
+                    *found_b = true;
+                }
+            }
+            Node::Split { first, second, .. } => {
+                walk(first, a, b, found_a, found_b);
+                walk(second, a, b, found_a, found_b);
+            }
+        }
+    }
+    let mut found_a = false;
+    let mut found_b = false;
+    walk(node, a, b, &mut found_a, &mut found_b);
+    found_a && found_b
 }
 
 fn collect_rects(node: &Node, rect: Rect, out: &mut Vec<(usize, Rect)>) {

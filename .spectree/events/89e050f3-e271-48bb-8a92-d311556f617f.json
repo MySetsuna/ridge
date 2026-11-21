@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "id": "89e050f3-e271-48bb-8a92-d311556f617f",
+  "at": "2026-11-21T10:39:26.405Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-177",
+  "buildId": "BUILD-990f2d66d58c",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-990f2d66d58c",
+    "changeId": "CHG-177",
+    "specHash": "f163227ca041fdb005c43383e14622590ee61c63115b26478eb3a6f99d742fc8",
+    "workspaceHash": "896eff66bf8db420f7f2942378c224f94b4ccc6c2ec2c9b961023ba82a0ee679",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-PANE-PILLS-DOCK",
+        "checkId": "pane_dock",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "pane_dock",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "dock 拖放 move_pane/落区判定与 pane 丸菜单纯模型回归",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-21T10:39:26.404Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "728f36befb5c8da69c890370645b7d07f6aefcd1893b392261674ac70acb1df7",
+        "after": "2486057ebd902d7d934abf7264a67831fb6ce644b3b2f47d14c9b05d31b744e4"
+      },
+      {
+        "path": "packages/ridge-gui/src/i18n_catalog.rs",
+        "before": "7f89c2fd706aad828d05058ad14d25b73ed699c33a4faa90b2ba57548a2f31f0",
+        "after": "650fdc2420dd45bab63d3d3a98c0a73cbdfaf74d41b9e72f7ea0438c44b93b20"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "ef7a31296b448985e4253f5ce56daa72ed8944079bcf128ddf2b8b855ce7152c",
+        "after": "5e9437fde25dcb8141890a24d22fc394ddede22f432cea648b94781f5db161c4"
+      },
+      {
+        "path": "packages/ridge-gui/src/pane_pills.rs",
+        "before": null,
+        "after": "b39a31a867876a1391f4e10c91082a927cdd37103e779c102d0c899be4f44b8f"
+      },
+      {
+        "path": "packages/ridge-gui/src/workspace.rs",
+        "before": "20029a82475ece7e1b1b949b32e9d902740f24c7040647ca025cb5ca2f6c03e8",
+        "after": "a400a2fd99099aed70772762eaa3960f24d371b5d5f3c7a2ef392e76625711b7"
+      },
+      {
+        "path": "packages/ridge-gui/tests/pane_dock.rs",
+        "before": null,
+        "after": "8197530a6dd313e05ed844b5fb06bfe672a3b424be9ee03fed4536b827bbdf04"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/89e050f3-e271-48bb-8a92-d311556f617f.log"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-990f2d66d58c",
+  "changeId": "CHG-177",
+  "specHash": "f163227ca041fdb005c43383e14622590ee61c63115b26478eb3a6f99d742fc8",
+  "workspaceHash": "896eff66bf8db420f7f2942378c224f94b4ccc6c2ec2c9b961023ba82a0ee679",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-PANE-PILLS-DOCK",
+      "checkId": "pane_dock",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "pane_dock",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "dock 拖放 move_pane/落区判定与 pane 丸菜单纯模型回归",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T10:39:26.404Z",
+  "diagnostics": [],
+  "eventId": "89e050f3-e271-48bb-8a92-d311556f617f"
+}

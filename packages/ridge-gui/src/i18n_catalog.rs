@@ -20,6 +20,8 @@ pub const ZH: &[(&str, &str)] = &[
     ("menu.copy_path", "复制路径"),
     ("menu.close", "关闭"),
     ("menu.close_others", "关闭其他"),
+    // ── pane pill ──
+    ("pill.open_scm", "在源代码管理中打开"),
     // ── workspace tabs / sidebar ──
     ("tabs.saved_tooltip", "已本地保存"),
     ("ws.title", "工作区"),
@@ -210,6 +212,8 @@ pub const EN: &[(&str, &str)] = &[
     ("menu.copy_path", "copy path"),
     ("menu.close", "close"),
     ("menu.close_others", "close others"),
+    // ── pane pill ──
+    ("pill.open_scm", "Open in Source Control"),
     // ── workspace tabs / sidebar ──
     ("tabs.saved_tooltip", "saved locally"),
     ("ws.title", "WORKSPACES"),

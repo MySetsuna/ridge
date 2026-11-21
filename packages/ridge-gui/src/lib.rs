@@ -42,6 +42,8 @@ pub mod term_view;
 pub mod test_support;
 pub mod titlebar;
 pub mod workspace;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod pane_pills;
 pub mod workspace_manager;
 pub mod workspace_sidebar;
 pub mod workspace_tabs;
