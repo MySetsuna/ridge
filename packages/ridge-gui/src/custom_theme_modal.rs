@@ -102,6 +102,7 @@ impl CustomThemeModal {
             crate::i18n::t("theme.new_title")
         };
         let mut open = self.open;
+        crate::ui_kit::dim_backdrop(ctx, egui::Id::new("custom-theme-backdrop"));
         egui::Window::new(title)
             .id(egui::Id::new("custom-theme-modal"))
             .open(&mut open)
@@ -112,9 +113,8 @@ impl CustomThemeModal {
             .show(ctx, |ui| {
                 let can_save = form_valid(&self.form);
                 ui.horizontal(|ui| {
-                    if ui
-                        .add_enabled(can_save, egui::Button::new(crate::i18n::t("common.save")))
-                        .clicked()
+                    if can_save
+                        && crate::ui_kit::primary_button(ui, crate::i18n::t("common.save")).clicked()
                     {
                         save = true;
                     }

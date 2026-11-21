@@ -1337,8 +1337,9 @@ impl eframe::App for RidgeApp {
         let window_focused = ui.ctx().input(|input| input.focused);
         self.sync_focus_events(window_focused);
         // Theme chrome follows the persisted choice (dark / light / custom,
-        // CHG-173).
+        // CHG-173), and the shell runs on the tauri-era rhythm (CHG-184).
         ui.ctx().set_visuals(self.settings.visuals());
+        crate::ui_kit::apply_style(ui.ctx());
         // Configurable hotkeys (settings keymap).
         let actions: [&str; 5] = [
             "split_horizontal",
@@ -1493,23 +1494,41 @@ impl eframe::App for RidgeApp {
             ui.horizontal(|ui| {
                 ui.label(&self.status);
                 ui.separator();
-                if ui.button(crate::i18n::t("app.split_right")).clicked() {
+                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::SplitRight, crate::i18n::t("app.split_right"))
+                    .clicked()
+                {
                     self.split_and_spawn(Axis::Horizontal);
                 }
-                if ui.button(crate::i18n::t("app.split_down")).clicked() {
+                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::SplitDown, crate::i18n::t("app.split_down"))
+                    .clicked()
+                {
                     self.split_and_spawn(Axis::Vertical);
                 }
-                if ui.button(crate::i18n::t("menu.close_pane")).clicked() {
+                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Close, crate::i18n::t("menu.close_pane"))
+                    .clicked()
+                {
                     self.close_focused();
                 }
-                if ui.button(crate::i18n::t("app.workspaces")).clicked() {
+                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Workspace, crate::i18n::t("app.workspaces"))
+                    .clicked()
+                {
                     self.show_ws_sidebar = !self.show_ws_sidebar;
                 }
                 #[cfg(not(target_arch = "wasm32"))]
-                if ui.button(crate::i18n::t("app.explorer")).clicked() {
+                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Folder, crate::i18n::t("app.explorer"))
+                    .clicked()
+                {
                     self.show_explorer = !self.show_explorer;
                 }
-                if ui.button("^p").clicked() {
+                if ui
+                    .add(
+                        egui::Button::new("^p")
+                            .fill(egui::Color32::TRANSPARENT)
+                            .corner_radius(crate::ui_kit::RADIUS_SM),
+                    )
+                    .on_hover_text(crate::i18n::t("quick.title"))
+                    .clicked()
+                {
                     self.show_quick_open = !self.show_quick_open;
                     if self.show_quick_open {
                         let candidates = self.quick_open_candidates();
@@ -1517,7 +1536,9 @@ impl eframe::App for RidgeApp {
                     }
                 }
                 ui.separator();
-                if ui.button(crate::i18n::t("app.git")).clicked() {
+                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::GitBranch, crate::i18n::t("app.git"))
+                    .clicked()
+                {
                     self.show_git = !self.show_git;
                     #[cfg(not(target_arch = "wasm32"))]
                     if self.show_git {
@@ -1527,12 +1548,21 @@ impl eframe::App for RidgeApp {
                     }
                 }
                 #[cfg(not(target_arch = "wasm32"))]
-                if self.show_git && ui.button(crate::i18n::t("common.refresh")).clicked() {
+                if self.show_git
+                    && crate::ui_kit::icon_button(
+                        ui,
+                        crate::ui_kit::Icon::Refresh,
+                        crate::i18n::t("common.refresh"),
+                    )
+                    .clicked()
+                {
                     if let Some(git) = &mut self.git {
                         git.refresh();
                     }
                 }
-                if ui.button(crate::i18n::t("app.search")).clicked() {
+                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Search, crate::i18n::t("app.search"))
+                    .clicked()
+                {
                     self.show_search_panel = !self.show_search_panel;
                 }
                 if ui.input_mut(|input| {
@@ -1540,16 +1570,24 @@ impl eframe::App for RidgeApp {
                 }) {
                     self.show_search = !self.show_search;
                 }
-                if ui.button(crate::i18n::t("app.md")).clicked() {
+                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Doc, crate::i18n::t("app.md"))
+                    .clicked()
+                {
                     self.show_md = !self.show_md;
                 }
-                if ui.button(crate::i18n::t("app.ed")).clicked() {
+                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Edit, crate::i18n::t("app.ed"))
+                    .clicked()
+                {
                     self.show_ed = !self.show_ed;
                 }
-                if ui.button(crate::i18n::t("app.diff")).clicked() {
+                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Diff, crate::i18n::t("app.diff"))
+                    .clicked()
+                {
                     self.show_diff = !self.show_diff;
                 }
-                if ui.button(crate::i18n::t("app.commune")).clicked() {
+                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Commune, crate::i18n::t("app.commune"))
+                    .clicked()
+                {
                     self.show_commune = !self.show_commune;
                     #[cfg(not(target_arch = "wasm32"))]
                     {
@@ -1581,7 +1619,9 @@ impl eframe::App for RidgeApp {
                         }
                     }
                 }
-                if ui.button(crate::i18n::t("app.hosts")).clicked() {
+                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Hosts, crate::i18n::t("app.hosts"))
+                    .clicked()
+                {
                     self.show_hosts = !self.show_hosts;
                     #[cfg(not(target_arch = "wasm32"))]
                     if self.show_hosts {
@@ -1590,7 +1630,9 @@ impl eframe::App for RidgeApp {
                         }
                     }
                 }
-                if ui.button(crate::i18n::t("app.settings")).clicked() {
+                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Settings, crate::i18n::t("app.settings"))
+                    .clicked()
+                {
                     self.settings_panel.open = true;
                 }
             });
@@ -2066,6 +2108,14 @@ impl eframe::App for RidgeApp {
                 let mut header_menu: Option<crate::titlebar::PaneMenuAction> = None;
                 ui.scope_builder(egui::UiBuilder::new().max_rect(header_rect), |ui| {
                     ui.horizontal(|ui| {
+                        // Connection status dot (the old pane chrome).
+                        let dot = egui::RichText::new("●").size(8.0).color(
+                            ui.visuals()
+                                .selection
+                                .bg_fill
+                                .gamma_multiply(0.9),
+                        );
+                        ui.label(dot);
                         let title = self
                             .manager
                             .entries
@@ -2075,7 +2125,7 @@ impl eframe::App for RidgeApp {
                         let response = ui.add(
                             egui::Label::new(
                                 egui::RichText::new(format!("⊚ terminal · {title}"))
-                                    .size(11.0)
+                                    .size(crate::ui_kit::TEXT_SM)
                                     .weak(),
                             )
                             .sense(egui::Sense::click_and_drag()),
@@ -2143,7 +2193,13 @@ impl eframe::App for RidgeApp {
                         ui.with_layout(
                             eframe::egui::Layout::right_to_left(eframe::egui::Align::Center),
                             |ui| {
-                                close_pane = ui.small_button("×").clicked();
+                                close_pane = crate::ui_kit::icon_button_sized(
+                                    ui,
+                                    crate::ui_kit::Icon::Close,
+                                    crate::i18n::t("menu.close_pane"),
+                                    18.0,
+                                )
+                                .clicked();
                             },
                         );
                     });

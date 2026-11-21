@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-b31ae922fe54",
+  "changeId": "CHG-184",
+  "specHash": "cc27395af55ecc8b013aab9c3c5e00687fd32f971560959d79af95c2bd9431f6",
+  "workspaceHash": "60ea6cdc3b8d76241427a6f9a7f3e9cbb5ac8023bc7142a2ce4fc0843d951b97",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-UI-KIT-PARITY",
+      "checkId": "ui_kit",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "ui_kit",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "设计令牌/图标集/样式应用纯测回归",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T12:32:21.290Z",
+  "diagnostics": [],
+  "eventId": "adc00761-7f2f-4cd9-a5d9-6cf0bfa87ce7"
+}

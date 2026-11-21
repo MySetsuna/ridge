@@ -218,6 +218,8 @@ impl SettingsPanel {
     }
 
     /// One theme card. Returns `true` when the card was clicked (apply).
+    /// CHG-184: hover reveals the custom-edit affordances and a bright
+    /// stroke — the old group-hover language.
     fn draw_card(
         &self,
         ui: &mut egui::Ui,
@@ -231,11 +233,11 @@ impl SettingsPanel {
         } else {
             egui::Stroke::new(1.0, ui.visuals().widgets.noninteractive.bg_stroke.color)
         };
-        egui::Frame::new()
+        let shown = egui::Frame::new()
             .fill(ui.visuals().panel_fill)
             .stroke(stroke)
-            .corner_radius(6.0)
-            .inner_margin(egui::Margin::same(8))
+            .corner_radius(crate::ui_kit::RADIUS)
+            .inner_margin(egui::Margin::same(12))
             .show(ui, |ui| {
                 ui.set_min_width(150.0);
                 let (rect, response) =
@@ -262,30 +264,64 @@ impl SettingsPanel {
                 painter.rect_filled(muted, 3.0, card.preview.fg);
                 ui.add_space(3.0);
                 ui.horizontal(|ui| {
-                    ui.label(egui::RichText::new(&card.label).size(11.0));
+                    ui.label(egui::RichText::new(&card.label).size(crate::ui_kit::TEXT_SM));
                     if card.selected {
                         ui.label(
                             egui::RichText::new(crate::i18n::t("settings.in_use"))
-                                .size(9.0)
+                                .size(crate::ui_kit::TEXT_XS)
                                 .strong()
                                 .color(ui.visuals().selection.bg_fill),
                         );
                     }
-                    if card.custom {
-                        ui.with_layout(
-                            egui::Layout::right_to_left(egui::Align::Center),
-                            |ui| {
-                                if ui.small_button("×").clicked() {
-                                    *delete_request = Some(card.id.clone());
-                                }
-                                if ui.small_button("✎").clicked() {
-                                    *edit_request = Some(card.id.clone());
-                                }
-                            },
-                        );
+                });
+            });
+        let hover = ui
+            .interact(
+                shown.response.rect,
+                ui.id().with(("theme-card-hover", card.id.clone())),
+                egui::Sense::hover(),
+            )
+            .hovered();
+        if hover && !card.selected {
+            ui.painter().rect_stroke(
+                shown.response.rect,
+                crate::ui_kit::RADIUS,
+                egui::Stroke::new(1.0, ui.visuals().widgets.hovered.bg_stroke.color),
+                egui::StrokeKind::Inside,
+            );
+        }
+        if card.custom && hover {
+            // Hover-reveal edit/delete (the old group-hover corner).
+            let rect = shown.response.rect;
+            let corner = egui::Rect::from_min_max(
+                egui::pos2(rect.max.x - 46.0, rect.min.y + 4.0),
+                egui::pos2(rect.max.x - 4.0, rect.min.y + 26.0),
+            );
+            ui.scope_builder(egui::UiBuilder::new().max_rect(corner), |ui| {
+                ui.horizontal(|ui| {
+                    if crate::ui_kit::icon_button_sized(
+                        ui,
+                        crate::ui_kit::Icon::Edit,
+                        crate::i18n::t("theme.edit_title"),
+                        18.0,
+                    )
+                    .clicked()
+                    {
+                        *edit_request = Some(card.id.clone());
+                    }
+                    if crate::ui_kit::icon_button_sized(
+                        ui,
+                        crate::ui_kit::Icon::Trash,
+                        crate::i18n::t("theme.delete"),
+                        18.0,
+                    )
+                    .clicked()
+                    {
+                        *delete_request = Some(card.id.clone());
                     }
                 });
             });
+        }
         applied
     }
 

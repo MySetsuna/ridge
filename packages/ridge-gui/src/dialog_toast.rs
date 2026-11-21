@@ -59,6 +59,7 @@ impl DialogState {
         if ctx.input(|input| input.key_pressed(egui::Key::Escape)) {
             answer = Some(false);
         }
+        crate::ui_kit::dim_backdrop(ctx, egui::Id::new("ridge-dialog-backdrop"));
         egui::Window::new(t("dialog.title"))
             .id(egui::Id::new("ridge-dialog"))
             .collapsible(false)
@@ -68,7 +69,7 @@ impl DialogState {
                 ui.label(&request.message);
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
-                    if ui.button(t("dialog.ok")).clicked() {
+                    if crate::ui_kit::primary_button(ui, t("dialog.ok")).clicked() {
                         answer = Some(true);
                     }
                     if request.confirm && ui.button(t("dialog.cancel")).clicked() {
@@ -145,13 +146,25 @@ impl Toasts {
                         ToastKind::Success => egui::Color32::from_rgb(0x36, 0xc2, 0x6e),
                         ToastKind::Error => egui::Color32::LIGHT_RED,
                     };
+                    let icon = match toast.kind {
+                        ToastKind::Info => crate::ui_kit::Icon::Plus,
+                        ToastKind::Success => crate::ui_kit::Icon::Check,
+                        ToastKind::Error => crate::ui_kit::Icon::Close,
+                    };
                     egui::Frame::new()
                         .fill(ui.visuals().panel_fill)
                         .stroke(egui::Stroke::new(1.0, color))
-                        .corner_radius(6.0)
+                        .corner_radius(crate::ui_kit::RADIUS)
                         .inner_margin(egui::Margin::symmetric(10, 6))
                         .show(ui, |ui| {
-                            ui.label(egui::RichText::new(&toast.message).size(11.0));
+                            ui.horizontal(|ui| {
+                                let (rect, _) = ui.allocate_exact_size(
+                                    egui::vec2(14.0, 14.0),
+                                    egui::Sense::hover(),
+                                );
+                                crate::ui_kit::paint_icon(ui.painter(), rect, icon, color);
+                                ui.label(egui::RichText::new(&toast.message).size(crate::ui_kit::TEXT_SM));
+                            });
                         });
                 }
             });

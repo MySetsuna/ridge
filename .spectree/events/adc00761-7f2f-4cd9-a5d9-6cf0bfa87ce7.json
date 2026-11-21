@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "id": "adc00761-7f2f-4cd9-a5d9-6cf0bfa87ce7",
+  "at": "2026-11-21T12:32:21.292Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-184",
+  "buildId": "BUILD-b31ae922fe54",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-b31ae922fe54",
+    "changeId": "CHG-184",
+    "specHash": "cc27395af55ecc8b013aab9c3c5e00687fd32f971560959d79af95c2bd9431f6",
+    "workspaceHash": "60ea6cdc3b8d76241427a6f9a7f3e9cbb5ac8023bc7142a2ce4fc0843d951b97",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-UI-KIT-PARITY",
+        "checkId": "ui_kit",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "ui_kit",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "设计令牌/图标集/样式应用纯测回归",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-21T12:32:21.290Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "c1f6d4b8d3a1c8e100c1900a034071c6249e5c32d744fef8597bf88440bede55",
+        "after": "2489b804aa7d61c144e5ee46a38c649ed06f47842a52de59b0f1f717b85d7a62"
+      },
+      {
+        "path": "packages/ridge-gui/src/custom_theme_modal.rs",
+        "before": "834e16153c092864d3024a609b74cbc4b522c2461bce0f6cc72f649bb8bbddcd",
+        "after": "dfe7575e5015fb02ead77b518181c8cf9c141a9cd95e248bd7ebcaf8fe01d82d"
+      },
+      {
+        "path": "packages/ridge-gui/src/dialog_toast.rs",
+        "before": "9509aa5ed729dda660cde80f04bcaf14cd88f1b7adb92510e6d20079bf903cf8",
+        "after": "f33c2c1409c937a952074296612d922d233e1eec518d2b894dbcbe40a5c97d1d"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "9e81efb0e408aeae1e074932ff07bc4a6dbbf912a6a3059c66f534487478eff3",
+        "after": "c138c84fc33a6dc2914556e5ff65caf1b41e1adac8745bff003ecf08a06e1386"
+      },
+      {
+        "path": "packages/ridge-gui/src/settings_panel.rs",
+        "before": "64c1d05e8a6b6f172b18822104025a838ae6024e13fa2f39cd57bfc8c54b4b7a",
+        "after": "a281f813f1eaf92b285eb5c6ee6c60a945c55ad27663879520921e9a369f6b17"
+      },
+      {
+        "path": "packages/ridge-gui/src/ui_kit.rs",
+        "before": null,
+        "after": "b3cb0d0df5e23dab09c3777888b05332856b5a4e7ef74c776c13eb2222c750ef"
+      },
+      {
+        "path": "packages/ridge-gui/src/workspace_tabs.rs",
+        "before": "89d2f2e9bf1fcb586b2105c09b603279f999dabe4f4f0b05c9ff4ee9af5bf23d",
+        "after": "94d9a05a5f81fdbcb79792b2af697f868acb36a0fafe403bb134e47c4f76cba1"
+      },
+      {
+        "path": "packages/ridge-gui/tests/ui_kit.rs",
+        "before": null,
+        "after": "0297a09846bd3b1ec0567662ced35f0fd530247c181fab82343c98bfd3204ddc"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/adc00761-7f2f-4cd9-a5d9-6cf0bfa87ce7.log"
+  }
+}

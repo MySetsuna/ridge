@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "2616e9c9-fa3b-451b-8e23-4e2cebc839a2",
+  "at": "2026-11-21T12:32:49.635Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-184",
+  "buildId": "BUILD-ff9abb266728",
+  "data": {
+    "previousBuildId": "BUILD-b31ae922fe54",
+    "testEvidence": {
+      "buildId": "BUILD-b31ae922fe54",
+      "workspaceHash": "60ea6cdc3b8d76241427a6f9a7f3e9cbb5ac8023bc7142a2ce4fc0843d951b97",
+      "verifiedAt": "2026-11-21T12:32:21.290Z",
+      "eventId": "adc00761-7f2f-4cd9-a5d9-6cf0bfa87ce7"
+    },
+    "absorbed": [
+      "changes/CHG-184.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/custom_theme_modal.rs",
+      "packages/ridge-gui/src/dialog_toast.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/settings_panel.rs",
+      "packages/ridge-gui/src/ui_kit.rs",
+      "packages/ridge-gui/src/workspace_tabs.rs",
+      "packages/ridge-gui/tests/ui_kit.rs",
+      "specs/l4-ui-kit-parity.md"
+    ],
+    "activated": [
+      "L4-UI-KIT-PARITY"
+    ],
+    "archived": []
+  }
+}

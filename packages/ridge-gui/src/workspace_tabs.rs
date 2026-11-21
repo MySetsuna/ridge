@@ -23,7 +23,7 @@ pub fn draw(
             let state = &mut *state;
             let selected = index == manager.active;
             let frame = egui::Frame::new()
-                .corner_radius(6.0)
+                .corner_radius(crate::ui_kit::RADIUS)
                 .inner_margin(egui::Margin::symmetric(10, 5))
                 .stroke(if selected {
                     egui::Stroke::new(1.0, ui.visuals().selection.bg_fill)
@@ -35,7 +35,7 @@ pub fn draw(
                 } else {
                     egui::Color32::TRANSPARENT
                 });
-            frame.show(ui, |ui| {
+            let shown = frame.show(ui, |ui| {
                 if state.rename_edit.as_ref().map(|(edit, _)| *edit) == Some(index) {
                     let mut text = state.rename_edit.take().map(|(_, text)| text).unwrap();
                     let response = ui.add(
@@ -105,6 +105,25 @@ pub fn draw(
                     }
                 }
             });
+            // Hover language (CHG-184): bright stroke on rest tabs.
+            if !selected {
+                let hover = ui.interact(
+                    shown.response.rect,
+                    ui.id().with(("tab-hover", index)),
+                    egui::Sense::hover(),
+                );
+                if hover.hovered() {
+                    ui.painter().rect_stroke(
+                        shown.response.rect,
+                        crate::ui_kit::RADIUS,
+                        egui::Stroke::new(
+                            1.0,
+                            ui.visuals().widgets.hovered.bg_stroke.color,
+                        ),
+                        egui::StrokeKind::Inside,
+                    );
+                }
+            }
         }
         if ui.button("＋").clicked() {
             actions.push(WorkspaceAction::New);

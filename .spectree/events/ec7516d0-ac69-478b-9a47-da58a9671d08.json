@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "ec7516d0-ac69-478b-9a47-da58a9671d08",
+  "at": "2026-11-21T12:18:17.678Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-184",
+  "data": {
+    "title": "UX parity: visual language and component feel",
+    "implementation": "REQUIRED"
+  }
+}
