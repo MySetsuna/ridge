@@ -45,6 +45,8 @@ pub mod workspace;
 pub mod mobile;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod pane_pills;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod hosts_panel;
 pub mod workspace_manager;
 pub mod workspace_sidebar;
 pub mod workspace_tabs;

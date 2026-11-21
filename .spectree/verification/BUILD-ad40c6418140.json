@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-ad40c6418140",
+  "changeId": "CHG-179",
+  "specHash": "a16a8c27d5a05e97a7e4a6f976de238958ab60ffca68fd513de9d288bf87dabe",
+  "workspaceHash": "fcda2f3a47306c43153707cb75ead9da929c2da4d89170a4122372de6adc7b8e",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-MULTI-HOST-PANEL",
+      "checkId": "multi_host",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "multi_host",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "主机 upsert/remove 请求契约与内核真注册表回路",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T11:03:28.993Z",
+  "diagnostics": [],
+  "eventId": "49ced2c7-4832-44e8-ab39-768234ace1fb"
+}

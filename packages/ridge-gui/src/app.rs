@@ -27,6 +27,8 @@ use crate::git_panel::{GitAction, GitPanelState, GitService, GitSnapshot};
 use crate::search_service::SearchService;
 #[cfg(not(target_arch = "wasm32"))]
 use crate::search_view::SearchViewState;
+#[cfg(not(target_arch = "wasm32"))]
+use crate::hosts_panel::{HostsAction, HostsPanelState, HostsService};
 use crate::settings::{parse_hotkey, Settings, SettingsStore};
 use crate::settings_panel::SettingsPanel;
 use crate::markdown_view::{self, Block as MdBlock};
@@ -82,6 +84,13 @@ pub struct RidgeApp {
     #[cfg(not(target_arch = "wasm32"))]
     search_view: SearchViewState,
     show_search_panel: bool,
+    #[cfg(not(target_arch = "wasm32"))]
+    hosts_service: Option<HostsService>,
+    #[cfg(not(target_arch = "wasm32"))]
+    hosts: Option<Vec<ridge_core::remote::HostRecord>>,
+    #[cfg(not(target_arch = "wasm32"))]
+    hosts_state: HostsPanelState,
+    show_hosts: bool,
     store: SettingsStore,
     settings: Settings,
     settings_panel: SettingsPanel,
@@ -167,6 +176,7 @@ impl RidgeApp {
         panes.insert(0, PaneSlot::fresh());
         let git_endpoint = endpoint.clone();
         let search_service = Some(crate::search_service::SearchService::new(endpoint.clone()));
+        let hosts_service = Some(HostsService::new(endpoint.clone()));
         let git = Some(GitService::new(
             endpoint,
             std::env::temp_dir().display().to_string(),
@@ -204,6 +214,10 @@ impl RidgeApp {
             search_service,
             search_view: Default::default(),
             show_search_panel: false,
+            hosts_service,
+            hosts: None,
+            hosts_state: HostsPanelState::default(),
+            show_hosts: false,
             drag_pane: None,
             mobile_section: crate::mobile::MobileSection::Terminal,
             store,
@@ -284,6 +298,7 @@ impl RidgeApp {
             pending_spawn: VecDeque::new(),
             show_git: false,
             show_search_panel: false,
+            show_hosts: false,
             drag_pane: None,
             mobile_section: crate::mobile::MobileSection::Terminal,
             store,
@@ -724,6 +739,20 @@ impl RidgeApp {
         if let Some(service) = &mut self.search_service {
             if let Some(outcome) = service.poll() {
                 self.search_view.ingest(outcome);
+            }
+        }
+        if let Some(service) = &mut self.hosts_service {
+            if let Some(result) = service.poll() {
+                match result {
+                    Ok(hosts) => self.hosts = Some(hosts),
+                    Err(error) => self.hosts_state.error = Some(error),
+                }
+            }
+            if let Some(result) = service.poll_action() {
+                match result {
+                    Ok(()) => service.refresh(),
+                    Err(error) => self.hosts_state.error = Some(error),
+                }
             }
         }
     }
@@ -1320,6 +1349,15 @@ impl eframe::App for RidgeApp {
                         }
                     }
                 }
+                if ui.button(crate::i18n::t("app.hosts")).clicked() {
+                    self.show_hosts = !self.show_hosts;
+                    #[cfg(not(target_arch = "wasm32"))]
+                    if self.show_hosts {
+                        if let Some(service) = &mut self.hosts_service {
+                            service.refresh();
+                        }
+                    }
+                }
                 if ui.button(crate::i18n::t("app.settings")).clicked() {
                     self.settings_panel.open = true;
                 }
@@ -1401,6 +1439,23 @@ impl eframe::App for RidgeApp {
                     .inner;
                 for path in opened {
                     self.open_editor_path(path);
+                }
+            }
+        }
+
+        // Multi-host registry (CHG-179): panel + action dispatch.
+        #[cfg(not(target_arch = "wasm32"))]
+        if self.show_hosts {
+            let actions = egui::Panel::right("hosts_panel")
+                .show_inside(ui, |ui| {
+                    crate::hosts_panel::draw(ui, self.hosts.as_ref(), &mut self.hosts_state)
+                })
+                .inner;
+            for action in actions {
+                if let Some(service) = &mut self.hosts_service {
+                    if !service.act(&action) {
+                        service.refresh();
+                    }
                 }
             }
         }

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "70cd61ab-3613-4d86-8106-bcd63a2cb5bd",
+  "at": "2026-11-21T11:03:48.524Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-179",
+  "buildId": "BUILD-d55b30b07c46",
+  "data": {
+    "previousBuildId": "BUILD-ad40c6418140",
+    "testEvidence": {
+      "buildId": "BUILD-ad40c6418140",
+      "workspaceHash": "fcda2f3a47306c43153707cb75ead9da929c2da4d89170a4122372de6adc7b8e",
+      "verifiedAt": "2026-11-21T11:03:28.993Z",
+      "eventId": "49ced2c7-4832-44e8-ab39-768234ace1fb"
+    },
+    "absorbed": [
+      "changes/CHG-179.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/hosts_panel.rs",
+      "packages/ridge-gui/src/i18n_catalog.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/tests/multi_host.rs",
+      "specs/l4-multi-host-panel.md"
+    ],
+    "activated": [
+      "L4-MULTI-HOST-PANEL"
+    ],
+    "archived": []
+  }
+}

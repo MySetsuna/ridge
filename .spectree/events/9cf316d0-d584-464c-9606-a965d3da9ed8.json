@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "9cf316d0-d584-464c-9606-a965d3da9ed8",
+  "at": "2026-11-21T10:55:14.236Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-179",
+  "data": {
+    "title": "Multi-host registry panel",
+    "implementation": "REQUIRED"
+  }
+}
