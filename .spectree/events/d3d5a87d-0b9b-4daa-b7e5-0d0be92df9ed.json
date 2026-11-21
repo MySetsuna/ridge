@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "d3d5a87d-0b9b-4daa-b7e5-0d0be92df9ed",
+  "at": "2026-11-21T09:17:41.775Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-173",
+  "buildId": "BUILD-b582584ae528",
+  "data": {
+    "previousBuildId": "BUILD-7fd362c45d7a",
+    "testEvidence": {
+      "buildId": "BUILD-7fd362c45d7a",
+      "workspaceHash": "7f409ed6b81669b676ffc2252d1ce448e75483fbe0129f694ed1458c4fac88c5",
+      "verifiedAt": "2026-11-21T09:17:20.954Z",
+      "eventId": "a1a02771-5bd0-4861-8472-075a906671ce"
+    },
+    "absorbed": [
+      "changes/CHG-173.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/custom_theme_modal.rs",
+      "packages/ridge-gui/src/editor.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/settings.rs",
+      "packages/ridge-gui/src/settings_panel.rs",
+      "packages/ridge-gui/src/term_view.rs",
+      "packages/ridge-gui/src/theme_model.rs",
+      "packages/ridge-gui/tests/settings_center.rs",
+      "packages/ridge-gui/tests/settings_store.rs"
+    ],
+    "activated": [],
+    "archived": []
+  }
+}

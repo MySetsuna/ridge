@@ -23,7 +23,8 @@ use crate::editor::{EditorReply, EditorService};
 use crate::editor_tabs::EditorTabs;
 #[cfg(not(target_arch = "wasm32"))]
 use crate::git_panel::{GitService, GitSnapshot};
-use crate::settings::{parse_hotkey, Settings, SettingsStore, ThemeChoice};
+use crate::settings::{parse_hotkey, Settings, SettingsStore};
+use crate::settings_panel::SettingsPanel;
 use crate::markdown_view::{self, Block as MdBlock};
 use crate::search_bar::{SearchBar, SearchJump};
 use crate::term_view::{TermHost, TermView};
@@ -31,9 +32,10 @@ use crate::workspace::{Axis, Layout, Rect as SplitRect};
 use crate::workspace_manager::{PaneSlot, WorkspaceAction, WorkspaceManager, WorkspaceStash};
 
 const RECENT_LINES: usize = 200;
-const DRAIN_BUDGET: usize = 128;
-const CELL_W: f32 = 8.0;
-const CELL_H: f32 = 16.0;
+/// Reference cell metrics at the 14 px default; other sizes scale from
+/// `Settings::cell_metrics` (CHG-173).
+pub const CELL_W: f32 = 8.0;
+pub const CELL_H: f32 = 16.0;
 
 /// Cell grid that fits a pane allocation (CHG-168): the PTY and the view
 /// follow the rendered rect, clamped to a usable minimum.
@@ -67,6 +69,9 @@ pub struct RidgeApp {
     show_git: bool,
     store: SettingsStore,
     settings: Settings,
+    settings_panel: SettingsPanel,
+    /// Debounced settings.json write stamp (panel edits can fire per frame).
+    settings_dirty_at: Option<std::time::Instant>,
     search: SearchBar,
     show_search: bool,
     search_edit: String,
@@ -180,6 +185,8 @@ impl RidgeApp {
             show_git: false,
             store,
             settings,
+            settings_panel: SettingsPanel::new(),
+            settings_dirty_at: None,
             search: SearchBar::new(),
             show_search: false,
             search_edit: String::new(),
@@ -254,6 +261,8 @@ impl RidgeApp {
             show_git: false,
             store,
             settings,
+            settings_panel: SettingsPanel::new(),
+            settings_dirty_at: None,
             search: SearchBar::new(),
             show_search: false,
             search_edit: String::new(),
@@ -501,15 +510,52 @@ impl RidgeApp {
             .map(|key| key.workspace.0.to_string())
     }
 
+    /// Push theme + font settings into the live render core (CHG-173):
+    /// terminal palette, shared font config and every pane's cell metrics.
+    /// The pane grid reflows through the existing grid-follow logic.
+    fn apply_settings_to_terminal(&mut self) {
+        let (cell_w, cell_h) = self.settings.cell_metrics();
+        let theme = self.settings.terminal_theme();
+        if let Some(host) = &self.term_host {
+            let mut host = host.borrow_mut();
+            host.theme = theme.clone();
+            host.set_font("Consolas".to_string(), self.settings.term_font_size as f32);
+        }
+        for slot in self.panes.values_mut() {
+            if let Some(view) = &mut slot.view {
+                view.set_theme(theme.clone());
+                view.set_cell_size(cell_w, cell_h);
+            }
+        }
+    }
+
+    /// Persist settings with a small debounce (slider drags mutate per
+    /// frame); flushes immediately once the panel closes.
+    fn flush_settings(&mut self) {
+        let Some(stamp) = self.settings_dirty_at else {
+            return;
+        };
+        if self.settings_panel.open && stamp.elapsed() < std::time::Duration::from_millis(400) {
+            return;
+        }
+        self.settings_dirty_at = None;
+        if let Err(error) = self.store.save(&self.settings) {
+            self.last_error = Some(error);
+        }
+    }
+
     fn request_spawn(&mut self, slot: usize) {
         let id = self.fresh_id();
         // The spawn cwd must live inside the kernel's FS root (the user's
         // working directory in the desktop entry) or the sandbox rejects
-        // the terminal as outside the permitted roots (CHG-168).
-        let cwd = std::env::current_dir()
+        // the terminal as outside the permitted roots (CHG-168). The
+        // settings default cwd wins when it is absolute and inside the
+        // root (CHG-173).
+        let current = std::env::current_dir()
             .unwrap_or_else(|_| std::env::temp_dir())
             .display()
             .to_string();
+        let cwd = self.settings.spawn_cwd(&current, &current);
         let workspace = WorkspaceId::new();
         self.dispatch(HostCommand::SpawnTerminal {
             id,
@@ -574,8 +620,7 @@ impl RidgeApp {
                 view.scroll_wheel(delta);
             }
             if let Some(range) = jump.highlight {
-                let cell_w = 8.0;
-                let cell_h = 16.0;
+                let (cell_w, cell_h) = self.settings.cell_metrics();
                 view.selection_begin(
                     range.start.col as f32 * cell_w + 1.0,
                     range.start.row as f32 * cell_h + 1.0,
@@ -716,11 +761,9 @@ impl eframe::App for RidgeApp {
         #[cfg(not(target_arch = "wasm32"))]
         self.maybe_snapshot_recovery();
         self.drain_events();
-        // Theme chrome follows the persisted choice.
-        match self.settings.theme {
-            ThemeChoice::Dark => ui.ctx().set_visuals(egui::Visuals::dark()),
-            ThemeChoice::Light => ui.ctx().set_visuals(egui::Visuals::light()),
-        }
+        // Theme chrome follows the persisted choice (dark / light / custom,
+        // CHG-173).
+        ui.ctx().set_visuals(self.settings.visuals());
         // Configurable hotkeys (settings keymap).
         let actions: [&str; 4] = [
             "split_horizontal",
@@ -915,23 +958,19 @@ impl eframe::App for RidgeApp {
                         }
                     }
                 }
-                if ui
-                    .button(match self.settings.theme {
-                        ThemeChoice::Dark => "theme: dark",
-                        ThemeChoice::Light => "theme: light",
-                    })
-                    .clicked()
-                {
-                    self.settings.theme = match self.settings.theme {
-                        ThemeChoice::Dark => ThemeChoice::Light,
-                        ThemeChoice::Light => ThemeChoice::Dark,
-                    };
-                    if let Err(error) = self.store.save(&self.settings) {
-                        self.last_error = Some(error);
-                    }
+                if ui.button("⚙ settings").clicked() {
+                    self.settings_panel.open = true;
                 }
             });
         });
+
+        // Settings center (CHG-173): mutations persist (debounced) and
+        // push theme/font into the live render core immediately.
+        if self.settings_panel.draw(ui.ctx(), &mut self.settings) {
+            self.settings_dirty_at = Some(std::time::Instant::now());
+            self.apply_settings_to_terminal();
+        }
+        self.flush_settings();
 
         if self.show_search {
             egui::Panel::top("search_bar").show_inside(ui, |ui| {
@@ -1197,7 +1236,11 @@ impl eframe::App for RidgeApp {
                         tab.dirty = tab.dirty || count > 0;
                         self.ed_status = format!("replaced {count} occurrences");
                     }
-                    let response = editor::draw_editor_body(ui, &mut tab.doc);
+                    let response = editor::draw_editor_body_sized(
+                        ui,
+                        &mut tab.doc,
+                        self.settings.editor_font_size as f32,
+                    );
                     if response.changed() {
                         if let Some(tab) = self.tabs.active_tab_mut() {
                             tab.dirty = true;
@@ -1363,20 +1406,22 @@ impl eframe::App for RidgeApp {
                     );
                     if let (Some(state), Some(host)) = (&state, &self.term_host) {
                         let entry = self.panes.entry(slot).or_insert_with(PaneSlot::fresh);
+                        let (cell_w, cell_h) = self.settings.cell_metrics();
                         let grid = desired_grid(
                             body_rect.width(),
                             body_rect.height(),
-                            CELL_W,
-                            CELL_H,
+                            cell_w,
+                            cell_h,
                         );
                         if entry.key.is_some() && entry.view.is_none() {
-                            match TermView::new(
+                            match TermView::with_scrollback(
                                 host,
                                 grid.0 as usize,
                                 grid.1 as usize,
-                                CELL_W,
-                                CELL_H,
+                                cell_w,
+                                cell_h,
                                 origin,
+                                self.settings.scrollback_lines.max(100) as usize,
                             ) {
                                 Ok(mut view) => {
                                     let pending: Vec<Vec<u8>> = entry.pending.drain(..).collect();
@@ -1457,7 +1502,11 @@ impl eframe::App for RidgeApp {
 
     fn on_exit(&mut self) {
         // Clean exit clears the crash-recovery snapshot (CHG-168); a crash
-        // never reaches this hook and keeps the last snapshot.
+        // never reaches this hook and keeps the last snapshot. Settings
+        // flush immediately (CHG-173) — a debounced edit must not die with
+        // the window.
+        self.settings_dirty_at = Some(std::time::Instant::now());
+        self.flush_settings();
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(store) = &self.recovery {
             let _ = store.clear();

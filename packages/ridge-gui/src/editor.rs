@@ -314,12 +314,22 @@ pub fn language_for(path: &str) -> &'static str {
     }
 }
 
-/// Editor body widget: monospace multi-line text with real syntect syntax
-/// highlighting (egui_extras memoized layout job through the TextEdit
-/// layouter) and dirty tracking.
+/// Editor body widget at the default font size (CHG-148 entry point).
 pub fn draw_editor_body(
     ui: &mut eframe::egui::Ui,
     doc: &mut EditorDoc,
+) -> eframe::egui::Response {
+    draw_editor_body_sized(ui, doc, 13.0)
+}
+
+/// Editor body widget: monospace multi-line text with real syntect syntax
+/// highlighting (egui_extras memoized layout job through the TextEdit
+/// layouter) and dirty tracking. `font_size` is the settings editor font
+/// size (CSS px).
+pub fn draw_editor_body_sized(
+    ui: &mut eframe::egui::Ui,
+    doc: &mut EditorDoc,
+    font_size: f32,
 ) -> eframe::egui::Response {
     let language = language_for(&doc.path).to_string();
     let (statuses, deleted) = line_statuses(&doc.base_content, &doc.content);
@@ -341,7 +351,7 @@ pub fn draw_editor_body(
     };
     let response = ui.add(
         eframe::egui::TextEdit::multiline(&mut doc.content)
-            .font(eframe::egui::TextStyle::Monospace)
+            .font(eframe::egui::FontId::monospace(font_size.clamp(8.0, 32.0)))
             .code_editor()
             .desired_rows(28)
             .lock_focus(true)

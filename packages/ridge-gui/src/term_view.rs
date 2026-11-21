@@ -66,6 +66,8 @@ pub struct TermHost {
     pub last_frame_ms: f64,
     frame_started: Option<std::time::Instant>,
     pub theme: Theme,
+    /// Shared font configuration (family, CSS px); panes inherit it.
+    font: (String, f32),
 }
 
 impl TermHost {
@@ -81,8 +83,8 @@ impl TermHost {
             state.queue.clone(),
             state.target_format,
         )?;
-        ctx.borrow_mut()
-            .set_font_config("Consolas".to_string(), 14.0);
+        let font = ("Consolas".to_string(), 14.0);
+        ctx.borrow_mut().set_font_config(font.0.clone(), font.1);
         let surface = SurfaceHost::init_offscreen(
             ctx.clone(),
             width_css.max(1.0) as u32,
@@ -99,7 +101,23 @@ impl TermHost {
             last_frame_ms: 0.0,
             frame_started: None,
             theme: Theme::default_dark(),
+            font,
         })))
+    }
+
+    /// Update the shared font configuration (settings font size / family).
+    /// Invalidates the shared atlas; every pane re-rasterizes on miss.
+    pub fn set_font(&mut self, family: String, size_px: f32) {
+        if self.font.0 == family && (self.font.1 - size_px).abs() < 0.01 {
+            return;
+        }
+        self.font = (family.clone(), size_px);
+        self.ctx.borrow_mut().set_font_config(family, size_px);
+    }
+
+    /// The shared font configuration panes are created with.
+    pub fn font(&self) -> (String, f32) {
+        self.font.clone()
     }
 
     /// Frame lifecycle part 1: open the shared frame. Call once per frame.
@@ -173,7 +191,8 @@ pub struct TermView {
 
 impl TermView {
     /// Open a pane at `origin` (CSS px in the shared frame store). The pane
-    /// keeps its own uniforms/instance buffer; the atlas is shared.
+    /// keeps its own uniforms/instance buffer; the atlas is shared. Font and
+    /// theme follow the host; scrollback is the legacy 1000-line default.
     pub fn new(
         host: &Rc<RefCell<TermHost>>,
         cols: usize,
@@ -182,11 +201,26 @@ impl TermView {
         cell_h: f32,
         origin: (f32, f32),
     ) -> Result<Self, String> {
-        let dpr = host.borrow().dpr;
-        let surface = host.borrow().surface.clone();
+        Self::with_scrollback(host, cols, rows, cell_w, cell_h, origin, 1000)
+    }
+
+    /// [`Self::new`] with an explicit scrollback budget (settings-driven).
+    pub fn with_scrollback(
+        host: &Rc<RefCell<TermHost>>,
+        cols: usize,
+        rows: usize,
+        cell_w: f32,
+        cell_h: f32,
+        origin: (f32, f32),
+        scrollback: usize,
+    ) -> Result<Self, String> {
+        let (dpr, surface, font, theme) = {
+            let host = host.borrow();
+            (host.dpr, host.surface.clone(), host.font(), host.theme.clone())
+        };
         let css_size = (cols as f32 * cell_w, rows as f32 * cell_h);
         let mut backend = pollster::block_on(WebGpuPaneBackend::new(surface))?;
-        backend.set_font_config("Consolas".to_string(), 14.0);
+        backend.set_font_config(font.0, font.1);
         backend
             .resize_surface(
                 css_size.0.max(1.0) as u32,
@@ -204,8 +238,8 @@ impl TermView {
             dpr,
             tui_mode: false,
         };
-        let renderer = TermRenderer::new(backend, metrics, Theme::default_dark());
-        let terminal = Terminal::new(rows, cols, 1000);
+        let renderer = TermRenderer::new(backend, metrics, theme);
+        let terminal = Terminal::new(rows, cols, scrollback);
         Ok(Self {
             terminal,
             renderer,
@@ -256,6 +290,38 @@ impl TermView {
             eprintln!("term pane resize failed: {error}");
         }
         self.renderer.invalidate_all();
+        self.dirty = true;
+    }
+
+    /// Update the cell metrics (settings font size change). The pane keeps
+    /// its grid; the app's grid-follow logic re-grids against the new
+    /// desired grid afterwards.
+    pub fn set_cell_size(&mut self, cell_w: f32, cell_h: f32) {
+        if (cell_w - self.metrics.cell_w).abs() < 0.01 && (cell_h - self.metrics.cell_h).abs() < 0.01
+        {
+            return;
+        }
+        self.metrics.cell_w = cell_w;
+        self.metrics.cell_h = cell_h;
+        self.css_size = (
+            self.terminal.cols() as f32 * cell_w,
+            self.terminal.rows() as f32 * cell_h,
+        );
+        let dpr = self.metrics.dpr;
+        if let Err(error) = self.renderer.backend_mut().resize_surface(
+            self.css_size.0.max(1.0) as u32,
+            self.css_size.1.max(1.0) as u32,
+            dpr,
+        ) {
+            eprintln!("term pane cell resize failed: {error}");
+        }
+        self.renderer.set_metrics(self.metrics);
+        self.dirty = true;
+    }
+
+    /// Apply a new terminal palette (settings theme change).
+    pub fn set_theme(&mut self, theme: Theme) {
+        self.renderer.set_theme(theme);
         self.dirty = true;
     }
 

@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "buildId": "BUILD-7fd362c45d7a",
+  "changeId": "CHG-173",
+  "specHash": "5bcd587fc7aacd85d5d5c6c439025cbb7ec86270613ad239d17167ca366d862c",
+  "workspaceHash": "7f409ed6b81669b676ffc2252d1ce448e75483fbe0129f694ed1458c4fac88c5",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-SETTINGS-CENTER",
+      "checkId": "settings_center",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "settings_center",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "主题模型映射/表单组装/栅格与 cwd 判定纯函数回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-SETTINGS-CENTER",
+      "checkId": "settings_store",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "settings_store",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "设置持久化 schema v2 前向兼容回归",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T09:17:20.954Z",
+  "diagnostics": [],
+  "eventId": "a1a02771-5bd0-4861-8472-075a906671ce"
+}

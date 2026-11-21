@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "83ce192c-e760-46f1-a327-cd4372a006a4",
+  "at": "2026-11-21T08:41:40.095Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-173",
+  "data": {
+    "title": "Settings center with custom theme editor",
+    "implementation": "REQUIRED"
+  }
+}
