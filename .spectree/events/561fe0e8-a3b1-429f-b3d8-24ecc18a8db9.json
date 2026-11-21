@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "id": "561fe0e8-a3b1-429f-b3d8-24ecc18a8db9",
+  "at": "2026-11-21T09:59:54.007Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-175",
+  "buildId": "BUILD-7030f0319b8c",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-7030f0319b8c",
+    "changeId": "CHG-175",
+    "specHash": "5199c39edc951fdd2fb48313180c51fae104ac8c0a823e1cf3bbd4ba3be345b9",
+    "workspaceHash": "3f4b5183f3c481ec9968b38ca823fe52129cc0822488474c5959b2741f3d8c9f",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-SEARCH-SURFACE",
+        "checkId": "search_view",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "search_view",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "搜索请求契约/结果分组纯模型 + 内核真搜索替换回路",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-21T09:59:54.005Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "35ade45c1ef9f264ba3cb045f13571cd9ca2aa86b51c8a478cb84713d4b06059",
+        "after": "930cd29af39575e895b732eb28510e5df7ea82e2e045883cab3335d411600297"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "f97d7d1d59bc6427a96fcb333adfac3772cf8d067f9b8e48180f8dc0573a5145",
+        "after": "0a886d02ad9d9d2cc32f92ac8103da2c9b2f68095615c2f3d1a67ce70a6458df"
+      },
+      {
+        "path": "packages/ridge-gui/src/search_service.rs",
+        "before": null,
+        "after": "e0b8bac873c04e8cfe95713e67421b6ca43789a8b7097ab647f9b41d2c49df69"
+      },
+      {
+        "path": "packages/ridge-gui/src/search_view.rs",
+        "before": null,
+        "after": "06d2df1348104233f27ebf5c1fc0041a73d3cf00f7d24e1108e4c39718579967"
+      },
+      {
+        "path": "packages/ridge-gui/src/settings.rs",
+        "before": "5891235e665d1d8dbee31b0e863da7b9ee51870047af65e206267de88dea1a61",
+        "after": "006acf2993814cb17d6907594c9cee440decce2af1b17995d9100f796151edf7"
+      },
+      {
+        "path": "packages/ridge-gui/tests/search_view.rs",
+        "before": null,
+        "after": "8933bb1921442287446316145e327a49b8c8f5188df9452d596fd4f825b14bb0"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/561fe0e8-a3b1-429f-b3d8-24ecc18a8db9.log"
+  }
+}

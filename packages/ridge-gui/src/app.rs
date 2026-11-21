@@ -23,6 +23,10 @@ use crate::editor::{EditorReply, EditorService};
 use crate::editor_tabs::EditorTabs;
 #[cfg(not(target_arch = "wasm32"))]
 use crate::git_panel::{GitAction, GitPanelState, GitService, GitSnapshot};
+#[cfg(not(target_arch = "wasm32"))]
+use crate::search_service::SearchService;
+#[cfg(not(target_arch = "wasm32"))]
+use crate::search_view::SearchViewState;
 use crate::settings::{parse_hotkey, Settings, SettingsStore};
 use crate::settings_panel::SettingsPanel;
 use crate::markdown_view::{self, Block as MdBlock};
@@ -69,6 +73,11 @@ pub struct RidgeApp {
     #[cfg(not(target_arch = "wasm32"))]
     git_panel_state: GitPanelState,
     show_git: bool,
+    #[cfg(not(target_arch = "wasm32"))]
+    search_service: Option<SearchService>,
+    #[cfg(not(target_arch = "wasm32"))]
+    search_view: SearchViewState,
+    show_search_panel: bool,
     store: SettingsStore,
     settings: Settings,
     settings_panel: SettingsPanel,
@@ -153,6 +162,7 @@ impl RidgeApp {
         let mut panes = HashMap::new();
         panes.insert(0, PaneSlot::fresh());
         let git_endpoint = endpoint.clone();
+        let search_service = Some(crate::search_service::SearchService::new(endpoint.clone()));
         let git = Some(GitService::new(
             endpoint,
             std::env::temp_dir().display().to_string(),
@@ -186,6 +196,9 @@ impl RidgeApp {
             git_snapshot: None,
             git_panel_state: GitPanelState::default(),
             show_git: false,
+            search_service,
+            search_view: Default::default(),
+            show_search_panel: false,
             store,
             settings,
             settings_panel: SettingsPanel::new(),
@@ -262,6 +275,7 @@ impl RidgeApp {
             focused: 0,
             pending_spawn: VecDeque::new(),
             show_git: false,
+            show_search_panel: false,
             store,
             settings,
             settings_panel: SettingsPanel::new(),
@@ -768,11 +782,12 @@ impl eframe::App for RidgeApp {
         // CHG-173).
         ui.ctx().set_visuals(self.settings.visuals());
         // Configurable hotkeys (settings keymap).
-        let actions: [&str; 4] = [
+        let actions: [&str; 5] = [
             "split_horizontal",
             "split_vertical",
             "close_pane",
             "toggle_git",
+            "toggle_search",
         ];
         for action in actions {
             if let Some(label) = self.settings.keymap.get(action).cloned() {
@@ -783,6 +798,7 @@ impl eframe::App for RidgeApp {
                             "split_vertical" => self.split_and_spawn(Axis::Vertical),
                             "close_pane" => self.close_focused(),
                             "toggle_git" => self.show_git = !self.show_git,
+                            "toggle_search" => self.show_search_panel = !self.show_search_panel,
                             _ => {}
                         }
                     }
@@ -915,6 +931,9 @@ impl eframe::App for RidgeApp {
                         git.refresh();
                     }
                 }
+                if ui.button("search").clicked() {
+                    self.show_search_panel = !self.show_search_panel;
+                }
                 if ui.input_mut(|input| {
                     input.consume_key(egui::Modifiers::CTRL, egui::Key::F)
                 }) {
@@ -1026,6 +1045,34 @@ impl eframe::App for RidgeApp {
                             git.refresh();
                         }
                     }
+                }
+            }
+        }
+
+        // Global search surface (CHG-175): outcome folding plus the panel.
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            if let Some(service) = &mut self.search_service {
+                if let Some(outcome) = service.poll() {
+                    self.search_view.ingest(outcome);
+                }
+            }
+            if self.show_search_panel {
+                let root = self.explorer_root();
+                let opened = egui::Panel::right("search_panel")
+                    .show_inside(ui, |ui| {
+                        let service =
+                            self.search_service.as_mut().expect("search service present");
+                        crate::search_view::draw(
+                            ui,
+                            &mut self.search_view,
+                            service,
+                            &root,
+                        )
+                    })
+                    .inner;
+                for path in opened {
+                    self.open_editor_path(path);
                 }
             }
         }

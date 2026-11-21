@@ -23,6 +23,10 @@ pub mod quick_open;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod git_panel;
 pub mod git_graph;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod search_service;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod search_view;
 pub mod markdown_view;
 pub mod mermaid_view;
 pub mod input;

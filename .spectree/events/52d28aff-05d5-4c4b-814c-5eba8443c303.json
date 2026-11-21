@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "52d28aff-05d5-4c4b-814c-5eba8443c303",
+  "at": "2026-11-21T09:44:05.598Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-175",
+  "data": {
+    "title": "Global search and replace surface",
+    "implementation": "REQUIRED"
+  }
+}

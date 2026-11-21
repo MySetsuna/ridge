@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-7030f0319b8c",
+  "changeId": "CHG-175",
+  "specHash": "5199c39edc951fdd2fb48313180c51fae104ac8c0a823e1cf3bbd4ba3be345b9",
+  "workspaceHash": "3f4b5183f3c481ec9968b38ca823fe52129cc0822488474c5959b2741f3d8c9f",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-SEARCH-SURFACE",
+      "checkId": "search_view",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "search_view",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "搜索请求契约/结果分组纯模型 + 内核真搜索替换回路",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T09:59:54.005Z",
+  "diagnostics": [],
+  "eventId": "561fe0e8-a3b1-429f-b3d8-24ecc18a8db9"
+}

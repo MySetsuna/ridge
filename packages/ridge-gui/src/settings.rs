@@ -46,6 +46,7 @@ impl Default for Settings {
         keymap.insert("split_vertical".to_string(), "Ctrl+Shift+O".to_string());
         keymap.insert("close_pane".to_string(), "Ctrl+Shift+W".to_string());
         keymap.insert("toggle_git".to_string(), "Ctrl+Shift+G".to_string());
+        keymap.insert("toggle_search".to_string(), "Ctrl+Shift+F".to_string());
         Self {
             theme: ThemeChoice::Dark,
             custom_themes: Vec::new(),
