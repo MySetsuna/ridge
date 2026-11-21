@@ -11,7 +11,7 @@ process.env.RIDGE_CWD_EVIDENCE_DIR=evidenceDir;
 const backendPath=resolve(process.env.RIDGE_TEST_KERNEL_BINARY??resolve(process.env.CARGO_TARGET_DIR??'target','debug','ridge-kernel.exe'));
 const backend={path:backendPath,sha256:createHash('sha256').update(await readFile(backendPath)).digest('hex')};
 const sourceFiles={};
-for(const file of ['src/remote/MainApp.svelte','src/remote/BottomTabBar.svelte','src/remote/lib/WorkspaceTree.svelte','src/remote/lib/mobileRemoteUiState.svelte.ts','src/remote/lib/cloudRemote.ts','packages/remote/src/shared/transport/wsRemote.ts']) sourceFiles[file]=createHash('sha256').update((await readFile(file,'utf8')).replaceAll('\r\n','\n')).digest('hex');
+for(const file of ['archive/spa/src/remote/MainApp.svelte','archive/spa/src/remote/BottomTabBar.svelte','archive/spa/src/remote/lib/WorkspaceTree.svelte','archive/spa/src/remote/lib/mobileRemoteUiState.svelte.ts','archive/spa/src/remote/lib/cloudRemote.ts','archive/remote-shared/src/shared/transport/wsRemote.ts']) sourceFiles[file]=createHash('sha256').update((await readFile(file,'utf8')).replaceAll('\r\n','\n')).digest('hex');
 const config=join(evidenceDir,'navigation.vite.config.mjs');
 const base=pathToFileURL(resolve('vite.remote.config.js')).href;
 const instrument=(name)=>`

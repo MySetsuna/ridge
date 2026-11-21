@@ -20,13 +20,13 @@ await build({
     resolveId: (id) => id.endsWith(viewerEntry) ? '\0' + viewerEntry : null,
     load: (id) => id === '\0' + viewerEntry ? `
       import { mount } from 'svelte';
-      import FileViewer from ${JSON.stringify(path.resolve('src/remote/lib/FileViewer.svelte').replaceAll('\\', '/'))};
+      import FileViewer from ${JSON.stringify(path.resolve('archive/spa/src/remote/lib/FileViewer.svelte').replaceAll('\\', '/'))};
       export function mountFixture(target, provider) {
         return mount(FileViewer, { target, props: { provider, kind: 'file',
           path: '/fixture/styles.ts', onClose() {} } });
       }` : null,
   }],
-  resolve: { alias: { '$lib': path.resolve('src/lib') }, dedupe: ['svelte'] },
+  resolve: { alias: { '$lib': path.resolve('archive/spa/src/lib') }, dedupe: ['svelte'] },
   define: { 'import.meta.env.RIDGE_WEB_REMOTE': 'false' },
   build: { outDir: viewerRoot, lib: { entry: viewerEntry, formats: ['es'],
     fileName: 'viewer', cssFileName: 'viewer' } },
@@ -157,10 +157,10 @@ try {
     const metrics = await gpu.evaluate(async ({ base, native }) => {
       let wasm, renderModule, fonts;
       if (native) {
-        const runtime = await import('/packages/remote/src/shared/terminal/wasmRuntime.ts');
+        const runtime = await import('/archive/remote-shared/src/shared/terminal/wasmRuntime.ts');
         [wasm, renderModule, fonts] = await Promise.all([import('/packages/ridge-term/pkg/ridge_term.js'), runtime.loadRendererRuntime(), runtime.loadSelectedFontRuntime()]);
         await wasm.default({ module_or_path: '/packages/ridge-term/pkg/ridge_term_bg.wasm' });
-        const service = await import('/packages/remote/src/shared/terminal/fontDataService.ts');
+        const service = await import('/archive/remote-shared/src/shared/terminal/fontDataService.ts');
         await service.loadTerminalFonts('Consolas', fonts.installFontData);
       } else {
         [wasm, renderModule, fonts] = await Promise.all([import(`${base}/_terminal_fixture/ridge_term.js`), import(`${base}/_terminal_fixture/ridge_term_render.js`), import(`${base}/_terminal_fixture/ridge_term_font.js`)]);

@@ -102,7 +102,7 @@ function fixture(monaco, styles, EditorWorker, ContextView) {
 
 const unpatched = process.argv.includes('--unpatched');
 const root = path.resolve('.');
-const runtime = path.resolve('src/lib/monaco/trustedThemeStyles.ts').replaceAll('\\', '/');
+const runtime = path.resolve('archive/spa/src/lib/monaco/trustedThemeStyles.ts').replaceAll('\\', '/');
 const entry = [
   "import * as monaco from 'monaco-editor';",
   "import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker';",

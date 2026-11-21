@@ -1,5 +1,7 @@
 packages:
   - 'packages/*'
+  - 'archive/rg-split'
+  - 'archive/remote-shared'
 allowBuilds:
   edgedriver: false
   esbuild: false

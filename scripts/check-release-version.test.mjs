@@ -7,8 +7,8 @@ import { main, validateVersions, versionSet } from './check-release-version.mjs'
 
 const files = {
   'package.json': JSON.stringify({ version: '1.2.3' }),
-  'src-tauri/tauri.conf.json': JSON.stringify({ version: '1.2.3' }),
-  'src-tauri/Cargo.toml': 'version = "1.2.3"\n',
+  'archive/src-tauri/tauri.conf.json': JSON.stringify({ version: '1.2.3' }),
+  'archive/src-tauri/Cargo.toml': 'version = "1.2.3"\n',
   'Cargo.lock': '[[package]]\nname = "ridge"\nversion = "1.2.3"\n',
 };
 
@@ -17,8 +17,8 @@ beforeEach(() => {
   fileSystem.readFileSync.mockImplementation((file) => {
     const normalized = String(file).replaceAll('\\', '/');
     if (normalized.endsWith('/package.json')) return files['package.json'];
-    if (normalized.endsWith('/tauri.conf.json')) return files['src-tauri/tauri.conf.json'];
-    if (normalized.endsWith('/src-tauri/Cargo.toml')) return files['src-tauri/Cargo.toml'];
+    if (normalized.endsWith('/tauri.conf.json')) return files['archive/src-tauri/tauri.conf.json'];
+    if (normalized.endsWith('/archive/src-tauri/Cargo.toml')) return files['archive/src-tauri/Cargo.toml'];
     if (normalized.endsWith('/Cargo.lock')) return files['Cargo.lock'];
     return undefined;
   });
@@ -32,8 +32,8 @@ describe('release version contract', () => {
   it('extracts all package, Tauri, manifest, and lockfile versions', () => {
     expect(versionSet('C:/repo')).toEqual(new Map([
       ['package.json', '1.2.3'],
-      ['src-tauri/tauri.conf.json', '1.2.3'],
-      ['src-tauri/Cargo.toml', '1.2.3'],
+      ['archive/src-tauri/tauri.conf.json', '1.2.3'],
+      ['archive/src-tauri/Cargo.toml', '1.2.3'],
       ['Cargo.lock ridge package', '1.2.3'],
     ]));
   });

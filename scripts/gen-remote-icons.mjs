@@ -3,7 +3,7 @@
 //
 // Renders a crisper, higher-contrast variant of static/ridge-mark.svg onto a
 // solid dark (#0d1117) background at the sizes the web app manifest +
-// apple-touch-icon need, writing them to src/remote/public/ so the remote Vite
+// apple-touch-icon need, writing them to archive/spa/src/remote/public/ so the remote Vite
 // build (vite.remote.config.js) copies them to remote-dist/mobile.
 //
 //   node scripts/gen-remote-icons.mjs
@@ -51,7 +51,7 @@ export async function emit(size, scale, file, { outDir, sharpImpl = sharp, io = 
   io.log(`[icons] wrote ${file} (${size}px, mark ${markPx}px)`);
 }
 
-export async function main({ rootDir = root, outDir = path.resolve(rootDir, 'src/remote/public'), sharpImpl = sharp, fsImpl = { mkdirSync }, io = console } = {}) {
+export async function main({ rootDir = root, outDir = path.resolve(rootDir, 'archive/spa/src/remote/public'), sharpImpl = sharp, fsImpl = { mkdirSync }, io = console } = {}) {
   fsImpl.mkdirSync(outDir, { recursive: true });
   await Promise.all(ICON_SPECS.map(([size, scale, file]) => emit(size, scale, file, { outDir, sharpImpl, io })));
   io.log('[icons] done →', path.relative(rootDir, outDir));

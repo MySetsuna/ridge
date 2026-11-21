@@ -16,14 +16,14 @@ export default defineConfig({
   plugins: [stripNodeShebangForModuleRunner(), svelte({ hot: false })],
   resolve: {
     alias: {
-      '$lib': resolve(__dirname, 'src/lib'),
-      '@ridge/remote': resolve(__dirname, 'packages/remote/src'),
+      '$lib': resolve(__dirname, 'archive/spa/src/lib'),
+      '@ridge/remote': resolve(__dirname, 'archive/remote-shared/src'),
     },
   },
   test: {
     include: [
-      'src/**/*.{test,spec}.{ts,js}',
-      'packages/remote/**/*.{test,spec}.{ts,js}',
+      'archive/spa/**/*.{test,spec}.{ts,js}',
+      'archive/remote-shared/**/*.{test,spec}.{ts,js}',
       'scripts/**/*.{test,spec}.{ts,js,mjs}',
     ],
     environment: 'node',
@@ -32,8 +32,8 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html', 'clover', 'json', 'lcov'],
       include: [
-        'src/**/*.{ts,js}',
-        'packages/remote/src/**/*.ts',
+        'archive/spa/**/*.{ts,js}',
+        'archive/remote-shared/src/**/*.ts',
         'scripts/**/*.mjs',
       ],
       exclude: ['**/*.test.*', '**/*.spec.*', '**/*.d.ts', '**/node_modules/**'],

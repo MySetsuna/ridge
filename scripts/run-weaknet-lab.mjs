@@ -13,7 +13,7 @@ try {
   const pnpm = pnpmInvocation();
   execFileSync(
     pnpm.command,
-    [...pnpm.args, 'exec', 'vitest', 'run', 'packages/remote/src/shared/cloud/weakNetLab.test.ts'],
+    [...pnpm.args, 'exec', 'vitest', 'run', 'archive/remote-shared/src/shared/cloud/weakNetLab.test.ts'],
     { cwd: root, stdio: 'inherit' },
   );
 } catch {

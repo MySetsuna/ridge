@@ -52,11 +52,11 @@ relay.on('connection',(socket,request)=>{
   socket.on('close',()=>{if(role==='host'){if(host===socket)host=undefined;for(const peer of peers.values())send(peer,{t:'peer-leave',role:'host'});}else{peers.delete(id);send(host,{t:'peer-leave',role:'controller',cid:id});}});
 });
 const built=await build({stdin:{contents:`
-  import {ControllerCloudProvider} from './packages/remote/src/shared/cloud/controllerCloudProvider';
-  import {RemoteConnection} from './packages/remote/src/shared/transport/wsRemote';
-  import {WsDataProvider} from './src/lib/transport/ws';
-  import {encodeJsonFrame,encodeControlFrame} from './packages/remote/src/shared/transport/cloudMux';
-  import {computeBindTag,bytesToBase64} from './packages/remote/src/shared/cloud/e2ee';
+  import {ControllerCloudProvider} from './archive/remote-shared/src/shared/cloud/controllerCloudProvider';
+  import {RemoteConnection} from './archive/remote-shared/src/shared/transport/wsRemote';
+  import {WsDataProvider} from './archive/spa/src/lib/transport/ws';
+  import {encodeJsonFrame,encodeControlFrame} from './archive/remote-shared/src/shared/transport/cloudMux';
+  import {computeBindTag,bytesToBase64} from './archive/remote-shared/src/shared/cloud/e2ee';
   window.fixture={async connect(code,shared=false){
     let provider;let sequence=0;const pending=new Map();let state='disconnected';let terminalFrames=0;let terminalBytes=[];const failures=[];const events=[];
     let authenticated;const authentication=new Promise((done,fail)=>{authenticated={done,fail};});
@@ -76,7 +76,7 @@ const built=await build({stdin:{contents:`
     await new Promise((done,fail)=>{const timer=setTimeout(()=>fail(new Error('real projection connection deadline')),15000);const stop=connection.onStateChange(state=>{if(state==='connected'){clearTimeout(timer);stop();done();}if(state==='error'){clearTimeout(timer);stop();fail(new Error('real projection failed'));}});connection.connect('127.0.0.1',Number(url.port),grant.token,'token',false);});
     connection.fixtureProvider=new WsDataProvider(connection);return connection;
   }};
-`,resolveDir:resolve('.')},bundle:true,write:false,format:'esm',platform:'browser',alias:{'@ridge/remote':resolve('packages/remote/src/index.ts')},define:{'import.meta.env':JSON.stringify({RIDGE_CLOUD_BASE_DOMAIN:`localhost:${port}`,RIDGE_CLOUD_DEV_PLAINTEXT:'1'})}});
+`,resolveDir:resolve('.')},bundle:true,write:false,format:'esm',platform:'browser',alias:{'@ridge/remote':resolve('archive/remote-shared/src/index.ts')},define:{'import.meta.env':JSON.stringify({RIDGE_CLOUD_BASE_DOMAIN:`localhost:${port}`,RIDGE_CLOUD_DEV_PLAINTEXT:'1'})}});
 bundle=built.outputFiles[0].text;
 const child=spawn(resolve('target/debug/ridge-kernel'+(process.platform==='win32'?'.exe':'')),[],{env:{...process.env,RIDGE_KERNEL_DATA_DIR:root,RIDGE_KERNEL_FS_ROOT:root,RIDGE_WORKSPACE_SAVE_DIR:root,RIDGE_AUTH_FILE:join(root,'auth.json'),RIDGE_TEST_TLS_DIR:join(root,'tls'),RIDGE_TEST_ALLOW_NON_BREAKAWAY:'1'},stdio:'ignore',windowsHide:true});
 let endpoint;let browser;

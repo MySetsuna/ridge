@@ -1,6 +1,6 @@
 # P3.14 perf orchestrator — automated rust vs wasm backend comparison.
 #
-# Runs the wdio perf spec (tests/e2e-perf/stress.spec.ts) twice — once
+# Runs the wdio perf spec (archive/tests/e2e-perf/stress.spec.ts) twice — once
 # with RIDGE_PERF_BACKEND=rust, once with =wasm — and runs perf-bench.ps1
 # in parallel during each spec's stress window. Each round produces a
 # CSV + summary in scripts/perf-runs/.
@@ -10,7 +10,7 @@
 #   pwsh scripts/perf-compare.ps1 -SampleSec 40
 #
 # Host safety:
-#   - perf-bench.ps1's default RootPathSubstring filter ('src-tauri\target\')
+#   - perf-bench.ps1's default RootPathSubstring filter ('archive/src-tauri\target\')
 #     ensures only the TEST ridge.exe spawned by tauri-driver is sampled,
 #     never the installed host at C:\Program Files\ridge\.
 #   - Leaked tauri-driver / msedgedriver processes are killed by PID
@@ -96,7 +96,7 @@ function Invoke-PerfRound {
   # child of msedgedriver). The presence of a ridge.exe whose path
   # contains \target\release is the signal that the spec's `before` hook
   # is running. (`\target\release` matches both the legacy
-  # `src-tauri\target\release` and the workspace-root `target\release` layout.)
+  # `archive/src-tauri\target\release` and the workspace-root `target\release` layout.)
   Write-Host "[$Backend] Waiting up to 45s for test ridge.exe to spawn..."
   $deadline = (Get-Date).AddSeconds(45)
   $testRidgeUp = $false

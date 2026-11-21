@@ -41,7 +41,7 @@ import { main as buildKernelSidecar } from './build-ridge-kernel-sidecar.mjs';
 
 const userDataDir = DEV_USER_DATA_DIR;
 const root = path.resolve(import.meta.dirname, '..');
-// Tauri CLI runs the debug binary from `src-tauri`; keep CDP's first shell in
+// Tauri CLI runs the debug binary from `archive/src-tauri`; keep CDP's first shell in
 // the caller's project root instead of exposing the crate directory.
 process.env.RIDGE_CDP_STARTUP_CWD = process.env.RIDGE_CDP_STARTUP_CWD?.trim()
   ? path.resolve(process.env.RIDGE_CDP_STARTUP_CWD) : root;

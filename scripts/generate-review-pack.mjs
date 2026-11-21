@@ -9,8 +9,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const RANGE = 'origin/main..HEAD';
 export const PROTOCOL_PATHS = [
   'packages/ridge-core/src/capability.rs',
-  'packages/remote/src/shared/cloud/remoteAllowlist.ts',
-  'packages/remote/src/shared/transport/capabilityContract.ts',
+  'archive/remote-shared/src/shared/cloud/remoteAllowlist.ts',
+  'archive/remote-shared/src/shared/transport/capabilityContract.ts',
   'docs/capability-matrix.json',
 ];
 export const SECURITY_HINTS = ['hitl', 'e2ee', 'totp', 'trust', 'suspend', 'keybinding', 'auth', 'cloudhostbridge', 'fallback', 'security'];

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { syncGeneratedCsp } from './sync-generated-csp.mjs';
 
-const html = fs.readFileSync(path.resolve('src/app.html'), 'utf8');
+const html = fs.readFileSync(path.resolve('archive/spa/src/app.html'), 'utf8');
 const effectiveHtml = syncGeneratedCsp(html);
 const csp = effectiveHtml.match(/Content-Security-Policy" content="([^"]+)"/)?.[1] ?? '';
 

@@ -45,9 +45,9 @@ try {
   if(nativeRoute){
    window.isTauri=true;
    window.__TAURI_INTERNALS__={invoke:async command=>{osCalls.push(command);if(command==='bootstrap_runtime_client')return window.fixtureGrant();throw Error('Unexpected native business IPC: '+command);},transformCallback:()=>{throw Error('Unexpected native Channel');}};
-   [nativeCore,{bridge}]=await Promise.all([import('/src/lib/transport/nativeRuntimeCore.ts'),import('/src/lib/transport/tauriShim/bridge.ts')]);
+   [nativeCore,{bridge}]=await Promise.all([import('/archive/spa/src/lib/transport/nativeRuntimeCore.ts'),import('/archive/spa/src/lib/transport/tauriShim/bridge.ts')]);
   }
-  const [{connectPresentationRuntime},{RpcClient},core]=await Promise.all([import('/src/lib/transport/runtimeClient.ts'),import('/packages/remote/src/shared/transport/rpcClient.ts'),import('/packages/ridge-term/pkg/ridge_term.js')]);
+  const [{connectPresentationRuntime},{RpcClient},core]=await Promise.all([import('/archive/spa/src/lib/transport/runtimeClient.ts'),import('/archive/remote-shared/src/shared/transport/rpcClient.ts'),import('/packages/ridge-term/pkg/ridge_term.js')]);
   let connection=await connectPresentationRuntime(nativeRoute?undefined:()=>window.fixtureGrant());const rpc=new RpcClient(connection.transport);await core.default();const mirror=new core.TerminalKernel(24,80,2000);let frames=0;
   const onFrame=bytes=>{mirror.applyRemoteFrame(bytes,workspaceId,paneId,9);frames++;};
   const stop=nativeRoute?()=>bridge.detach():connection.connection.onTerminalFrame(onFrame);
@@ -69,8 +69,8 @@ try {
     const catalogPreview=await nativeCore.invoke('list_agent_profiles');
     if(!catalogPreview.some(profile=>profile.id==='owned-browser-agent'&&profile.processNames[0]==='owned-browser-cli'))throw Error('Agent catalog persisted preview missing');
 
-    const [{default:SettingsPanel},{mount,unmount}]=await Promise.all([import('/src/lib/components/SettingsPanel.svelte'),import('/scripts/commune-permission-ui-client.mjs')]);
-    const {initThemeSystem}=await import('/src/lib/stores/themes.ts');await initThemeSystem();
+    const [{default:SettingsPanel},{mount,unmount}]=await Promise.all([import('/archive/spa/src/lib/components/SettingsPanel.svelte'),import('/scripts/commune-permission-ui-client.mjs')]);
+    const {initThemeSystem}=await import('/archive/spa/src/lib/stores/themes.ts');await initThemeSystem();
     const legacyDraft='{"unapplied":"historical-draft"}';localStorage.setItem('ridge.agentProfiles.overrides',legacyDraft);
     const settingsTarget=document.createElement('section');document.body.append(settingsTarget);
     const settingsPanel=mount(SettingsPanel,{target:settingsTarget,props:{open:true,onClose:()=>{}}});
@@ -88,7 +88,7 @@ try {
     if(localStorage.getItem('ridge.agentProfiles.overrides')!==legacyDraft)throw Error('Legacy draft was overwritten during hydration');
     await unmount(settingsPanel);settingsTarget.remove();
     await nativeCore.invoke('save_agent_profile_overrides',{overrides:catalogBefore});
-    const {default:ApprovalModal}=await import('/src/lib/teammate/HitlApprovalModal.svelte');
+    const {default:ApprovalModal}=await import('/archive/spa/src/lib/teammate/HitlApprovalModal.svelte');
     const approvalTarget=document.createElement('section');document.body.append(approvalTarget);
     const approvalModal=mount(ApprovalModal,{target:approvalTarget});
     await nativeCore.invoke('set_hitl_enabled',{enabled:true});
@@ -129,11 +129,11 @@ try {
     if(!image.endsWith('.png')||!assets.endsWith('theme-assets'))throw Error('Runtime theme asset contract failed');
     await nativeCore.invoke('delete_user_theme',{id:saved.id});
     if((await nativeCore.invoke('get_theme_data')).themes.some(entry=>entry.id===saved.id))throw Error('Runtime theme deletion did not commit');
-    const events=await import('/src/lib/transport/nativeRuntimeEvent.ts');let updates=0;
+    const events=await import('/archive/spa/src/lib/transport/nativeRuntimeEvent.ts');let updates=0;
     const stopEvents=await events.listen('workspace-list-changed',event=>{if(!event.payload?.initial)updates++;});
     try {await window.fixtureWorkspaceMutation();await until(()=>updates===1);}
     finally {stopEvents();}
-    const paneState=await import('/src/lib/stores/paneTree.ts');
+    const paneState=await import('/archive/spa/src/lib/stores/paneTree.ts');
     let selected;let projected=[];
     const stopSelection=paneState.activeWorkspaceId.subscribe(value=>selected=value);
     const stopProjection=paneState.workspacesList.subscribe(value=>projected=value);

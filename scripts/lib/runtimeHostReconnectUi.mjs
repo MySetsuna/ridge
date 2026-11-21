@@ -18,8 +18,8 @@ export async function verifyRuntimeHostReconnectUi({ page, root, command }) {
     await page.evaluate(async () => {
       const [{ mount, unmount }, { default: HostsPanel }, { bridge }] = await Promise.all([
         import('/node_modules/svelte/src/index-client.js'),
-        import('/src/lib/components/hosts/HostsPanel.svelte'),
-        import('/src/lib/transport/tauriShim/bridge.ts'),
+        import('/archive/spa/src/lib/components/hosts/HostsPanel.svelte'),
+        import('/archive/spa/src/lib/transport/tauriShim/bridge.ts'),
       ]);
       const target = document.createElement('div');
       target.dataset.ownedHostReconnect = 'true';

@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const runtime = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/lib/monaco/trustedThemeStyles.ts').replaceAll('\\', '/');
+const runtime = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../archive/spa/src/lib/monaco/trustedThemeStyles.ts').replaceAll('\\', '/');
 const imports = `import { createTrustedMonacoStyle as ridgeCreateStyle, attachTrustedMonacoStyle as ridgeAttachStyle, cloneTrustedMonacoStyle as ridgeCloneStyle } from ${JSON.stringify(runtime)};\n`;
 
 /** Version-guarded hooks into the installed Monaco library, shared by native

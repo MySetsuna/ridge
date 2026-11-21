@@ -27,7 +27,7 @@ export function hostTriple() {
   return match[1];
 }
 
-export function sidecarPaths(forTarget, binary = 'ridge-mcp', profile = 'release', sourceTarget = forTarget, stagingDir = 'src-tauri/binaries') {
+export function sidecarPaths(forTarget, binary = 'ridge-mcp', profile = 'release', sourceTarget = forTarget, stagingDir = 'archive/src-tauri/binaries') {
   const windows = forTarget.includes('windows');
   const extension = windows ? '.exe' : '';
   return {
@@ -38,7 +38,7 @@ export function sidecarPaths(forTarget, binary = 'ridge-mcp', profile = 'release
 }
 
 export function buildSidecar(target, detectedHost, version, options = {}) {
-  const { binary = 'ridge-mcp', packageName = 'ridge-mcp-bridge', versionEnv = 'RIDGE_MCP_BUNDLE_VERSION', profile = 'release', implicitHost = false, stagingDir = 'src-tauri/binaries' } = options;
+  const { binary = 'ridge-mcp', packageName = 'ridge-mcp-bridge', versionEnv = 'RIDGE_MCP_BUNDLE_VERSION', profile = 'release', implicitHost = false, stagingDir = 'archive/src-tauri/binaries' } = options;
   for (const buildTarget of new Set([target, detectedHost])) {
     const sourceTarget = implicitHost && buildTarget === detectedHost && !process.env.CARGO_BUILD_TARGET ? '' : buildTarget;
     const paths = sidecarPaths(buildTarget, binary, profile, sourceTarget, stagingDir);
@@ -76,9 +76,9 @@ export function verifySidecar(destination, windows, target, detectedHost, versio
 }
 
 function loadBundleConfig() {
-  const tauri = JSON.parse(readFileSync(join(root, 'src-tauri', 'tauri.conf.json'), 'utf8'));
+  const tauri = JSON.parse(readFileSync(join(root, 'archive/src-tauri', 'tauri.conf.json'), 'utf8'));
   const version = String(tauri.version ?? '').trim();
-  if (!version) throw new Error('src-tauri/tauri.conf.json has no version');
+  if (!version) throw new Error('archive/src-tauri/tauri.conf.json has no version');
 
   const externalBin = tauri.bundle?.externalBin;
   if (!Array.isArray(externalBin) || !externalBin.includes('binaries/ridge-mcp')) {

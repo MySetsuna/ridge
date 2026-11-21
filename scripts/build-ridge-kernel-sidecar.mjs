@@ -14,7 +14,7 @@ export function main(args = process.argv.slice(2)) {
   const target = explicit || process.env.CARGO_BUILD_TARGET?.trim() ||
     process.env.TAURI_ENV_TARGET_TRIPLE?.trim() || detectedHost;
   const profile = args.includes('--debug') ? 'debug' : 'release';
-  const config = JSON.parse(readFileSync(join(root, 'src-tauri', 'tauri.conf.json'), 'utf8'));
+  const config = JSON.parse(readFileSync(join(root, 'archive/src-tauri', 'tauri.conf.json'), 'utf8'));
   const version = String(config.version || '').trim();
   if (!version || !config.bundle?.externalBin?.includes(externalBin)) {
     throw new Error(`Tauri bundle must declare a version and ${externalBin}`);

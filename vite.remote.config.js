@@ -9,11 +9,11 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // §cloud-remote: the mobile app is ALWAYS browser-served (never native Tauri),
 // so — exactly like the desktop web-remote build (vite.config.js) — every
 // `@tauri-apps/api/*` import is redirected to the WS/WebRTC-backed shims in
-// src/lib/transport/tauriShim. The LAN path imports no Tauri API, so these
+// archive/spa/src/lib/transport/tauriShim. The LAN path imports no Tauri API, so these
 // aliases are inert there; they only resolve once the cloud-controller path
 // (cloudControllerBoot → TauriDataProvider/ControllerCloudProvider) is loaded.
 /** @param {string} f */
-const shim = (f) => path.resolve(__dirname, 'src/lib/transport/tauriShim', f);
+const shim = (f) => path.resolve(__dirname, 'archive/spa/src/lib/transport/tauriShim', f);
 
 // The LAN development host uses its self-signed TLS identity. This exception
 // belongs only to Vite's loopback proxy; browser/production trust stays intact.
@@ -23,7 +23,7 @@ const lanDevWsHost = lanDevHost.replace(/^https:/, 'wss:').replace(/^http:/, 'ws
 const lanDevPort = Number(process.env.RIDGE_REMOTE_DEV_PORT || 5174);
 
 export default defineConfig({
-  root: path.resolve(__dirname, 'src/remote'),
+  root: path.resolve(__dirname, 'archive/spa/src/remote'),
   base: '/',
   // The mobile bundle is browser-served → RIDGE_WEB_REMOTE is true (drives the
   // browser-vs-native decisions in the shimmed `$lib` modules the cloud path
@@ -46,8 +46,8 @@ export default defineConfig({
       '@ridge/term-wasm': path.resolve(__dirname, 'packages/ridge-term/pkg'),
       '@ridge/term-font-wasm': path.resolve(__dirname, 'packages/ridge-term-font/pkg'),
       '@ridge/term-render-wasm': path.resolve(__dirname, 'packages/ridge-term-render/pkg'),
-      '@ridge/remote': path.resolve(__dirname, 'packages/remote/src'),
-      '$lib': path.resolve(__dirname, 'src/lib'),
+      '@ridge/remote': path.resolve(__dirname, 'archive/remote-shared/src'),
+      '$lib': path.resolve(__dirname, 'archive/spa/src/lib'),
       // Tauri API → browser shims (cloud-controller path). Mirror of the
       // web-remote alias set in vite.config.js; keep the two in sync.
       '@tauri-apps/api/core': shim('core.ts'),
@@ -61,7 +61,7 @@ export default defineConfig({
   plugins: [
     svelte(),
     // PWA: offline-cache the static shell + assets, auto-update on new release.
-    // The Rust remote server (src-tauri/src/remote/server.rs) serves the emitted
+    // The Rust remote server (archive/src-tauri/archive/spa/src/remote/server.rs) serves the emitted
     // sw.js / manifest.webmanifest / icons via its SPA fallback with the right
     // cache headers (sw.js + manifest = no-cache so updates are detected).
     VitePWA({
@@ -70,9 +70,9 @@ export default defineConfig({
       // ourselves from main.ts — silently, but timed so it never interrupts an
       // active terminal session (reload happens when the tab is backgrounded).
       registerType: 'prompt',
-      injectRegister: false, // registered manually in src/remote/main.ts
+      injectRegister: false, // registered manually in archive/spa/src/remote/main.ts
       // Icons / favicon (and any other static public asset) need precaching
-      // too. Globs cover present + future drops into src/remote/public so a new
+      // too. Globs cover present + future drops into archive/spa/src/remote/public so a new
       // icon/media file is auto-included without editing this list. The flag
       // fonts are retained for non-terminal UI assets.
       includeAssets: [

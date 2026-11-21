@@ -6,7 +6,7 @@
 //   2. Real source files (specs/, packages/*/src/, scripts/, etc.) ARE
 //      included.
 //   3. pnpm symlink-to-directory in nested node_modules (e.g.
-//      packages/rg-split/node_modules/svelte) does NOT throw EISDIR.
+//      archive/rg-split/node_modules/svelte) does NOT throw EISDIR.
 //   4. Mutating a real source file changes exactly that file's hash.
 //   5. Mutating a generated file does NOT change the baseline (because
 //      it's excluded), so an unrelated generated-dir change wouldn't

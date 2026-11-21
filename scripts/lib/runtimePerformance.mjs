@@ -85,19 +85,19 @@ export async function measureRuntimeClients({page,root,workspace,pane,cliPane,po
  const remote=await remoteBrowser.newPage({ignoreHTTPSErrors:true});
  await remote.route('**/__runtime_performance',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Owned Remote performance</title>'}));
  await remote.goto(`${devUrl}/__runtime_performance`);
- const device=await remote.evaluate(async()=>(await import('/packages/remote/src/shared/transport/deviceId.ts')).getRemoteDeviceId());
+ const device=await remote.evaluate(async()=>(await import('/archive/remote-shared/src/shared/transport/deviceId.ts')).getRemoteDeviceId());
  const verified=await (await remote.request.post(`https://127.0.0.1:${port}/verify`,{form:{code,device}})).json();
  assert.ok(verified.success&&typeof verified.token==='string','Remote benchmark session issuance failed');
  const setup=async(surface,native)=>surface.evaluate(async({native,workspace,pane,port,token,diagnostics})=>{
   globalThis.__RIDGE_REMOTE_PERF_TRACE=diagnostics;
-  const perf=await import('/packages/remote/src/shared/transport/remotePerfTrace.ts');
+  const perf=await import('/archive/remote-shared/src/shared/transport/remotePerfTrace.ts');
   const [{RemoteConnection},{createLanWsTransport},{RpcClient},core,runtime]=await Promise.all([
-   import('/packages/remote/src/shared/transport/wsRemote.ts'),import('/packages/remote/src/shared/transport/lanWsAdapter.ts'),
-   import('/packages/remote/src/shared/transport/rpcClient.ts'),import('/packages/ridge-term/pkg/ridge_term.js'),
-   import('/packages/remote/src/shared/terminal/wasmRuntime.ts'),
+   import('/archive/remote-shared/src/shared/transport/wsRemote.ts'),import('/archive/remote-shared/src/shared/transport/lanWsAdapter.ts'),
+   import('/archive/remote-shared/src/shared/transport/rpcClient.ts'),import('/packages/ridge-term/pkg/ridge_term.js'),
+   import('/archive/remote-shared/src/shared/terminal/wasmRuntime.ts'),
   ]);
   let owner,connection;
-  if(native){owner=await (await import('/src/lib/transport/runtimeClient.ts')).connectPresentationRuntime();connection=owner.connection;}
+  if(native){owner=await (await import('/archive/spa/src/lib/transport/runtimeClient.ts')).connectPresentationRuntime();connection=owner.connection;}
   else{
    connection=new RemoteConnection();
    await new Promise((done,fail)=>{const timer=setTimeout(()=>fail(Error('Remote benchmark connect timeout')),15000);const stop=connection.onStateChange(state=>{if(state==='connected'){clearTimeout(timer);stop();done();}if(state==='error'){clearTimeout(timer);stop();fail(Error('Remote benchmark connection failed'));}});connection.connect('127.0.0.1',port,token,'token',true);});
@@ -107,7 +107,7 @@ export async function measureRuntimeClients({page,root,workspace,pane,cliPane,po
   let mirror=new core.TerminalKernel(24,80,256),activation=native?71:72;
   const lifetimes=new Map();
   const render=await runtime.loadRendererRuntime();const fonts=await runtime.loadSelectedFontRuntime();
-  await (await import('/packages/remote/src/shared/terminal/fontDataService.ts')).loadHostTerminalFonts('Consolas',fonts.installFontData,(method,args)=>rpc.request(method,args));
+  await (await import('/archive/remote-shared/src/shared/terminal/fontDataService.ts')).loadHostTerminalFonts('Consolas',fonts.installFontData,(method,args)=>rpc.request(method,args));
   render.installFontRasterizer((width,height)=>new fonts.FontRasterizer(width,height));
   const canvas=document.createElement('canvas');Object.assign(canvas.style,{position:'fixed',left:'0',top:'0',zIndex:'2147483647'});document.body.appendChild(canvas);
   const host=await render.SurfaceHostHandle.init(canvas);const renderer=await render.RenderHandle.newWithWebgpuFirst(canvas,host.clone());

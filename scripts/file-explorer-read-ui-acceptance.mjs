@@ -26,7 +26,7 @@ const call=async(method,url,body)=>{
 try {
   process.env.RIDGE_NATIVE_RUNTIME='1';process.env.RIDGE_WEB_REMOTE='';
   server=await createServer({cacheDir:path.join(output,'vite-cache'),
-    optimizeDeps:{entries:['scripts/commune-permission-ui-client.mjs','src/lib/components/Explorer.svelte','src/lib/components/FileTree.svelte']},
+    optimizeDeps:{entries:['scripts/commune-permission-ui-client.mjs','archive/spa/src/lib/components/Explorer.svelte','archive/spa/src/lib/components/FileTree.svelte']},
     plugins:[{name:'owned-explorer-fixture',enforce:'post',configResolved(config){config.server.watch=null;config.server.hmr=false;}}],
     server:{host:'127.0.0.1',port:0,strictPort:false,watch:null,hmr:false}});
   await server.listen();const origin=`http://127.0.0.1:${server.httpServer.address().port}`;
@@ -55,11 +55,11 @@ try {
       if(command==='bootstrap_runtime_client')return window.ownedExplorerGrant();throw Error('Unexpected OS business call: '+command);
     }};
     const [{connectPresentationRuntime},{bridge},{invoke},client,{default:Explorer},{default:FileTree},paneTree,store,issue,locale,themes,settings]=await Promise.all([
-      import('/src/lib/transport/runtimeClient.ts'),import('/src/lib/transport/tauriShim/bridge.ts'),
-      import('/src/lib/transport/nativeRuntimeCore.ts'),import('/scripts/commune-permission-ui-client.mjs'),
-      import('/src/lib/components/Explorer.svelte'),import('/src/lib/components/FileTree.svelte'),
-      import('/src/lib/stores/paneTree.ts'),import('/src/lib/stores/fileExplorer.ts'),import('/src/lib/devIssue.ts'),
-      import('/src/lib/i18n/locale.ts'),import('/src/lib/stores/themes.ts'),import('/src/lib/stores/settings.ts')]);
+      import('/archive/spa/src/lib/transport/runtimeClient.ts'),import('/archive/spa/src/lib/transport/tauriShim/bridge.ts'),
+      import('/archive/spa/src/lib/transport/nativeRuntimeCore.ts'),import('/scripts/commune-permission-ui-client.mjs'),
+      import('/archive/spa/src/lib/components/Explorer.svelte'),import('/archive/spa/src/lib/components/FileTree.svelte'),
+      import('/archive/spa/src/lib/stores/paneTree.ts'),import('/archive/spa/src/lib/stores/fileExplorer.ts'),import('/archive/spa/src/lib/devIssue.ts'),
+      import('/archive/spa/src/lib/i18n/locale.ts'),import('/archive/spa/src/lib/stores/themes.ts'),import('/archive/spa/src/lib/stores/settings.ts')]);
     const connection=await connectPresentationRuntime();bridge.attach(connection.transport,{useGlobalWorkspace:false});
     await themes.initThemeSystem();settings.applyTheme(themes.getThemeIds()[0]);locale.setLocale('zh');
     const control={reads:[],commands:[],holdNext:false,heldReady:false,release:()=>{}};

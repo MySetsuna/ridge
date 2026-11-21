@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "buildId": "BUILD-c541c1b93008",
+  "changeId": "CHG-182",
+  "specHash": "32d89da534fb3eedfd50dcb68d1726faa89abba01cc8bb49a2884e34ca05d0cb",
+  "workspaceHash": "323acd881ffc980daae572f953959d4148c2686c47c0ce006d023bd07dcc8450",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-OLD-STACK-ARCHIVE",
+      "checkId": "legacy_gates",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "description": "归档后旧栈测试套件全绿（vitest 2299 + stc-walker）",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-OLD-STACK-ARCHIVE",
+      "checkId": "legacy_check",
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "description": "归档后 svelte-check 0 err（typecheck 同命令）",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T11:39:09.799Z",
+  "diagnostics": [],
+  "eventId": "3d58adb6-5c2b-4932-9d00-2658810851f5"
+}

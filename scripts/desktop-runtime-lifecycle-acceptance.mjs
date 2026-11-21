@@ -71,7 +71,7 @@ async function desktopProjection(cdp){
  let projected;
  await until(async()=>{
   try{projected=await page.evaluate(async()=>{
-   const core=await import('/src/lib/transport/nativeRuntimeCore.ts');
+   const core=await import('/archive/spa/src/lib/transport/nativeRuntimeCore.ts');
    return core.invoke('list_workspaces');
   });return Array.isArray(projected);}catch{return false;}
  },'desktop Runtime bridge did not connect',60000).catch(async error=>{
@@ -116,7 +116,7 @@ try{
  const {page,projected}=await desktopProjection(cdp);
  assert.ok(projected.some(row=>row.id===workspace),'desktop Runtime client omitted original workspace');
  const boundaries=await page.evaluate(async()=>{
-  const core=await import('/src/lib/transport/nativeRuntimeCore.ts');
+  const core=await import('/archive/spa/src/lib/transport/nativeRuntimeCore.ts');
   let oldBusinessRejected=false;
   try{await window.__TAURI_INTERNALS__.invoke('get_theme_data');}catch{oldBusinessRejected=true;}
   const theme=await core.invoke('get_theme_data');
@@ -213,7 +213,7 @@ try{
  const restored=await desktopProjection(cdp);
  assert.ok(restored.projected.some(row=>row.id===workspace),'reopened desktop omitted original workspace');
  const layout=await restored.page.evaluate(async workspaceId=>{
-  const core=await import('/src/lib/transport/nativeRuntimeCore.ts');return core.invoke('get_pane_layout_for',{workspaceId});
+  const core=await import('/archive/spa/src/lib/transport/nativeRuntimeCore.ts');return core.invoke('get_pane_layout_for',{workspaceId});
  },workspace);
  const leaves=node=>node.type==='leaf'?[node.id]:node.children.flatMap(leaves);
  assert.ok(leaves(layout).includes(pane),'reopened desktop did not bind original pane');

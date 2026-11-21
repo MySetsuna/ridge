@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "9803ce8e-0c50-4c09-bc2f-777286af5a53",
+  "at": "2026-11-21T11:24:01.504Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-182",
+  "data": {
+    "title": "Archive the replaced old stack",
+    "implementation": "REQUIRED"
+  }
+}

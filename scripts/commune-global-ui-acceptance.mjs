@@ -104,14 +104,14 @@ try {
       if (command === 'bootstrap_runtime_client') return window.fixtureGrant(); throw Error('Unexpected OS business call: ' + command);
     } };
     const [{ connectPresentationRuntime }, { bridge }, { invoke }, { listen }, client, { default: Panel }, paneTree, highlight] = await Promise.all([
-      import('/src/lib/transport/runtimeClient.ts'), import('/src/lib/transport/tauriShim/bridge.ts'),
-      import('/src/lib/transport/nativeRuntimeCore.ts'), import('/src/lib/transport/nativeRuntimeEvent.ts'),
-      import('/scripts/commune-permission-ui-client.mjs'), import('/src/lib/teammate/AgentCenterPanel.svelte'),
-      import('/src/lib/stores/paneTree.ts'), import('/src/lib/teammate/agentPaneHighlightSync.ts'),
+      import('/archive/spa/src/lib/transport/runtimeClient.ts'), import('/archive/spa/src/lib/transport/tauriShim/bridge.ts'),
+      import('/archive/spa/src/lib/transport/nativeRuntimeCore.ts'), import('/archive/spa/src/lib/transport/nativeRuntimeEvent.ts'),
+      import('/scripts/commune-permission-ui-client.mjs'), import('/archive/spa/src/lib/teammate/AgentCenterPanel.svelte'),
+      import('/archive/spa/src/lib/stores/paneTree.ts'), import('/archive/spa/src/lib/teammate/agentPaneHighlightSync.ts'),
     ]);
     const connection = await connectPresentationRuntime(); bridge.attach(connection.transport, { useGlobalWorkspace: false });
     const [{ initThemeSystem, getThemeIds }, { applyTheme }] = await Promise.all([
-      import('/src/lib/stores/themes.ts'), import('/src/lib/stores/settings.ts'),
+      import('/archive/spa/src/lib/stores/themes.ts'), import('/archive/spa/src/lib/stores/settings.ts'),
     ]);
     await initThemeSystem();
     const themeId = getThemeIds()[0];
@@ -194,7 +194,7 @@ try {
   assert.deepEqual(await page.evaluate(()=>window.globalCommune.recordMutations),[]);
   await page.evaluate(()=>window.globalCommune.restoreRecordInvoke());
   await page.evaluate(async ({task,group})=>{
-    const {default:Panel}=await import('/src/lib/teammate/CommuneGroupTasks.svelte');
+    const {default:Panel}=await import('/archive/spa/src/lib/teammate/CommuneGroupTasks.svelte');
     const target=document.createElement('div');target.id='owned-stale-result-source';document.body.append(target);
     const members=task.children.map(child=>({id:child.member.agentId,name:'Same Agent',workspaceId:crypto.randomUUID(),paneId:crypto.randomUUID(),workspaceName:'Wrong current source'}));
     window.staleResultProjection=window.globalCommune.client.createClassComponent({component:Panel,target,props:{groupScope:'host',group,members,tasks:[task]}});
@@ -204,15 +204,15 @@ try {
   await page.evaluate(()=>{window.staleResultProjection.$destroy();document.getElementById('owned-stale-result-source').remove();});
   await checkResultContrast(initialRecord);
   const resultThemes=await page.evaluate(async()=>{
-    const {getThemeIds,getTheme}=await import('/src/lib/stores/themes.ts');
+    const {getThemeIds,getTheme}=await import('/archive/spa/src/lib/stores/themes.ts');
     return ['dark','light'].map(type=>getThemeIds().map(getTheme).find(theme=>theme?.type===type)).filter(Boolean).map(theme=>({id:theme.id,type:theme.type}));
   });
   for(const theme of resultThemes){
-    await page.evaluate(async id=>{const {applyTheme}=await import('/src/lib/stores/settings.ts');applyTheme(id);},theme.id);
+    await page.evaluate(async id=>{const {applyTheme}=await import('/archive/spa/src/lib/stores/settings.ts');applyTheme(id);},theme.id);
     await checkResultContrast(initialRecord);
     await initialRecord.screenshot({path:path.resolve(evidenceDir,`task-result-${theme.type}.png`)});
   }
-  await page.evaluate(async()=>{const [{getThemeIds},{applyTheme}]=await Promise.all([import('/src/lib/stores/themes.ts'),import('/src/lib/stores/settings.ts')]);applyTheme(getThemeIds()[0]);});
+  await page.evaluate(async()=>{const [{getThemeIds},{applyTheme}]=await Promise.all([import('/archive/spa/src/lib/stores/themes.ts'),import('/archive/spa/src/lib/stores/settings.ts')]);applyTheme(getThemeIds()[0]);});
   evidence.resultThemes=resultThemes;
   evidence.checks.push('Real frozen group receipt shows both same-name member sources. Record identifiers start collapsed, keyboard expansion preserves full identities without mutation calls; an isolated projection of that same real receipt rejects mismatched current sources. Result text meets 4.5:1 contrast.');
   evidence.checks.push('One desktop builder selects members from both sources and submits a real frozen cross-source protocol task');
@@ -239,7 +239,7 @@ try {
   await expect(originalGroup.locator('.member')).toHaveCount(2);
   await page.evaluate(async () => {
     const current=window.globalCommune;
-    const {teammateGroupStore}=await import('/src/lib/teammate/teammateGroups.svelte.ts');
+    const {teammateGroupStore}=await import('/archive/spa/src/lib/teammate/teammateGroups.svelte.ts');
     const invoke=current.bridge.invoke.bind(current.bridge);
     let release;
     const held=new Promise(resolve=>release=resolve);
@@ -289,7 +289,7 @@ try {
   await page.evaluate(()=>window.globalCommune.releaseGroupRead());
   await expect(groupName).toHaveValue('Editable during refresh');
   const confirmedAfterRead=await page.evaluate(async () => {
-    const {teammateGroupStore}=await import('/src/lib/teammate/teammateGroups.svelte.ts');
+    const {teammateGroupStore}=await import('/archive/spa/src/lib/teammate/teammateGroups.svelte.ts');
     const store=teammateGroupStore();
     const authoritative=await window.globalCommune.invoke('get_teammate_topology',{groupScope:'host'});
     return {revision:store.revision,authoritativeRevision:authoritative.groupsRevision,names:store.groups.map(group=>group.name)};
@@ -309,7 +309,7 @@ try {
   await page.screenshot({ path: path.resolve(evidenceDir,'global-desktop.png') });
   await page.evaluate(async () => {
     const current = window.globalCommune; current.app.$destroy();
-    const [{ CloudRemoteConnection }, { default: Panel }] = await Promise.all([import('/src/remote/lib/cloudRemote.ts'), import('/src/remote/lib/SidebarTeamRoster.svelte')]);
+    const [{ CloudRemoteConnection }, { default: Panel }] = await Promise.all([import('/archive/spa/src/remote/lib/cloudRemote.ts'), import('/archive/spa/src/remote/lib/SidebarTeamRoster.svelte')]);
     const link = new CloudRemoteConnection({ adapter: { onTerminalFrame: () => () => {}, sendControl() {} },
       tryTrustGrant: async () => true, verifyTotp: async () => true, disconnect() {} },
       { invoke: (command, args) => command === 'read_agent_recent_replies' && args.workspaceId === current.failHistorySource
@@ -328,7 +328,7 @@ try {
   await expect(page.getByTestId('host-commune-group')).toHaveCount(1);
   const mobileNavigation=page.getByRole('navigation',{name:"Agent's Commune"});
   for (const language of ['zh','en']) {
-    await page.evaluate(async language=>{const {setLocale}=await import('/src/lib/i18n/locale.ts');setLocale(language);},language);
+    await page.evaluate(async language=>{const {setLocale}=await import('/archive/spa/src/lib/i18n/locale.ts');setLocale(language);},language);
     for (const width of [320,390]) {
       await page.setViewportSize({width,height:844});
       const dispatchEntry=page.getByTestId('host-commune-group').first().getByTestId('commune-group-tasks').locator('summary').first();
@@ -352,13 +352,13 @@ try {
       await page.screenshot({path:path.resolve(evidenceDir,`navigation-${language}-${width}.png`)});
     }
   }
-  await page.evaluate(async()=>{const {setLocale}=await import('/src/lib/i18n/locale.ts');setLocale('zh');});
+  await page.evaluate(async()=>{const {setLocale}=await import('/archive/spa/src/lib/i18n/locale.ts');setLocale('zh');});
   evidence.checks.push('Groups has a direct navigation tab; dispatch precedes member management at 320/390px in Chinese and English, with readable member workspace sources and 44px navigation targets');
   await page.getByTestId('host-commune-groups').getByTestId('commune-create-group').click();
   await expect(page.getByTestId('commune-group-candidate')).toHaveCount(1);
   await expect(page.getByTestId('commune-group-candidate').getByRole('button',{name:/定位终端|Locate terminal/})).toBeVisible();
   await page.screenshot({path:path.resolve(evidenceDir,'groups-mobile.png')});
-  await page.evaluate(async()=>{const {setLocale}=await import('/src/lib/i18n/locale.ts');setLocale('en');});
+  await page.evaluate(async()=>{const {setLocale}=await import('/archive/spa/src/lib/i18n/locale.ts');setLocale('en');});
   await page.setViewportSize({width:390,height:844});
   const mobileGroups=page.getByTestId('host-commune-groups');
   await expect(mobileGroups.locator('.builder').getByRole('button',{name:'Create group',exact:true})).toBeVisible();
@@ -367,7 +367,7 @@ try {
     assert.ok((await button.boundingBox()).height>=44,'mobile group buttons must retain 44px touch height');
   }
   await page.screenshot({path:path.resolve(evidenceDir,'groups-mobile-en.png')});
-  await page.evaluate(async()=>{const {setLocale}=await import('/src/lib/i18n/locale.ts');setLocale('zh');});
+  await page.evaluate(async()=>{const {setLocale}=await import('/archive/spa/src/lib/i18n/locale.ts');setLocale('zh');});
   await page.setViewportSize({width:412,height:915});
   evidence.checks.push('Chinese and English group controls fit narrow screens, retain focus and expose touch targets at least 44px high');
   await page.getByTestId('host-commune-groups').getByRole('textbox',{name:/组名|Group name/i}).fill('Terminal before connection');
@@ -526,7 +526,7 @@ try {
   await page.screenshot({ path: path.resolve(evidenceDir,'global-mobile.png') });
   await page.evaluate(async () => {
     const current=window.globalCommune;current.app.$destroy();
-    const {default:Panel}=await import('/src/lib/teammate/AgentCenterPanel.svelte');
+    const {default:Panel}=await import('/archive/spa/src/lib/teammate/AgentCenterPanel.svelte');
     current.app=current.client.createClassComponent({component:Panel,target:document.getElementById('component'),props:{workspaceId:current.workspaces[2].id,visible:true}});
   });
   await page.setViewportSize({width:1100,height:950});
@@ -627,7 +627,7 @@ try {
   }).toBe(false);
   await page.evaluate(async () => {
     const current=window.globalCommune;current.app.$destroy();
-    const {default:Panel}=await import('/src/lib/teammate/AgentCenterPanel.svelte');
+    const {default:Panel}=await import('/archive/spa/src/lib/teammate/AgentCenterPanel.svelte');
     current.app=current.client.createClassComponent({component:Panel,target:document.getElementById('component'),props:{workspaceId:current.workspaces[2].id,visible:true}});
   });
   const offlineTasks=page.getByTestId('host-commune-group').last().getByTestId('commune-group-tasks');
@@ -706,9 +706,9 @@ try {
     return topology.discovered.some(candidate=>candidate.paneId===choicePane&&candidate.connectionReady);
   });
   await page.evaluate(async workspaceId => {
-    const paneTree=await import('/src/lib/stores/paneTree.ts');
+    const paneTree=await import('/archive/spa/src/lib/stores/paneTree.ts');
     await paneTree.refreshWorkspaces();
-    const highlight=await import('/src/lib/teammate/agentPaneHighlightSync.ts');
+    const highlight=await import('/archive/spa/src/lib/teammate/agentPaneHighlightSync.ts');
     await highlight.refreshAgentPaneHighlight({workspaceIds:[workspaceId],invoke:window.globalCommune.invoke});
   }, choiceWorkspace);
   const choiceRow=page.locator(`[data-testid="commune-terminal-agent"][data-pane-id="${choicePane}"]`);

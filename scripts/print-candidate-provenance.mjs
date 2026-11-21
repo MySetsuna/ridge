@@ -69,8 +69,8 @@ console.log("");
 console.log("=== PRODUCT_VERSION (release contract) ===");
 const productVersions = new Map([
   ["package.json", jsonVersion("package.json")],
-  ["src-tauri/tauri.conf.json", jsonVersion("src-tauri/tauri.conf.json")],
-  ["src-tauri/Cargo.toml", cargoManifestVersion("src-tauri/Cargo.toml")],
+  ["archive/src-tauri/tauri.conf.json", jsonVersion("archive/src-tauri/tauri.conf.json")],
+  ["archive/src-tauri/Cargo.toml", cargoManifestVersion("archive/src-tauri/Cargo.toml")],
 ]);
 const lockContent = readText("Cargo.lock");
 const ridgeBlock = lockContent
@@ -150,7 +150,7 @@ console.log(
   `Library CLI version (binary --version): ${cargoManifestVersion("packages/ridge-cli/Cargo.toml")}`,
 );
 console.log(
-  `Different by design — product release version is sourced from root package.json + src-tauri/* (CHG-028);`,
+  `Different by design — product release version is sourced from root package.json + archive/src-tauri/* (CHG-028);`,
 );
 console.log(
   `library CLI --version follows Cargo's per-crate convention (packages/ridge-cli/Cargo.toml).`,

@@ -29,7 +29,7 @@ async function evaluate(expression) {
   assert.ok(!response.result?.exceptionDetails, 'current-source host command failed');
   return response.result?.result?.value;
 }
-const invoke = (command, args = {}) => evaluate(`import('/src/lib/transport/nativeRuntimeCore.ts').then(({invoke}) => invoke(${JSON.stringify(command)},${JSON.stringify(args)}))`);
+const invoke = (command, args = {}) => evaluate(`import('/archive/spa/src/lib/transport/nativeRuntimeCore.ts').then(({invoke}) => invoke(${JSON.stringify(command)},${JSON.stringify(args)}))`);
 if (process.argv.includes('--reload-frontend')) await invoke('set_remote_enabled', { enabled: false });
 await invoke('set_remote_enabled', { enabled: true });
 const host = await invoke('get_remote_info');

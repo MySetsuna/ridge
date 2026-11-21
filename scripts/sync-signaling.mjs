@@ -9,7 +9,7 @@
 // rev. The two TS providers (ridgeCloudProvider.ts host / controllerCloudProvider.ts
 // controller) used to HAND-WRITE their `SignalIn` type — a manual mirror that no
 // test could catch drifting. This script closes that loop: it copies the
-// generated bindings + fixtures into `src/lib/remote/cloud/signaling/` and records
+// generated bindings + fixtures into `archive/spa/src/lib/remote/cloud/signaling/` and records
 // the source commit in `SOURCE_REV`, so the vendored copy is "locked" the same way
 // the Rust side locks the crate rev. `drift.test.ts` then fails loudly if anyone
 // regenerates ridge-signaling without re-running this sync.

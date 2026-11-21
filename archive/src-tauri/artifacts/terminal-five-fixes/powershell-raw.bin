@@ -1,0 +1,26 @@
+[?9001h[?1004h[?25l[2J[m[H]0;管理员:C:\Program Files\PowerShell\7\pwsh.exe[?25hPS C:\Users\12867> [?25l[91m[1;18H> [92m$ridge_lines [90m= [?25h[?25l[m[92m[1;20H$ridge_lines [90m= [37m@(
+>> [36m'RIDGE_LINE_01'[37m
+>> [36m'RIDGE_LINE_02'[37m
+>> [36m'RIDGE_LINE_03'[37m
+>> [36m'RIDGE_LINE_04'[37m
+>> [36m'RIDGE_LINE_05'[37m
+>> [36m'RIDGE_LINE_06'[37m
+>> [36m'RIDGE_LINE_07'[37m
+>> [36m'RIDGE_LINE_08'[37m
+>> [36m'RIDGE_LINE_09'[37m
+>> [36m'RIDGE_LINE_10'[37m
+>> [36m'RIDGE_LINE_11'[m
+[37m>> [36m'RIDGE_LINE_12'[K[42C[m
+[37m>> [36m'RIDGE_LINE_13'[K[42C[m
+[37m>> [36m'RIDGE_LINE_14'[K[42C[m
+[37m>> [36m'RIDGE_LINE_15'[K[42C[m
+[37m>> [36m'RIDGE_LINE_16'[K[42C[m
+[37m>> [36m'RIDGE_LINE_17'[K[42C[m
+[37m>> [36m'RIDGE_LINE_18'[K[42C[m
+[37m>> [36m'RIDGE_LINE_19'[K[42C[m
+[37m>> [36m'RIDGE_LINE_20'[K[42C[m
+[37m>> [36m'RIDGE_LINE_21'[K[42C[m
+[37m>> [36m'RIDGE_LINE_22'[K[42C[m
+[37m>> [36m'RIDGE_LINE_23'[K[42C[m
+[37m>> [36m'RIDGE_LINE_24'[K[42C[m
+[37m>> )[?25h

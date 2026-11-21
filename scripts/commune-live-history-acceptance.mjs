@@ -44,7 +44,7 @@ try {
     };
     const mountHistory=(scope='a')=>client.createClassComponent({component:History,target:document.getElementById('component'),props:{workspaceIds:[scope],visible:true,load}});
     window.probe={h,client,Roster,app:mountHistory(),mountHistory,emit:(name,workspaceId='a')=>{for(const fn of listeners)fn({type:'event',name,payload:{workspaceId}});}};
-  },{clientUrl:sourceUrl('scripts/commune-permission-ui-client.mjs'),historyUrl:sourceUrl('src/lib/teammate/CommuneHistory.svelte'),bridgeUrl:sourceUrl('src/lib/transport/tauriShim/bridge.ts'),rosterUrl:sourceUrl('src/remote/lib/CommuneWorkspaceRoster.svelte')});
+  },{clientUrl:sourceUrl('scripts/commune-permission-ui-client.mjs'),historyUrl:sourceUrl('archive/spa/src/lib/teammate/CommuneHistory.svelte'),bridgeUrl:sourceUrl('archive/spa/src/lib/transport/tauriShim/bridge.ts'),rosterUrl:sourceUrl('archive/spa/src/remote/lib/CommuneWorkspaceRoster.svelte')});
   const history=()=>page.getByTestId('commune-history'),rows=()=>history().locator('li'),search=()=>history().getByRole('searchbox');
   const refresh=()=>history().getByRole('button',{name:/Refresh|刷新/}).first().click();
   await expect(rows()).toHaveCount(100);
@@ -105,8 +105,8 @@ try {
   evidence.checks.push('Slow roster reads commit during event floods, remain single-flight and stop after teardown');
   assert.deepEqual(errors,[]);
   const compile=source=>ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
-  const Before=(await import('data:text/javascript;base64,'+Buffer.from(compile(execFileSync('git',['show','937f4093:src/lib/teammate/communeHistoryPages.ts'],{encoding:'utf8'}))).toString('base64'))).CommuneHistoryPages;
-  const After=(await import('data:text/javascript;base64,'+Buffer.from(compile(fs.readFileSync('src/lib/teammate/communeHistoryPages.ts','utf8'))).toString('base64'))).CommuneHistoryPages;
+  const Before=(await import('data:text/javascript;base64,'+Buffer.from(compile(execFileSync('git',['show','937f4093:archive/spa/src/lib/teammate/communeHistoryPages.ts'],{encoding:'utf8'}))).toString('base64'))).CommuneHistoryPages;
+  const After=(await import('data:text/javascript;base64,'+Buffer.from(compile(fs.readFileSync('archive/spa/src/lib/teammate/communeHistoryPages.ts','utf8'))).toString('base64'))).CommuneHistoryPages;
   const measure=async Pages=>{let reads=0;const ids=Array.from({length:32},(_,i)=>String(i)),total=6400;const start=performance.now();
     const pages=new Pages(ids,async({workspaceId,cursor,limit})=>{reads++;const offset=Number(cursor??0),index=Number(workspaceId);const rows=Array.from({length:Math.min(limit,200-offset)},(_,i)=>({workspaceId,id:String(offset+i),memberId:'m',sequence:offset+i,timestamp:total-((offset+i)*32+index)}));if(offset+limit<200)rows.at(-1).cursor=String(offset+limit);return rows;});
     const result=[];while(pages.hasMore)result.push(...await pages.next(100));assert.equal(result.length,total);assert.equal(new Set(result.map(row=>row.workspaceId+':'+row.id)).size,total);assert.ok(result.every((row,i)=>i===0||result[i-1].timestamp>row.timestamp));assert.equal(reads,128);return{ms:performance.now()-start,reads,rows:result.length};};

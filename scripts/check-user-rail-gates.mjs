@@ -20,11 +20,11 @@ export const REQUIRED_DOCS = [
   'scripts/check-prod-status.mjs',
   'scripts/validate-remote-smoke-evidence.mjs',
   'scripts/check-desktop-only-hosts.mjs',
-  'src-tauri/src/hosts/outbound.rs',
-  'src-tauri/src/hosts/lan_transport.rs',
-  'src-tauri/src/hosts/desktop_surface.rs',
+  'archive/src-tauri/src/hosts/outbound.rs',
+  'archive/src-tauri/src/hosts/lan_transport.rs',
+  'archive/src-tauri/src/hosts/desktop_surface.rs',
   'packages/ridge-core/src/process_guard.rs',
-  'src/lib/stores/gitGuardStats.ts',
+  'archive/spa/src/lib/stores/gitGuardStats.ts',
 ];
 
 function checkRequiredDocs(rootDir, fsImpl, ok, bad) {

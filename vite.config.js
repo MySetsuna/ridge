@@ -15,10 +15,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // §web-remote: `RIDGE_WEB_REMOTE=1 vite build` produces a static SPA of the FULL
 // desktop UI for serving to plain browsers by the LAN remote server. Every
 // `@tauri-apps/api/*` import is redirected to the WS-backed shims in
-// src/lib/transport/tauriShim so the desktop code runs untouched outside Tauri.
+// archive/spa/src/lib/transport/tauriShim so the desktop code runs untouched outside Tauri.
 // Native desktop always uses shared Runtime business APIs and minimal OS adapters.
 /** @param {string} f */
-const shim = (f) => path.resolve(__dirname, 'src/lib/transport/tauriShim', f);
+const shim = (f) => path.resolve(__dirname, 'archive/spa/src/lib/transport/tauriShim', f);
 
 export default defineConfig(({ mode }) => {
   const WEB_REMOTE = !!process.env.RIDGE_WEB_REMOTE;
@@ -37,8 +37,8 @@ export default defineConfig(({ mode }) => {
     webRemoteAliases['@tauri-apps/plugin-opener'] = shim('opener.ts');
   }
   if (NATIVE_RUNTIME) {
-    webRemoteAliases['@tauri-apps/api/core'] = path.resolve(__dirname, 'src/lib/transport/nativeRuntimeCore.ts');
-    webRemoteAliases['@tauri-apps/api/event'] = path.resolve(__dirname, 'src/lib/transport/nativeRuntimeEvent.ts');
+    webRemoteAliases['@tauri-apps/api/core'] = path.resolve(__dirname, 'archive/spa/src/lib/transport/nativeRuntimeCore.ts');
+    webRemoteAliases['@tauri-apps/api/event'] = path.resolve(__dirname, 'archive/spa/src/lib/transport/nativeRuntimeEvent.ts');
   }
 
   return {
@@ -103,7 +103,7 @@ export default defineConfig(({ mode }) => {
     },
     // 允许 Tauri 的 WebView 访问
     fs: {
-      allow: ['..'], // 允许访问 src-tauri 等上级目录
+      allow: ['..'], // 允许访问 archive/src-tauri 等上级目录
     },
     // 排除构建产物、运行态及非前端文件，避免无关 churn 触发
     // Vite reload；Tauri/Cargo watcher 仍负责 Rust rebuild。
@@ -164,7 +164,7 @@ export default defineConfig(({ mode }) => {
   optimizeDeps: {
     // SvelteKit has no root index.html for Vite's default dependency scan.
     // Discover the SPA (including lazy panels) before the first browser action.
-    entries: BROWSER_E2E ? ['src/routes/+page.svelte', 'src/routes/+layout.svelte'] : undefined,
+    entries: BROWSER_E2E ? ['archive/spa/src/routes/+page.svelte', 'archive/spa/src/routes/+layout.svelte'] : undefined,
     include: [
       'monaco-editor',
       'svelte-splitpanes',

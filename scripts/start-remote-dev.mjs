@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Start the remote dev server.
 //
-// In dev mode, this runs the Vite dev server for the remote app (src/remote/)
+// In dev mode, this runs the Vite dev server for the remote app (archive/spa/src/remote/)
 // on port 5174 with HMR support.
 //
 // The remote app connects to the Ridge Tauri app's remote WebSocket server.
@@ -33,7 +33,7 @@ if (parseArgs(args).build) {
 
   console.log('[ridge-remote] Building standalone server binary...');
   try {
-    execSyncImpl('cargo build --bin remote-server --manifest-path src-tauri/Cargo.toml', {
+    execSyncImpl('cargo build --bin remote-server --manifest-path archive/src-tauri/Cargo.toml', {
       cwd: root,
       stdio: 'inherit',
     });
@@ -42,7 +42,7 @@ if (parseArgs(args).build) {
     return 1;
   }
 
-  const binaryPath = path.resolve(root, 'src-tauri', 'target', 'debug', 'remote-server.exe');
+  const binaryPath = path.resolve(root, 'archive/src-tauri', 'target', 'debug', 'remote-server.exe');
   console.log(`[ridge-remote] Starting standalone server: ${binaryPath}`);
   const child = spawnImpl(binaryPath, [], {
     cwd: root,

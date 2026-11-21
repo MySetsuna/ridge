@@ -461,7 +461,7 @@ scenario.prepare=page=>page.addInitScript(()=>{
 });
 const backend = resolve(process.env.RIDGE_TEST_KERNEL_BINARY ?? resolve(process.env.CARGO_TARGET_DIR ?? 'target','debug','ridge-kernel.exe'));
 const hashes = { backend:createHash('sha256').update(await readFile(backend)).digest('hex') };
-for(const path of ['src/remote/lib/WorkspaceTree.svelte','src/remote/lib/cloudRemote.ts','scripts/remote-workspace-navigation-acceptance.mjs']) hashes[path]=createHash('sha256').update((await readFile(path,'utf8')).replaceAll('\r\n','\n')).digest('hex');
+for(const path of ['archive/spa/src/remote/lib/WorkspaceTree.svelte','archive/spa/src/remote/lib/cloudRemote.ts','scripts/remote-workspace-navigation-acceptance.mjs']) hashes[path]=createHash('sha256').update((await readFile(path,'utf8')).replaceAll('\r\n','\n')).digest('hex');
 try {
   await lan(scenario);
   if (!process.argv.includes('--lan-only')) await cloud(scenario);

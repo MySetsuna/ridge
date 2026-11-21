@@ -25,7 +25,7 @@ fs.writeFileSync(path.join(cwd,'large.txt'),Array.from({length:4800},(_,i)=>'LIN
 fs.writeFileSync(path.join(cwd,'image.svg'),'<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="green"/></svg>');
 const beforeHead=git('rev-parse','HEAD'),beforeIndex=git('diff','--cached');
 // Historical component is an ignored benchmark fixture, not a production fallback.
-const baseline=execFileSync('git',['show','780779a0:src/remote/lib/FileViewer.svelte'],{encoding:'utf8'}).replace("from './clipboard'",`from '${path.resolve('src/remote/lib/clipboard.ts').replaceAll('\\','/')}'`);
+const baseline=execFileSync('git',['show','780779a0:archive/spa/src/remote/lib/FileViewer.svelte'],{encoding:'utf8'}).replace("from './clipboard'",`from '${path.resolve('archive/spa/src/remote/lib/clipboard.ts').replaceAll('\\','/')}'`);
 fs.writeFileSync(path.join(evidenceDir,'FileViewerBaseline.svelte'),baseline);
 let kernel,vite,browser,endpoint,page;const pageErrors=[];
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -61,10 +61,10 @@ try {
         const response=await original.apply(this,args);window.probe.completed[key]=true;return response;
       };
     }
-  },sourceUrl('src/lib/transport/ws.ts'));
+  },sourceUrl('archive/spa/src/lib/transport/ws.ts'));
   await page.locator('input[inputmode="numeric"]').fill(info.totpCode);await page.locator('.card button').click();
   await page.locator('.hidden-input:not([disabled])').waitFor({timeout:40000});
-  const rpcHits=await page.evaluate(async({moduleUrl,cwd})=>{const {TauriDataProvider}=await import(moduleUrl);return new TauriDataProvider().searchFiles('NEW_NEEDLE',cwd);},{moduleUrl:sourceUrl('src/lib/transport/tauri.ts'),cwd});
+  const rpcHits=await page.evaluate(async({moduleUrl,cwd})=>{const {TauriDataProvider}=await import(moduleUrl);return new TauriDataProvider().searchFiles('NEW_NEEDLE',cwd);},{moduleUrl:sourceUrl('archive/spa/src/lib/transport/tauri.ts'),cwd});
   assert.ok(rpcHits.some(hit=>hit.path.endsWith('new.txt')&&hit.snippet==='NEW_NEEDLE'));
   evidence.checks.push('The shared RPC DataProvider used by desktop/Cloud also searches the real current Kernel; no nested legacy request envelope');
   const files=()=>page.locator('.hdr-btn').nth(0).click();
@@ -233,7 +233,7 @@ try {
     const [client,{default:Viewer},{createWsSidebarProvider}]=await Promise.all([import(clientUrl),import(viewerUrl),import(providerUrl)]);
     const container=document.createElement('main');document.body.append(container);const provider=createWsSidebarProvider(cwd,window.probe.dp);
     window.scopeProbe={container,provider,app:client.createClassComponent({component:Viewer,target:container,props:{provider,kind:'file',path:target,onClose(){}}})};
-  },{clientUrl:sourceUrl('scripts/commune-permission-ui-client.mjs'),viewerUrl:sourceUrl('src/remote/lib/FileViewer.svelte'),providerUrl:sourceUrl('src/remote/lib/sidebarProvider.ts'),cwd,target:path.join(cwd,'nested','inner.txt')});
+  },{clientUrl:sourceUrl('scripts/commune-permission-ui-client.mjs'),viewerUrl:sourceUrl('archive/spa/src/remote/lib/FileViewer.svelte'),providerUrl:sourceUrl('archive/spa/src/remote/lib/sidebarProvider.ts'),cwd,target:path.join(cwd,'nested','inner.txt')});
   await page.locator('.v-header button').filter({has:page.locator('svg.lucide-pencil')}).click();await page.locator('.editor').fill('CAPTURED_TARGET_A\n');
   await page.evaluate(key=>{window.probe.hold=key;delete window.probe.pending[key];},saveKey);await page.locator('.v-header button').filter({has:page.locator('svg.lucide-save')}).click();
   await page.waitForFunction(key=>window.probe.pending[key],saveKey);await page.evaluate(target=>window.scopeProbe.app.$set({path:target}),path.join(cwd,'new.txt'));
@@ -261,7 +261,7 @@ try {
       const start=performance.now();const app=client.createClassComponent({component,target,props:{provider:{readFile:async()=>text},kind:'file',path:'/owned/large.txt',onClose(){}}});
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));result[name].push({ms:performance.now()-start,rows:target.querySelectorAll('.code-row').length});app.$destroy();
     }target.remove();return result;
-  },{baselineUrl:sourceUrl(path.join(evidenceDir,'FileViewerBaseline.svelte')),viewerUrl:sourceUrl('src/remote/lib/FileViewer.svelte'),clientUrl:sourceUrl('scripts/commune-permission-ui-client.mjs')});
+  },{baselineUrl:sourceUrl(path.join(evidenceDir,'FileViewerBaseline.svelte')),viewerUrl:sourceUrl('archive/spa/src/remote/lib/FileViewer.svelte'),clientUrl:sourceUrl('scripts/commune-permission-ui-client.mjs')});
   assert.ok(benchmark.before.every(sample=>sample.rows===4800));assert.ok(benchmark.after.every(sample=>sample.rows===200));evidence.renderBenchmark=benchmark;
   assert.deepEqual(pageErrors,[]);evidence.result='PASS';
 }catch(error){evidence.result='FAIL';evidence.error=String(error);evidence.pageErrors=pageErrors;if(page){evidence.calls=await page.evaluate(()=>window.probe?.calls).catch(()=>undefined);evidence.pathProof=await page.evaluate(async()=>{const call=window.probe?.calls.gitStage;if(!call)return;return Promise.all([call[0],...call[1]].map(async path=>{try{return {path,exists:await window.probe.dp.pathExists(path)};}catch(error){return {path,error:String(error)};}}));}).catch(()=>undefined);evidence.visibleError=await page.locator('[role="alert"],.v-msg').allTextContents().catch(()=>[]);await page.screenshot({path:path.join(evidenceDir,'failure.png')}).catch(()=>{});}process.exitCode=1;}

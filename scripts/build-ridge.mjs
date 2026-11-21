@@ -32,8 +32,8 @@ import { dirname, resolve, join } from 'node:path';
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '..');
 const pkgJsonPath = resolve(repoRoot, 'package.json');
-const cargoTomlPath = resolve(repoRoot, 'src-tauri', 'Cargo.toml');
-const wxsPath = resolve(repoRoot, 'src-tauri', 'wix', 'path-env.wxs');
+const cargoTomlPath = resolve(repoRoot, 'archive/src-tauri', 'Cargo.toml');
+const wxsPath = resolve(repoRoot, 'archive/src-tauri', 'wix', 'path-env.wxs');
 const viteCli = resolve(repoRoot, 'node_modules', 'vite', 'bin', 'vite.js');
 
 function readText(p) {

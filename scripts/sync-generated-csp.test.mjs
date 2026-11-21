@@ -36,7 +36,7 @@ describe('generated CSP synchronizer', () => {
   });
 
   it('allows cloud tenant signaling without opening arbitrary external origins', () => {
-    const html = fs.readFileSync(new URL('../src/app.html', import.meta.url), 'utf8');
+    const html = fs.readFileSync(new URL('../archive/spa/src/app.html', import.meta.url), 'utf8');
     const csp = html.match(/Content-Security-Policy"\s+content="([^"]+)"/i)?.[1] ?? '';
     expect(csp).toContain('http://*.localhost:5001');
     expect(csp).toContain('ws://*.localhost:5050');

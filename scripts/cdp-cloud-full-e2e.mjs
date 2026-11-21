@@ -145,7 +145,7 @@ try {
 } catch { /* standalone CDP targets may not have a launcher config */ }
 const moduleUrl = resolveCdpModuleUrl(
   process.env.RIDGE_CLOUD_E2E_VITE_URL || devUrl,
-  `/packages/remote/src/shared/cloud/__cloudE2eHarness.ts?cdp=${Date.now()}`,
+  `/archive/remote-shared/src/shared/cloud/__cloudE2eHarness.ts?cdp=${Date.now()}`,
 );
 const expression = `(async()=>{try{const m=await import(${JSON.stringify(moduleUrl)});return await m.runCloudDirChildrenE2E(${JSON.stringify(options)})}catch(error){return {__cloudE2eImportError:{name:error?.name,message:error?.message,stack:error?.stack}}}})()`;
 const result = await cdp.evaluate(expression);

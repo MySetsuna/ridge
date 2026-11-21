@@ -49,7 +49,7 @@ param(
   # don't pollute the CPU sum.
   [string[]]$RootProcessNames = @('ridge', 'wind'),
   # Substring filter on `Win32_Process.ExecutablePath` for the root match.
-  # Defaults to `\target\release` — matches both the legacy `src-tauri\target\release`
+  # Defaults to `\target\release` — matches both the legacy `archive/src-tauri\target\release`
   # and the workspace-root `target\release` layout (ridge-core extraction relocated
   # the cargo target dir to the repo root) — so a developer running the installed
   # release IN PARALLEL with `pnpm tauri dev` doesn't accidentally include the
@@ -117,7 +117,7 @@ function Get-TargetProcs {
   # AND whose ExecutablePath contains `pathSubstring` (when set). The
   # path filter is what keeps the installed v0.0.2 release out of a dev
   # sample — its ExecutablePath lives under Program Files / AppData, not
-  # under `src-tauri\target\`.
+  # under `archive/src-tauri\target\`.
   $excludeSet = @{}
   foreach ($pid_ in $excludePids) { $excludeSet[[int]$pid_] = $true }
   $roots = @{}

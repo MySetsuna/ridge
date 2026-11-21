@@ -26,8 +26,8 @@ export function versionSet(rootDir = root) {
   };
   return new Map([
     ['package.json', jsonVersion('package.json')],
-    ['src-tauri/tauri.conf.json', jsonVersion('src-tauri/tauri.conf.json')],
-    ['src-tauri/Cargo.toml', manifestVersion('src-tauri/Cargo.toml')],
+    ['archive/src-tauri/tauri.conf.json', jsonVersion('archive/src-tauri/tauri.conf.json')],
+    ['archive/src-tauri/Cargo.toml', manifestVersion('archive/src-tauri/Cargo.toml')],
     ['Cargo.lock ridge package', packageVersion('Cargo.lock', 'ridge')],
   ]);
 }

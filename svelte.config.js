@@ -21,24 +21,30 @@ const config = {
         ? { pages: "remote-dist/desktop", assets: "remote-dist/desktop" }
         : {}),
     }),
-    // §web-remote: the service worker (src/service-worker.ts) is built for both
-    // targets but only REGISTERED in the web-remote boot (+layout.svelte). The
-    // Tauri webview loads from disk and wants no SW intercepting its fetches.
+    // §archive: the replaced tauri-era SPA lives under `archive/spa/src`;
+    // the gates (svelte-kit sync / svelte-check) keep type-checking it there.
+    files: {
+      src: "archive/spa/src",
+    },
+    // §web-remote: the service worker (archive/spa/src/service-worker.ts) is
+    // built for both targets but only REGISTERED in the web-remote boot
+    // (+layout.svelte). The Tauri webview loads from disk and wants no SW
+    // intercepting its fetches.
     serviceWorker: { register: false },
     alias: {
-      "@components": "src/lib/components",
-      "@stores": "src/lib/stores",
-      "@types": "src/lib/types",
+      "@components": "archive/spa/src/lib/components",
+      "@stores": "archive/spa/src/lib/stores",
+      "@types": "archive/spa/src/lib/types",
       // 统一远控包：裸导入 @ridge/remote 走桶(传输层公共面);深子路径
       // @ridge/remote/shared/cloud/* 直取模块(cloud 各模块导出名重叠、且有命名
       // 空间导入,不并入 flat 桶——见设计 R3.2)。SvelteKit 由此 alias 生成
       // @ridge/remote 与 @ridge/remote/* 两条 tsconfig paths(svelte-check 用)。
-      "@ridge/remote": "packages/remote/src",
+      "@ridge/remote": "archive/remote-shared/src",
       "@ridge/native-os-core": "node_modules/@tauri-apps/api/core.js",
       "@ridge/native-os-event": "node_modules/@tauri-apps/api/event.js",
       // Transport-agnostic UI shared with the plain-Svelte remote app
       // (see vite.mobile.config.js for the mirror alias).
-      "@shared": "src/shared",
+      "@shared": "archive/spa/src/shared",
     },
   },
 };

@@ -83,7 +83,7 @@ try {
   browser = await chromium.launch({ headless: true });
   page = await browser.newPage({ viewport: { width: 900, height: 700 } });
   page.setDefaultTimeout(15000);
-  await page.route('**/__commune_permission_ui', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Owned Commune permission UI</title><link rel="stylesheet" href="/src/app.css"><body><main id="component" class="rg-commune"></main></body>' }));
+  await page.route('**/__commune_permission_ui', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Owned Commune permission UI</title><link rel="stylesheet" href="/archive/spa/src/app.css"><body><main id="component" class="rg-commune"></main></body>' }));
   await page.exposeFunction('fixtureGrant', () => grant);
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto(devUrl + '/__commune_permission_ui', { waitUntil: 'domcontentloaded', timeout: 45000 });
@@ -99,19 +99,19 @@ try {
       throw Error('Unexpected OS business call: ' + command);
     }, transformCallback: () => { throw Error('Unexpected native Channel'); } };
     const [{ connectPresentationRuntime }, { bridge }, { invoke }, { mount, unmount }, { default: Modal }, { default: History }, { default: Groups }, { parseTopologySnapshot }, { teammateGroupStore }, { default: WorkspaceTabs }] = await Promise.all([
-      import('/src/lib/transport/runtimeClient.ts'), import('/src/lib/transport/tauriShim/bridge.ts'),
-      import('/src/lib/transport/nativeRuntimeCore.ts'), import('/scripts/commune-permission-ui-client.mjs'),
-      import('/src/lib/teammate/HitlApprovalModal.svelte'),
-      import('/src/lib/teammate/CommuneHistory.svelte'),
-      import('/src/lib/teammate/TeammateGroupsSection.svelte'), import('/src/lib/teammate/teammateModel.ts'),
-      import('/src/lib/teammate/teammateGroups.svelte.ts'),
-      import('/src/lib/components/WorkspaceTabs.svelte'),
+      import('/archive/spa/src/lib/transport/runtimeClient.ts'), import('/archive/spa/src/lib/transport/tauriShim/bridge.ts'),
+      import('/archive/spa/src/lib/transport/nativeRuntimeCore.ts'), import('/scripts/commune-permission-ui-client.mjs'),
+      import('/archive/spa/src/lib/teammate/HitlApprovalModal.svelte'),
+      import('/archive/spa/src/lib/teammate/CommuneHistory.svelte'),
+      import('/archive/spa/src/lib/teammate/TeammateGroupsSection.svelte'), import('/archive/spa/src/lib/teammate/teammateModel.ts'),
+      import('/archive/spa/src/lib/teammate/teammateGroups.svelte.ts'),
+      import('/archive/spa/src/lib/components/WorkspaceTabs.svelte'),
     ]);
-    await import('/src/lib/teammate/AgentCenterPanel.svelte'); // load the production Commune visual tokens
+    await import('/archive/spa/src/lib/teammate/AgentCenterPanel.svelte'); // load the production Commune visual tokens
     let connection = await connectPresentationRuntime();
     bridge.attach(connection.transport, { useGlobalWorkspace: false });
     const [{ initThemeSystem, getThemeIds }, { applyTheme }] = await Promise.all([
-      import('/src/lib/stores/themes.ts'), import('/src/lib/stores/settings.ts'),
+      import('/archive/spa/src/lib/stores/themes.ts'), import('/archive/spa/src/lib/stores/settings.ts'),
     ]);
     await initThemeSystem(); applyTheme(getThemeIds()[0]);
     const modal = mount(Modal, { target: document.getElementById('component') });
@@ -157,8 +157,8 @@ try {
     const description={process:descriptor.process,endpointOwner:descriptor.process,endpoint:descriptor.endpoint,sessionId:descriptor.sessionId,cwd:memberRoot};
     await page.evaluate(async({workspaceId,paneId})=>{
       const [{default:Dialog},{registerCommuneMember,removeCommuneMember},{parseTopologySnapshot},{mount,unmount}]=await Promise.all([
-        import('/src/lib/components/RidgeDialog.svelte'),import('/src/lib/teammate/communeMembership.ts'),
-        import('/src/lib/teammate/teammateModel.ts'),import('/scripts/commune-permission-ui-client.mjs')]);
+        import('/archive/spa/src/lib/components/RidgeDialog.svelte'),import('/archive/spa/src/lib/teammate/communeMembership.ts'),
+        import('/archive/spa/src/lib/teammate/teammateModel.ts'),import('/scripts/commune-permission-ui-client.mjs')]);
       const target=document.createElement('section');document.body.append(target);const dialog=mount(Dialog,{target});
       window.ownedMembership={
         register:()=>registerCommuneMember(workspaceId,paneId),
@@ -212,7 +212,7 @@ try {
     const cancelled=await page.evaluate(async workspaceId=>window.ownedApproval.invoke('get_teammate_topology',{workspaceId}),workspaceId);
     assert.equal(cancelled.roster.some(member=>member.paneId===memberPane),false,'cancel must not restore removed membership');
     await page.evaluate(async () => {
-      const {setLocale}=await import('/src/lib/i18n/locale.ts');setLocale('en');
+      const {setLocale}=await import('/archive/spa/src/lib/i18n/locale.ts');setLocale('en');
       window.membershipJob=window.ownedMembership.register().then(()=>({ok:true}),error=>({error:String(error)}));
     });
     const english=page.getByRole('dialog',{name:'Connect existing Agent session'});
@@ -241,7 +241,7 @@ try {
   assert.ok((await dialog.textContent()).includes('private-argument'), 'native reviewer must see actual tool input');
   await page.screenshot({ path: screenshot });
   await page.evaluate(async () => {
-    const {bridge}=await import('/src/lib/transport/tauriShim/bridge.ts');
+    const {bridge}=await import('/archive/spa/src/lib/transport/tauriShim/bridge.ts');
     const invoke=bridge.invoke.bind(bridge);
     window.ownedDecisionCalls=0;
     window.restoreDecisionReply=()=>{bridge.invoke=invoke;};
@@ -335,7 +335,7 @@ try {
   await taskUi.getByRole('checkbox',{name:'选择 unknown-protocol-process',exact:true}).check();
   await taskUi.getByRole('checkbox',{name:'选择 custom-process-two',exact:true}).check();
   await page.evaluate(async () => {
-    const {bridge}=await import('/src/lib/transport/tauriShim/bridge.ts');
+    const {bridge}=await import('/archive/spa/src/lib/transport/tauriShim/bridge.ts');
     const invoke=bridge.invoke.bind(bridge);
     window.groupDispatchRequests=[];
     window.restoreGroupDispatch=()=>{bridge.invoke=invoke;};
@@ -430,7 +430,7 @@ try {
   await taskUi.getByRole('checkbox',{name:'选择 unknown-protocol-process',exact:true}).check();
   await taskUi.getByRole('textbox',{name:'广播目标',exact:true}).fill('disconnect-during-prompt');
   await page.evaluate(async () => {
-    const {bridge}=await import('/src/lib/transport/tauriShim/bridge.ts');
+    const {bridge}=await import('/archive/spa/src/lib/transport/tauriShim/bridge.ts');
     const invoke=bridge.invoke.bind(bridge);
     window.offlineGroupConfirmations=[];
     window.restoreOfflineGroup=()=>{bridge.invoke=invoke;};

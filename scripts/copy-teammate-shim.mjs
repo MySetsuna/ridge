@@ -2,7 +2,7 @@
  * 将 tmux 从 Cargo target/release 复制到 dist/teammate-shim/，
  * 与主程序安装包（target/release/bundle/）输出目录区分。
  *
- * 注：工作区合并（S1）后产物目录在工作区根 target/，不再是 src-tauri/target/。
+ * 注：工作区合并（S1）后产物目录在工作区根 target/，不再是 archive/src-tauri/target/。
  */
 import { copyFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';

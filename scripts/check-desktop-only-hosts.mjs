@@ -31,9 +31,9 @@ export function validateDesktopOnlyHosts({ desktop, rustAllow, tsAllow, io = con
 export function main(repoRoot = root, io = console) {
   const read = (rel) => readFileSync(resolve(repoRoot, rel), 'utf8');
   const result = validateDesktopOnlyHosts({
-    desktop: read('src-tauri/src/hosts/desktop_surface.rs'),
+    desktop: read('archive/src-tauri/src/hosts/desktop_surface.rs'),
     rustAllow: read('packages/ridge-core/src/capability.rs'),
-    tsAllow: read('packages/remote/src/shared/cloud/remoteAllowlist.ts'),
+    tsAllow: read('archive/remote-shared/src/shared/cloud/remoteAllowlist.ts'),
     io,
   });
   if (result.failed) io.error(`check-desktop-only-hosts: ${result.failed} failure(s)`);

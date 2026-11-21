@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 
 const execute = promisify(execFile);
-const expected = JSON.parse(await readFile('src-tauri/tauri.conf.json', 'utf8')).version;
+const expected = JSON.parse(await readFile('archive/src-tauri/tauri.conf.json', 'utf8')).version;
 const installer = resolve(process.argv[2] || `release/ridge_${expected}_x64-setup.exe`);
 const root = await mkdtemp(join(tmpdir(), 'ridge-package-acceptance-'));
 const extracted = join(root, 'extracted');
