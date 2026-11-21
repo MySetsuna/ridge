@@ -46,11 +46,71 @@ pub const CELL_H: f32 = 16.0;
 
 /// One frame's pane dispatches (CHG-183): PTY resizes plus gesture bytes
 /// destined for the pane under the pointer (mouse reporting is never
-/// restricted to the keyboard-focused pane).
+/// restricted to the keyboard-focused pane). CHG-186 adds body-menu
+/// actions (the pane body context menu lives inside the shared body
+/// draw).
 #[derive(Default)]
 pub struct PaneFramePlan {
     pub resizes: Vec<(PaneKey, u16, u16)>,
     pub stdin: Vec<(PaneKey, Vec<u8>)>,
+    /// Body-menu actions with their originating pane slot (CHG-186).
+    pub menu: Vec<(usize, BodyAction)>,
+}
+
+/// Pane-body context-menu actions (CHG-186).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BodyAction {
+    Copy,
+    SelectAll,
+    Clear,
+    SplitRight,
+    SplitDown,
+    ClosePane,
+}
+
+/// Per-pane semantic state routed from kernel events (CHG-186).
+#[derive(Default, Clone, Debug)]
+pub struct PaneMeta {
+    pub title: Option<String>,
+    pub cwd: Option<String>,
+    pub bell_at: Option<std::time::Instant>,
+}
+
+/// Title-bar colors from the theme's title-proc / title-sep / title-cwd
+/// keys (CHG-186: finally wired to the pane header).
+fn title_colors_of(settings: &Settings) -> (egui::Color32, egui::Color32, egui::Color32) {
+    let (_, colors) = crate::theme_model::resolve(&settings.theme, &settings.custom_themes);
+    let get = |key: &str, fallback: egui::Color32| {
+        colors
+            .get(key)
+            .and_then(|value| crate::theme_model::parse_hex8(value))
+            .map(|c| egui::Color32::from_rgba_unmultiplied(c[0], c[1], c[2], c[3]))
+            .unwrap_or(fallback)
+    };
+    (
+        get("title-proc", egui::Color32::from_rgb(0x36, 0xc2, 0x6e)),
+        get("title-sep", egui::Color32::GRAY),
+        get("title-cwd", egui::Color32::from_gray(0xc8)),
+    )
+}
+
+/// Normalize OSC 7 cwd payloads (CHG-186; 甄别: the old JS-layer
+/// normalization redone right): `file://host/C:/x` → `C:/x`,
+/// `file:///home/用户` → `/home/用户`; plain paths pass through and CJK
+/// segments are never touched.
+pub fn normalize_cwd(raw: &str) -> String {
+    let rest = raw.strip_prefix("file://").unwrap_or(raw);
+    let path = match rest.find('/') {
+        Some(0) => rest,
+        Some(index) => &rest[index..],
+        None => return raw.to_string(),
+    };
+    let bytes = path.as_bytes();
+    if bytes.len() >= 3 && bytes[0] == b'/' && bytes[2] == b':' {
+        path[1..].to_string()
+    } else {
+        path.to_string()
+    }
 }
 
 /// Cell grid that fits a pane allocation (CHG-168): the PTY and the view
@@ -89,6 +149,8 @@ pub struct RidgeApp {
     drag_pane: Option<usize>,
     /// Active mobile-shell section (CHG-178).
     mobile_section: crate::mobile::MobileSection,
+    /// Per-pane semantic state from kernel events (CHG-186).
+    pane_meta: HashMap<usize, PaneMeta>,
     /// Focus protocol state (CHG-183): (pane, in?) of the last emission.
     focus_state: Option<(usize, bool)>,
     /// Zoomed pane (CHG-183): double-clicked header = single-pane view.
@@ -245,6 +307,7 @@ impl RidgeApp {
             pending_host_remove: None,
             drag_pane: None,
             mobile_section: crate::mobile::MobileSection::Terminal,
+            pane_meta: HashMap::new(),
             focus_state: None,
             zoom_pane: None,
             last_rects: Vec::new(),
@@ -331,6 +394,7 @@ impl RidgeApp {
             toasts: Toasts::default(),
             drag_pane: None,
             mobile_section: crate::mobile::MobileSection::Terminal,
+            pane_meta: HashMap::new(),
             focus_state: None,
             zoom_pane: None,
             last_rects: Vec::new(),
@@ -714,6 +778,25 @@ impl RidgeApp {
                     view.set_origin(host, origin.0, origin.1);
                     view.tick();
                     let response = view.show(ui, host, state);
+                    // Kernel semantic events (CHG-186): title / cwd / bell.
+                    for event in view.drain_kernel_events() {
+                        use ridge_term::term::terminal::KernelEvent;
+                        let meta = self.pane_meta.entry(slot).or_default();
+                        match event {
+                            KernelEvent::TitleChanged(title) => meta.title = Some(title),
+                            KernelEvent::IconNameChanged(name) => {
+                                if meta.title.is_none() {
+                                    meta.title = Some(name);
+                                }
+                            }
+                            KernelEvent::CwdChanged(cwd) => {
+                                meta.cwd = Some(normalize_cwd(&cwd));
+                            }
+                            KernelEvent::Bell => {
+                                meta.bell_at = Some(std::time::Instant::now());
+                            }
+                        }
+                    }
                     // Pointer gestures (CHG-183): PTY mouse reporting when
                     // the app claims the mouse — else local wheel paging and
                     // drag selection with clipboard copy.
@@ -772,11 +855,26 @@ impl RidgeApp {
                         }
                     } else {
                         if pointer_pos.is_some() {
-                            let wheel = ui.input(|input| {
-                                input.smooth_scroll_delta.y
-                            });
+                            let wheel = ui.input(|input| input.smooth_scroll_delta.y);
                             if wheel.abs() > 0.5 {
-                                view.scroll_wheel(-wheel);
+                                // Alt-screen wheels speak arrows (CHG-186,
+                                // xterm ?1007 semantics); primary screens
+                                // page the history.
+                                let alt = view.terminal().is_alt_screen();
+                                let bytes = crate::input::alt_scroll_bytes(
+                                    wheel,
+                                    alt,
+                                    false,
+                                    view.terminal().modes(),
+                                );
+                                match bytes {
+                                    Some(bytes) => {
+                                        if let Some(key) = entry.key {
+                                            plan.stdin.push((key, bytes));
+                                        }
+                                    }
+                                    None => view.scroll_wheel(-wheel),
+                                }
                             }
                         }
                         let local = ui.input(|input| {
@@ -785,6 +883,18 @@ impl RidgeApp {
                                 .interact_pos()
                                 .map(|pos| (pos.x - body_rect.min.x, pos.y - body_rect.min.y))
                         });
+                        // Double/triple click: word / line selection via
+                        // the core's Unicode-aware model (CHG-186).
+                        if response.double_clicked() {
+                            if let Some((x, y)) = local {
+                                view.select_word_at_px(x, y);
+                            }
+                        }
+                        if response.triple_clicked() {
+                            if let Some((x, y)) = local {
+                                view.select_line_at_px(x, y);
+                            }
+                        }
                         if response.drag_started() {
                             if let Some((x, y)) = local {
                                 view.selection_begin(x, y);
@@ -800,6 +910,37 @@ impl RidgeApp {
                                 ui.ctx().copy_text(text);
                             }
                         }
+                        // Body context menu (CHG-186).
+                        let mut menu: Vec<BodyAction> = Vec::new();
+                        response.context_menu(|ui| {
+                            if view.selection_text().is_some() {
+                                if ui.button(crate::i18n::t("menu.copy")).clicked() {
+                                    menu.push(BodyAction::Copy);
+                                    ui.close();
+                                }
+                            }
+                            if ui.button(crate::i18n::t("menu.select_all")).clicked() {
+                                menu.push(BodyAction::SelectAll);
+                                ui.close();
+                            }
+                            ui.separator();
+                            if ui.button(crate::i18n::t("menu.clear")).clicked() {
+                                menu.push(BodyAction::Clear);
+                                ui.close();
+                            }
+                            ui.separator();
+                            for (label, action) in [
+                                ("menu.split_right", BodyAction::SplitRight),
+                                ("menu.split_down", BodyAction::SplitDown),
+                                ("menu.close_pane", BodyAction::ClosePane),
+                            ] {
+                                if ui.button(crate::i18n::t(label)).clicked() {
+                                    menu.push(action);
+                                    ui.close();
+                                }
+                            }
+                        });
+                        plan.menu.extend(menu.into_iter().map(|action| (slot, action)));
                     }
                 } else {
                     ui.label(crate::i18n::t("app.pane_connecting"));
@@ -826,6 +967,44 @@ impl RidgeApp {
             if !bytes.is_empty() {
                 let id = self.fresh_id();
                 self.dispatch(HostCommand::WriteStdin { id, pane, bytes });
+            }
+        }
+        // Body-menu actions (CHG-186).
+        for (slot, action) in plan.menu {
+            match action {
+                BodyAction::Copy => {
+                    let text = self
+                        .panes
+                        .get(&slot)
+                        .and_then(|entry| entry.view.as_ref())
+                        .and_then(|view| view.selection_text());
+                    if let Some(text) = text {
+                        ui.ctx().copy_text(text);
+                    }
+                }
+                BodyAction::SelectAll => {
+                    if let Some(entry) = self.panes.get_mut(&slot) {
+                        if let Some(view) = &mut entry.view {
+                            view.select_all();
+                        }
+                    }
+                }
+                BodyAction::Clear => {
+                    if let Some(entry) = self.panes.get_mut(&slot) {
+                        if let Some(view) = &mut entry.view {
+                            view.clear_preserving_prompt();
+                        }
+                    }
+                }
+                BodyAction::SplitRight => {
+                    self.focus(slot);
+                    self.split_and_spawn(Axis::Horizontal);
+                }
+                BodyAction::SplitDown => {
+                    self.focus(slot);
+                    self.split_and_spawn(Axis::Vertical);
+                }
+                BodyAction::ClosePane => self.finish_close(slot),
             }
         }
         let events: Vec<egui::Event> = ui.ctx().input(|i| i.events.clone());
@@ -1415,6 +1594,54 @@ impl eframe::App for RidgeApp {
                     self.focus(next);
                 }
             }
+        }
+        // Terminal host-priority hotkeys (CHG-186): explicit copy, one
+        // page of history, TUI crash rescue.
+        if ui.input_mut(|input| {
+            input.consume_key(egui::Modifiers::CTRL | egui::Modifiers::SHIFT, egui::Key::C)
+        }) {
+            let text = self
+                .panes
+                .get(&self.focused)
+                .and_then(|entry| entry.view.as_ref())
+                .and_then(|view| view.selection_text());
+            if let Some(text) = text {
+                ui.ctx().copy_text(text);
+            }
+        }
+        if ui.input_mut(|input| {
+            input.consume_key(egui::Modifiers::SHIFT, egui::Key::PageDown)
+        }) {
+            if let Some(entry) = self.panes.get_mut(&self.focused) {
+                if let Some(view) = &mut entry.view {
+                    let page = view.terminal().rows() as f32;
+                    view.scroll_wheel(-page);
+                }
+            }
+        }
+        if ui.input_mut(|input| {
+            input.consume_key(egui::Modifiers::SHIFT, egui::Key::PageUp)
+        }) {
+            if let Some(entry) = self.panes.get_mut(&self.focused) {
+                if let Some(view) = &mut entry.view {
+                    let page = view.terminal().rows() as f32;
+                    view.scroll_wheel(page);
+                }
+            }
+        }
+        if ui.input_mut(|input| {
+            input.consume_key(egui::Modifiers::CTRL | egui::Modifiers::SHIFT, egui::Key::R)
+        }) {
+            if let Some(entry) = self.panes.get_mut(&self.focused) {
+                if let Some(view) = &mut entry.view {
+                    view.reset_input_modes();
+                }
+            }
+            self.toasts.push(
+                ToastKind::Info,
+                crate::i18n::t("term.modes_reset"),
+                crate::dialog_toast::now_ms(),
+            );
         }
         let state = frame.wgpu_render_state();
 
@@ -2144,31 +2371,58 @@ impl eframe::App for RidgeApp {
                 let mut header_menu: Option<crate::titlebar::PaneMenuAction> = None;
                 ui.scope_builder(egui::UiBuilder::new().max_rect(header_rect), |ui| {
                     ui.horizontal(|ui| {
-                        // Connection status dot (the old pane chrome).
-                        let dot = egui::RichText::new("●").size(8.0).color(
-                            ui.visuals()
-                                .selection
-                                .bg_fill
-                                .gamma_multiply(0.9),
-                        );
-                        ui.label(dot);
-                        let title = self
+                        // Kernel-driven title strip (CHG-186): bell flash
+                        // dot, colored proc · cwd from the theme keys.
+                        let meta = self.pane_meta.get(&slot).cloned().unwrap_or_default();
+                        let bell_hot = meta
+                            .bell_at
+                            .is_some_and(|at| at.elapsed() < std::time::Duration::from_millis(350));
+                        let dot_color = if bell_hot {
+                            egui::Color32::WHITE
+                        } else {
+                            ui.visuals().selection.bg_fill.gamma_multiply(0.9)
+                        };
+                        ui.label(egui::RichText::new("●").size(8.0).color(dot_color));
+                        let (proc_color, sep_color, cwd_color) = title_colors_of(&self.settings);
+                        let workspace_title = self
                             .manager
                             .entries
                             .get(self.manager.active)
                             .map(|entry| entry.name.clone())
                             .unwrap_or_default();
+                        let proc_name = meta
+                            .title
+                            .clone()
+                            .unwrap_or_else(|| format!("⊚ {workspace_title}"));
                         let response = ui.add(
                             egui::Label::new(
-                                egui::RichText::new(format!("⊚ terminal · {title}"))
+                                egui::RichText::new(&proc_name)
                                     .size(crate::ui_kit::TEXT_SM)
-                                    .weak(),
+                                    .color(proc_color),
                             )
                             .sense(egui::Sense::click_and_drag()),
                         );
                         // Dock drag source (CHG-177).
                         if response.drag_started() {
                             self.drag_pane = Some(slot);
+                        }
+                        if let Some(cwd) = &meta.cwd {
+                            ui.label(
+                                egui::RichText::new(" · ")
+                                    .size(crate::ui_kit::TEXT_SM)
+                                    .color(sep_color),
+                            );
+                            let cwd_response = ui.add(
+                                egui::Label::new(
+                                    egui::RichText::new(cwd)
+                                        .size(crate::ui_kit::TEXT_SM)
+                                        .color(cwd_color),
+                                )
+                                .sense(egui::Sense::click_and_drag()),
+                            );
+                            if cwd_response.drag_started() {
+                                self.drag_pane = Some(slot);
+                            }
                         }
                         // Pane zoom (CHG-183): double-click toggles the
                         // single-pane view.
@@ -2259,6 +2513,7 @@ impl eframe::App for RidgeApp {
                 let pane_plan = self.draw_pane_body(ui, slot, body_rect, area, state);
                 frame_plan.resizes.extend(pane_plan.resizes);
                 frame_plan.stdin.extend(pane_plan.stdin);
+                frame_plan.menu.extend(pane_plan.menu);
             }
 
             self.term_postlude(ui, frame_plan);

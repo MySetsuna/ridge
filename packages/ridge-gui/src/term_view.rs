@@ -187,6 +187,8 @@ pub struct TermView {
     input: InputTranslator,
     selection: SelectionState,
     active_range: Option<ridge_term::selection::Range>,
+    /// Kernel semantic events awaiting routing (CHG-186).
+    events: Vec<ridge_term::term::terminal::KernelEvent>,
 }
 
 impl TermView {
@@ -250,6 +252,7 @@ impl TermView {
             input: InputTranslator::new(),
             selection: SelectionState::new(),
             active_range: None,
+            events: Vec::new(),
         })
     }
 
@@ -269,6 +272,7 @@ impl TermView {
     /// Feed raw PTY output bytes into the VT core.
     pub fn feed(&mut self, bytes: &[u8]) {
         self.terminal.feed(bytes);
+        self.events.extend(self.terminal.take_pending_events());
         self.dirty = true;
     }
 
@@ -486,6 +490,74 @@ impl TermView {
     /// Focus sequence for `?1004` (focus in/out).
     pub fn focus_seq(&self, focused: bool) -> Option<Vec<u8>> {
         crate::input::focus_bytes(self.terminal.modes(), focused)
+    }
+
+    /// Drain the core's semantic events (title / cwd / bell, CHG-186).
+    pub fn drain_kernel_events(&mut self) -> Vec<ridge_term::term::terminal::KernelEvent> {
+        std::mem::take(&mut self.events)
+    }
+
+    /// Double-click: word selection via the core's Unicode-aware model
+    /// (CJK runs select as one word — the core owns segmentation).
+    pub fn select_word_at_px(&mut self, x: f32, y: f32) {
+        let pos = SelectionState::cell_at(
+            x,
+            y,
+            self.metrics.cell_w,
+            self.metrics.cell_h,
+            self.terminal.rows(),
+            self.terminal.cols(),
+        );
+        let mut selection = ridge_term::selection::Selection::new();
+        selection.select_word(&self.terminal, pos.row, pos.col);
+        self.active_range = selection.range_in_viewport(&self.terminal);
+        self.dirty = true;
+    }
+
+    /// Triple-click: whole-line selection.
+    pub fn select_line_at_px(&mut self, x: f32, y: f32) {
+        let pos = SelectionState::cell_at(
+            x,
+            y,
+            self.metrics.cell_w,
+            self.metrics.cell_h,
+            self.terminal.rows(),
+            self.terminal.cols(),
+        );
+        let mut selection = ridge_term::selection::Selection::new();
+        selection.select_line(&self.terminal, pos.row);
+        self.active_range = selection.range_in_viewport(&self.terminal);
+        self.dirty = true;
+    }
+
+    /// Select the whole screen (the context-menu Select All).
+    pub fn select_all(&mut self) {
+        let mut selection = ridge_term::selection::Selection::new();
+        selection.select_all(&self.terminal);
+        self.active_range = selection.range_in_viewport(&self.terminal);
+        self.dirty = true;
+    }
+
+    /// The active selection as text (the copy seam).
+    pub fn selection_text(&self) -> Option<String> {
+        self.active_range
+            .map(|range| selected_text(&self.terminal, range))
+    }
+
+    /// Clear the screen keeping the prompt (the old Clear menu item).
+    pub fn clear_preserving_prompt(&mut self) {
+        self.terminal.clear_terminal_preserving_prompt();
+        self.renderer.invalidate_all();
+        self.dirty = true;
+    }
+
+    /// TUI crash rescue: reset the local input modes (parser state only —
+    /// nothing is written to the PTY).
+    pub fn reset_input_modes(&mut self) {
+        self.terminal.feed(crate::input::RESET_INPUT_MODES);
+        self.input.reset();
+        self.renderer.clear_preedit();
+        self.dirty = true;
     }
 
     pub fn terminal(&self) -> &Terminal {

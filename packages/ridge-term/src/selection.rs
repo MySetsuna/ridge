@@ -274,7 +274,10 @@ impl Selection {
             self.range_abs = None;
             return;
         }
-        let is_word = |ch: char| !ch.is_whitespace() && ch != '\0';
+        // Wide chars occupy (ch + '\0' continuation) cell pairs; the
+        // continuation must count as word material or CJK runs shatter
+        // per-cell (CHG-186 root fix). '\0' appears only as a wide tail.
+        let is_word = |ch: char| !ch.is_whitespace();
         if !is_word(r.cells[col].ch) {
             self.range_abs = None;
             return;

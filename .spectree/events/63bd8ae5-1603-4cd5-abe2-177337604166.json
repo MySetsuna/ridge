@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "id": "63bd8ae5-1603-4cd5-abe2-177337604166",
+  "at": "2026-11-21T14:16:37.059Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-186",
+  "buildId": "BUILD-17d97a969615",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-17d97a969615",
+    "changeId": "CHG-186",
+    "specHash": "e64da420d0c4ee8104afba6d2afd8ea12ad9191d38963e5ce807681bba02a60e",
+    "workspaceHash": "84baf40a684b83c36e6499dc74e48bab3537c02724dbc72df19627cb2d4ff909",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-TERM-CAPABILITY-RECOVERY",
+        "checkId": "term_events",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "term_events",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "事件路由/粘贴门控/选词/alt 滚动/模式复位纯测（含 CJK）",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-21T14:16:37.057Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "71612b975f1451726936651502bfd284cebdabbc255e7c6e6c6d380052dd2efd",
+        "after": "02e95230368696207afb760597272c07b3b70a008bca016e564f6d478bc96b89"
+      },
+      {
+        "path": "packages/ridge-gui/src/i18n_catalog.rs",
+        "before": "f038eaac79b46ad344cdece7d892bd5f4f52641097c35adb28f40ace6684ca70",
+        "after": "0f09246f7705d19ca46a46063494a60ca09fe7e15c0cafa80b5e504a451c6b90"
+      },
+      {
+        "path": "packages/ridge-gui/src/input.rs",
+        "before": "03144186cc3370879f2285bb698877d85e082a3a818e7a9a817fb48877891b0e",
+        "after": "d052c4751491b8fe7c01a8b0a168580612fbfc1ee72fc0b574d11da5560558a3"
+      },
+      {
+        "path": "packages/ridge-gui/src/term_view.rs",
+        "before": "df8ffcb582c8fbb5672d9ce488de43df8b60925570a9fe400e5ff917fbce16a3",
+        "after": "06b92a1920b5cb8005031d4f8ccc342382b91ddd983b161db21197190aa05fcc"
+      },
+      {
+        "path": "packages/ridge-gui/tests/term_events.rs",
+        "before": null,
+        "after": "def0c79e9e9afc3ec064386c3b2a50eb6a7c2aa9ca4810b18af35c45c829fc2c"
+      },
+      {
+        "path": "packages/ridge-term/src/selection.rs",
+        "before": "703463c6134719110c5076319b2367da806a2016252376caf91b81d1d9204852",
+        "after": "6c9aa44bd47c7879418f720c07dd6edf0fb3355a2249c9cebec8a29b2e64da11"
+      },
+      {
+        "path": "packages/ridge-term/tests/protocol_smoke.rs",
+        "before": "237ae3a828c3f51168c43e10e3eb1aebd062f03c5bf2c079848408d03c562ab5",
+        "after": "1fe8e1b59435c0751da4ad8695d32765219cb086e0834d4471ca1572d5ee36a2"
+      },
+      {
+        "path": "specs/l4-term-capability-recovery.md",
+        "before": "a11230f8fa7a831f5f4bf23a108891064c185b08c5e8475f22c90f4c145caf18",
+        "after": "0a1d6d740d0a5384cc5b20c370aabb4a8600f5b6ebce60b3fc6d22730f460907"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/63bd8ae5-1603-4cd5-abe2-177337604166.log"
+  }
+}

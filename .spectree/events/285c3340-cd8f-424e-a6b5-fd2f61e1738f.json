@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "285c3340-cd8f-424e-a6b5-fd2f61e1738f",
+  "at": "2026-11-21T13:57:16.933Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-186",
+  "data": {
+    "title": "Recover terminal capabilities at the GUI seam",
+    "implementation": "REQUIRED"
+  }
+}

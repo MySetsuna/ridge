@@ -99,7 +99,9 @@ impl InputTranslator {
     pub fn on_event(&mut self, event: &egui::Event, modes: &Modes) -> InputOutcome {
         match event {
             egui::Event::Text(text) => InputOutcome::Bytes(text.as_bytes().to_vec()),
-            egui::Event::Paste(text) => InputOutcome::Bytes(wrap_paste(text, true)),
+            egui::Event::Paste(text) => {
+                InputOutcome::Bytes(wrap_paste(text, modes.bracketed_paste))
+            }
             egui::Event::Key {
                 key,
                 pressed: true,
@@ -353,4 +355,42 @@ pub fn report_gestures(snapshot: &PointerSnapshot) -> Vec<MouseGesture> {
         }
     }
     out
+}
+
+// ── Capability recovery seams (CHG-186) ───────────────────────────────
+
+/// The private-mode reset sequence for the TUI crash rescue (Ctrl+Shift+R):
+/// clears mouse capture, focus reporting and bracketed paste in the LOCAL
+/// parser state only — fed into `Terminal::feed`, never written to the PTY.
+pub const RESET_INPUT_MODES: &[u8] = b"\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?1015l\x1b[?1004l\x1b[?2004l";
+
+/// Alternate-scroll wheel (xterm `?1007` semantics): on the alt screen
+/// with no mouse claim the wheel speaks arrow keys (three per notch,
+/// DECKM-aware through the core encoder); claimed wheels report as mouse,
+/// primary-screen wheels page the history locally.
+pub fn alt_scroll_bytes(
+    wheel: f32,
+    alt_screen: bool,
+    claimed: bool,
+    modes: &Modes,
+) -> Option<Vec<u8>> {
+    if claimed || !alt_screen || wheel.abs() < 0.5 {
+        return None;
+    }
+    let key = if wheel > 0.0 { "ArrowUp" } else { "ArrowDown" };
+    let mut out = Vec::new();
+    for _ in 0..3 {
+        let result = encode(
+            &KeyEvent {
+                key: key.to_string(),
+                ctrl: false,
+                alt: false,
+                shift: false,
+                meta: false,
+            },
+            modes,
+        );
+        out.extend_from_slice(&result.bytes);
+    }
+    Some(out)
 }

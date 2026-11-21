@@ -20,6 +20,10 @@ pub const ZH: &[(&str, &str)] = &[
     ("menu.copy_path", "复制路径"),
     ("menu.close", "关闭"),
     ("menu.close_others", "关闭其他"),
+    ("menu.copy", "复制"),
+    ("menu.select_all", "全选"),
+    ("menu.clear", "清屏（保留提示符）"),
+    ("term.modes_reset", "输入模式已复位"),
     // ── pane pill ──
     ("pill.open_scm", "在源代码管理中打开"),
     // ── mobile shell ──
@@ -244,6 +248,10 @@ pub const EN: &[(&str, &str)] = &[
     ("menu.copy_path", "copy path"),
     ("menu.close", "close"),
     ("menu.close_others", "close others"),
+    ("menu.copy", "Copy"),
+    ("menu.select_all", "Select All"),
+    ("menu.clear", "Clear (keep prompt)"),
+    ("term.modes_reset", "input modes reset"),
     // ── pane pill ──
     ("pill.open_scm", "Open in Source Control"),
     // ── mobile shell ──

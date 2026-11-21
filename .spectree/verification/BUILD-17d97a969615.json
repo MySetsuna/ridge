@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-17d97a969615",
+  "changeId": "CHG-186",
+  "specHash": "e64da420d0c4ee8104afba6d2afd8ea12ad9191d38963e5ce807681bba02a60e",
+  "workspaceHash": "84baf40a684b83c36e6499dc74e48bab3537c02724dbc72df19627cb2d4ff909",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-TERM-CAPABILITY-RECOVERY",
+      "checkId": "term_events",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "term_events",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "事件路由/粘贴门控/选词/alt 滚动/模式复位纯测（含 CJK）",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T14:16:37.057Z",
+  "diagnostics": [],
+  "eventId": "63bd8ae5-1603-4cd5-abe2-177337604166"
+}

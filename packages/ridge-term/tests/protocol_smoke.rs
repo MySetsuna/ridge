@@ -602,9 +602,14 @@ fn scenario_bracketed_paste_2004_toggle_and_wrap() {
     use ridge_term::term::terminal::Terminal;
     let mut t = Terminal::new(2, 20, 0);
     assert!(!t.modes().bracketed_paste, "default off");
-    // Off → wrap_paste passes text through unchanged.
+    // Off → no markers. 甄别 (CHG-186): logical newlines become Enter (CR)
+    // and a Windows CRLF pair collapses to ONE key — pasting must never
+    // double-submit a line. (An earlier test asserted raw passthrough;
+    // the CRLF fix superseded it.)
     let raw = wrap_paste("hello\nworld", false);
-    assert_eq!(raw, b"hello\nworld");
+    assert_eq!(raw, b"hello\rworld", "LF becomes one Enter");
+    let crlf = wrap_paste("a\r\nb", false);
+    assert_eq!(crlf, b"a\rb", "CRLF collapses to one Enter");
     // Enable mode, verify the bool flipped.
     t.feed(b"\x1b[?2004h");
     assert!(t.modes().bracketed_paste, "set after `h`");

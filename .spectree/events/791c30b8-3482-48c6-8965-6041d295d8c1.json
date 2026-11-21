@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "791c30b8-3482-48c6-8965-6041d295d8c1",
+  "at": "2026-11-21T14:17:07.736Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-186",
+  "buildId": "BUILD-10ffeeb32c06",
+  "data": {
+    "previousBuildId": "BUILD-17d97a969615",
+    "testEvidence": {
+      "buildId": "BUILD-17d97a969615",
+      "workspaceHash": "84baf40a684b83c36e6499dc74e48bab3537c02724dbc72df19627cb2d4ff909",
+      "verifiedAt": "2026-11-21T14:16:37.057Z",
+      "eventId": "63bd8ae5-1603-4cd5-abe2-177337604166"
+    },
+    "absorbed": [
+      "changes/CHG-186.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/i18n_catalog.rs",
+      "packages/ridge-gui/src/input.rs",
+      "packages/ridge-gui/src/term_view.rs",
+      "packages/ridge-gui/tests/term_events.rs",
+      "packages/ridge-term/src/selection.rs",
+      "packages/ridge-term/tests/protocol_smoke.rs",
+      "specs/l4-term-capability-recovery.md"
+    ],
+    "activated": [
+      "L4-TERM-CAPABILITY-RECOVERY"
+    ],
+    "archived": []
+  }
+}
