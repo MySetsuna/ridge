@@ -316,6 +316,8 @@ pub struct PointerSnapshot {
     pub held: Option<u8>,
     /// Wheel delta (positive = up).
     pub wheel: f32,
+    /// The pointer was cancelled mid-hold (CHG-191: PointerGone).
+    pub cancelled: bool,
     pub shift: bool,
     pub ctrl: bool,
     pub alt: bool,
@@ -325,6 +327,11 @@ pub struct PointerSnapshot {
 /// releases (natural VT ordering). Motion carries the held button — or 3
 /// (hover) so `?1003` any-event apps see pointer travel.
 pub fn report_gestures(snapshot: &PointerSnapshot) -> Vec<MouseGesture> {
+    // A cancelled pointer force-releases its held button and nothing else
+    // (CHG-191): no motion from a vanished pointer.
+    if let Some(release) = snapshot.cancel_release() {
+        return vec![release];
+    }
     let mut out = Vec::new();
     let Some((x, y)) = snapshot.pos else {
         return out;
@@ -393,4 +400,27 @@ pub fn alt_scroll_bytes(
         out.extend_from_slice(&result.bytes);
     }
     Some(out)
+}
+
+impl PointerSnapshot {
+    /// Synthesize the release for a cancelled pointer (CHG-191): when the
+    /// pointer vanished mid-hold the app never sees `button_released`,
+    /// so the held button would stay stuck down in TUI mouse reporting —
+    /// the old manager's pointerCancelListener force-released it.
+    pub fn cancel_release(&self) -> Option<MouseGesture> {
+        if !self.cancelled {
+            return None;
+        }
+        let button = self.held?;
+        let (x, y) = self.pos.unwrap_or((0.0, 0.0));
+        Some(MouseGesture {
+            button,
+            action: 1,
+            x,
+            y,
+            shift: self.shift,
+            ctrl: self.ctrl,
+            alt: self.alt,
+        })
+    }
 }

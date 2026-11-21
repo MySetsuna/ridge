@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "2c645543-7967-4f47-bdf8-854ec03f925b",
+  "at": "2026-11-21T16:16:25.457Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-191",
+  "buildId": "BUILD-b7fc3a931210",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-b7fc3a931210",
+    "changeId": "CHG-191",
+    "specHash": "3077d29142a1083590d35d4590fd56c16d712e760e49c6ee091c1ede0aec73cd",
+    "workspaceHash": "80b908cd78319dd12e385876405166bde07d5a5094a5f0caa9433ecf2892906f",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-POINTER-CANCEL-RELEASE",
+        "checkId": "pointer_cancel",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "input_protocol",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "指针取消释放手势纯测回归",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-21T16:16:25.456Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "b8e9f88d039d2c15e915ff6ed5064ff55c39247b2a3e4bef0ecb0ff68e77c4cc",
+        "after": "80b8ae611394fcdfbafc23d30b3531631772fa2839d587cc08b2300880037d6c"
+      },
+      {
+        "path": "packages/ridge-gui/src/input.rs",
+        "before": "d052c4751491b8fe7c01a8b0a168580612fbfc1ee72fc0b574d11da5560558a3",
+        "after": "77e8879417ba7e805aabe943c0de4174545249de7b41aa6c8d4c05288e1f055c"
+      },
+      {
+        "path": "packages/ridge-gui/tests/input_protocol.rs",
+        "before": "a784c78426cedf6efddc538b7bac5385090d394cdbecb348425367478f09c07f",
+        "after": "5ea6b27a7487a9f856ccc5abadcded1ca19514e54b291c127736508c5a61d2a9"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/2c645543-7967-4f47-bdf8-854ec03f925b.log"
+  }
+}

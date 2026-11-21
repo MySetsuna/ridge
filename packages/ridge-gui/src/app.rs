@@ -927,8 +927,12 @@ impl RidgeApp {
                                     None
                                 }
                             }),
-                            wheel: ui.input(|input| {
-                                input.smooth_scroll_delta.y
+                            wheel: ui.input(|input| input.smooth_scroll_delta.y),
+                            cancelled: ui.input(|input| {
+                                input
+                                    .events
+                                    .iter()
+                                    .any(|event| matches!(event, egui::Event::PointerGone))
                             }),
                             shift: ui.input(|input| input.modifiers.shift),
                             ctrl: ui.input(|input| input.modifiers.ctrl),

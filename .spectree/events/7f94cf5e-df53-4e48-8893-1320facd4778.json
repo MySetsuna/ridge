@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "7f94cf5e-df53-4e48-8893-1320facd4778",
+  "at": "2026-11-21T16:10:45.336Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-191",
+  "data": {
+    "title": "Pointer-cancel mouse release",
+    "implementation": "REQUIRED"
+  }
+}

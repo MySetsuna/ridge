@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "6de1e3b5-317e-405c-8ed8-e3a5b09b5515",
+  "at": "2026-11-21T16:16:57.385Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-191",
+  "buildId": "BUILD-b46415b14df2",
+  "data": {
+    "previousBuildId": "BUILD-b7fc3a931210",
+    "testEvidence": {
+      "buildId": "BUILD-b7fc3a931210",
+      "workspaceHash": "80b908cd78319dd12e385876405166bde07d5a5094a5f0caa9433ecf2892906f",
+      "verifiedAt": "2026-11-21T16:16:25.456Z",
+      "eventId": "2c645543-7967-4f47-bdf8-854ec03f925b"
+    },
+    "absorbed": [
+      "changes/CHG-191.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/input.rs",
+      "packages/ridge-gui/tests/input_protocol.rs",
+      "specs/l4-pointer-cancel-release.md"
+    ],
+    "activated": [
+      "L4-POINTER-CANCEL-RELEASE"
+    ],
+    "archived": []
+  }
+}

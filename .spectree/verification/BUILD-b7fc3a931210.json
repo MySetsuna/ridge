@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-b7fc3a931210",
+  "changeId": "CHG-191",
+  "specHash": "3077d29142a1083590d35d4590fd56c16d712e760e49c6ee091c1ede0aec73cd",
+  "workspaceHash": "80b908cd78319dd12e385876405166bde07d5a5094a5f0caa9433ecf2892906f",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-POINTER-CANCEL-RELEASE",
+      "checkId": "pointer_cancel",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "input_protocol",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "指针取消释放手势纯测回归",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T16:16:25.456Z",
+  "diagnostics": [],
+  "eventId": "2c645543-7967-4f47-bdf8-854ec03f925b"
+}

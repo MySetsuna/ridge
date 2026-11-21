@@ -122,6 +122,7 @@ fn gesture_model_orders_wheel_press_motion_release() {
         released: [true, false, false],
         held: Some(0),
         wheel: 1.0,
+        cancelled: false,
         shift: false,
         ctrl: false,
         alt: false,
@@ -158,4 +159,29 @@ fn neighbor_traversal_is_geometric() {
     assert_eq!(neighbor(&rects, 0, NavDir::Up), None);
     // Unknown source: no neighbor.
     assert_eq!(neighbor(&rects, 9, NavDir::Right), None);
+}
+
+#[test]
+fn cancelled_pointer_force_releases_the_held_button() {
+    let held = PointerSnapshot {
+        pos: Some((2.0, 2.0)),
+        delta: (0.0, 0.0),
+        pressed: [false, false, false],
+        released: [false, false, false],
+        held: Some(1),
+        wheel: 0.0,
+        cancelled: true,
+        shift: false,
+        ctrl: false,
+        alt: false,
+    };
+    let gestures = report_gestures(&held);
+    assert_eq!(
+        gestures,
+        vec![MouseGesture { button: 1, action: 1, x: 2.0, y: 2.0, shift: false, ctrl: false, alt: false }],
+        "exactly one release for the held button"
+    );
+    // A cancel without a held button produces nothing.
+    let idle = PointerSnapshot { held: None, ..held };
+    assert!(report_gestures(&idle).is_empty());
 }

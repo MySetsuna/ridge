@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "8d15766e-7263-4f80-a891-dd647434ff42",
+  "at": "2026-11-21T16:11:14.054Z",
+  "type": "applied",
+  "source": "local_operation",
+  "changeId": "CHG-191",
+  "data": {
+    "added": [
+      "L4-POINTER-CANCEL-RELEASE"
+    ],
+    "changed": [],
+    "retiring": [],
+    "patch": {
+      "changeId": "CHG-191",
+      "nodes": [
+        {
+          "id": "L4-POINTER-CANCEL-RELEASE",
+          "level": "L4",
+          "title": "指针取消的按钮释放回路",
+          "parent": "L3-EGUI-CLIENT-RUNTIME",
+          "codeTargets": [
+            "packages/ridge-gui/src/input.rs",
+            "packages/ridge-gui/src/app.rs",
+            "packages/ridge-gui/tests/input_protocol.rs"
+          ],
+          "testTargets": [
+            "packages/ridge-gui/tests/input_protocol.rs"
+          ],
+          "body": "指针取消的按钮释放回路（交互契约 8 补全）：指针在按住状态下被取消（PointerGone/离开窗口）时，TUI 鼠标上报模式下必须补发按钮释放，否则应用侧粘滞按住（旧 manager.ts pointerCancelListener→force release 的语义）。PointerSnapshot 增 cancelled 位，report_gestures 在 cancelled 且有持键时合成释放手势；app 侧从 egui Event::PointerGone 采集该位。纯测：取消帧产生释放、正常帧不重复。验收=pointer_cancel。affects 按 CHG-070 先例于 apply 后补登记。",
+          "acceptanceChecks": [
+            {
+              "id": "pointer_cancel",
+              "command": [
+                "cargo",
+                "+stable",
+                "test",
+                "--locked",
+                "-p",
+                "ridge-gui",
+                "--test",
+                "input_protocol",
+                "--",
+                "--test-threads=1"
+              ],
+              "description": "指针取消释放手势纯测回归"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    }
+  }
+}
