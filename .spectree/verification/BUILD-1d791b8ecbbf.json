@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-1d791b8ecbbf",
+  "changeId": "CHG-185",
+  "specHash": "5bfb0ee0b87832a075fd8a45e8757610e1ade485beb188cac23a3c44872b1ba1",
+  "workspaceHash": "67f35e0d43e03a7af033eb2ff9d94bc032ed4a8971dd19bfeb1729f673098a27",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-UI-KIT-SECONDARY",
+      "checkId": "ui_kit_secondary",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "ui_kit",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "ui_kit 二轮件（行/空态/加载）纯测回归",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T12:44:04.395Z",
+  "diagnostics": [],
+  "eventId": "8b42303e-0923-4452-9aa5-b058d2d3453a"
+}

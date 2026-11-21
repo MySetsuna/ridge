@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "id": "8b42303e-0923-4452-9aa5-b058d2d3453a",
+  "at": "2026-11-21T12:44:04.397Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-185",
+  "buildId": "BUILD-1d791b8ecbbf",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-1d791b8ecbbf",
+    "changeId": "CHG-185",
+    "specHash": "5bfb0ee0b87832a075fd8a45e8757610e1ade485beb188cac23a3c44872b1ba1",
+    "workspaceHash": "67f35e0d43e03a7af033eb2ff9d94bc032ed4a8971dd19bfeb1729f673098a27",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-UI-KIT-SECONDARY",
+        "checkId": "ui_kit_secondary",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "ui_kit",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "ui_kit 二轮件（行/空态/加载）纯测回归",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-21T12:44:04.395Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "2489b804aa7d61c144e5ee46a38c649ed06f47842a52de59b0f1f717b85d7a62",
+        "after": "71612b975f1451726936651502bfd284cebdabbc255e7c6e6c6d380052dd2efd"
+      },
+      {
+        "path": "packages/ridge-gui/src/explorer.rs",
+        "before": "19325e7e2115d33ac43998e2730f2fc13a5e64abe7911622e92ea17504371be2",
+        "after": "f432d57a42a792b288572083ec7f1313e62fd869b08a951233514e16678c205a"
+      },
+      {
+        "path": "packages/ridge-gui/src/git_panel.rs",
+        "before": "dadcca7b3e725c60ab0a73ac2550c8cba8e371a6ef3a65cf3cbcfa74575a1e91",
+        "after": "6e998142647a32b26d932772f929a1b7bb28d533bac3795e89f1ca3c5854cffa"
+      },
+      {
+        "path": "packages/ridge-gui/src/i18n_catalog.rs",
+        "before": "0d7a4a4b87065f4b03ea7eca20644e06d55a2fc14f38cbe093272882d6719494",
+        "after": "f038eaac79b46ad344cdece7d892bd5f4f52641097c35adb28f40ace6684ca70"
+      },
+      {
+        "path": "packages/ridge-gui/src/quick_open.rs",
+        "before": "bcd4563235fd1936f9117f27685aef7aefaedf80e1f3b18a1bc9291e9fa8b1ce",
+        "after": "5a0b342bf6723f964853d4c8d327590256a7a33c5ade5d6e5375e85ff6f90fd5"
+      },
+      {
+        "path": "packages/ridge-gui/src/search_view.rs",
+        "before": "36684fd9b614b6bbb327c8caad065f2db4b06709bf52dc61ff2e68f5127f381c",
+        "after": "ea236118716da46d52daeff9b1a06e762d732e16bf0dd054905ff0e10d8fbc54"
+      },
+      {
+        "path": "packages/ridge-gui/src/settings_panel.rs",
+        "before": "a281f813f1eaf92b285eb5c6ee6c60a945c55ad27663879520921e9a369f6b17",
+        "after": "1a31ccef114cdc0d22226aebb11dec10bc88e5d03637767df6f6c2b86727bd0b"
+      },
+      {
+        "path": "packages/ridge-gui/src/ui_kit.rs",
+        "before": "b3cb0d0df5e23dab09c3777888b05332856b5a4e7ef74c776c13eb2222c750ef",
+        "after": "c96232010d59f9821e2a2924cc3f3eff2f356d922dd5cbbfe8facc1af701b978"
+      },
+      {
+        "path": "packages/ridge-gui/tests/ui_kit.rs",
+        "before": "0297a09846bd3b1ec0567662ced35f0fd530247c181fab82343c98bfd3204ddc",
+        "after": "17c644880673306f26702a345420f46cbc0e8e513d4f1c34b132f94a3afd8127"
+      },
+      {
+        "path": "specs/l4-ui-kit-secondary.md",
+        "before": "06246808218bdf0473156d661ac541d4902e36cd06bfeecef252bad5e4c497cd",
+        "after": "4aa8aa62884d179099b2a87edcaa090e15622b544ae133e602285e5a9fa3427d"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/8b42303e-0923-4452-9aa5-b058d2d3453a.log"
+  }
+}

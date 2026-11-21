@@ -6,8 +6,8 @@
 
 use eframe::egui;
 use ridge_gui::ui_kit::{
-    apply_style, card_frame, dim_backdrop, empty_state, icon_button, paint_icon, pill,
-    primary_button, section_label, Icon, GAP_LG, GAP_MD, GAP_SM, GAP_XS, RADIUS, RADIUS_SM,
+    apply_style, card_frame, dim_backdrop, empty_state, hover_row, icon_button, paint_icon, pill,
+    primary_button, section_label, Icon, GAP_LG, GAP_MD, GAP_SM, GAP_XS, RADIUS, RADIUS_SM, ROW_H,
     TEXT_LG, TEXT_MD, TEXT_SM, TEXT_XS, TRANSITION_S,
 };
 
@@ -51,7 +51,8 @@ fn apply_style_lands_the_rhythm_on_both_themes() {
 
 #[test]
 fn every_icon_and_helper_renders() {
-    assert_eq!(Icon::ALL.len(), 18, "icon inventory pinned");
+    assert_eq!(Icon::ALL.len(), 19, "icon inventory pinned");
+    assert_eq!(ROW_H, 20.0, "list-row rhythm");
     let ctx = egui::Context::default();
     apply_style(&ctx);
     let mut output = ctx.run_ui(Default::default(), |ctx| {
@@ -65,6 +66,9 @@ fn every_icon_and_helper_renders() {
             let _ = pill(ui, "pill", egui::Color32::LIGHT_GREEN);
             section_label(ui, "SECTION");
             empty_state(ui, "nothing here");
+            let (rect, response) = hover_row(ui);
+            assert_eq!(rect.height(), ROW_H, "hover_row keeps the rhythm");
+            assert!(!response.clicked(), "no click in a render pass");
             let _ = card_frame(ui).show(ui, |ui| {
                 ui.label("card");
             });

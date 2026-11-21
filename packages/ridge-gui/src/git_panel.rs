@@ -202,7 +202,10 @@ impl GitService {
             actions.push(GitAction::Refresh);
         }
         let Some(snapshot) = snapshot else {
-            ui.label(crate::i18n::t("git.loading"));
+            ui.horizontal(|ui| {
+                ui.add(egui::Spinner::new());
+                ui.label(crate::i18n::t("git.loading"));
+            });
             return actions;
         };
         if let Some(error) = &snapshot.error {
@@ -261,23 +264,50 @@ impl GitService {
                 }
                 ui.label(format!("{} ({})", crate::i18n::t(title), files.len()));
                 for file in files.iter().take(64) {
-                    ui.horizontal(|ui| {
-                        ui.monospace(&file.path);
-                        let (label, action) = if stage {
-                            (
-                                "+",
-                                GitAction::Stage(vec![file.path.clone()]),
-                            )
-                        } else {
-                            (
-                                "−",
-                                GitAction::Unstage(vec![file.path.clone()]),
-                            )
-                        };
-                        if ui.small_button(label).clicked() {
-                            actions.push(action);
-                        }
+                    // CHG-185: hover rows + icon stage/unstage.
+                    let (rect, response) = crate::ui_kit::hover_row(ui);
+                    let action = if stage {
+                        GitAction::Stage(vec![file.path.clone()])
+                    } else {
+                        GitAction::Unstage(vec![file.path.clone()])
+                    };
+                    let mut clicked = response.clicked();
+                    ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+                        ui.horizontal(|ui| {
+                            ui.label(
+                                egui::RichText::new(&file.path)
+                                    .size(crate::ui_kit::TEXT_SM)
+                                    .monospace(),
+                            );
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    let icon = if stage {
+                                        crate::ui_kit::Icon::Plus
+                                    } else {
+                                        crate::ui_kit::Icon::Minus
+                                    };
+                                    if crate::ui_kit::icon_button_sized(
+                                        ui,
+                                        icon,
+                                        crate::i18n::t(if stage {
+                                            "git.staged"
+                                        } else {
+                                            "git.changes"
+                                        }),
+                                        16.0,
+                                    )
+                                    .clicked()
+                                    {
+                                        clicked = true;
+                                    }
+                                },
+                            );
+                        });
                     });
+                    if clicked {
+                        actions.push(action);
+                    }
                 }
                 if files.len() > 64 {
                     ui.label(crate::i18n::t_fmt(
@@ -302,15 +332,35 @@ impl GitService {
             ui.separator();
             ui.label(crate::i18n::t("git.branches"));
             for branch in branches.iter().filter(|branch| !branch.is_remote) {
-                ui.horizontal(|ui| {
-                    let marker = if branch.is_current { "* " } else { "  " };
-                    ui.monospace(format!("{marker}{}", branch.name));
-                    if !branch.is_current
-                        && ui.small_button(crate::i18n::t("git.checkout")).clicked()
-                    {
-                        actions.push(GitAction::Checkout(branch.name.clone()));
-                    }
+                let (rect, response) = crate::ui_kit::hover_row(ui);
+                let mut checkout = false;
+                ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+                    ui.horizontal(|ui| {
+                        let marker = if branch.is_current { "* " } else { "  " };
+                        ui.label(
+                            egui::RichText::new(format!("{marker}{}", branch.name))
+                                .size(crate::ui_kit::TEXT_SM)
+                                .monospace(),
+                        );
+                        if !branch.is_current {
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    if ui
+                                        .small_button(crate::i18n::t("git.checkout"))
+                                        .clicked()
+                                    {
+                                        checkout = true;
+                                    }
+                                },
+                            );
+                        }
+                    });
                 });
+                let _ = response;
+                if checkout {
+                    actions.push(GitAction::Checkout(branch.name.clone()));
+                }
             }
         }
         if let Some(stashes) = &snapshot.stashes {

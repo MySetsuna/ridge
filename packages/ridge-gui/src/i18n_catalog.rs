@@ -60,6 +60,8 @@ pub const ZH: &[(&str, &str)] = &[
     // ── explorer / quick open ──
     ("explorer.title", "资源器"),
     ("explorer.load_more", "加载更多…"),
+    ("explorer.empty", "目录为空"),
+    ("search.no_results", "暂无结果"),
     ("quick.title", "快速打开"),
     ("quick.hint", "输入以过滤文件…"),
     // ── git panel ──
@@ -282,6 +284,8 @@ pub const EN: &[(&str, &str)] = &[
     // ── explorer / quick open ──
     ("explorer.title", "EXPLORER"),
     ("explorer.load_more", "load more…"),
+    ("explorer.empty", "folder is empty"),
+    ("search.no_results", "no results yet"),
     ("quick.title", "quick open"),
     ("quick.hint", "type to filter files…"),
     // ── git panel ──

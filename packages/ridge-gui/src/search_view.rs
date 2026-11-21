@@ -237,7 +237,10 @@ pub fn draw(
         }
     }
     if state.busy {
-        ui.label(crate::i18n::t("search.searching"));
+        ui.horizontal(|ui| {
+            ui.add(egui::Spinner::new());
+            ui.label(crate::i18n::t("search.searching"));
+        });
     }
     if let Some(status) = &state.status {
         ui.label(status.clone());
@@ -265,6 +268,9 @@ pub fn draw(
                 }
             }
         } else {
+            if state.results.is_empty() && !state.busy {
+                crate::ui_kit::empty_state(ui, crate::i18n::t("search.no_results"));
+            }
             for group in group_results(&state.results) {
                 ui.horizontal(|ui| {
                     let mut checked = state.checked.contains(&group.file);
@@ -302,14 +308,17 @@ pub fn draw(
                 });
                 for hit in &group.hits {
                     let preview = hit.content.trim();
-                    let response = ui.add(
-                        egui::Label::new(
-                            egui::RichText::new(format!("{}: {}", hit.line, preview))
-                                .size(10.0)
-                                .monospace(),
-                        )
-                        .sense(egui::Sense::click()),
-                    );
+                    // CHG-185: hover rows for hit navigation.
+                    let (rect, response) = crate::ui_kit::hover_row(ui);
+                    ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+                        ui.horizontal(|ui| {
+                            ui.label(
+                                egui::RichText::new(format!("{}: {}", hit.line, preview))
+                                    .size(crate::ui_kit::TEXT_XS)
+                                    .monospace(),
+                            );
+                        });
+                    });
                     if response.clicked() {
                         opened.push(hit.file.clone());
                     }

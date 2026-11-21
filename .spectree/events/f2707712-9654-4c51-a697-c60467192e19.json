@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "f2707712-9654-4c51-a697-c60467192e19",
+  "at": "2026-11-21T12:34:59.408Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-185",
+  "data": {
+    "title": "UX parity two: secondary surface feel",
+    "implementation": "REQUIRED"
+  }
+}

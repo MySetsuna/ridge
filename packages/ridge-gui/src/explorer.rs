@@ -243,37 +243,56 @@ pub fn draw(
         });
     }
     egui::ScrollArea::vertical().show(ui, |ui| {
-        for tree_row in state.rows(root) {
+        let rows = state.rows(root);
+        if rows.is_empty() {
+            crate::ui_kit::empty_state(ui, crate::i18n::t("explorer.empty"));
+        }
+        for tree_row in rows {
             let TreeRow { depth, row } = tree_row;
-            ui.horizontal(|ui| {
-                ui.add_space(depth as f32 * 12.0);
-                let marker = if row.is_dir {
-                    if state.expanded.contains(&row.path) {
-                        "▾"
-                    } else {
-                        "▸"
-                    }
-                } else {
-                    " "
-                };
-                let mut text = egui::RichText::new(format!("{marker} {}", row.name)).size(12.0);
-                if row.ignored {
-                    text = text.weak();
-                }
-                let response = ui.add(
-                    egui::Label::new(text)
-                        .selectable(false)
-                        .sense(egui::Sense::click()),
-                );
-                if response.clicked() {
-                    if row.is_dir {
-                        if let Some(request) = state.toggle(&row.path) {
-                            fetches.push(request);
+            // CHG-185: hover-fill rows with dir/file icons.
+            let (rect, response) = crate::ui_kit::hover_row(ui);
+            ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+                ui.horizontal(|ui| {
+                    ui.add_space(depth as f32 * 12.0);
+                    let marker = if row.is_dir {
+                        if state.expanded.contains(&row.path) {
+                            "▾"
+                        } else {
+                            "▸"
                         }
                     } else {
-                        opened = Some(row.path.clone());
+                        " "
+                    };
+                    ui.label(egui::RichText::new(marker).size(crate::ui_kit::TEXT_SM).weak());
+                    let icon = if row.is_dir {
+                        crate::ui_kit::Icon::Folder
+                    } else {
+                        crate::ui_kit::Icon::Doc
+                    };
+                    let (icon_rect, _) =
+                        ui.allocate_exact_size(egui::vec2(14.0, 14.0), egui::Sense::hover());
+                    let tint = if row.ignored {
+                        ui.visuals().widgets.noninteractive.fg_stroke.color
+                    } else {
+                        ui.visuals().text_color()
+                    };
+                    crate::ui_kit::paint_icon(ui.painter(), icon_rect, icon, tint);
+                    let mut text = egui::RichText::new(&row.name).size(crate::ui_kit::TEXT_SM);
+                    if row.ignored {
+                        text = text.weak();
                     }
+                    ui.add(egui::Label::new(text).selectable(false));
+                });
+            });
+            if response.clicked() {
+                if row.is_dir {
+                    if let Some(request) = state.toggle(&row.path) {
+                        fetches.push(request);
+                    }
+                } else {
+                    opened = Some(row.path.clone());
                 }
+            }
                 // The tauri-era row context menu (CHG-172).
                 response.context_menu(|ui| {
                     for (label, action) in crate::titlebar::explorer_menu_items(row.is_dir) {
@@ -292,7 +311,6 @@ pub fn draw(
                         }
                     }
                 });
-            });
         }
         if state.has_more.values().any(|more| *more) {
             for (path, more) in &state.has_more {

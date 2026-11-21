@@ -108,14 +108,48 @@ pub fn draw(ui: &mut egui::Ui, state: &mut QuickOpenState) -> Option<String> {
             egui::ScrollArea::vertical().max_height(280.0).show(ui, |ui| {
                 for (rank, index) in matches.iter().take(60).enumerate() {
                     let selected = rank == state.cursor.min(matches.len().saturating_sub(1));
-                    let mut text = egui::RichText::new(&state.candidates[*index]).size(12.0);
+                    // CHG-185: hover rows + accent selection strip.
+                    let (rect, response) = crate::ui_kit::hover_row(ui);
                     if selected {
-                        text = text.strong();
+                        ui.painter().rect_filled(
+                            rect,
+                            crate::ui_kit::RADIUS_SM,
+                            ui.visuals().selection.bg_fill.gamma_multiply(0.35),
+                        );
                     }
-                    if ui.add(egui::Label::new(text).selectable(false)).clicked() {
+                    ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+                        ui.horizontal(|ui| {
+                            let mut text =
+                                egui::RichText::new(&state.candidates[*index])
+                                    .size(crate::ui_kit::TEXT_SM);
+                            if selected {
+                                text = text.strong();
+                            }
+                            ui.add(egui::Label::new(text).selectable(false));
+                        });
+                    });
+                    if response.clicked() {
                         chosen = Some(state.candidates[*index].clone());
                     }
                 }
+            });
+            // Key hints (glyph-only, language-neutral).
+            ui.horizontal(|ui| {
+                ui.label(
+                    egui::RichText::new("↑ ↓")
+                        .size(crate::ui_kit::TEXT_XS)
+                        .weak(),
+                );
+                ui.label(
+                    egui::RichText::new("⏎")
+                        .size(crate::ui_kit::TEXT_XS)
+                        .weak(),
+                );
+                ui.label(
+                    egui::RichText::new("esc")
+                        .size(crate::ui_kit::TEXT_XS)
+                        .weak(),
+                );
             });
         });
     chosen

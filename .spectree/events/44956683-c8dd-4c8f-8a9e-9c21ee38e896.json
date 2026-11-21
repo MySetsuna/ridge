@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "44956683-c8dd-4c8f-8a9e-9c21ee38e896",
+  "at": "2026-11-21T12:44:28.089Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-185",
+  "buildId": "BUILD-8672e2b10f38",
+  "data": {
+    "previousBuildId": "BUILD-1d791b8ecbbf",
+    "testEvidence": {
+      "buildId": "BUILD-1d791b8ecbbf",
+      "workspaceHash": "67f35e0d43e03a7af033eb2ff9d94bc032ed4a8971dd19bfeb1729f673098a27",
+      "verifiedAt": "2026-11-21T12:44:04.395Z",
+      "eventId": "8b42303e-0923-4452-9aa5-b058d2d3453a"
+    },
+    "absorbed": [
+      "changes/CHG-185.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/explorer.rs",
+      "packages/ridge-gui/src/git_panel.rs",
+      "packages/ridge-gui/src/i18n_catalog.rs",
+      "packages/ridge-gui/src/quick_open.rs",
+      "packages/ridge-gui/src/search_view.rs",
+      "packages/ridge-gui/src/settings_panel.rs",
+      "packages/ridge-gui/src/ui_kit.rs",
+      "packages/ridge-gui/tests/ui_kit.rs",
+      "specs/l4-ui-kit-secondary.md"
+    ],
+    "activated": [
+      "L4-UI-KIT-SECONDARY"
+    ],
+    "archived": []
+  }
+}

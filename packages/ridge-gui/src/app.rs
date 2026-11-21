@@ -960,9 +960,45 @@ impl RidgeApp {
             ui.set_min_height(crate::mobile::NAV_HEIGHT);
             ui.horizontal(|ui| {
                 for nav in crate::mobile::MobileSection::all() {
-                    let button = egui::Button::new(crate::i18n::t(nav.nav_key()))
-                        .min_size(egui::vec2(crate::mobile::NAV_HEIGHT, crate::mobile::TOUCH_MIN));
-                    if ui.add(button).clicked() {
+                    // Icon + label stack (CHG-185).
+                    let icon = match nav {
+                        crate::mobile::MobileSection::Terminal => crate::ui_kit::Icon::Terminal,
+                        crate::mobile::MobileSection::Explorer => crate::ui_kit::Icon::Folder,
+                        crate::mobile::MobileSection::Git => crate::ui_kit::Icon::GitBranch,
+                        crate::mobile::MobileSection::Search => crate::ui_kit::Icon::Search,
+                        crate::mobile::MobileSection::Settings => crate::ui_kit::Icon::Settings,
+                    };
+                    let (rect, response) = ui.allocate_exact_size(
+                        egui::vec2(crate::mobile::NAV_HEIGHT + 16.0, crate::mobile::TOUCH_MIN),
+                        egui::Sense::click(),
+                    );
+                    if response.hovered() {
+                        ui.painter().rect_filled(
+                            rect,
+                            crate::ui_kit::RADIUS_SM,
+                            ui.visuals().widgets.hovered.bg_fill,
+                        );
+                    }
+                    ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+                        ui.vertical_centered(|ui| {
+                            ui.add_space(5.0);
+                            let (icon_rect, _) = ui.allocate_exact_size(
+                                egui::vec2(18.0, 18.0),
+                                egui::Sense::hover(),
+                            );
+                            crate::ui_kit::paint_icon(
+                                ui.painter(),
+                                icon_rect,
+                                icon,
+                                ui.visuals().text_color(),
+                            );
+                            ui.label(
+                                egui::RichText::new(crate::i18n::t(nav.nav_key()))
+                                    .size(crate::ui_kit::TEXT_XS),
+                            );
+                        });
+                    });
+                    if response.clicked() {
                         section = nav;
                     }
                 }

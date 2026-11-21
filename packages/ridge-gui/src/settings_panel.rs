@@ -93,19 +93,29 @@ impl SettingsPanel {
         ui.add_space(8.0);
         for (section, label) in SECTIONS {
             let selected = self.section == *section;
-            let response = ui.add(
-                egui::Label::new(
-                    egui::RichText::new(crate::i18n::t(label))
-                        .size(12.0)
-                        .color(if selected {
-                            ui.visuals().selection.bg_fill
-                        } else {
-                            ui.visuals().widgets.noninteractive.fg_stroke.color
-                        }),
-                )
-                .selectable(false)
-                .sense(egui::Sense::click()),
-            );
+            // CHG-185: hover rows + accent left-bar activation.
+            let (rect, response) = crate::ui_kit::hover_row(ui);
+            if selected {
+                let bar = egui::Rect::from_min_max(
+                    egui::pos2(rect.min.x, rect.min.y),
+                    egui::pos2(rect.min.x + 3.0, rect.max.y),
+                );
+                ui.painter().rect_filled(bar, 0.0, ui.visuals().selection.bg_fill);
+            }
+            ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+                ui.horizontal(|ui| {
+                    ui.add_space(crate::ui_kit::GAP_MD);
+                    ui.label(
+                        egui::RichText::new(crate::i18n::t(label))
+                            .size(crate::ui_kit::TEXT_SM)
+                            .color(if selected {
+                                ui.visuals().selection.bg_fill
+                            } else {
+                                ui.visuals().widgets.noninteractive.fg_stroke.color
+                            }),
+                    );
+                });
+            });
             if response.clicked() {
                 self.section = *section;
             }

@@ -80,6 +80,7 @@ pub fn apply_style(ctx: &egui::Context) {
 pub enum Icon {
     Close,
     Plus,
+    Minus,
     Settings,
     Search,
     Folder,
@@ -100,9 +101,10 @@ pub enum Icon {
 
 impl Icon {
     /// Every icon, for coverage tests.
-    pub const ALL: [Icon; 18] = [
+    pub const ALL: [Icon; 19] = [
         Icon::Close,
         Icon::Plus,
+        Icon::Minus,
         Icon::Settings,
         Icon::Search,
         Icon::Folder,
@@ -136,6 +138,9 @@ pub fn paint_icon(painter: &egui::Painter, rect: egui::Rect, icon: Icon, color: 
         }
         Icon::Plus => {
             line((0.5, 0.15), (0.5, 0.85));
+            line((0.15, 0.5), (0.85, 0.5));
+        }
+        Icon::Minus => {
             line((0.15, 0.5), (0.85, 0.5));
         }
         Icon::Settings => {
@@ -275,6 +280,22 @@ pub fn paint_icon(painter: &egui::Painter, rect: egui::Rect, icon: Icon, color: 
 }
 
 // ── Widget helpers ────────────────────────────────────────────────────
+
+/// Row-height rhythm for list rows.
+pub const ROW_H: f32 = 20.0;
+
+/// Allocate a full-width list row with the surface-hover fill (the old
+/// row language). The caller paints content into the rect via
+/// `scope_builder` and reads the click off the response.
+pub fn hover_row(ui: &mut egui::Ui) -> (egui::Rect, egui::Response) {
+    let (rect, response) =
+        ui.allocate_exact_size(egui::vec2(ui.available_width(), ROW_H), egui::Sense::click());
+    if response.hovered() {
+        ui.painter()
+            .rect_filled(rect, RADIUS_SM, ui.visuals().widgets.hovered.bg_fill);
+    }
+    (rect, response)
+}
 
 /// Icon button: flat at rest, surface fill on hover (the old hover
 /// language), tooltip carries the i18n label.
