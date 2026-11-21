@@ -30,6 +30,7 @@ pub mod selection;
 pub mod settings;
 pub mod term_view;
 pub mod test_support;
+pub mod titlebar;
 pub mod workspace;
 pub mod workspace_manager;
 pub mod workspace_sidebar;

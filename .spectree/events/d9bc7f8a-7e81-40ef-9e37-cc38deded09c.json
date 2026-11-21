@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "d9bc7f8a-7e81-40ef-9e37-cc38deded09c",
+  "at": "2026-11-21T08:28:17.496Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-172",
+  "buildId": "BUILD-3a1c9741f0c3",
+  "data": {
+    "previousBuildId": "BUILD-7c9849ed5405",
+    "testEvidence": {
+      "buildId": "BUILD-7c9849ed5405",
+      "workspaceHash": "b7c2251fccf71b2a5e81f66d331c41ecf2eba9cabb16da92c0cd0aad9746b541",
+      "verifiedAt": "2026-11-21T08:27:45.057Z",
+      "eventId": "182d8c41-80c5-4aab-b404-e466b53073fc"
+    },
+    "absorbed": [
+      "changes/CHG-172.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/explorer.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/main.rs",
+      "packages/ridge-gui/src/titlebar.rs",
+      "packages/ridge-gui/src/workspace_manager.rs",
+      "packages/ridge-gui/src/workspace_sidebar.rs",
+      "packages/ridge-gui/src/workspace_tabs.rs",
+      "packages/ridge-gui/tests/titlebar.rs",
+      "specs/l4-frameless-chrome.md"
+    ],
+    "activated": [
+      "L4-FRAMELESS-CHROME"
+    ],
+    "archived": []
+  }
+}

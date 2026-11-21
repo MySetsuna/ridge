@@ -78,7 +78,11 @@ fn run_gui() -> ExitCode {
 
     let options = eframe::NativeOptions {
         renderer: eframe::Renderer::Wgpu,
-        viewport: eframe::egui::ViewportBuilder::default().with_inner_size([960.0, 640.0]),
+        // Headless window (CHG-172): no OS chrome — the custom titlebar
+        // owns dragging and window controls.
+        viewport: eframe::egui::ViewportBuilder::default()
+            .with_inner_size([960.0, 640.0])
+            .with_decorations(false),
         ..Default::default()
     };
     let result = eframe::run_native(

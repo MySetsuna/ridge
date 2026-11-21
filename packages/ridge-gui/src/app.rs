@@ -411,7 +411,10 @@ impl RidgeApp {
                 self.apply_workspace_action(WorkspaceAction::Switch(index));
             }
             WorkspaceAction::Rename(index, name) => self.manager.rename(index, name),
-            WorkspaceAction::Close(index) => {
+            WorkspaceAction::Close(uid) => {
+                let Some(index) = self.manager.index_of_uid(uid) else {
+                    return;
+                };
                 let doomed = if index == self.manager.active {
                     let stashed = WorkspaceStash {
                         layout: std::mem::replace(&mut self.layout, Layout::single()),
@@ -742,16 +745,21 @@ impl eframe::App for RidgeApp {
         }
         let state = frame.wgpu_render_state();
 
-        // Workspace chrome (CHG-169): the tauri-era tab strip on top and
-        // the workspace sidebar on the left.
+        // Workspace chrome (CHG-169/172): the custom headless titlebar
+        // hosts the workspace tab strip and the window controls.
         let mut ws_actions: Vec<WorkspaceAction> = Vec::new();
-        egui::Panel::top("ws_tabs").show_inside(ui, |ui| {
+        let mut window_actions: Vec<crate::titlebar::WindowAction> = Vec::new();
+        egui::Panel::top("titlebar").show_inside(ui, |ui| {
+            window_actions.extend(crate::titlebar::draw(ui, "Ridge"));
             ws_actions.extend(crate::workspace_tabs::draw(
                 ui,
                 &self.manager,
                 &mut self.ws_tabs_ui,
             ));
         });
+        for action in window_actions {
+            crate::titlebar::apply_window_action(ui.ctx(), action);
+        }
         if self.show_ws_sidebar {
             egui::Panel::left("ws_sidebar").show_inside(ui, |ui| {
                 ws_actions.extend(crate::workspace_sidebar::draw(
@@ -1302,6 +1310,7 @@ impl eframe::App for RidgeApp {
                 );
                 ui.painter().rect_filled(header_rect, 0.0, ui.visuals().faint_bg_color);
                 let mut close_pane = false;
+                let mut header_menu: Option<crate::titlebar::PaneMenuAction> = None;
                 ui.scope_builder(egui::UiBuilder::new().max_rect(header_rect), |ui| {
                     ui.horizontal(|ui| {
                         let title = self
@@ -1310,11 +1319,20 @@ impl eframe::App for RidgeApp {
                             .get(self.manager.active)
                             .map(|entry| entry.name.clone())
                             .unwrap_or_default();
-                        ui.label(
+                        let response = ui.label(
                             egui::RichText::new(format!("⊚ terminal · {title}"))
                                 .size(11.0)
                                 .weak(),
                         );
+                        // The tauri-era pane chrome menu (CHG-172).
+                        response.context_menu(|ui| {
+                            for (label, action) in crate::titlebar::pane_menu_items() {
+                                if ui.button(*label).clicked() {
+                                    header_menu = Some(*action);
+                                    ui.close();
+                                }
+                            }
+                        });
                         ui.with_layout(
                             eframe::egui::Layout::right_to_left(eframe::egui::Align::Center),
                             |ui| {
@@ -1325,6 +1343,18 @@ impl eframe::App for RidgeApp {
                 });
                 if close_pane {
                     self.finish_close(slot);
+                }
+                match header_menu {
+                    Some(crate::titlebar::PaneMenuAction::SplitRight) => {
+                        self.focus(slot);
+                        self.split_and_spawn(Axis::Horizontal);
+                    }
+                    Some(crate::titlebar::PaneMenuAction::SplitDown) => {
+                        self.focus(slot);
+                        self.split_and_spawn(Axis::Vertical);
+                    }
+                    Some(crate::titlebar::PaneMenuAction::ClosePane) => self.finish_close(slot),
+                    None => {}
                 }
                 ui.scope_builder(egui::UiBuilder::new().max_rect(body_rect), |ui| {
                     let origin = (

@@ -1,8 +1,10 @@
-//! Workspace tab bar (CHG-169): the tauri-era top strip — click to switch,
-//! double-click to rename inline, × closes (guarded past the last
-//! workspace), ＋ adds, and saved/unread badges mark workspace state.
+//! Workspace tab bar (CHG-169/172): the tauri-era top strip — click to
+//! switch, double-click to rename inline, × closes (guarded past the last
+//! workspace), ＋ adds, saved/unread badges mark workspace state, and the
+//! right-click menu closes one or the others.
 
 use eframe::egui;
+use crate::titlebar::{tab_menu_items, TabMenuAction};
 use crate::workspace_manager::{WorkspaceAction, WorkspaceManager};
 
 #[derive(Default)]
@@ -57,22 +59,48 @@ pub fn draw(
                 if entry.unread {
                     label = label.color(ui.visuals().selection.bg_fill);
                 }
-                let response = ui.add(egui::Label::new(label).selectable(false));
+                let response = ui.add(
+                    egui::Label::new(label)
+                        .selectable(false)
+                        .sense(egui::Sense::click()),
+                );
                 if response.clicked() {
                     actions.push(WorkspaceAction::Switch(index));
                 }
                 if response.double_clicked() {
                     state.rename_edit = Some((index, entry.name.clone()));
                 }
+                // The tauri-era tab context menu (CHG-172).
+                response.context_menu(|ui| {
+                    for (label, action) in tab_menu_items() {
+                        if ui.button(*label).clicked() {
+                            match action {
+                                TabMenuAction::Close => {
+                                    actions.push(WorkspaceAction::Close(entry.uid))
+                                }
+                                TabMenuAction::CloseOthers => {
+                                    for other in &manager.entries {
+                                        if other.uid != entry.uid {
+                                            actions.push(WorkspaceAction::Close(other.uid));
+                                        }
+                                    }
+                                }
+                            }
+                            ui.close();
+                        }
+                    }
+                });
                 if entry.saved {
                     ui.small("✓").on_hover_text("saved locally");
                 }
                 if entry.unread {
-                    ui.label(egui::RichText::new("●").size(8.0).color(ui.visuals().selection.bg_fill));
+                    ui.label(
+                        egui::RichText::new("●").size(8.0).color(ui.visuals().selection.bg_fill),
+                    );
                 }
                 if manager.entries.len() > 1 {
                     if ui.small_button("×").clicked() {
-                        actions.push(WorkspaceAction::Close(index));
+                        actions.push(WorkspaceAction::Close(entry.uid));
                     }
                 }
             });

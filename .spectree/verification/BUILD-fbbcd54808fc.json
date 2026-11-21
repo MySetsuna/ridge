@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "buildId": "BUILD-fbbcd54808fc",
+  "changeId": "CHG-172",
+  "specHash": "289e3eb69a7f228cc80c75e2a0f393b55fcb5bc4439e59aa09886c7f9928d4dc",
+  "workspaceHash": "52078734a3c399de4454a4265fbd5acbf67c6ec0eab0b542d288aa5835f08434",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "NOT_RUN",
+  "acceptanceStatus": "NOT_RUN",
+  "acceptanceResults": [],
+  "valid": false,
+  "verifiedAt": "2026-11-21T08:26:48.368Z",
+  "diagnostics": [
+    {
+      "code": "POLICY_E_UNAUTHORIZED_DIFF",
+      "severity": "ERROR",
+      "message": "changed path is outside locked targets: packages/ridge-gui/src/workspace_manager.rs",
+      "path": "packages/ridge-gui/src/workspace_manager.rs"
+    },
+    {
+      "code": "POLICY_E_UNAUTHORIZED_DIFF",
+      "severity": "ERROR",
+      "message": "changed path is outside locked targets: packages/ridge-gui/src/workspace_sidebar.rs",
+      "path": "packages/ridge-gui/src/workspace_sidebar.rs"
+    }
+  ],
+  "eventId": "4d2b0232-c701-4900-b4ec-b16b64aa14d8"
+}

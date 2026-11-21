@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "id": "182d8c41-80c5-4aab-b404-e466b53073fc",
+  "at": "2026-11-21T08:27:45.058Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-172",
+  "buildId": "BUILD-7c9849ed5405",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-7c9849ed5405",
+    "changeId": "CHG-172",
+    "specHash": "de65241fb6f9794eb80dbe38da30db75115d4138f6e2773360e091733374fb8e",
+    "workspaceHash": "b7c2251fccf71b2a5e81f66d331c41ecf2eba9cabb16da92c0cd0aad9746b541",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-FRAMELESS-CHROME",
+        "checkId": "titlebar",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "titlebar",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "窗控映射与菜单项纯函数回归",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-21T08:27:45.057Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "0be3fcad5738d1f24e727d37aaebfd61064f39e9c1f89c159d2ce51c1a98e5f2",
+        "after": "91ca5f4b878b93b991437bb8c6b42b44156c7298c9b48a8a60e3bc0999ead2b9"
+      },
+      {
+        "path": "packages/ridge-gui/src/explorer.rs",
+        "before": "531f6ea4e936d41ea72338ca0b565fb00331bcf418b8d31eb1edceda0314663a",
+        "after": "cae6d3aa581aa65f22b201bff8528e8d0b131d7b69f886cfc43e9994117955fc"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "0433ff6f3c0d3558d19593cf66895e7a9d676321138904aab4108a567da0fc6d",
+        "after": "5073dc3f48372df02af6378830c4cf8ade37d1c5047d6fb313143dbe8f67d8f6"
+      },
+      {
+        "path": "packages/ridge-gui/src/main.rs",
+        "before": "4c53b8b5baf0b92148d1a398824d03d4c87e4436249392a037eb62cd10867fc4",
+        "after": "c4273043a01559f451f757af4b490cfa160a391ea6da5fa33d797c23679e01c3"
+      },
+      {
+        "path": "packages/ridge-gui/src/titlebar.rs",
+        "before": null,
+        "after": "99142a1820e1d217fd12b44effe9ec0380a448a6ceed3e5efb708c5bb052f6ba"
+      },
+      {
+        "path": "packages/ridge-gui/src/workspace_manager.rs",
+        "before": "34ff9231886b2f7e45cb9e5467ceb856b0004a7c619332ab88417d03b85f9356",
+        "after": "7b284cf7f7d46d7623ccdd6dd76f43d913edd19d426fb8d9b6340c903dd5a5cd"
+      },
+      {
+        "path": "packages/ridge-gui/src/workspace_sidebar.rs",
+        "before": "4118325a8fc87bd95e91b446180e9c6a5c9ba0bfe1c36c7779d152090a062e20",
+        "after": "cbbaa66a7704d935d5b20422179fde414c54eaedc2fcbb95652b6aae7ca37380"
+      },
+      {
+        "path": "packages/ridge-gui/src/workspace_tabs.rs",
+        "before": "5e611bb6cbe48ac51515698a5073fcc7457a00633303949d8c7389e39e419c95",
+        "after": "8985aa352703fd6791b84e638f4934d464b935a368d9cfbfdb7c5e324ae7a378"
+      },
+      {
+        "path": "packages/ridge-gui/tests/titlebar.rs",
+        "before": null,
+        "after": "07b6fa2219ceb211b8c69679da9a0136531498f1c3fe1321908e509d3029921f"
+      },
+      {
+        "path": "specs/l4-frameless-chrome.md",
+        "before": "4d1d13e99c9be96f6e53ad0a85b227a53d5ef787917ed9490aac6b687225942d",
+        "after": "619cf0e3ee2e52315acc8580ca0625e4349c7ba792968f362f2f53aaa54a6aef"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/182d8c41-80c5-4aab-b404-e466b53073fc.log"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "d40ca78a-8d7c-4ba1-b85b-93c88bb50b50",
+  "at": "2026-11-21T04:19:36.063Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-172",
+  "data": {
+    "title": "无头窗自定义 header 与右键菜单",
+    "implementation": "REQUIRED"
+  }
+}

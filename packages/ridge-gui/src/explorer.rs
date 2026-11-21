@@ -260,7 +260,11 @@ pub fn draw(
                 if row.ignored {
                     text = text.weak();
                 }
-                let response = ui.add(egui::Label::new(text).selectable(false));
+                let response = ui.add(
+                    egui::Label::new(text)
+                        .selectable(false)
+                        .sense(egui::Sense::click()),
+                );
                 if response.clicked() {
                     if row.is_dir {
                         if let Some(request) = state.toggle(&row.path) {
@@ -270,6 +274,24 @@ pub fn draw(
                         opened = Some(row.path.clone());
                     }
                 }
+                // The tauri-era row context menu (CHG-172).
+                response.context_menu(|ui| {
+                    for (label, action) in crate::titlebar::explorer_menu_items(row.is_dir) {
+                        if ui.button(*label).clicked() {
+                            match action {
+                                crate::titlebar::ExplorerMenuAction::Open => {
+                                    if !row.is_dir {
+                                        opened = Some(row.path.clone());
+                                    }
+                                }
+                                crate::titlebar::ExplorerMenuAction::CopyPath => {
+                                    ui.ctx().copy_text(row.path.clone());
+                                }
+                            }
+                            ui.close();
+                        }
+                    }
+                });
             });
         }
         if state.has_more.values().any(|more| *more) {

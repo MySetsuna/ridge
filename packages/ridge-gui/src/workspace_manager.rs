@@ -61,7 +61,8 @@ pub enum WorkspaceAction {
     Switch(usize),
     New,
     Rename(usize, String),
-    /// Close; the app must destroy the closed workspace's live panes.
+    /// Close by stable uid; the app must destroy the closed workspace's
+    /// live panes.
     Close(usize),
     Reorder(usize, usize),
     Save(usize),

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-7c9849ed5405",
+  "changeId": "CHG-172",
+  "specHash": "de65241fb6f9794eb80dbe38da30db75115d4138f6e2773360e091733374fb8e",
+  "workspaceHash": "b7c2251fccf71b2a5e81f66d331c41ecf2eba9cabb16da92c0cd0aad9746b541",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-FRAMELESS-CHROME",
+      "checkId": "titlebar",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "titlebar",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "窗控映射与菜单项纯函数回归",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T08:27:45.057Z",
+  "diagnostics": [],
+  "eventId": "182d8c41-80c5-4aab-b404-e466b53073fc"
+}

@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "021005f9-0cd5-4fbc-b81c-8545d40f8f8b",
+  "at": "2026-11-21T04:19:38.856Z",
+  "type": "applied",
+  "source": "local_operation",
+  "changeId": "CHG-172",
+  "data": {
+    "added": [
+      "L4-FRAMELESS-CHROME"
+    ],
+    "changed": [],
+    "retiring": [],
+    "patch": {
+      "changeId": "CHG-172",
+      "nodes": [
+        {
+          "id": "L4-FRAMELESS-CHROME",
+          "level": "L4",
+          "title": "无头窗自定义 header 与右键菜单",
+          "parent": "L3-EGUI-CLIENT-RUNTIME",
+          "codeTargets": [
+            "packages/ridge-gui/src/titlebar.rs",
+            "packages/ridge-gui/src/app.rs",
+            "packages/ridge-gui/src/workspace_tabs.rs",
+            "packages/ridge-gui/src/explorer.rs",
+            "packages/ridge-gui/src/main.rs",
+            "packages/ridge-gui/src/lib.rs",
+            "packages/ridge-gui/tests/titlebar.rs"
+          ],
+          "testTargets": [
+            "packages/ridge-gui/tests/titlebar.rs"
+          ],
+          "body": "decorations(false)+自定义 titlebar（拖拽/窗控/标签同居）；pane/资源器/标签右键菜单走既有动作通路。",
+          "acceptanceChecks": [
+            {
+              "id": "titlebar",
+              "command": [
+                "cargo",
+                "+stable",
+                "test",
+                "--locked",
+                "-p",
+                "ridge-gui",
+                "--test",
+                "titlebar",
+                "--",
+                "--test-threads=1"
+              ],
+              "description": "窗控映射与菜单项纯函数回归"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    }
+  }
+}

@@ -54,7 +54,11 @@ pub fn draw(
             if selected {
                 label = label.strong();
             }
-            let response = ui.add(egui::Label::new(label).selectable(false));
+            let response = ui.add(
+                egui::Label::new(label)
+                    .selectable(false)
+                    .sense(egui::Sense::click()),
+            );
             if response.clicked() {
                 actions.push(WorkspaceAction::Switch(index));
             }
@@ -69,7 +73,7 @@ pub fn draw(
                 actions.push(WorkspaceAction::Save(index));
             }
             if manager.entries.len() > 1 && ui.small_button("×").clicked() {
-                actions.push(WorkspaceAction::Close(index));
+                actions.push(WorkspaceAction::Close(entry.uid));
             }
         });
     }
