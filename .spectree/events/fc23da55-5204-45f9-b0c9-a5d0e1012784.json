@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "fc23da55-5204-45f9-b0c9-a5d0e1012784",
+  "at": "2026-11-21T11:13:43.256Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-181",
+  "data": {
+    "title": "Old-stack parity acceptance",
+    "implementation": "REQUIRED"
+  }
+}

@@ -1,26 +1,20 @@
 {
   "version": 1,
-  "changeId": "CHG-180",
-  "specHash": "d4732d6e9c6e6f7589cfa532fc68afd1e5f0a0cd83c8261a22261f2a3c6443db",
+  "changeId": "CHG-181",
+  "specHash": "4437923a207d5d788f26a30a5a9294b64d5ac20fff6d17a4fe82c9959a94efd4",
   "units": [
     {
-      "id": "L4-DIALOG-TOAST",
+      "id": "L4-OLD-STACK-PARITY",
       "level": "L4",
-      "nodeHash": "72f917f4fdc71f60be203f1a0db3dc0e09da7ccc1bb58ae915c517039b07e85c",
+      "nodeHash": "81823257a28cbce999eca0c82540a4683f0954bebe7bec4d2fb44c0b8bd306e4",
       "codeTargets": [
-        "packages/ridge-gui/src/dialog_toast.rs",
-        "packages/ridge-gui/src/app.rs",
-        "packages/ridge-gui/src/i18n_catalog.rs",
-        "packages/ridge-gui/src/lib.rs",
-        "packages/ridge-gui/tests/dialog_toast.rs"
+        "artifacts/ui-parity-report.md"
       ],
-      "testTargets": [
-        "packages/ridge-gui/tests/dialog_toast.rs"
-      ],
+      "testTargets": [],
       "status": "LOCKED",
       "acceptanceChecks": [
         {
-          "id": "dialog_toast",
+          "id": "parity_regression",
           "command": [
             "cargo",
             "+stable",
@@ -28,22 +22,16 @@
             "--locked",
             "-p",
             "ridge-gui",
-            "--test",
-            "dialog_toast",
             "--",
             "--test-threads=1"
           ],
-          "description": "对话框状态机/轻提示队列纯模型回归"
+          "description": "旧栈对照全量回归（各表面证据套件全绿）"
         }
       ]
     }
   ],
   "allowedPaths": [
-    "packages/ridge-gui/src/app.rs",
-    "packages/ridge-gui/src/dialog_toast.rs",
-    "packages/ridge-gui/src/i18n_catalog.rs",
-    "packages/ridge-gui/src/lib.rs",
-    "packages/ridge-gui/tests/dialog_toast.rs"
+    "artifacts/ui-parity-report.md"
   ],
   "testCommand": [
     "npm",
@@ -251,6 +239,7 @@
     "changes/CHG-178.md": "0f25dd0c949a8839961ebbb736879309798ac3f5a6b69e12d3d86542c60c03de",
     "changes/CHG-179.md": "9a834e641b7540ff5107b90fe77ff6caf09dec5c72fa61bbd0aa39554f42962b",
     "changes/CHG-180.md": "2a1d91aadaada08e9ef80575b44e8ce92b51b2959f79cfe9c71b122cef580ecf",
+    "changes/CHG-181.md": "f60584fabbbcd54307a37cf167636626dde717f382f3fcc6e7deb05bd084b783",
     "docs/architecture/00-overview.md": "95d0242c14da5b42a124758a4fe5b25990828d7e819501234794bc1d6fe6858d",
     "docs/architecture/10-kernel.md": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511",
     "docs/architecture/20-rtp1-wire.md": "a91f506ecad8642b056d989751e66a54aba5b0af16e9a60d6455a7161ca0a202",
@@ -1360,6 +1349,7 @@
     "specs/l4-mobile-layout.md": "446f818b84baea7f8d254c57245977fbded06ae649bda35d490cf7660fc3a8d8",
     "specs/l4-monaco-trusted-styles.md": "61dc83ef5ea96a7ffb2ee4e7ee02be802f56ce9babc2bdd1460aabda35c43dfe",
     "specs/l4-multi-host-panel.md": "deeae883967f0c0021f9991a7c67058e93c4e8c60d93320888d7005517d10f6e",
+    "specs/l4-old-stack-parity.md": "8934a8e40a446cd49715653c075101df999546bf047e4b65fb7acce518a01cd8",
     "specs/l4-pane-pills-dock.md": "938297417ec55bcc55a09f6a9c86d46c965219c1e5dd99d8ebb3624c54d46fd0",
     "specs/l4-perf-baseline.md": "576027381bd77b38e2fc8bf5b92d88a1fcf21793f710234f407ad52ce3ca9aad",
     "specs/l4-perf-latency-bench-entry.md": "86935a5eb9927f52620529e323278781fcf871545b9fc9cec4232c01418d798c",
@@ -2851,6 +2841,6 @@
     "wdio.perf.conf.ts": "c553a74e6b33bf8c5733a9b362d2260c042ce18de26a295425f9cfec0bf6fce5",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-ec260a3f0431",
-  "manifestHash": "ec260a3f0431c76f6e74ab389ed20f7bfacd58716f0d586b0d4c29fd990c11cf"
+  "buildId": "BUILD-edf5ff284a9e",
+  "manifestHash": "edf5ff284a9e3b44dbd0f78bb997e5a988bc5d832224c49b6f244834f979e661"
 }

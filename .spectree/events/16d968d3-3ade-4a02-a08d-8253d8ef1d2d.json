@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "16d968d3-3ade-4a02-a08d-8253d8ef1d2d",
+  "at": "2026-11-21T11:16:53.480Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-181",
+  "buildId": "BUILD-edf5ff284a9e",
+  "data": {
+    "previousBuildId": "BUILD-f45c36871afd",
+    "testEvidence": {
+      "buildId": "BUILD-f45c36871afd",
+      "workspaceHash": "f960a6723e9ac05bdf465728c42f09daa909e85240dd61647dc4c8de741c6364",
+      "verifiedAt": "2026-11-21T11:16:29.041Z",
+      "eventId": "eb0fcde5-812d-446c-94e2-ed1cf39e5289"
+    },
+    "absorbed": [
+      "changes/CHG-181.md",
+      "specs/l4-old-stack-parity.md"
+    ],
+    "activated": [
+      "L4-OLD-STACK-PARITY"
+    ],
+    "archived": []
+  }
+}

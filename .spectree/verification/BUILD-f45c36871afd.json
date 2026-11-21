@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "buildId": "BUILD-f45c36871afd",
+  "changeId": "CHG-181",
+  "specHash": "0e7c79d67879e5c9f82fbca43cfbe351c5a497fe96f48c16b8a7d6a9031c279a",
+  "workspaceHash": "f960a6723e9ac05bdf465728c42f09daa909e85240dd61647dc4c8de741c6364",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-OLD-STACK-PARITY",
+      "checkId": "parity_regression",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "旧栈对照全量回归（各表面证据套件全绿）",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T11:16:29.041Z",
+  "diagnostics": [],
+  "eventId": "eb0fcde5-812d-446c-94e2-ed1cf39e5289"
+}
