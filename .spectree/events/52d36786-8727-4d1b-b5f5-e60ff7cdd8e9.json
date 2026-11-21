@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "52d36786-8727-4d1b-b5f5-e60ff7cdd8e9",
+  "at": "2026-11-21T04:19:03.188Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-171",
+  "buildId": "BUILD-d1d82932c356",
+  "data": {
+    "previousBuildId": "BUILD-4de1504f908a",
+    "testEvidence": {
+      "buildId": "BUILD-4de1504f908a",
+      "workspaceHash": "8f644e1f15bcfa00d74162efcd4a4a16b2c1390702eec36a9408b64e2381e97b",
+      "verifiedAt": "2026-11-21T04:18:37.218Z",
+      "eventId": "58b7fec0-9577-455e-856f-50a11caec11f"
+    },
+    "absorbed": [
+      "changes/CHG-171.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/term_view.rs",
+      "packages/ridge-gui/src/test_support.rs",
+      "packages/ridge-gui/src/workspace.rs",
+      "packages/ridge-gui/src/workspace_manager.rs",
+      "packages/ridge-gui/tests/desktop_parity.rs",
+      "packages/ridge-gui/tests/term_glyph.rs",
+      "specs/l4-desktop-fixture-glyph-pty.md"
+    ],
+    "activated": [
+      "L4-DESKTOP-FIXTURE-GLYPH-PTY"
+    ],
+    "archived": []
+  }
+}

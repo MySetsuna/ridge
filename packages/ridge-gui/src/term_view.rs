@@ -27,7 +27,16 @@ use crate::selection::{selected_text, SelectionState};
 pub fn ensure_fonts() -> Result<(), String> {
     let dir = std::env::var("WINDIR").unwrap_or_else(|_| r"C:\Windows".to_string());
     let mut registered = false;
-    for name in ["consola.ttf", "cour.ttf", "arial.ttf", "seguisym.ttf"] {
+    // Latin first (monospace primaries), then CJK faces (CHG-171: without
+    // these every Chinese glyph falls to the notdef box).
+    for name in [
+        "consola.ttf",
+        "cour.ttf",
+        "arial.ttf",
+        "seguisym.ttf",
+        "msyh.ttc",
+        "simsun.ttc",
+    ] {
         let path = format!(r"{dir}\Fonts\{name}");
         if let Ok(bytes) = std::fs::read(&path) {
             // Ok(true) = registered now; Ok(false) = already present — both

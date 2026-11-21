@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "id": "58b7fec0-9577-455e-856f-50a11caec11f",
+  "at": "2026-11-21T04:18:37.219Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-171",
+  "buildId": "BUILD-4de1504f908a",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-4de1504f908a",
+    "changeId": "CHG-171",
+    "specHash": "3232edbb9050439c570191f667b3aa4423c94dd46d7ad227e44e7f42d5a5d850",
+    "workspaceHash": "8f644e1f15bcfa00d74162efcd4a4a16b2c1390702eec36a9408b64e2381e97b",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-DESKTOP-FIXTURE-GLYPH-PTY",
+        "checkId": "term-glyph",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "term_glyph",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "CJK 字形回退成像回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-DESKTOP-FIXTURE-GLYPH-PTY",
+        "checkId": "desktop-parity",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "desktop_parity",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "快重存活/新区 spawn 归属回归",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-21T04:18:37.218Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "7af42983f98f12178924170a31d24bb54c26e6a9344e599f3b15f79603493137",
+        "after": "0be3fcad5738d1f24e727d37aaebfd61064f39e9c1f89c159d2ce51c1a98e5f2"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "513165ea26dc1bf623f30de21f6a23672c02252883d41432df6f4bfadb1c5ae7",
+        "after": "0433ff6f3c0d3558d19593cf66895e7a9d676321138904aab4108a567da0fc6d"
+      },
+      {
+        "path": "packages/ridge-gui/src/term_view.rs",
+        "before": "cce5f0989d944c64ab293981f9ae965c715896d3a8987f8e366fa960ce21e02a",
+        "after": "e73ad4a66abf41ea23643ebfde120e9c6dad84b36b9232d45aff96da321d6e61"
+      },
+      {
+        "path": "packages/ridge-gui/src/test_support.rs",
+        "before": null,
+        "after": "2a1e8fb22d6d80136e6df6dfb90d0b82074f8c20318fe264ea85486bb7e50789"
+      },
+      {
+        "path": "packages/ridge-gui/src/workspace.rs",
+        "before": "9ac697aa9c70423d315d7cd63963099e8e927dd3b2b281534bf9d600c8eb9d00",
+        "after": "20029a82475ece7e1b1b949b32e9d902740f24c7040647ca025cb5ca2f6c03e8"
+      },
+      {
+        "path": "packages/ridge-gui/src/workspace_manager.rs",
+        "before": "f392a13c00362fb4aae3df5d1cac58dbdf24d275bad86a5d7e22e5a5cf77a7dc",
+        "after": "34ff9231886b2f7e45cb9e5467ceb856b0004a7c619332ab88417d03b85f9356"
+      },
+      {
+        "path": "packages/ridge-gui/tests/desktop_parity.rs",
+        "before": "f6eeb9db6b70cb6bbaa8df8961721100b838b6b5f7d6f62a88a81e2d1e3e51bb",
+        "after": "0ae4c73bc7f842ac7946d69242e3a796d8391d8954cda8fe7608fce9a54c937b"
+      },
+      {
+        "path": "packages/ridge-gui/tests/term_glyph.rs",
+        "before": null,
+        "after": "9aa4bb685221be849566e7c4d6a124cce6d6bb4b8a4c940419b37c5a7a16f9a8"
+      },
+      {
+        "path": "specs/l4-desktop-fixture-glyph-pty.md",
+        "before": "0403ab066e529e3bcc23d72c2b011311bbc8def28666e1df36ffa1e26401c95c",
+        "after": "ac0d0a6770d2d98716a0c90d8e91c1be71b9e38a17b70aed2570905b7a29d5a8"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/58b7fec0-9577-455e-856f-50a11caec11f.log"
+  }
+}

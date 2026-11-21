@@ -132,7 +132,10 @@ impl Layout {
                 Axis::Horizontal => rect.x,
                 Axis::Vertical => rect.y,
             };
-            let min = SPLITTER * 2.0;
+            // Keep both sides usable terminals (CHG-171): a drag must not
+            // shrink a pane below ~8 cells — tiny grids destroy wrapped
+            // lines on reflow and read as a dead pane.
+            let min = (SPLITTER * 2.0).max(64.0);
             if extent > min * 2.0 {
                 let pos = match axis {
                     Axis::Horizontal => x,

@@ -15,8 +15,12 @@ pub struct PaneSlot {
     pub key: Option<PaneKey>,
     pub view: Option<TermView>,
     pub pending: VecDeque<Vec<u8>>,
-    /// Last grid size sent to the Host for this pane (resize dispatch).
+    /// Last grid size shown by the view (live follow).
     pub last_grid: Option<(u16, u16)>,
+    /// Last grid size sent to the Host; PTY resize debounces to settled
+    /// geometry (CHG-171, the tauri-era drag-end semantics).
+    pub sent_grid: Option<(u16, u16)>,
+    pub grid_settled_at: Option<std::time::Instant>,
 }
 
 impl PaneSlot {
@@ -26,6 +30,8 @@ impl PaneSlot {
             view: None,
             pending: VecDeque::new(),
             last_grid: None,
+            sent_grid: None,
+            grid_settled_at: None,
         }
     }
 }
@@ -38,8 +44,11 @@ pub struct WorkspaceStash {
     pub focused: usize,
 }
 
-/// Per-workspace metadata plus its stash when inactive.
+/// Per-workspace metadata plus its stash when inactive. `uid` is a stable
+/// identity (never reused) so pending spawns and output route home across
+/// switches and closes (CHG-171).
 pub struct WorkspaceEntry {
+    pub uid: usize,
     pub name: String,
     pub saved: bool,
     pub unread: bool,
@@ -61,6 +70,7 @@ pub enum WorkspaceAction {
 pub struct WorkspaceManager {
     pub entries: Vec<WorkspaceEntry>,
     pub active: usize,
+    next_uid: usize,
 }
 
 impl WorkspaceManager {
@@ -68,23 +78,38 @@ impl WorkspaceManager {
     pub fn single() -> Self {
         Self {
             entries: vec![WorkspaceEntry {
+                uid: 0,
                 name: "workspace 1".into(),
                 saved: false,
                 unread: false,
                 stash: None,
             }],
             active: 0,
+            next_uid: 1,
         }
     }
 
     pub fn add(&mut self, name: String) -> usize {
+        let uid = self.next_uid;
+        self.next_uid += 1;
         self.entries.push(WorkspaceEntry {
+            uid,
             name,
             saved: false,
             unread: false,
             stash: None,
         });
         self.entries.len() - 1
+    }
+
+    /// Stable identity of the active workspace.
+    pub fn current_uid(&self) -> usize {
+        self.entries[self.active].uid
+    }
+
+    /// Find a workspace by stable identity (for routing across switches).
+    pub fn index_of_uid(&self, uid: usize) -> Option<usize> {
+        self.entries.iter().position(|entry| entry.uid == uid)
     }
 
     /// Switch with a stash exchange: `current` is the outgoing workspace's

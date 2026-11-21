@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "buildId": "BUILD-4de1504f908a",
+  "changeId": "CHG-171",
+  "specHash": "3232edbb9050439c570191f667b3aa4423c94dd46d7ad227e44e7f42d5a5d850",
+  "workspaceHash": "8f644e1f15bcfa00d74162efcd4a4a16b2c1390702eec36a9408b64e2381e97b",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-DESKTOP-FIXTURE-GLYPH-PTY",
+      "checkId": "term-glyph",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "term_glyph",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "CJK 字形回退成像回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-DESKTOP-FIXTURE-GLYPH-PTY",
+      "checkId": "desktop-parity",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "desktop_parity",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "快重存活/新区 spawn 归属回归",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T04:18:37.218Z",
+  "diagnostics": [],
+  "eventId": "58b7fec0-9577-455e-856f-50a11caec11f"
+}

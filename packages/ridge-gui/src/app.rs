@@ -56,7 +56,10 @@ pub struct RidgeApp {
     layout: Layout,
     panes: HashMap<usize, PaneSlot>,
     focused: usize,
-    pending_spawn: VecDeque<usize>,
+    /// Pending spawns tagged with the owning workspace's stable uid and
+    /// the generated Host workspace id (CHG-171): PaneReady routes home
+    /// even when the UI switched away mid-creation.
+    pending_spawn: VecDeque<(usize, usize, WorkspaceId)>,
     #[cfg(not(target_arch = "wasm32"))]
     git: Option<GitService>,
     #[cfg(not(target_arch = "wasm32"))]
@@ -369,6 +372,22 @@ impl RidgeApp {
         paths
     }
 
+    /// A workspace with no terminal and no pending spawn gets one (CHG-171):
+    /// switching or creating a workspace always lands on a live pane.
+    fn ensure_workspace_terminal(&mut self) {
+        let uid = self.manager.current_uid();
+        let has_terminal = self.panes.values().any(|slot| slot.key.is_some());
+        let has_pending = self.pending_spawn.iter().any(|(pending, _, _)| *pending == uid);
+        if !has_terminal && !has_pending {
+            let slot = if self.panes.contains_key(&self.focused) {
+                self.focused
+            } else {
+                0
+            };
+            self.request_spawn(slot);
+        }
+    }
+
     /// Apply one workspace action from the tabs/sidebar views (CHG-169).
     fn apply_workspace_action(&mut self, action: WorkspaceAction) {
         match action {
@@ -383,6 +402,7 @@ impl RidgeApp {
                     self.layout = incoming.layout;
                     self.panes = incoming.panes;
                     self.focused = incoming.focused;
+                    self.ensure_workspace_terminal();
                 }
             }
             WorkspaceAction::New => {
@@ -413,6 +433,7 @@ impl RidgeApp {
                     self.layout = incoming.layout;
                     self.panes = incoming.panes;
                     self.focused = incoming.focused;
+                    self.ensure_workspace_terminal();
                     Some(stashed)
                 } else {
                     self.manager.close(index).flatten()
@@ -486,14 +507,16 @@ impl RidgeApp {
             .unwrap_or_else(|_| std::env::temp_dir())
             .display()
             .to_string();
+        let workspace = WorkspaceId::new();
         self.dispatch(HostCommand::SpawnTerminal {
             id,
-            workspace: WorkspaceId::new(),
+            workspace,
             pane: PaneId::new(),
             entry: "dashboard".into(),
             cwd,
         });
-        self.pending_spawn.push_back(slot);
+        self.pending_spawn
+            .push_back((self.manager.current_uid(), slot, workspace));
     }
 
     fn split_and_spawn(&mut self, axis: Axis) {
@@ -575,9 +598,35 @@ impl RidgeApp {
                 }
                 HostEvent::PaneReady { pane, cols, rows } => {
                     self.status = format!("pane ready {cols}x{rows}");
-                    if let Some(slot) = self.pending_spawn.pop_front() {
-                        if let Some(entry) = self.panes.get_mut(&slot) {
-                            entry.key = Some(pane);
+                    if let Some(position) = self
+                        .pending_spawn
+                        .iter()
+                        .position(|(_, _, workspace)| *workspace == pane.workspace)
+                    {
+                        let (uid, slot, _) =
+                            self.pending_spawn.remove(position).expect("position held");
+                        if uid == self.manager.current_uid() {
+                            if let Some(entry) = self.panes.get_mut(&slot) {
+                                entry.key = Some(pane);
+                            }
+                        } else if let Some(index) = self.manager.index_of_uid(uid) {
+                            // Route home across the switch (CHG-171).
+                            let entry = &mut self.manager.entries[index];
+                            let stash = entry.stash.get_or_insert_with(|| WorkspaceStash {
+                                layout: Layout::single(),
+                                panes: std::collections::HashMap::new(),
+                                focused: 0,
+                            });
+                            stash
+                                .panes
+                                .entry(slot)
+                                .or_insert_with(PaneSlot::fresh)
+                                .key = Some(pane);
+                        } else {
+                            // The workspace closed mid-creation: end the
+                            // orphan session explicitly.
+                            let id = self.fresh_id();
+                            self.dispatch(HostCommand::DestroyPane { id, pane });
                         }
                     }
                 }
@@ -585,6 +634,7 @@ impl RidgeApp {
                     self.output_bytes += bytes.len() as u64;
                     let text = String::from_utf8_lossy(&bytes);
                     self.push_recent(&text);
+                    let mut delivered = false;
                     for entry in self.panes.values_mut() {
                         if entry.key == Some(pane) {
                             if let Some(view) = &mut entry.view {
@@ -592,7 +642,24 @@ impl RidgeApp {
                             } else if entry.pending.len() < 64 {
                                 entry.pending.push_back(bytes.clone());
                             }
+                            delivered = true;
                             break;
+                        }
+                    }
+                    if !delivered {
+                        // Background workspaces keep streaming into their
+                        // stash (CHG-171): output is never dropped.
+                        for entry in self.manager.entries.iter_mut() {
+                            if let Some(stash) = &mut entry.stash {
+                                for slot in stash.panes.values_mut() {
+                                    if slot.key == Some(pane) {
+                                        if slot.pending.len() < 64 {
+                                            slot.pending.push_back(bytes.clone());
+                                        }
+                                        break;
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -1295,14 +1362,24 @@ impl eframe::App for RidgeApp {
                             }
                         }
                         if let Some(view) = &mut entry.view {
-                            // Follow the allocation (CHG-168): sync the view
-                            // grid and plan the PTY resize on change.
+                            // Follow the allocation live (CHG-168): the view
+                            // tracks every change; the PTY resize debounces
+                            // to settled geometry (CHG-171) so a drag never
+                            // storms ConPTY through destructive tiny grids.
                             if entry.last_grid != Some(grid) {
                                 view.resize(grid.0 as usize, grid.1 as usize);
+                                entry.last_grid = Some(grid);
+                                entry.grid_settled_at = Some(std::time::Instant::now());
+                            }
+                            if entry.sent_grid != entry.last_grid
+                                && entry.grid_settled_at.is_some_and(|at| {
+                                    at.elapsed() >= std::time::Duration::from_millis(150)
+                                })
+                            {
                                 if let Some(key) = entry.key {
                                     resize_plans.push((key, grid.0, grid.1));
                                 }
-                                entry.last_grid = Some(grid);
+                                entry.sent_grid = entry.last_grid;
                             }
                             view.set_origin(host, origin.0, origin.1);
                             view.tick();

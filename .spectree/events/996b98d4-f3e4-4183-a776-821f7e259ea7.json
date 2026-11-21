@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "996b98d4-f3e4-4183-a776-821f7e259ea7",
+  "at": "2026-11-20T13:44:41.787Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-171",
+  "data": {
+    "title": "修复工：CJK 字形回退、新工作区 PTY、resize 断流",
+    "implementation": "REQUIRED"
+  }
+}
