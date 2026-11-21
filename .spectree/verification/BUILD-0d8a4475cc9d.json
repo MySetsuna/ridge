@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-0d8a4475cc9d",
+  "changeId": "CHG-188",
+  "specHash": "e60713cac60c09606fb232abc3ffbb1e11ca395ea31db26b88e5ccb54e47a8b5",
+  "workspaceHash": "0a9524a9782deebdf2718ff573772b5d0ba04ada2946d91b3514033ef01f4530",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-SIDEBAR-FILE-OPS",
+      "checkId": "explorer_file_ops",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "explorer",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "文件操作契约纯测 + 内核真增删改回路",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T14:53:01.230Z",
+  "diagnostics": [],
+  "eventId": "8cf40cde-0967-4fea-9b2e-c07a85e18ddc"
+}

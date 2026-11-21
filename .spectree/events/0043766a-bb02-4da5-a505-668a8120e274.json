@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "0043766a-bb02-4da5-a505-668a8120e274",
+  "at": "2026-11-21T14:37:26.022Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-188",
+  "data": {
+    "title": "Sidebar functions: explorer file operations",
+    "implementation": "REQUIRED"
+  }
+}

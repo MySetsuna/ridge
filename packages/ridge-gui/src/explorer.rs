@@ -104,6 +104,10 @@ pub struct ExplorerState {
     pub has_more: HashMap<String, bool>,
     pub total: HashMap<String, usize>,
     pub error: Option<String>,
+    /// Inline create/rename editing (CHG-188).
+    pub editing: Option<InlineEdit>,
+    /// Cut/copy clipboard: (path, cut?).
+    pub clipboard: Option<(String, bool)>,
 }
 
 /// A pending background fetch (the view hands these to the service).
@@ -189,6 +193,7 @@ impl ExplorerState {
 pub struct ExplorerService {
     endpoint: KernelEndpoint,
     rx: Option<Receiver<(String, bool, Result<DirPage, String>)>>,
+    fs_rx: Option<Receiver<Result<(), String>>>,
 }
 
 impl ExplorerService {
@@ -196,7 +201,51 @@ impl ExplorerService {
         Self {
             endpoint,
             rx: None,
+            fs_rx: None,
         }
+    }
+
+    /// Fire a file operation off-thread (CHG-188); completion arrives
+    /// through `poll_fs`.
+    pub fn act(&mut self, action: &FsAction) {
+        let endpoint = self.endpoint.clone();
+        let (method, args) = fs_request(action);
+        let body = crate::search_service::command_request(
+            method,
+            args,
+            &[],
+            &uuid::Uuid::new_v4().to_string(),
+        );
+        let (tx, rx) = channel();
+        self.fs_rx = Some(rx);
+        std::thread::spawn(move || {
+            let result = match ridge_kernel::client::request_json(
+                &endpoint,
+                "POST",
+                "/v1/domain/commands",
+                Some(&body),
+            ) {
+                Ok(value) if value.get("ok").and_then(Value::as_bool) == Some(true) => Ok(()),
+                Ok(value) => Err(value
+                    .pointer("/error/message")
+                    .and_then(Value::as_str)
+                    .unwrap_or("fs operation failed")
+                    .to_string()),
+                Err(error) => Err(error.to_string()),
+            };
+            let _ = tx.send(result);
+        });
+    }
+
+    /// Non-blocking drain of the newest fs outcome.
+    pub fn poll_fs(&mut self) -> Option<Result<(), String>> {
+        let mut latest = None;
+        if let Some(rx) = &self.fs_rx {
+            while let Ok(result) = rx.try_recv() {
+                latest = Some(result);
+            }
+        }
+        latest
     }
 
     /// Fetch `request`; results carry (dir path, append flag, page).
@@ -222,38 +271,143 @@ impl ExplorerService {
     }
 }
 
-/// Draw the explorer tree; returns the file path the user opened.
+/// Row context-menu items (CHG-188): the tauri-era Explorer menus.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RowAction {
+    Open,
+    NewFile,
+    NewFolder,
+    Rename,
+    Delete,
+    CopyPath,
+    Cut,
+    CopyFile,
+    Paste,
+    SearchInFolder,
+}
+
+pub fn row_menu_items(is_dir: bool) -> &'static [(&'static str, RowAction)] {
+    if is_dir {
+        &[
+            ("menu.new_file", RowAction::NewFile),
+            ("menu.new_folder", RowAction::NewFolder),
+            ("menu.rename", RowAction::Rename),
+            ("menu.delete", RowAction::Delete),
+            ("menu.copy_path", RowAction::CopyPath),
+            ("menu.cut", RowAction::Cut),
+            ("menu.copy", RowAction::CopyFile),
+            ("menu.paste", RowAction::Paste),
+            ("menu.search_in_folder", RowAction::SearchInFolder),
+        ]
+    } else {
+        &[
+            ("menu.open", RowAction::Open),
+            ("menu.rename", RowAction::Rename),
+            ("menu.delete", RowAction::Delete),
+            ("menu.copy_path", RowAction::CopyPath),
+            ("menu.cut", RowAction::Cut),
+            ("menu.copy", RowAction::CopyFile),
+            ("menu.search_in_folder", RowAction::SearchInFolder),
+        ]
+    }
+}
+
+fn draw_inline_edit(ui: &mut egui::Ui, actions: &mut Vec<ExplorerAction>, state: &mut ExplorerState) {
+    let mut commit = false;
+    let mut cancel = false;
+    if let Some(edit) = &mut state.editing {
+        ui.horizontal(|ui| {
+            ui.add_space(12.0);
+            let response = ui.add(
+                egui::TextEdit::singleline(&mut edit.draft)
+                    .desired_width(180.0)
+                    .font(egui::TextStyle::Small),
+            );
+            response.request_focus();
+            if response.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter)) {
+                commit = true;
+            }
+            if ui.input(|input| input.key_pressed(egui::Key::Escape)) {
+                cancel = true;
+            }
+        });
+    }
+    if commit {
+        if let Some(action) = state.editing.as_ref().and_then(InlineEdit::action) {
+            actions.push(ExplorerAction::Fs(action));
+        }
+        state.editing = None;
+    } else if cancel {
+        state.editing = None;
+    }
+}
+
+/// Draw the explorer tree; returns the actions the app must perform
+/// (CHG-188: open, fetch, file ops, search scoping, delete confirms).
 pub fn draw(
     ui: &mut egui::Ui,
     root: &str,
     state: &mut ExplorerState,
-) -> (Option<String>, Vec<FetchRequest>) {
-    let mut opened = None;
-    let mut fetches = Vec::new();
+) -> Vec<ExplorerAction> {
+    let mut actions = Vec::new();
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new(crate::i18n::t("explorer.title")).size(11.0).weak());
+        ui.label(
+            egui::RichText::new(crate::i18n::t("explorer.title"))
+                .size(crate::ui_kit::TEXT_SM)
+                .weak(),
+        );
     });
     ui.separator();
     if !state.pages.contains_key(root) && !state.expanded.contains(root) {
         state.expanded.insert(root.to_string());
-        fetches.push(FetchRequest {
+        actions.push(ExplorerAction::Fetch(FetchRequest {
             path: root.to_string(),
             offset: 0,
             limit: ExplorerState::PAGE,
-        });
+        }));
     }
     egui::ScrollArea::vertical().show(ui, |ui| {
         let rows = state.rows(root);
         if rows.is_empty() {
             crate::ui_kit::empty_state(ui, crate::i18n::t("explorer.empty"));
         }
-        for tree_row in rows {
+        // Inline create slot: after the anchor's last descendant.
+        let mut create_at = None;
+        if let Some(edit) = &state.editing {
+            if edit.rename_from.is_none() {
+                let anchor_index = rows.iter().position(|row| row.row.path == edit.anchor);
+                create_at = Some(match anchor_index {
+                    Some(index) => {
+                        let depth = rows[index].depth;
+                        let mut end = index + 1;
+                        while end < rows.len() && rows[end].depth > depth {
+                            end += 1;
+                        }
+                        end
+                    }
+                    None => rows.len(),
+                });
+            }
+        }
+        for (index, tree_row) in rows.iter().enumerate() {
+            if create_at == Some(index) {
+                draw_inline_edit(ui, &mut actions, state);
+            }
             let TreeRow { depth, row } = tree_row;
-            // CHG-185: hover-fill rows with dir/file icons.
+            let renaming = state
+                .editing
+                .as_ref()
+                .and_then(|edit| edit.rename_from.as_deref())
+                == Some(row.path.as_str());
+            if renaming {
+                draw_inline_edit(ui, &mut actions, state);
+                continue;
+            }
+            // CHG-185/188: hover rows, dir/file icons, inline editing.
             let (rect, response) = crate::ui_kit::hover_row(ui);
             ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
                 ui.horizontal(|ui| {
-                    ui.add_space(depth as f32 * 12.0);
+                    ui.add_space(*depth as f32 * 12.0);
                     let marker = if row.is_dir {
                         if state.expanded.contains(&row.path) {
                             "▾"
@@ -263,7 +417,11 @@ pub fn draw(
                     } else {
                         " "
                     };
-                    ui.label(egui::RichText::new(marker).size(crate::ui_kit::TEXT_SM).weak());
+                    ui.label(
+                        egui::RichText::new(marker)
+                            .size(crate::ui_kit::TEXT_SM)
+                            .weak(),
+                    );
                     let icon = if row.is_dir {
                         crate::ui_kit::Icon::Folder
                     } else {
@@ -277,7 +435,8 @@ pub fn draw(
                         ui.visuals().text_color()
                     };
                     crate::ui_kit::paint_icon(ui.painter(), icon_rect, icon, tint);
-                    let mut text = egui::RichText::new(&row.name).size(crate::ui_kit::TEXT_SM);
+                    let mut text =
+                        egui::RichText::new(&row.name).size(crate::ui_kit::TEXT_SM);
                     if row.ignored {
                         text = text.weak();
                     }
@@ -287,37 +446,90 @@ pub fn draw(
             if response.clicked() {
                 if row.is_dir {
                     if let Some(request) = state.toggle(&row.path) {
-                        fetches.push(request);
+                        actions.push(ExplorerAction::Fetch(request));
                     }
                 } else {
-                    opened = Some(row.path.clone());
+                    actions.push(ExplorerAction::Open(row.path.clone()));
                 }
             }
-                // The tauri-era row context menu (CHG-172).
-                response.context_menu(|ui| {
-                    for (label, action) in crate::titlebar::explorer_menu_items(row.is_dir) {
-                        if ui.button(crate::i18n::t(label)).clicked() {
-                            match action {
-                                crate::titlebar::ExplorerMenuAction::Open => {
-                                    if !row.is_dir {
-                                        opened = Some(row.path.clone());
-                                    }
-                                }
-                                crate::titlebar::ExplorerMenuAction::CopyPath => {
-                                    ui.ctx().copy_text(row.path.clone());
+            // The tauri-era row context menus (CHG-172/188).
+            response.context_menu(|ui| {
+                for (key, action) in row_menu_items(row.is_dir) {
+                    if ui.button(crate::i18n::t(key)).clicked() {
+                        match action {
+                            RowAction::Open => {
+                                actions.push(ExplorerAction::Open(row.path.clone()))
+                            }
+                            RowAction::NewFile | RowAction::NewFolder => {
+                                state.editing = Some(InlineEdit {
+                                    anchor: if row.is_dir {
+                                        row.path.clone()
+                                    } else {
+                                        row.path
+                                            .rsplit_once(['/', '\\'])
+                                            .map(|(p, _)| p.to_string())
+                                            .unwrap_or_else(|| root.to_string())
+                                    },
+                                    rename_from: None,
+                                    is_dir: *action == RowAction::NewFolder,
+                                    draft: String::new(),
+                                });
+                            }
+                            RowAction::Rename => {
+                                state.editing = Some(InlineEdit {
+                                    anchor: row.path.clone(),
+                                    rename_from: Some(row.path.clone()),
+                                    is_dir: row.is_dir,
+                                    draft: row.name.clone(),
+                                });
+                            }
+                            RowAction::Delete => {
+                                actions.push(ExplorerAction::ConfirmDelete(row.path.clone()))
+                            }
+                            RowAction::CopyPath => {
+                                ui.ctx().copy_text(row.path.clone());
+                            }
+                            RowAction::Cut => {
+                                state.clipboard = Some((row.path.clone(), true));
+                            }
+                            RowAction::CopyFile => {
+                                state.clipboard = Some((row.path.clone(), false));
+                            }
+                            RowAction::Paste => {
+                                if let Some((from, cut)) = state.clipboard.clone() {
+                                    let name = from
+                                        .rsplit_once(['/', '\\'])
+                                        .map(|(_, n)| n.to_string())
+                                        .unwrap_or_else(|| from.clone());
+                                    let to = join_child(&row.path, &name);
+                                    actions.push(ExplorerAction::Fs(if cut {
+                                        state.clipboard = None;
+                                        FsAction::Move { from, to }
+                                    } else {
+                                        FsAction::Copy { from, to }
+                                    }));
                                 }
                             }
-                            ui.close();
+                            RowAction::SearchInFolder => {
+                                let rel = row.path.strip_prefix(root).unwrap_or(&row.path);
+                                actions
+                                    .push(ExplorerAction::SearchInFolder(rel.to_string()));
+                            }
                         }
+                        ui.close();
                     }
-                });
+                }
+            });
+        }
+        if create_at == Some(rows.len()) {
+            draw_inline_edit(ui, &mut actions, state);
         }
         if state.has_more.values().any(|more| *more) {
             for (path, more) in &state.has_more {
                 if *more {
                     if ui.small_button(crate::i18n::t("explorer.load_more")).clicked() {
                         if let Some(request) = state.more(path) {
-                            fetches.push(request);
+                            actions.push(ExplorerAction::Fetch(request));
                         }
                     }
                 }
@@ -327,5 +539,116 @@ pub fn draw(
             ui.colored_label(egui::Color32::LIGHT_RED, error.clone());
         }
     });
-    (opened, fetches)
+    actions
+}
+// ── File operations (CHG-188) ─────────────────────────────────────────
+
+/// File-operation intents over the typed fs command surface (the old
+/// Explorer's create/rename/delete/cut/paste). Never raw git/fs argv.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum FsAction {
+    CreateFile { parent: String, name: String },
+    CreateDir { parent: String, name: String },
+    Rename { from: String, to: String },
+    Delete { path: String },
+    Copy { from: String, to: String },
+    Move { from: String, to: String },
+}
+
+/// Join a child name under a directory (separator follows the parent).
+pub fn join_child(parent: &str, name: &str) -> String {
+    let sep = if parent.contains('\\') && !parent.contains('/') {
+        '\\'
+    } else {
+        '/'
+    };
+    format!("{}{}{}", parent.trim_end_matches(['/', '\\']), sep, name)
+}
+
+/// The WS-command pair for one action (pure; the dispatch contract).
+pub fn fs_request(action: &FsAction) -> (&'static str, serde_json::Value) {
+    match action {
+        FsAction::CreateFile { parent, name } => (
+            "create_file",
+            serde_json::json!({ "path": join_child(parent, name) }),
+        ),
+        FsAction::CreateDir { parent, name } => (
+            "create_directory",
+            serde_json::json!({ "path": join_child(parent, name) }),
+        ),
+        FsAction::Rename { from, to } => (
+            "rename_path",
+            serde_json::json!({ "from": from, "to": to }),
+        ),
+        FsAction::Delete { path } => {
+            ("delete_path", serde_json::json!({ "path": path }))
+        }
+        FsAction::Copy { from, to } => (
+            "copy_path",
+            serde_json::json!({ "from": from, "to": to, "overwrite": false }),
+        ),
+        FsAction::Move { from, to } => {
+            ("move_path", serde_json::json!({ "from": from, "to": to }))
+        }
+    }
+}
+
+/// Inline create/rename editing (the old inline input row).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct InlineEdit {
+    /// Parent directory (create) or the row's own path (rename).
+    pub anchor: String,
+    /// `Some(original)` = rename mode.
+    pub rename_from: Option<String>,
+    pub is_dir: bool,
+    pub draft: String,
+}
+
+impl InlineEdit {
+    /// A draft is committable when it names something without path
+    /// separators.
+    pub fn committable(&self) -> bool {
+        let name = self.draft.trim();
+        !name.is_empty() && !name.contains('/') && !name.contains('\\')
+    }
+
+    /// The action a commit produces.
+    pub fn action(&self) -> Option<FsAction> {
+        if !self.committable() {
+            return None;
+        }
+        let name = self.draft.trim();
+        match &self.rename_from {
+            Some(from) => {
+                let parent = from.rsplit_once(['/', '\\']).map(|(p, _)| p)?;
+                Some(FsAction::Rename {
+                    from: from.clone(),
+                    to: join_child(parent, name),
+                })
+            }
+            None => Some(if self.is_dir {
+                FsAction::CreateDir {
+                    parent: self.anchor.clone(),
+                    name: name.to_string(),
+                }
+            } else {
+                FsAction::CreateFile {
+                    parent: self.anchor.clone(),
+                    name: name.to_string(),
+                }
+            }),
+        }
+    }
+}
+
+/// What one interaction with the tree asks the app to do.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ExplorerAction {
+    Open(String),
+    Fetch(FetchRequest),
+    Fs(FsAction),
+    /// Scope the search section under this directory.
+    SearchInFolder(String),
+    /// Destructive: the app confirms before issuing `Fs(Delete)`.
+    ConfirmDelete(String),
 }

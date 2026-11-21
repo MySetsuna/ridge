@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "id": "8cf40cde-0967-4fea-9b2e-c07a85e18ddc",
+  "at": "2026-11-21T14:53:01.231Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-188",
+  "buildId": "BUILD-0d8a4475cc9d",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-0d8a4475cc9d",
+    "changeId": "CHG-188",
+    "specHash": "e60713cac60c09606fb232abc3ffbb1e11ca395ea31db26b88e5ccb54e47a8b5",
+    "workspaceHash": "0a9524a9782deebdf2718ff573772b5d0ba04ada2946d91b3514033ef01f4530",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-SIDEBAR-FILE-OPS",
+        "checkId": "explorer_file_ops",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "explorer",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "文件操作契约纯测 + 内核真增删改回路",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-21T14:53:01.230Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "8ad8ec25327a567900aef635e1a22ab524d77105e54c51b0bef2fd62bffdc897",
+        "after": "d5989ee47c40185d9082262b7a5cf23e34026bf2a97b7ab78d8223d9a16578d7"
+      },
+      {
+        "path": "packages/ridge-gui/src/explorer.rs",
+        "before": "f432d57a42a792b288572083ec7f1313e62fd869b08a951233514e16678c205a",
+        "after": "4f784661be054314f74febcb457b4c427b339fb031c41dc3c5238ee5ffba952e"
+      },
+      {
+        "path": "packages/ridge-gui/src/i18n_catalog.rs",
+        "before": "0f09246f7705d19ca46a46063494a60ca09fe7e15c0cafa80b5e504a451c6b90",
+        "after": "cd8a701840b9bba125b40471864c37a0dee77546a435205377145fdc9fe278a2"
+      },
+      {
+        "path": "packages/ridge-gui/tests/explorer.rs",
+        "before": "982cdf58ba7b6f66e7aea17e6afebf2ca3ac877e490d41c530bda39b6e5b1ff6",
+        "after": "57fe2d14c7ef9f9fcd8c15f11267a0c2ae40fcec17ca9a8108df1328cf670892"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/8cf40cde-0967-4fea-9b2e-c07a85e18ddc.log"
+  }
+}

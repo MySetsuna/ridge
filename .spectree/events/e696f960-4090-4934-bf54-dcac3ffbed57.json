@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "e696f960-4090-4934-bf54-dcac3ffbed57",
+  "at": "2026-11-21T14:53:23.291Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-188",
+  "buildId": "BUILD-d03a6af26167",
+  "data": {
+    "previousBuildId": "BUILD-0d8a4475cc9d",
+    "testEvidence": {
+      "buildId": "BUILD-0d8a4475cc9d",
+      "workspaceHash": "0a9524a9782deebdf2718ff573772b5d0ba04ada2946d91b3514033ef01f4530",
+      "verifiedAt": "2026-11-21T14:53:01.230Z",
+      "eventId": "8cf40cde-0967-4fea-9b2e-c07a85e18ddc"
+    },
+    "absorbed": [
+      "changes/CHG-188.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/explorer.rs",
+      "packages/ridge-gui/src/i18n_catalog.rs",
+      "packages/ridge-gui/tests/explorer.rs",
+      "specs/l4-sidebar-file-ops.md"
+    ],
+    "activated": [
+      "L4-SIDEBAR-FILE-OPS"
+    ],
+    "archived": []
+  }
+}

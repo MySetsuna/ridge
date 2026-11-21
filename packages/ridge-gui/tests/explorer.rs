@@ -116,3 +116,175 @@ fn kernel_fs_list_pages_real_files() {
         "every planted entry listed exactly once"
     );
 }
+
+// ── File operations (CHG-188) ─────────────────────────────────────────
+
+use ridge_gui::explorer::{
+    fs_request, join_child, ExplorerAction, FsAction, InlineEdit,
+};
+
+#[test]
+fn fs_requests_match_the_dispatch_contract() {
+    let (method, args) = fs_request(&FsAction::CreateFile {
+        parent: r"C:\repo".into(),
+        name: "新.txt".into(),
+    });
+    assert_eq!(method, "create_file");
+    assert_eq!(args["path"], r"C:\repo\新.txt", "separator follows the parent");
+
+    let (method, args) = fs_request(&FsAction::CreateDir {
+        parent: "/home/用户".into(),
+        name: "目录".into(),
+    });
+    assert_eq!(method, "create_directory");
+    assert_eq!(args["path"], "/home/用户/目录");
+
+    let (method, args) = fs_request(&FsAction::Rename {
+        from: "/a/x".into(),
+        to: "/a/y".into(),
+    });
+    assert_eq!(method, "rename_path");
+    assert_eq!(args["from"], "/a/x");
+    assert_eq!(args["to"], "/a/y");
+
+    let (method, args) = fs_request(&FsAction::Delete { path: "/a/x".into() });
+    assert_eq!(method, "delete_path");
+    assert_eq!(args["path"], "/a/x");
+
+    let (method, args) = fs_request(&FsAction::Copy {
+        from: "/a/x".into(),
+        to: "/a/y".into(),
+    });
+    assert_eq!(method, "copy_path");
+    assert_eq!(args["overwrite"], false);
+
+    let (method, _) = fs_request(&FsAction::Move {
+        from: "/a/x".into(),
+        to: "/b/x".into(),
+    });
+    assert_eq!(method, "move_path");
+    assert_eq!(join_child("/a", "b"), "/a/b");
+    assert_eq!(join_child(r"C:\a", "b"), r"C:\a\b");
+}
+
+#[test]
+fn inline_edit_commits_valid_names_only() {
+    let edit = InlineEdit {
+        anchor: "/a".into(),
+        rename_from: None,
+        is_dir: true,
+        draft: "新目录".into(),
+    };
+    assert!(edit.committable());
+    assert_eq!(
+        edit.action(),
+        Some(FsAction::CreateDir {
+            parent: "/a".into(),
+            name: "新目录".into(),
+        })
+    );
+    let rename = InlineEdit {
+        anchor: "/a/x".into(),
+        rename_from: Some("/a/x".into()),
+        is_dir: false,
+        draft: "y.txt".into(),
+    };
+    assert_eq!(
+        rename.action(),
+        Some(FsAction::Rename {
+            from: "/a/x".into(),
+            to: "/a/y.txt".into(),
+        })
+    );
+    // Empty and separator-bearing drafts never commit.
+    let empty = InlineEdit {
+        draft: "   ".into(),
+        ..edit.clone()
+    };
+    assert!(!empty.committable());
+    assert_eq!(empty.action(), None);
+    let bad = InlineEdit {
+        draft: "a/b".into(),
+        ..edit
+    };
+    assert!(!bad.committable());
+    assert_eq!(bad.action(), None);
+}
+
+#[test]
+fn explorer_file_ops_round_trip_through_the_kernel() {
+    let root = std::env::temp_dir().join(format!("ridge-fs-ops-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir_all(&root).expect("fixture dir");
+    let root_str = root.display().to_string();
+    let kernel = boot_inprocess_roots(root.clone(), root.clone()).expect("kernel boot");
+    let mut service = ridge_gui::explorer::ExplorerService::new(kernel.endpoint.clone());
+
+    // Create a file and a directory through the typed command surface.
+    service.act(&FsAction::CreateFile {
+        parent: root_str.clone(),
+        name: "新.txt".into(),
+    });
+    wait_fs(&mut service).expect("create_file");
+    service.act(&FsAction::CreateDir {
+        parent: root_str.clone(),
+        name: "目录".into(),
+    });
+    wait_fs(&mut service).expect("create_directory");
+
+    // The tree sees both.
+    let page = fetch_page(&kernel.endpoint, &root_str, 0, 50).expect("page");
+    let names: Vec<&str> = page.entries.iter().map(|e| e.name.as_str()).collect();
+    assert!(names.contains(&"新.txt"), "created file listed: {names:?}");
+    assert!(names.contains(&"目录"), "created dir listed: {names:?}");
+
+    // Rename → old gone, new present.
+    service.act(&FsAction::Rename {
+        from: ridge_gui::explorer::join_child(&root_str, "新.txt"),
+        to: ridge_gui::explorer::join_child(&root_str, "改.txt"),
+    });
+    wait_fs(&mut service).expect("rename");
+    let page = fetch_page(&kernel.endpoint, &root_str, 0, 50).expect("page");
+    let names: Vec<&str> = page.entries.iter().map(|e| e.name.as_str()).collect();
+    assert!(names.contains(&"改.txt") && !names.contains(&"新.txt"), "{names:?}");
+
+    // Cut/paste = move into the directory.
+    service.act(&FsAction::Move {
+        from: ridge_gui::explorer::join_child(&root_str, "改.txt"),
+        to: ridge_gui::explorer::join_child(
+            &ridge_gui::explorer::join_child(&root_str, "目录"),
+            "改.txt",
+        ),
+    });
+    wait_fs(&mut service).expect("move");
+    let sub = ridge_gui::explorer::join_child(&root_str, "目录");
+    let page = fetch_page(&kernel.endpoint, &sub, 0, 50).expect("sub page");
+    assert_eq!(page.entries.len(), 1, "moved into the dir");
+
+    // Delete both; none of our entries remain (the kernel boot keeps its
+    // own state files in the root — those are not our subject).
+    service.act(&FsAction::Delete {
+        path: ridge_gui::explorer::join_child(&sub, "改.txt"),
+    });
+    wait_fs(&mut service).expect("delete file");
+    service.act(&FsAction::Delete { path: sub.clone() });
+    wait_fs(&mut service).expect("delete dir");
+    let page = fetch_page(&kernel.endpoint, &root_str, 0, 200).expect("page");
+    let ours: Vec<&str> = page
+        .entries
+        .iter()
+        .map(|e| e.name.as_str())
+        .filter(|name| matches!(*name, "新.txt" | "改.txt" | "目录"))
+        .collect();
+    assert!(ours.is_empty(), "our entries all deleted: {ours:?}");
+}
+
+fn wait_fs(service: &mut ridge_gui::explorer::ExplorerService) -> Result<(), String> {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+    loop {
+        if let Some(result) = service.poll_fs() {
+            return result;
+        }
+        assert!(std::time::Instant::now() < deadline, "fs op deadline");
+        std::thread::sleep(std::time::Duration::from_millis(25));
+    }
+}

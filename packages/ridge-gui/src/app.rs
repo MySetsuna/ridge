@@ -233,6 +233,9 @@ pub struct RidgeApp {
     /// Host removal waiting on the confirm dialog.
     #[cfg(not(target_arch = "wasm32"))]
     pending_host_remove: Option<String>,
+    /// Explorer deletion waiting on the confirm dialog (CHG-188).
+    #[cfg(not(target_arch = "wasm32"))]
+    pending_explorer_delete: Option<String>,
     store: SettingsStore,
     settings: Settings,
     settings_panel: SettingsPanel,
@@ -363,6 +366,7 @@ impl RidgeApp {
             dialog: DialogState::default(),
             toasts: Toasts::default(),
             pending_host_remove: None,
+            pending_explorer_delete: None,
             drag_pane: None,
             mobile_section: crate::mobile::MobileSection::Terminal,
             pane_meta: HashMap::new(),
@@ -1275,24 +1279,16 @@ impl RidgeApp {
                                 Err(error) => self.explorer.error = Some(error),
                             }
                         }
-                    }
-                    let root = self.explorer_root();
-                    let mut requests = Vec::new();
-                    let mut opened = None;
-                    egui::ScrollArea::vertical().show(ui, |ui| {
-                        let (open, fetches) =
-                            crate::explorer::draw(ui, &root, &mut self.explorer);
-                        opened = open;
-                        requests = fetches;
-                    });
-                    for request in requests {
-                        if let Some(service) = &mut self.explorer_service {
-                            service.fetch(request);
+                        if let Some(result) = service.poll_fs() {
+                            self.explorer_fs_outcome(result);
                         }
                     }
-                    if let Some(path) = opened {
-                        self.open_editor_path(path);
-                    }
+                    let root = self.explorer_root();
+                    let mut actions = Vec::new();
+                    egui::ScrollArea::vertical().show(ui, |ui| {
+                        actions = crate::explorer::draw(ui, &root, &mut self.explorer);
+                    });
+                    self.handle_explorer_actions(actions);
                 }
                 #[cfg(not(target_arch = "wasm32"))]
                 crate::mobile::MobileSection::Git => {
@@ -1421,16 +1417,11 @@ impl RidgeApp {
                 #[cfg(not(target_arch = "wasm32"))]
                 {
                     let root = self.explorer_root();
-                    let (opened, requests) =
-                        crate::explorer::draw(ui, &root, &mut self.explorer);
-                    for request in requests {
-                        if let Some(service) = &mut self.explorer_service {
-                            service.fetch(request);
-                        }
-                    }
-                    if let Some(path) = opened {
-                        self.open_editor_path(path);
-                    }
+                    let mut actions = Vec::new();
+                    egui::ScrollArea::vertical().show(ui, |ui| {
+                        actions = crate::explorer::draw(ui, &root, &mut self.explorer);
+                    });
+                    self.handle_explorer_actions(actions);
                 }
             }
             SidebarSection::Search => {
@@ -1584,6 +1575,67 @@ impl RidgeApp {
         if let Some(id) = dismiss {
             if let Some(service) = &mut self.approvals {
                 service.dismiss_rejection(id);
+            }
+        }
+    }
+
+    /// A finished file operation refreshes the tree and reports (CHG-188).
+    #[cfg(not(target_arch = "wasm32"))]
+    fn explorer_fs_outcome(&mut self, result: Result<(), String>) {
+        match result {
+            Ok(()) => {
+                self.toasts.push(
+                    ToastKind::Success,
+                    crate::i18n::t("toast.done"),
+                    crate::dialog_toast::now_ms(),
+                );
+                let root = self.explorer_root();
+                if let Some(service) = &mut self.explorer_service {
+                    service.fetch(crate::explorer::FetchRequest {
+                        path: root,
+                        offset: 0,
+                        limit: crate::explorer::ExplorerState::PAGE,
+                    });
+                }
+            }
+            Err(error) => {
+                self.toasts.push(
+                    ToastKind::Error,
+                    error,
+                    crate::dialog_toast::now_ms(),
+                );
+            }
+        }
+    }
+
+    /// Explorer intents (CHG-188): open files, fetch pages, run file
+    /// operations, scope search, confirm deletions.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn handle_explorer_actions(&mut self, actions: Vec<crate::explorer::ExplorerAction>) {
+        for action in actions {
+            match action {
+                crate::explorer::ExplorerAction::Open(path) => self.open_editor_path(path),
+                crate::explorer::ExplorerAction::Fetch(request) => {
+                    if let Some(service) = &mut self.explorer_service {
+                        service.fetch(request);
+                    }
+                }
+                crate::explorer::ExplorerAction::Fs(fs_action) => {
+                    if let Some(service) = &mut self.explorer_service {
+                        service.act(&fs_action);
+                    }
+                }
+                crate::explorer::ExplorerAction::ConfirmDelete(path) => {
+                    self.pending_explorer_delete = Some(path.clone());
+                    self.dialog.confirm(crate::i18n::t_fmt(
+                        "explorer.delete_confirm_fmt",
+                        &[("name", &path)],
+                    ));
+                }
+                crate::explorer::ExplorerAction::SearchInFolder(rel) => {
+                    self.open_sidebar(SidebarSection::Search);
+                    self.search_view.include = format!("{rel}/**");
+                }
             }
         }
     }
@@ -1965,6 +2017,13 @@ impl eframe::App for RidgeApp {
                         }
                     }
                 }
+                if let Some(path) = self.pending_explorer_delete.take() {
+                    if answer {
+                        if let Some(service) = &mut self.explorer_service {
+                            service.act(&crate::explorer::FsAction::Delete { path });
+                        }
+                    }
+                }
             }
         }
 
@@ -2070,6 +2129,9 @@ impl eframe::App for RidgeApp {
                         Ok(page) => self.explorer.ingest(&path, page, append),
                         Err(error) => self.explorer.error = Some(error),
                     }
+                }
+                if let Some(result) = service.poll_fs() {
+                    self.explorer_fs_outcome(result);
                 }
             }
             // Activity rail (CHG-187): the old 52px icon nav.
