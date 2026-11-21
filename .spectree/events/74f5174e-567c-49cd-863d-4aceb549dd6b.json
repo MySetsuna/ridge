@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "74f5174e-567c-49cd-863d-4aceb549dd6b",
+  "at": "2026-11-21T14:55:01.206Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-189",
+  "data": {
+    "title": "Interaction contract alignment",
+    "implementation": "REQUIRED"
+  }
+}

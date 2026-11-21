@@ -10,6 +10,8 @@ use crate::workspace_manager::{WorkspaceAction, WorkspaceManager};
 #[derive(Default)]
 pub struct TabsUiState {
     rename_edit: Option<(usize, String)>,
+    /// Drag-reorder source tab (CHG-189).
+    drag_tab: Option<usize>,
 }
 
 pub fn draw(
@@ -18,6 +20,7 @@ pub fn draw(
     state: &mut TabsUiState,
 ) -> Vec<WorkspaceAction> {
     let mut actions = Vec::new();
+    let mut drop_target: Option<usize> = None;
     ui.horizontal(|ui| {
         for (index, entry) in manager.entries.iter().enumerate() {
             let state = &mut *state;
@@ -62,7 +65,7 @@ pub fn draw(
                 let response = ui.add(
                     egui::Label::new(label)
                         .selectable(false)
-                        .sense(egui::Sense::click()),
+                        .sense(egui::Sense::click_and_drag()),
                 );
                 if response.clicked() {
                     actions.push(WorkspaceAction::Switch(index));
@@ -70,7 +73,22 @@ pub fn draw(
                 if response.double_clicked() {
                     state.rename_edit = Some((index, entry.name.clone()));
                 }
-                // The tauri-era tab context menu (CHG-172).
+                // Drag-reorder (CHG-189): drop a tab on a sibling.
+                if response.drag_started() {
+                    state.drag_tab = Some(index);
+                }
+                if response.dragged() {
+                    drop_target = Some(index);
+                }
+                if response.drag_stopped() {
+                    if let (Some(from), Some(to)) = (state.drag_tab.take(), drop_target) {
+                        if from != to {
+                            actions.push(WorkspaceAction::Reorder(from, to));
+                        }
+                    }
+                    drop_target = None;
+                }
+                // The tauri-era tab context menu (CHG-172/189).
                 response.context_menu(|ui| {
                     for (label, action) in tab_menu_items() {
                         if ui.button(crate::i18n::t(label)).clicked() {
@@ -88,6 +106,11 @@ pub fn draw(
                             }
                             ui.close();
                         }
+                    }
+                    ui.separator();
+                    if ui.button(crate::i18n::t("menu.save")).clicked() {
+                        actions.push(WorkspaceAction::Save(index));
+                        ui.close();
                     }
                 });
                 if entry.saved {

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "83843cda-fee9-44f2-87e3-6c183982e0b0",
+  "at": "2026-11-21T15:11:15.235Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-189",
+  "buildId": "BUILD-30c64809c0eb",
+  "data": {
+    "previousBuildId": "BUILD-9ae2957db788",
+    "testEvidence": {
+      "buildId": "BUILD-9ae2957db788",
+      "workspaceHash": "e58c618661a7cd23b3087ca52325d2c848d6bd8bdb516a2371d4e830e35dc734",
+      "verifiedAt": "2026-11-21T15:11:00.966Z",
+      "eventId": "6a422fde-0a63-4406-ab73-0ee03c75a0cc"
+    },
+    "absorbed": [
+      "changes/CHG-189.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/git_panel.rs",
+      "packages/ridge-gui/src/i18n_catalog.rs",
+      "packages/ridge-gui/src/workspace_tabs.rs",
+      "packages/ridge-gui/tests/interaction_contract.rs",
+      "specs/l4-interaction-contracts.md"
+    ],
+    "activated": [
+      "L4-INTERACTION-CONTRACTS"
+    ],
+    "archived": []
+  }
+}

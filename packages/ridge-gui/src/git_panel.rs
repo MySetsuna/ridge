@@ -38,6 +38,12 @@ pub enum GitAction {
     Unstage(Vec<String>),
     Commit { message: String, amend: bool },
     Checkout(String),
+    /// Detached checkout of a commit (the old commit-menu item).
+    CheckoutDetached(String),
+    Fetch,
+    Pull,
+    Push,
+    Sync,
     Refresh,
 }
 
@@ -66,6 +72,16 @@ pub fn mutate_request(action: &GitAction, repo_root: &str) -> Option<Value> {
             "repo_root": repo_root,
             "branch": branch,
         })),
+        // Detached checkout reuses the checkout op with the hash as ref.
+        GitAction::CheckoutDetached(hash) => Some(json!({
+            "operation": "checkout",
+            "repo_root": repo_root,
+            "branch": hash,
+        })),
+        GitAction::Fetch => Some(json!({ "operation": "fetch", "repo_root": repo_root })),
+        GitAction::Pull => Some(json!({ "operation": "pull", "repo_root": repo_root })),
+        GitAction::Push => Some(json!({ "operation": "push", "repo_root": repo_root })),
+        GitAction::Sync => Some(json!({ "operation": "sync", "repo_root": repo_root })),
         GitAction::Refresh => None,
     }
 }
@@ -387,11 +403,26 @@ impl GitService {
                 GraphOptions::default(),
                 None,
             );
-            let (graph_rect, _) = ui.allocate_exact_size(
+            let (graph_rect, graph_response) = ui.allocate_exact_size(
                 egui::vec2(ui.available_width().max(layout.width), layout.total_height),
                 egui::Sense::hover(),
             );
             git_graph::paint_graph(ui, graph_rect, &layout);
+            // Graph context menu (CHG-189): the old SCM sync strip.
+            graph_response.context_menu(|ui| {
+                for (key, action) in [
+                    ("git.fetch", GitAction::Fetch),
+                    ("git.pull", GitAction::Pull),
+                    ("git.push", GitAction::Push),
+                    ("git.sync", GitAction::Sync),
+                    ("common.refresh", GitAction::Refresh),
+                ] {
+                    if ui.button(crate::i18n::t(key)).clicked() {
+                        actions.push(action);
+                        ui.close();
+                    }
+                }
+            });
             for (index, commit) in commits.iter().enumerate() {
                 let Some(dot) = layout.dots.get(index) else {
                     continue;
@@ -431,6 +462,28 @@ impl GitService {
                         });
                     },
                 );
+                // Commit-row context menu (CHG-189).
+                let row_response = ui.interact(
+                    row_rect,
+                    ui.id().with(("commit-row", index)),
+                    egui::Sense::click(),
+                );
+                row_response.context_menu(|ui| {
+                    let short: String = commit.hash.chars().take(7).collect();
+                    if ui.button(crate::i18n::t("menu.copy_hash")).clicked() {
+                        ui.ctx().copy_text(short);
+                        ui.close();
+                    }
+                    if ui.button(crate::i18n::t("menu.copy_hash_full")).clicked() {
+                        ui.ctx().copy_text(commit.hash.clone());
+                        ui.close();
+                    }
+                    ui.separator();
+                    if ui.button(crate::i18n::t("menu.checkout_detached")).clicked() {
+                        actions.push(GitAction::CheckoutDetached(commit.hash.clone()));
+                        ui.close();
+                    }
+                });
             }
         }
         actions

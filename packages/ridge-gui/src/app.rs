@@ -63,6 +63,8 @@ pub enum BodyAction {
     Copy,
     SelectAll,
     Clear,
+    CopyCwd,
+    CopyCwdRel,
     SplitRight,
     SplitDown,
     ClosePane,
@@ -92,6 +94,26 @@ fn title_colors_of(settings: &Settings) -> (egui::Color32, egui::Color32, egui::
         get("title-sep", egui::Color32::GRAY),
         get("title-cwd", egui::Color32::from_gray(0xc8)),
     )
+}
+
+/// Menu item label with its real keymap shortcut (CHG-189): the old
+/// shell printed display-only hints — here the label carries the true
+/// binding.
+pub fn menu_item_label(label: &str, shortcut: Option<&str>) -> String {
+    match shortcut {
+        Some(keys) => format!("{label}    {keys}"),
+        None => label.to_string(),
+    }
+}
+
+/// The keymap action a menu key maps to (for shortcut hints).
+pub fn menu_shortcut(key: &str) -> Option<&'static str> {
+    Some(match key {
+        "menu.split_right" | "app.split_right" => "split_horizontal",
+        "menu.split_down" | "app.split_down" => "split_vertical",
+        "menu.close_pane" => "close_pane",
+        _ => return None,
+    })
 }
 
 /// Sidebar sections (CHG-187): the activity-rail destinations.
@@ -974,8 +996,11 @@ impl RidgeApp {
                                 ui.ctx().copy_text(text);
                             }
                         }
-                        // Body context menu (CHG-186).
+                        // Body context menu (CHG-186/189): copy, select
+                        // all, clear, cwd copying, splits — with the REAL
+                        // keymap shortcuts on the bound items.
                         let mut menu: Vec<BodyAction> = Vec::new();
+                        let keymap = self.settings.keymap.clone();
                         response.context_menu(|ui| {
                             if view.selection_text().is_some() {
                                 if ui.button(crate::i18n::t("menu.copy")).clicked() {
@@ -993,12 +1018,30 @@ impl RidgeApp {
                                 ui.close();
                             }
                             ui.separator();
+                            if ui.button(crate::i18n::t("menu.copy_cwd")).clicked() {
+                                menu.push(BodyAction::CopyCwd);
+                                ui.close();
+                            }
+                            if ui.button(crate::i18n::t("menu.copy_cwd_rel")).clicked() {
+                                menu.push(BodyAction::CopyCwdRel);
+                                ui.close();
+                            }
+                            ui.separator();
                             for (label, action) in [
                                 ("menu.split_right", BodyAction::SplitRight),
                                 ("menu.split_down", BodyAction::SplitDown),
                                 ("menu.close_pane", BodyAction::ClosePane),
                             ] {
-                                if ui.button(crate::i18n::t(label)).clicked() {
+                                let shortcut = menu_shortcut(label)
+                                    .and_then(|key| keymap.get(key))
+                                    .map(String::as_str);
+                                if ui
+                                    .button(menu_item_label(
+                                        crate::i18n::t(label),
+                                        shortcut,
+                                    ))
+                                    .clicked()
+                                {
                                     menu.push(action);
                                     ui.close();
                                 }
@@ -1058,6 +1101,21 @@ impl RidgeApp {
                         if let Some(view) = &mut entry.view {
                             view.clear_preserving_prompt();
                         }
+                    }
+                }
+                BodyAction::CopyCwd | BodyAction::CopyCwdRel => {
+                    let cwd = self
+                        .pane_meta
+                        .get(&slot)
+                        .and_then(|meta| meta.cwd.clone())
+                        .unwrap_or_default();
+                    let text = if action == BodyAction::CopyCwdRel {
+                        self.cwd_relative(&cwd)
+                    } else {
+                        cwd
+                    };
+                    if !text.is_empty() {
+                        ui.ctx().copy_text(text);
                     }
                 }
                 BodyAction::SplitRight => {
@@ -1346,6 +1404,21 @@ impl RidgeApp {
             self.apply_settings_to_terminal();
         }
         self.flush_settings();
+    }
+
+    /// Copy-relative path of a pane cwd (CHG-189): root-relative on
+    /// desktop, basename where no root exists (the web build).
+    fn cwd_relative(&self, cwd: &str) -> String {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let root = self.explorer_root();
+            if let Some(rel) = cwd.strip_prefix(&root) {
+                return rel.trim_start_matches(['/', '\\']).to_string();
+            }
+        }
+        cwd.rsplit_once(['/', '\\'])
+            .map(|(_, name)| name.to_string())
+            .unwrap_or_else(|| cwd.to_string())
     }
 
     /// Open the sidebar on `section` (CHG-187): expands when collapsed,
@@ -1952,8 +2025,9 @@ impl eframe::App for RidgeApp {
         if ui.input_mut(|input| input.consume_key(egui::Modifiers::CTRL, egui::Key::F)) {
             self.show_search = !self.show_search;
         }
-        // Terminal host-priority hotkeys (CHG-186): explicit copy, one
-        // page of history, TUI crash rescue.
+        // Terminal host-priority hotkeys (CHG-186/189): explicit copy,
+        // Windows copy-on-Ctrl+C (selection wins; otherwise the
+        // interrupt flows to the PTY), palette, history paging, rescue.
         if ui.input_mut(|input| {
             input.consume_key(egui::Modifiers::CTRL | egui::Modifiers::SHIFT, egui::Key::C)
         }) {
@@ -1964,6 +2038,33 @@ impl eframe::App for RidgeApp {
                 .and_then(|view| view.selection_text());
             if let Some(text) = text {
                 ui.ctx().copy_text(text);
+            }
+        }
+        {
+            let text = self
+                .panes
+                .get(&self.focused)
+                .and_then(|entry| entry.view.as_ref())
+                .and_then(|view| view.selection_text());
+            if text.is_some()
+                && ui
+                    .input_mut(|input| input.consume_key(egui::Modifiers::CTRL, egui::Key::C))
+            {
+                if let Some(text) = text {
+                    ui.ctx().copy_text(text);
+                }
+            }
+        }
+        for (modifiers, key) in [
+            (egui::Modifiers::CTRL, egui::Key::P),
+            (egui::Modifiers::CTRL | egui::Modifiers::SHIFT, egui::Key::P),
+        ] {
+            if ui.input_mut(|input| input.consume_key(modifiers, key)) {
+                self.show_quick_open = !self.show_quick_open;
+                if self.show_quick_open {
+                    let candidates = self.quick_open_candidates();
+                    self.quick_open.open_with(candidates);
+                }
             }
         }
         if ui.input_mut(|input| {
@@ -2196,6 +2297,19 @@ impl eframe::App for RidgeApp {
                             self.draw_sidebar_body(ui);
                         });
                     });
+                // Sidebar context menu (CHG-189): switch sections.
+                let mut sidebar_nav: Option<SidebarSection> = None;
+                inner.response.context_menu(|ui| {
+                    for section in SidebarSection::all() {
+                        if ui.button(crate::i18n::t(section.nav_key())).clicked() {
+                            sidebar_nav = Some(section);
+                            ui.close();
+                        }
+                    }
+                });
+                if let Some(section) = sidebar_nav {
+                    self.open_sidebar(section);
+                }
                 let dragged_w = inner.response.rect.width();
                 if collapses_at(dragged_w) {
                     self.settings.sidebar_collapsed = true;
@@ -2449,8 +2563,24 @@ impl eframe::App for RidgeApp {
 
             if self.zoom_pane.is_none() {
                 if let Some(pos) = ui.input(|i| i.pointer.interact_pos()) {
-                    if ui.input(|i| i.pointer.primary_down()) {
-                        if let Some((path, _)) = self.layout.splitter_at(split_rect, pos.x, pos.y) {
+                    if let Some((path, _rect)) = self.layout.splitter_at(split_rect, pos.x, pos.y)
+                    {
+                        // Splitter context menu (CHG-189).
+                        if ui.input(|i| i.pointer.secondary_clicked()) {
+                            let spot = egui::Rect::from_center_size(pos, egui::vec2(28.0, 28.0));
+                            ui.interact(spot, ui.id().with("splitter-menu"), egui::Sense::click())
+                                .context_menu(|ui| {
+                                    if ui.button(crate::i18n::t("menu.split_right")).clicked() {
+                                        self.split_and_spawn(Axis::Horizontal);
+                                        ui.close();
+                                    }
+                                    if ui.button(crate::i18n::t("menu.split_down")).clicked() {
+                                        self.split_and_spawn(Axis::Vertical);
+                                        ui.close();
+                                    }
+                                });
+                        }
+                        if ui.input(|i| i.pointer.primary_down()) {
                             self.layout.drag_splitter(&path, split_rect, pos.x, pos.y);
                         }
                     }
@@ -2524,6 +2654,7 @@ impl eframe::App for RidgeApp {
                 let mut close_pane = false;
                 let mut header_menu: Option<crate::titlebar::PaneMenuAction> = None;
                 let mut open_scm = false;
+                let mut copy_cwd: Option<bool> = None;
                 ui.scope_builder(egui::UiBuilder::new().max_rect(header_rect), |ui| {
                     ui.horizontal(|ui| {
                         // Kernel-driven title strip (CHG-186): bell flash
@@ -2626,13 +2757,32 @@ impl eframe::App for RidgeApp {
                                 }
                             }
                         }
-                        // The tauri-era pane chrome menu (CHG-172).
+                        // The tauri-era pane chrome menu (CHG-172/189).
                         response.context_menu(|ui| {
+                            let keymap = self.settings.keymap.clone();
                             for (label, action) in crate::titlebar::pane_menu_items() {
-                                if ui.button(crate::i18n::t(label)).clicked() {
+                                let shortcut = menu_shortcut(label)
+                                    .and_then(|key| keymap.get(key))
+                                    .map(String::as_str);
+                                if ui
+                                    .button(menu_item_label(
+                                        crate::i18n::t(label),
+                                        shortcut,
+                                    ))
+                                    .clicked()
+                                {
                                     header_menu = Some(*action);
                                     ui.close();
                                 }
+                            }
+                            ui.separator();
+                            if ui.button(crate::i18n::t("menu.copy_cwd")).clicked() {
+                                copy_cwd = Some(false);
+                                ui.close();
+                            }
+                            if ui.button(crate::i18n::t("menu.copy_cwd_rel")).clicked() {
+                                copy_cwd = Some(true);
+                                ui.close();
                             }
                         });
                         ui.with_layout(
@@ -2654,6 +2804,21 @@ impl eframe::App for RidgeApp {
                 }
                 if open_scm {
                     self.open_sidebar(SidebarSection::Git);
+                }
+                if let Some(relative) = copy_cwd {
+                    let cwd = self
+                        .pane_meta
+                        .get(&slot)
+                        .and_then(|meta| meta.cwd.clone())
+                        .unwrap_or_default();
+                    let text = if relative {
+                        self.cwd_relative(&cwd)
+                    } else {
+                        cwd
+                    };
+                    if !text.is_empty() {
+                        ui.ctx().copy_text(text);
+                    }
                 }
                 match header_menu {
                     Some(crate::titlebar::PaneMenuAction::SplitRight) => {

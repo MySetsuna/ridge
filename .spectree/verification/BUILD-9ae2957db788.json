@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "buildId": "BUILD-9ae2957db788",
+  "changeId": "CHG-189",
+  "specHash": "5b3e81cbc6dde305afa53cf40ddc82e9dda659116628a971ee9f2429de897d0f",
+  "workspaceHash": "e58c618661a7cd23b3087ca52325d2c848d6bd8bdb516a2371d4e830e35dc734",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-INTERACTION-CONTRACTS",
+      "checkId": "interaction_contracts",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "interaction_contract",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "菜单集/热键/快键提示纯契约回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-INTERACTION-CONTRACTS",
+      "checkId": "git_panel_ops",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "git_panel",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "git 写枚举扩充（fetch/pull/push/sync）契约与真回路",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T15:11:00.966Z",
+  "diagnostics": [],
+  "eventId": "6a422fde-0a63-4406-ab73-0ee03c75a0cc"
+}

@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "id": "78eacca2-9f3f-4a5b-a95a-c8ac3410ab30",
+  "at": "2026-11-21T15:05:40.570Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-189",
+  "buildId": "BUILD-9ae2957db788",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-9ae2957db788",
+    "changeId": "CHG-189",
+    "specHash": "5b3e81cbc6dde305afa53cf40ddc82e9dda659116628a971ee9f2429de897d0f",
+    "workspaceHash": "8a070d9dbf72d4ae11f774257206eed03a433d61243ef5718957f2b82c6d9ed7",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-INTERACTION-CONTRACTS",
+        "checkId": "interaction_contracts",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "interaction_contract",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "菜单集/热键/快键提示纯契约回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-INTERACTION-CONTRACTS",
+        "checkId": "git_panel_ops",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "git_panel",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "git 写枚举扩充（fetch/pull/push/sync）契约与真回路",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-21T15:05:40.569Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "d5989ee47c40185d9082262b7a5cf23e34026bf2a97b7ab78d8223d9a16578d7",
+        "after": "f86c0c2fd6e24d0fe1d9d1d49429072c7e70643e23bd09214fc7c76cd8af7d24"
+      },
+      {
+        "path": "packages/ridge-gui/src/git_panel.rs",
+        "before": "6e998142647a32b26d932772f929a1b7bb28d533bac3795e89f1ca3c5854cffa",
+        "after": "6672bd1faf4f2acf445057d702d4ede6ae10147013a83fc35daa9d105b3a36af"
+      },
+      {
+        "path": "packages/ridge-gui/src/i18n_catalog.rs",
+        "before": "cd8a701840b9bba125b40471864c37a0dee77546a435205377145fdc9fe278a2",
+        "after": "8ae3988bb77191c5ea9b121dee6009b913bcc5c80a3d4e5c8dbfd13c0aa7c505"
+      },
+      {
+        "path": "packages/ridge-gui/src/workspace_tabs.rs",
+        "before": "94d9a05a5f81fdbcb79792b2af697f868acb36a0fafe403bb134e47c4f76cba1",
+        "after": "faed4664619c9d0a06766cedee582f6be53ec67bdd937f1c159098c74386a1f4"
+      },
+      {
+        "path": "packages/ridge-gui/tests/interaction_contract.rs",
+        "before": null,
+        "after": "0fc6665a6e4d683fe351acc159c7bdb710f68d19e63a5b9ba13161aefc75e475"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/78eacca2-9f3f-4a5b-a95a-c8ac3410ab30.log"
+  }
+}
