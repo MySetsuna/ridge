@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "id": "9285693b-e67a-4981-84c2-5d116a710d34",
+  "at": "2026-11-21T14:36:25.643Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-187",
+  "buildId": "BUILD-3e31295b327b",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-3e31295b327b",
+    "changeId": "CHG-187",
+    "specHash": "60b68db72f7edae2ca07a8daaf81a8af724d628d5bf12e5357d5a53d7e24cc47",
+    "workspaceHash": "520aa0632212fd41a4bc68373251de7b3de003b6cb1d944f709d9b2eb5c01153",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-LAYOUT-SHELL",
+        "checkId": "layout_shell",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "layout_shell",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "布局档/侧栏宽度钳制/分区路由纯模型回归",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-21T14:36:25.642Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "02e95230368696207afb760597272c07b3b70a008bca016e564f6d478bc96b89",
+        "after": "8ad8ec25327a567900aef635e1a22ab524d77105e54c51b0bef2fd62bffdc897"
+      },
+      {
+        "path": "packages/ridge-gui/src/settings.rs",
+        "before": "5468e7c74720fcbf510435363e07a681ae0627a97c3e98a22983f025986140c1",
+        "after": "373b845660a6fd6f7a40ae7f178a6f5ca4317e14c3028840f2057cbf925c8c30"
+      },
+      {
+        "path": "packages/ridge-gui/src/ui_kit.rs",
+        "before": "c96232010d59f9821e2a2924cc3f3eff2f356d922dd5cbbfe8facc1af701b978",
+        "after": "12a6b29d0ae4cfd78e6c526d22bf7be95e2d8e6fe71ff28ba61b29a8adcc5ebe"
+      },
+      {
+        "path": "packages/ridge-gui/tests/layout_shell.rs",
+        "before": null,
+        "after": "f987b7b6c4254398ee97d86dd36b5d72fb4d9ba52b6852118985b8cf55e80929"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/9285693b-e67a-4981-84c2-5d116a710d34.log"
+  }
+}

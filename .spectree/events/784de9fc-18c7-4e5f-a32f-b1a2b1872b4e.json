@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "784de9fc-18c7-4e5f-a32f-b1a2b1872b4e",
+  "at": "2026-11-21T14:36:52.934Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-187",
+  "buildId": "BUILD-48b5719d89e8",
+  "data": {
+    "previousBuildId": "BUILD-3e31295b327b",
+    "testEvidence": {
+      "buildId": "BUILD-3e31295b327b",
+      "workspaceHash": "520aa0632212fd41a4bc68373251de7b3de003b6cb1d944f709d9b2eb5c01153",
+      "verifiedAt": "2026-11-21T14:36:25.642Z",
+      "eventId": "9285693b-e67a-4981-84c2-5d116a710d34"
+    },
+    "absorbed": [
+      "changes/CHG-187.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/settings.rs",
+      "packages/ridge-gui/src/ui_kit.rs",
+      "packages/ridge-gui/tests/layout_shell.rs",
+      "specs/l4-layout-shell.md"
+    ],
+    "activated": [
+      "L4-LAYOUT-SHELL"
+    ],
+    "archived": []
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-3e31295b327b",
+  "changeId": "CHG-187",
+  "specHash": "60b68db72f7edae2ca07a8daaf81a8af724d628d5bf12e5357d5a53d7e24cc47",
+  "workspaceHash": "520aa0632212fd41a4bc68373251de7b3de003b6cb1d944f709d9b2eb5c01153",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-LAYOUT-SHELL",
+      "checkId": "layout_shell",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "layout_shell",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "布局档/侧栏宽度钳制/分区路由纯模型回归",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T14:36:25.642Z",
+  "diagnostics": [],
+  "eventId": "9285693b-e67a-4981-84c2-5d116a710d34"
+}

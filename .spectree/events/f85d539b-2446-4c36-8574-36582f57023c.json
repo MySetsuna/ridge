@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "f85d539b-2446-4c36-8574-36582f57023c",
+  "at": "2026-11-21T14:17:54.669Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-187",
+  "data": {
+    "title": "Layout shell refactor: activity rail and sidebar",
+    "implementation": "REQUIRED"
+  }
+}

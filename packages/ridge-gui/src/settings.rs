@@ -27,6 +27,10 @@ pub struct Settings {
     pub custom_themes: Vec<CustomTheme>,
     /// Interface language (`"zh"` / `"en"`, CHG-176).
     pub lang: String,
+    /// Sidebar width in px (CHG-187, the old `ridge-sidebar-width`).
+    pub sidebar_width: u16,
+    /// Sidebar collapsed state (CHG-187).
+    pub sidebar_collapsed: bool,
     /// Terminal font size in CSS px (8..=32).
     pub term_font_size: u16,
     /// Editor font size in CSS px (8..=32).
@@ -53,6 +57,8 @@ impl Default for Settings {
             theme: ThemeChoice::Dark,
             custom_themes: Vec::new(),
             lang: "zh".to_string(),
+            sidebar_width: 288,
+            sidebar_collapsed: false,
             term_font_size: 14,
             editor_font_size: 13,
             scrollback_lines: 1000,
@@ -113,6 +119,8 @@ impl Settings {
             ),
         );
         root.insert("lang".into(), json!(self.lang));
+        root.insert("sidebar_width".into(), json!(self.sidebar_width));
+        root.insert("sidebar_collapsed".into(), json!(self.sidebar_collapsed));
         root.insert("term_font_size".into(), json!(self.term_font_size));
         root.insert("editor_font_size".into(), json!(self.editor_font_size));
         root.insert("scrollback_lines".into(), json!(self.scrollback_lines));
@@ -155,6 +163,15 @@ impl Settings {
             .remove("lang")
             .and_then(|v| v.as_str().map(str::to_string))
             .unwrap_or_else(|| "zh".to_string());
+        let sidebar_width = root
+            .remove("sidebar_width")
+            .and_then(|v| v.as_u64())
+            .map(|n| n.clamp(160, 2000) as u16)
+            .unwrap_or(288);
+        let sidebar_collapsed = root
+            .remove("sidebar_collapsed")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
         let clamp_size = |value: Option<Value>, fallback: u16| {
             value
                 .and_then(|v| v.as_u64())
@@ -183,6 +200,8 @@ impl Settings {
             theme,
             custom_themes,
             lang,
+            sidebar_width,
+            sidebar_collapsed,
             term_font_size,
             editor_font_size,
             scrollback_lines,

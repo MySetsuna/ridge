@@ -94,6 +94,62 @@ fn title_colors_of(settings: &Settings) -> (egui::Color32, egui::Color32, egui::
     )
 }
 
+/// Sidebar sections (CHG-187): the activity-rail destinations.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum SidebarSection {
+    Files,
+    Search,
+    Git,
+    Agents,
+    Hosts,
+}
+
+impl SidebarSection {
+    pub fn all() -> [SidebarSection; 5] {
+        [
+            SidebarSection::Files,
+            SidebarSection::Search,
+            SidebarSection::Git,
+            SidebarSection::Agents,
+            SidebarSection::Hosts,
+        ]
+    }
+
+    pub fn nav_key(self) -> &'static str {
+        match self {
+            SidebarSection::Files => "app.explorer",
+            SidebarSection::Search => "app.search",
+            SidebarSection::Git => "app.git",
+            SidebarSection::Agents => "app.commune",
+            SidebarSection::Hosts => "app.hosts",
+        }
+    }
+
+    pub fn icon(self) -> crate::ui_kit::Icon {
+        match self {
+            SidebarSection::Files => crate::ui_kit::Icon::Folder,
+            SidebarSection::Search => crate::ui_kit::Icon::Search,
+            SidebarSection::Git => crate::ui_kit::Icon::GitBranch,
+            SidebarSection::Agents => crate::ui_kit::Icon::Commune,
+            SidebarSection::Hosts => crate::ui_kit::Icon::Hosts,
+        }
+    }
+}
+
+/// Sidebar width rules (CHG-187): default 288, hard floor 160, max 80%
+/// of the viewport.
+pub const SIDEBAR_DEFAULT_W: f32 = 288.0;
+
+pub fn clamp_sidebar_width(width: f32, viewport_w: f32) -> f32 {
+    let max = (viewport_w * 0.8).max(160.0);
+    width.clamp(160.0, max)
+}
+
+/// A drag under 20px collapses the sidebar (the old grip semantics).
+pub fn collapses_at(width: f32) -> bool {
+    width < 20.0
+}
+
 /// Normalize OSC 7 cwd payloads (CHG-186; 甄别: the old JS-layer
 /// normalization redone right): `file://host/C:/x` → `C:/x`,
 /// `file:///home/用户` → `/home/用户`; plain paths pass through and CJK
@@ -151,6 +207,8 @@ pub struct RidgeApp {
     mobile_section: crate::mobile::MobileSection,
     /// Per-pane semantic state from kernel events (CHG-186).
     pane_meta: HashMap<usize, PaneMeta>,
+    /// Active sidebar section (CHG-187).
+    sidebar_section: SidebarSection,
     /// Focus protocol state (CHG-183): (pane, in?) of the last emission.
     focus_state: Option<(usize, bool)>,
     /// Zoomed pane (CHG-183): double-clicked header = single-pane view.
@@ -308,6 +366,7 @@ impl RidgeApp {
             drag_pane: None,
             mobile_section: crate::mobile::MobileSection::Terminal,
             pane_meta: HashMap::new(),
+            sidebar_section: SidebarSection::Files,
             focus_state: None,
             zoom_pane: None,
             last_rects: Vec::new(),
@@ -395,6 +454,7 @@ impl RidgeApp {
             drag_pane: None,
             mobile_section: crate::mobile::MobileSection::Terminal,
             pane_meta: HashMap::new(),
+            sidebar_section: SidebarSection::Files,
             focus_state: None,
             zoom_pane: None,
             last_rects: Vec::new(),
@@ -1292,6 +1352,242 @@ impl RidgeApp {
         self.flush_settings();
     }
 
+    /// Open the sidebar on `section` (CHG-187): expands when collapsed,
+    /// triggers the section's refresh hooks.
+    fn open_sidebar(&mut self, section: SidebarSection) {
+        self.sidebar_section = section;
+        self.settings.sidebar_collapsed = false;
+        self.settings_dirty_at = Some(std::time::Instant::now());
+        #[cfg(not(target_arch = "wasm32"))]
+        match section {
+            SidebarSection::Git => {
+                if let Some(git) = &mut self.git {
+                    git.refresh();
+                }
+            }
+            SidebarSection::Hosts => {
+                if let Some(service) = &mut self.hosts_service {
+                    service.refresh();
+                }
+            }
+            SidebarSection::Agents => {
+                if self.commune.is_none() {
+                    self.commune = Some(crate::commune_panel::CommuneService::new(
+                        self.git_endpoint.clone(),
+                    ));
+                }
+                if let Some(service) = &mut self.commune {
+                    service.refresh();
+                }
+                if self.topology.is_none() {
+                    self.topology = Some(TopologyService::new(
+                        self.git_endpoint.clone(),
+                        self.commune_workspace(),
+                    ));
+                }
+                if let Some(service) = &mut self.topology {
+                    service.refresh();
+                }
+                if self.history.is_none() {
+                    if let Some(workspace) = self.commune_workspace() {
+                        self.history = Some(HistoryService::new(
+                            self.git_endpoint.clone(),
+                            workspace,
+                        ));
+                    }
+                }
+                if let Some(service) = &mut self.history {
+                    service.refresh();
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// Sidebar body (CHG-187): the section currently selected by the
+    /// activity rail. Sections keep their state across switches (the old
+    /// lazy-mount + hidden semantics).
+    fn draw_sidebar_body(&mut self, ui: &mut egui::Ui) {
+        match self.sidebar_section {
+            SidebarSection::Files => {
+                for action in crate::workspace_sidebar::draw(
+                    ui,
+                    &self.manager,
+                    &mut self.ws_sidebar_ui,
+                ) {
+                    self.apply_workspace_action(action);
+                }
+                ui.separator();
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    let root = self.explorer_root();
+                    let (opened, requests) =
+                        crate::explorer::draw(ui, &root, &mut self.explorer);
+                    for request in requests {
+                        if let Some(service) = &mut self.explorer_service {
+                            service.fetch(request);
+                        }
+                    }
+                    if let Some(path) = opened {
+                        self.open_editor_path(path);
+                    }
+                }
+            }
+            SidebarSection::Search => {
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    let root = self.explorer_root();
+                    let service = self.search_service.as_mut().expect("search service");
+                    let opened =
+                        crate::search_view::draw(ui, &mut self.search_view, service, &root);
+                    for path in opened {
+                        self.open_editor_path(path);
+                    }
+                }
+            }
+            SidebarSection::Git => {
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    let actions = GitService::draw(
+                        ui,
+                        self.git_snapshot.as_ref(),
+                        &mut self.git_panel_state,
+                    );
+                    for action in actions {
+                        if let Some(git) = &mut self.git {
+                            if !git.mutate(&action) {
+                                git.refresh();
+                            }
+                        }
+                    }
+                }
+            }
+            SidebarSection::Agents => {
+                #[cfg(not(target_arch = "wasm32"))]
+                self.draw_agents_section(ui);
+            }
+            SidebarSection::Hosts => {
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    let actions =
+                        crate::hosts_panel::draw(ui, self.hosts.as_ref(), &mut self.hosts_state);
+                    for action in actions {
+                        match action {
+                            HostsAction::Remove(id) => {
+                                self.pending_host_remove = Some(id.clone());
+                                self.dialog.confirm(crate::i18n::t_fmt(
+                                    "hosts.remove_confirm_fmt",
+                                    &[("name", &id)],
+                                ));
+                            }
+                            other => {
+                                if let Some(service) = &mut self.hosts_service {
+                                    if !service.act(&other) {
+                                        service.refresh();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// The Agents section (the old Agent's Commune): roster, topology,
+    /// history and the HITL approval desk.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn draw_agents_section(&mut self, ui: &mut egui::Ui) {
+        if let Some(service) = &mut self.commune {
+            while let Some(result) = service.poll() {
+                match result {
+                    Ok(view) => self.commune_view = Some(view),
+                    Err(error) => self.ed_status = error,
+                }
+            }
+        }
+        if ui.button(crate::i18n::t("common.refresh")).clicked() {
+            if let Some(service) = &mut self.commune {
+                service.refresh();
+            }
+            if let Some(service) = &mut self.approvals {
+                service.refresh();
+            }
+            if let Some(service) = &mut self.topology {
+                service.refresh();
+            }
+            if let Some(service) = &mut self.history {
+                service.refresh();
+            }
+        }
+        commune_panel::draw(ui, self.commune_view.as_ref());
+        ui.separator();
+        if self.topology.is_none() {
+            self.topology = Some(TopologyService::new(
+                self.git_endpoint.clone(),
+                self.commune_workspace(),
+            ));
+        }
+        if let Some(service) = &mut self.topology {
+            while let Some(view) = service.poll() {
+                self.topology_view = Some(view);
+            }
+        }
+        crate::commune_topology::draw(
+            ui,
+            &self.git_endpoint,
+            self.topology_view.as_ref(),
+            &mut self.dispatch,
+        );
+        ui.separator();
+        if self.history.is_none() {
+            if let Some(workspace) = self.commune_workspace() {
+                self.history = Some(HistoryService::new(self.git_endpoint.clone(), workspace));
+            }
+        }
+        if let Some(service) = &mut self.history {
+            while let Some(view) = service.poll() {
+                self.history_view = Some(view);
+            }
+        }
+        crate::commune_history::draw(ui, self.history_view.as_ref());
+        ui.separator();
+        if self.approvals.is_none() {
+            self.approvals = Some(ApprovalService::new(self.git_endpoint.clone()));
+        }
+        if let Some(service) = &mut self.approvals {
+            while let Some(result) = service.poll() {
+                match result {
+                    Ok(view) => self.approval_view = Some(view),
+                    Err(error) => self.ed_status = error,
+                }
+            }
+        }
+        let mut toggle_hitl = false;
+        let mut dismiss: Option<String> = None;
+        commune_panel::draw_approval(
+            ui,
+            self.approval_view.as_ref(),
+            &mut toggle_hitl,
+            &mut dismiss,
+        );
+        if toggle_hitl {
+            let enabled = self
+                .approval_view
+                .as_ref()
+                .and_then(|view| view.hitl_enabled)
+                .unwrap_or(false);
+            if let Some(service) = &mut self.approvals {
+                service.set_hitl(!enabled);
+            }
+        }
+        if let Some(id) = dismiss {
+            if let Some(service) = &mut self.approvals {
+                service.dismiss_rejection(id);
+            }
+        }
+    }
+
     /// Focus protocol (CHG-183): `?1004` sequences on pane/window focus
     /// transitions — out to the losing pane, in to the gaining one.
     fn sync_focus_events(&mut self, window_focused: bool) {
@@ -1571,8 +1867,8 @@ impl eframe::App for RidgeApp {
                             "split_horizontal" => self.split_and_spawn(Axis::Horizontal),
                             "split_vertical" => self.split_and_spawn(Axis::Vertical),
                             "close_pane" => self.close_focused(),
-                            "toggle_git" => self.show_git = !self.show_git,
-                            "toggle_search" => self.show_search_panel = !self.show_search_panel,
+                            "toggle_git" => self.open_sidebar(SidebarSection::Git),
+                            "toggle_search" => self.open_sidebar(SidebarSection::Search),
                             _ => {}
                         }
                     }
@@ -1594,6 +1890,15 @@ impl eframe::App for RidgeApp {
                     self.focus(next);
                 }
             }
+        }
+        // Sidebar + find-bar hotkeys (CHG-187): Ctrl+B toggles the
+        // sidebar; Ctrl+F toggles the in-terminal find bar.
+        if ui.input_mut(|input| input.consume_key(egui::Modifiers::CTRL, egui::Key::B)) {
+            self.settings.sidebar_collapsed = !self.settings.sidebar_collapsed;
+            self.settings_dirty_at = Some(std::time::Instant::now());
+        }
+        if ui.input_mut(|input| input.consume_key(egui::Modifiers::CTRL, egui::Key::F)) {
+            self.show_search = !self.show_search;
         }
         // Terminal host-priority hotkeys (CHG-186): explicit copy, one
         // page of history, TUI crash rescue.
@@ -1676,25 +1981,67 @@ impl eframe::App for RidgeApp {
         // hosts the workspace tab strip and the window controls.
         let mut ws_actions: Vec<WorkspaceAction> = Vec::new();
         let mut window_actions: Vec<crate::titlebar::WindowAction> = Vec::new();
+        // Header (CHG-187): one row — title/window controls, workspace
+        // tabs, then the old header action cluster (split / quick open /
+        // overlays).
         egui::Panel::top("titlebar").show_inside(ui, |ui| {
-            window_actions.extend(crate::titlebar::draw(ui, "Ridge"));
-            ws_actions.extend(crate::workspace_tabs::draw(
-                ui,
-                &self.manager,
-                &mut self.ws_tabs_ui,
-            ));
+            ui.horizontal(|ui| {
+                window_actions.extend(crate::titlebar::draw(ui, "Ridge"));
+                ws_actions.extend(crate::workspace_tabs::draw(
+                    ui,
+                    &self.manager,
+                    &mut self.ws_tabs_ui,
+                ));
+                if crate::ui_kit::icon_button(
+                    ui,
+                    crate::ui_kit::Icon::SplitRight,
+                    crate::i18n::t("app.split_right"),
+                )
+                .clicked()
+                {
+                    self.split_and_spawn(Axis::Horizontal);
+                }
+                if crate::ui_kit::icon_button(
+                    ui,
+                    crate::ui_kit::Icon::SplitDown,
+                    crate::i18n::t("app.split_down"),
+                )
+                .clicked()
+                {
+                    self.split_and_spawn(Axis::Vertical);
+                }
+                if crate::ui_kit::icon_button(
+                    ui,
+                    crate::ui_kit::Icon::Search,
+                    crate::i18n::t("quick.title"),
+                )
+                .clicked()
+                {
+                    self.show_quick_open = !self.show_quick_open;
+                    if self.show_quick_open {
+                        let candidates = self.quick_open_candidates();
+                        self.quick_open.open_with(candidates);
+                    }
+                }
+                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Doc, crate::i18n::t("app.md"))
+                    .clicked()
+                {
+                    self.show_md = !self.show_md;
+                }
+                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Edit, crate::i18n::t("app.ed"))
+                    .clicked()
+                {
+                    self.show_ed = !self.show_ed;
+                }
+                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Diff, crate::i18n::t("app.diff"))
+                    .clicked()
+                {
+                    self.show_diff = !self.show_diff;
+                }
+            });
         });
         for action in window_actions {
             crate::titlebar::apply_window_action(ui.ctx(), action);
-        }
-        if self.show_ws_sidebar {
-            egui::Panel::left("ws_sidebar").show_inside(ui, |ui| {
-                ws_actions.extend(crate::workspace_sidebar::draw(
-                    ui,
-                    &self.manager,
-                    &mut self.ws_sidebar_ui,
-                ));
-            });
         }
         for action in ws_actions {
             self.apply_workspace_action(action);
@@ -1717,7 +2064,6 @@ impl eframe::App for RidgeApp {
                     self.git_endpoint.clone(),
                 ));
             }
-            let mut fetches: Vec<crate::explorer::FetchRequest> = Vec::new();
             if let Some(service) = &mut self.explorer_service {
                 while let Some((path, append, result)) = service.poll() {
                     match result {
@@ -1726,20 +2072,78 @@ impl eframe::App for RidgeApp {
                     }
                 }
             }
-            if self.show_explorer {
-                let explorer_root = self.explorer_root();
-                egui::Panel::left("explorer_panel").show_inside(ui, |ui| {
-                    let (opened, requests) =
-                        crate::explorer::draw(ui, &explorer_root, &mut self.explorer);
-                    fetches.extend(requests);
-                    if let Some(path) = opened {
-                        self.open_editor_path(path);
-                    }
+            // Activity rail (CHG-187): the old 52px icon nav.
+            egui::Panel::left("activity_rail")
+                .resizable(false)
+                .default_size(52.0)
+                .show_inside(ui, |ui| {
+                    ui.vertical_centered(|ui| {
+                        ui.add_space(8.0);
+                        for section in SidebarSection::all() {
+                            let selected = self.sidebar_section == section;
+                            if crate::ui_kit::rail_button(
+                                ui,
+                                section.icon(),
+                                crate::i18n::t(section.nav_key()),
+                                selected,
+                            )
+                            .clicked()
+                            {
+                                if self.settings.sidebar_collapsed
+                                    || self.sidebar_section != section
+                                {
+                                    self.open_sidebar(section);
+                                } else {
+                                    self.settings.sidebar_collapsed = true;
+                                    self.settings_dirty_at = Some(std::time::Instant::now());
+                                }
+                            }
+                            ui.add_space(6.0);
+                        }
+                        ui.with_layout(
+                            egui::Layout::bottom_up(egui::Align::Center),
+                            |ui| {
+                                ui.add_space(10.0);
+                                if crate::ui_kit::rail_button(
+                                    ui,
+                                    crate::ui_kit::Icon::Settings,
+                                    crate::i18n::t("app.settings"),
+                                    false,
+                                )
+                                .clicked()
+                                {
+                                    self.settings_panel.open = true;
+                                }
+                            },
+                        );
+                    });
                 });
-            }
-            for request in fetches {
-                if let Some(service) = &mut self.explorer_service {
-                    service.fetch(request);
+            // Sidebar (CHG-187): resizable container with persisted width
+            // and collapse; a narrow drag collapses it (old grip rule).
+            if !self.settings.sidebar_collapsed {
+                let viewport_w = ui.max_rect().width();
+                let width =
+                    clamp_sidebar_width(self.settings.sidebar_width as f32, viewport_w);
+                let width_before = self.settings.sidebar_width;
+                let inner = egui::Panel::left("sidebar")
+                    .resizable(true)
+                    .default_size(width)
+                    .size_range(20.0..=clamp_sidebar_width(2000.0, viewport_w))
+                    .show_inside(ui, |ui| {
+                        egui::ScrollArea::vertical().show(ui, |ui| {
+                            self.draw_sidebar_body(ui);
+                        });
+                    });
+                let dragged_w = inner.response.rect.width();
+                if collapses_at(dragged_w) {
+                    self.settings.sidebar_collapsed = true;
+                    self.settings_dirty_at = Some(std::time::Instant::now());
+                } else {
+                    let clamped = clamp_sidebar_width(dragged_w, viewport_w) as u16;
+                    if clamped != width_before {
+                        self.settings.sidebar_width = clamped;
+                        self.settings_dirty_at = Some(std::time::Instant::now());
+                    }
                 }
             }
         }
@@ -1753,162 +2157,14 @@ impl eframe::App for RidgeApp {
                 self.open_editor_path(path);
             }
         }
-        egui::Panel::top("toolbar").show_inside(ui, |ui| {
+        // Status strip (CHG-187): the diagnostic line lives at the
+        // window foot (honest deviation — the old shell had no status
+        // bar; pane headers carry the product chrome).
+        egui::Panel::bottom("status_strip").show_inside(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.label(&self.status);
-                ui.separator();
-                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::SplitRight, crate::i18n::t("app.split_right"))
-                    .clicked()
-                {
-                    self.split_and_spawn(Axis::Horizontal);
-                }
-                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::SplitDown, crate::i18n::t("app.split_down"))
-                    .clicked()
-                {
-                    self.split_and_spawn(Axis::Vertical);
-                }
-                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Close, crate::i18n::t("menu.close_pane"))
-                    .clicked()
-                {
-                    self.close_focused();
-                }
-                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Workspace, crate::i18n::t("app.workspaces"))
-                    .clicked()
-                {
-                    self.show_ws_sidebar = !self.show_ws_sidebar;
-                }
-                #[cfg(not(target_arch = "wasm32"))]
-                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Folder, crate::i18n::t("app.explorer"))
-                    .clicked()
-                {
-                    self.show_explorer = !self.show_explorer;
-                }
-                if ui
-                    .add(
-                        egui::Button::new("^p")
-                            .fill(egui::Color32::TRANSPARENT)
-                            .corner_radius(crate::ui_kit::RADIUS_SM),
-                    )
-                    .on_hover_text(crate::i18n::t("quick.title"))
-                    .clicked()
-                {
-                    self.show_quick_open = !self.show_quick_open;
-                    if self.show_quick_open {
-                        let candidates = self.quick_open_candidates();
-                        self.quick_open.open_with(candidates);
-                    }
-                }
-                ui.separator();
-                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::GitBranch, crate::i18n::t("app.git"))
-                    .clicked()
-                {
-                    self.show_git = !self.show_git;
-                    #[cfg(not(target_arch = "wasm32"))]
-                    if self.show_git {
-                        if let Some(git) = &mut self.git {
-                            git.refresh();
-                        }
-                    }
-                }
-                #[cfg(not(target_arch = "wasm32"))]
-                if self.show_git
-                    && crate::ui_kit::icon_button(
-                        ui,
-                        crate::ui_kit::Icon::Refresh,
-                        crate::i18n::t("common.refresh"),
-                    )
-                    .clicked()
-                {
-                    if let Some(git) = &mut self.git {
-                        git.refresh();
-                    }
-                }
-                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Search, crate::i18n::t("app.search"))
-                    .clicked()
-                {
-                    self.show_search_panel = !self.show_search_panel;
-                }
-                if ui.input_mut(|input| {
-                    input.consume_key(egui::Modifiers::CTRL, egui::Key::F)
-                }) {
-                    self.show_search = !self.show_search;
-                }
-                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Doc, crate::i18n::t("app.md"))
-                    .clicked()
-                {
-                    self.show_md = !self.show_md;
-                }
-                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Edit, crate::i18n::t("app.ed"))
-                    .clicked()
-                {
-                    self.show_ed = !self.show_ed;
-                }
-                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Diff, crate::i18n::t("app.diff"))
-                    .clicked()
-                {
-                    self.show_diff = !self.show_diff;
-                }
-                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Commune, crate::i18n::t("app.commune"))
-                    .clicked()
-                {
-                    self.show_commune = !self.show_commune;
-                    #[cfg(not(target_arch = "wasm32"))]
-                    {
-                        if self.commune.is_none() {
-                            self.commune = Some(CommuneService::new(self.git_endpoint.clone()));
-                        }
-                        if let Some(service) = &mut self.commune {
-                            service.refresh();
-                        }
-                        if self.topology.is_none() {
-                            self.topology = Some(TopologyService::new(
-                                self.git_endpoint.clone(),
-                                self.commune_workspace(),
-                            ));
-                        }
-                        if let Some(service) = &mut self.topology {
-                            service.refresh();
-                        }
-                        if self.history.is_none() {
-                            if let Some(workspace) = self.commune_workspace() {
-                                self.history = Some(HistoryService::new(
-                                    self.git_endpoint.clone(),
-                                    workspace,
-                                ));
-                            }
-                        }
-                        if let Some(service) = &mut self.history {
-                            service.refresh();
-                        }
-                    }
-                }
-                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Hosts, crate::i18n::t("app.hosts"))
-                    .clicked()
-                {
-                    self.show_hosts = !self.show_hosts;
-                    #[cfg(not(target_arch = "wasm32"))]
-                    if self.show_hosts {
-                        if let Some(service) = &mut self.hosts_service {
-                            service.refresh();
-                        }
-                    }
-                }
-                if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Settings, crate::i18n::t("app.settings"))
-                    .clicked()
-                {
-                    self.settings_panel.open = true;
-                }
+                ui.label(egui::RichText::new(&self.status).size(crate::ui_kit::TEXT_XS).weak());
             });
         });
-
-        // Settings center (CHG-173): mutations persist (debounced) and
-        // push theme/font into the live render core immediately.
-        if self.settings_panel.draw(ui.ctx(), &mut self.settings) {
-            self.settings_dirty_at = Some(std::time::Instant::now());
-            self.apply_settings_to_terminal();
-        }
-        self.flush_settings();
-
         if self.show_search {
             egui::Panel::top("search_bar").show_inside(ui, |ui| {
                 ui.horizontal(|ui| {
@@ -1939,74 +2195,6 @@ impl eframe::App for RidgeApp {
         #[cfg(not(target_arch = "wasm32"))]
         {
             self.poll_services();
-            if self.show_git {
-                let actions = egui::Panel::right("git_panel")
-                    .show_inside(ui, |ui| {
-                        GitService::draw(ui, self.git_snapshot.as_ref(), &mut self.git_panel_state)
-                    })
-                    .inner;
-                for action in actions {
-                    if let Some(git) = &mut self.git {
-                        // Non-mutations (Refresh) fall through to a read.
-                        if !git.mutate(&action) {
-                            git.refresh();
-                        }
-                    }
-                }
-            }
-        }
-
-        // Global search surface (CHG-175): the panel (outcomes fold in
-        // poll_services).
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            if self.show_search_panel {
-                let root = self.explorer_root();
-                let opened = egui::Panel::right("search_panel")
-                    .show_inside(ui, |ui| {
-                        let service =
-                            self.search_service.as_mut().expect("search service present");
-                        crate::search_view::draw(
-                            ui,
-                            &mut self.search_view,
-                            service,
-                            &root,
-                        )
-                    })
-                    .inner;
-                for path in opened {
-                    self.open_editor_path(path);
-                }
-            }
-        }
-
-        // Multi-host registry (CHG-179): panel + action dispatch.
-        #[cfg(not(target_arch = "wasm32"))]
-        if self.show_hosts {
-            let actions = egui::Panel::right("hosts_panel")
-                .show_inside(ui, |ui| {
-                    crate::hosts_panel::draw(ui, self.hosts.as_ref(), &mut self.hosts_state)
-                })
-                .inner;
-            for action in actions {
-                match action {
-                    // Destructive: confirm first (CHG-180).
-                    HostsAction::Remove(id) => {
-                        self.pending_host_remove = Some(id.clone());
-                        self.dialog.confirm(crate::i18n::t_fmt(
-                            "hosts.remove_confirm_fmt",
-                            &[("name", &id)],
-                        ));
-                    }
-                    other => {
-                        if let Some(service) = &mut self.hosts_service {
-                            if !service.act(&other) {
-                                service.refresh();
-                            }
-                        }
-                    }
-                }
-            }
         }
 
         if self.show_md {
@@ -2035,102 +2223,6 @@ impl eframe::App for RidgeApp {
                     egui::ScrollArea::vertical().show(ui, |ui| {
                         markdown_view::render(ui, blocks);
                     });
-                }
-            });
-        }
-        #[cfg(not(target_arch = "wasm32"))]
-        if self.show_commune {
-            if let Some(service) = &mut self.commune {
-                while let Some(result) = service.poll() {
-                    match result {
-                        Ok(view) => self.commune_view = Some(view),
-                        Err(error) => self.ed_status = error,
-                    }
-                }
-            }
-            egui::Panel::right("commune_panel").show_inside(ui, |ui| {
-                    if ui.button(crate::i18n::t("common.refresh")).clicked() {
-                    if let Some(service) = &mut self.commune {
-                        service.refresh();
-                    }
-                    if let Some(service) = &mut self.approvals {
-                        service.refresh();
-                    }
-                    if let Some(service) = &mut self.topology {
-                        service.refresh();
-                    }
-                    if let Some(service) = &mut self.history {
-                        service.refresh();
-                    }
-                }
-                commune_panel::draw(ui, self.commune_view.as_ref());
-                ui.separator();
-                if self.topology.is_none() {
-                    self.topology = Some(TopologyService::new(
-                        self.git_endpoint.clone(),
-                        self.commune_workspace(),
-                    ));
-                }
-                if let Some(service) = &mut self.topology {
-                    while let Some(view) = service.poll() {
-                        self.topology_view = Some(view);
-                    }
-                }
-                crate::commune_topology::draw(
-                    ui,
-                    &self.git_endpoint,
-                    self.topology_view.as_ref(),
-                    &mut self.dispatch,
-                );
-                ui.separator();
-                if self.history.is_none() {
-                    if let Some(workspace) = self.commune_workspace() {
-                        self.history = Some(HistoryService::new(
-                            self.git_endpoint.clone(),
-                            workspace,
-                        ));
-                    }
-                }
-                if let Some(service) = &mut self.history {
-                    while let Some(view) = service.poll() {
-                        self.history_view = Some(view);
-                    }
-                }
-                crate::commune_history::draw(ui, self.history_view.as_ref());
-                ui.separator();
-                if self.approvals.is_none() {
-                    self.approvals = Some(ApprovalService::new(self.git_endpoint.clone()));
-                }
-                if let Some(service) = &mut self.approvals {
-                    while let Some(result) = service.poll() {
-                        match result {
-                            Ok(view) => self.approval_view = Some(view),
-                            Err(error) => self.ed_status = error,
-                        }
-                    }
-                }
-                let mut toggle_hitl = false;
-                let mut dismiss: Option<String> = None;
-                commune_panel::draw_approval(
-                    ui,
-                    self.approval_view.as_ref(),
-                    &mut toggle_hitl,
-                    &mut dismiss,
-                );
-                if toggle_hitl {
-                    let enabled = self
-                        .approval_view
-                        .as_ref()
-                        .and_then(|view| view.hitl_enabled)
-                        .unwrap_or(false);
-                    if let Some(service) = &mut self.approvals {
-                        service.set_hitl(!enabled);
-                    }
-                }
-                if let Some(id) = dismiss {
-                    if let Some(service) = &mut self.approvals {
-                        service.dismiss_rejection(id);
-                    }
                 }
             });
         }
@@ -2369,6 +2461,7 @@ impl eframe::App for RidgeApp {
                 ui.painter().rect_filled(header_rect, 0.0, ui.visuals().faint_bg_color);
                 let mut close_pane = false;
                 let mut header_menu: Option<crate::titlebar::PaneMenuAction> = None;
+                let mut open_scm = false;
                 ui.scope_builder(egui::UiBuilder::new().max_rect(header_rect), |ui| {
                     ui.horizontal(|ui| {
                         // Kernel-driven title strip (CHG-186): bell flash
@@ -2454,7 +2547,7 @@ impl eframe::App for RidgeApp {
                                     for action in actions {
                                         match action {
                                             crate::pane_pills::PillAction::OpenScm => {
-                                                self.show_git = true;
+                                                open_scm = true;
                                             }
                                             crate::pane_pills::PillAction::Refresh => {
                                                 if let Some(git) = &mut self.git {
@@ -2496,6 +2589,9 @@ impl eframe::App for RidgeApp {
                 });
                 if close_pane {
                     self.finish_close(slot);
+                }
+                if open_scm {
+                    self.open_sidebar(SidebarSection::Git);
                 }
                 match header_menu {
                     Some(crate::titlebar::PaneMenuAction::SplitRight) => {

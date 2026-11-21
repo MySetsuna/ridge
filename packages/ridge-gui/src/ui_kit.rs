@@ -297,6 +297,28 @@ pub fn hover_row(ui: &mut egui::Ui) -> (egui::Rect, egui::Response) {
     (rect, response)
 }
 
+/// Activity-rail button (CHG-187): icon on the 52px strip, accent when
+/// the section is active.
+pub fn rail_button(ui: &mut egui::Ui, icon: Icon, tooltip: &str, selected: bool) -> egui::Response {
+    let size = 34.0;
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(size, size), egui::Sense::click());
+    if response.hovered() || selected {
+        let fill = if selected {
+            ui.visuals().selection.bg_fill.gamma_multiply(0.25)
+        } else {
+            ui.visuals().widgets.hovered.bg_fill
+        };
+        ui.painter().rect_filled(rect, RADIUS, fill);
+    }
+    let tint = if selected {
+        ui.visuals().selection.bg_fill
+    } else {
+        ui.visuals().text_color()
+    };
+    paint_icon(ui.painter(), rect.shrink(8.0), icon, tint);
+    response.on_hover_text(tooltip)
+}
+
 /// Icon button: flat at rest, surface fill on hover (the old hover
 /// language), tooltip carries the i18n label.
 pub fn icon_button(ui: &mut egui::Ui, icon: Icon, tooltip: &str) -> egui::Response {
