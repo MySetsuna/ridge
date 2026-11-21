@@ -22,6 +22,13 @@ pub const ZH: &[(&str, &str)] = &[
     ("menu.close_others", "关闭其他"),
     // ── pane pill ──
     ("pill.open_scm", "在源代码管理中打开"),
+    // ── mobile shell ──
+    ("mobile.nav_terminal", "终端"),
+    ("mobile.nav_explorer", "资源器"),
+    ("mobile.nav_git", "Git"),
+    ("mobile.nav_search", "搜索"),
+    ("mobile.nav_settings", "设置"),
+    ("mobile.section_pending", "此分区的 Web 传输待落地"),
     // ── workspace tabs / sidebar ──
     ("tabs.saved_tooltip", "已本地保存"),
     ("ws.title", "工作区"),
@@ -214,6 +221,13 @@ pub const EN: &[(&str, &str)] = &[
     ("menu.close_others", "close others"),
     // ── pane pill ──
     ("pill.open_scm", "Open in Source Control"),
+    // ── mobile shell ──
+    ("mobile.nav_terminal", "Terminal"),
+    ("mobile.nav_explorer", "Explorer"),
+    ("mobile.nav_git", "Git"),
+    ("mobile.nav_search", "Search"),
+    ("mobile.nav_settings", "Settings"),
+    ("mobile.section_pending", "Web transport for this section lands later"),
     // ── workspace tabs / sidebar ──
     ("tabs.saved_tooltip", "saved locally"),
     ("ws.title", "WORKSPACES"),

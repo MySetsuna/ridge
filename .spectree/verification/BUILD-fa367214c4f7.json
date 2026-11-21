@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-fa367214c4f7",
+  "changeId": "CHG-178",
+  "specHash": "85a240e3a6620d5d1bef45bd8786d09ed8a9574260f1218e65161a58edf69dac",
+  "workspaceHash": "ca29b2c37021e4e53acaae1f02e6d03eff33a5f5cc33493ae4def5c27ce6f4c6",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-MOBILE-LAYOUT",
+      "checkId": "mobile_layout",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "mobile_layout",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "布局档判定/分区路由纯模型回归",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T10:53:23.790Z",
+  "diagnostics": [],
+  "eventId": "547c5f88-a4be-464d-a0ae-e80a44791925"
+}

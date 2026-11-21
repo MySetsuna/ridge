@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "6d64c9ea-c982-4901-82ac-678fab37ee8c",
+  "at": "2026-11-21T10:40:51.095Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-178",
+  "data": {
+    "title": "Mobile responsive layout shell",
+    "implementation": "REQUIRED"
+  }
+}

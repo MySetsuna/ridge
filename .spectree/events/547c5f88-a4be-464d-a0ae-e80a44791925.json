@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "id": "547c5f88-a4be-464d-a0ae-e80a44791925",
+  "at": "2026-11-21T10:53:23.792Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-178",
+  "buildId": "BUILD-fa367214c4f7",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-fa367214c4f7",
+    "changeId": "CHG-178",
+    "specHash": "85a240e3a6620d5d1bef45bd8786d09ed8a9574260f1218e65161a58edf69dac",
+    "workspaceHash": "ca29b2c37021e4e53acaae1f02e6d03eff33a5f5cc33493ae4def5c27ce6f4c6",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-MOBILE-LAYOUT",
+        "checkId": "mobile_layout",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "mobile_layout",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "布局档判定/分区路由纯模型回归",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-21T10:53:23.790Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "2486057ebd902d7d934abf7264a67831fb6ce644b3b2f47d14c9b05d31b744e4",
+        "after": "34fe3a2ccc955bb97ead3c3986985a3f3dcd2c2b8b7085dea4b10e3d95cfd57f"
+      },
+      {
+        "path": "packages/ridge-gui/src/i18n_catalog.rs",
+        "before": "650fdc2420dd45bab63d3d3a98c0a73cbdfaf74d41b9e72f7ea0438c44b93b20",
+        "after": "0f3bf3ba3a7e2de51544a1ef939e86cc736f9b69cbf00d9a451f3cc43c8e31c6"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "5e9437fde25dcb8141890a24d22fc394ddede22f432cea648b94781f5db161c4",
+        "after": "eca3c98497593376739cebfb9416ede048cd2dfee0e4af20b16a721b4beba6f5"
+      },
+      {
+        "path": "packages/ridge-gui/src/mobile.rs",
+        "before": null,
+        "after": "86b7997b5e7f2fca7d297a7f8f394018f05fe1d49dbed137191c3706f5ab379f"
+      },
+      {
+        "path": "packages/ridge-gui/tests/mobile_layout.rs",
+        "before": null,
+        "after": "815ed2d9261c43f79c825cffbb153d65a965e9c26ac1979df1a0ff89349c78e3"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/547c5f88-a4be-464d-a0ae-e80a44791925.log"
+  }
+}

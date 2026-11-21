@@ -75,6 +75,8 @@ pub struct RidgeApp {
     show_git: bool,
     /// Dock drag in flight (CHG-177): the pane being dragged.
     drag_pane: Option<usize>,
+    /// Active mobile-shell section (CHG-178).
+    mobile_section: crate::mobile::MobileSection,
     #[cfg(not(target_arch = "wasm32"))]
     search_service: Option<SearchService>,
     #[cfg(not(target_arch = "wasm32"))]
@@ -203,6 +205,7 @@ impl RidgeApp {
             search_view: Default::default(),
             show_search_panel: false,
             drag_pane: None,
+            mobile_section: crate::mobile::MobileSection::Terminal,
             store,
             settings,
             settings_panel: SettingsPanel::new(),
@@ -282,6 +285,7 @@ impl RidgeApp {
             show_git: false,
             show_search_panel: false,
             drag_pane: None,
+            mobile_section: crate::mobile::MobileSection::Terminal,
             store,
             settings,
             settings_panel: SettingsPanel::new(),
@@ -567,6 +571,327 @@ impl RidgeApp {
         }
     }
 
+    /// Terminal-frame prelude (CHG-158/178): create the shared host if
+    /// needed, follow the region size, open the frame. Shared by the dock
+    /// loop and the mobile terminal section.
+    fn term_prelude(&mut self, state: Option<&egui_wgpu::RenderState>, area: egui::Rect) {
+        if let Some(state) = state {
+            if self.term_host.is_none() {
+                match TermHost::new(state, area.width(), area.height(), 1.0) {
+                    Ok(host) => self.term_host = Some(host),
+                    Err(error) => self.last_error = Some(format!("term host: {error}")),
+                }
+            }
+            if let Some(host) = &self.term_host {
+                let mut host = host.borrow_mut();
+                let (w, h) = host.size();
+                if (w - area.width()).abs() > 1.0 || (h - area.height()).abs() > 1.0 {
+                    host.resize(area.width(), area.height());
+                }
+                host.begin_frame();
+            }
+        }
+    }
+
+    /// One pane's terminal body (CHG-168/171/178): view creation, live
+    /// grid-follow with the debounced PTY resize, origin tracking and the
+    /// frame-store crop. Returns the PTY resize plans to dispatch.
+    fn draw_pane_body(
+        &mut self,
+        ui: &mut egui::Ui,
+        slot: usize,
+        body_rect: egui::Rect,
+        area: egui::Rect,
+        state: Option<&egui_wgpu::RenderState>,
+    ) -> Vec<(PaneKey, u16, u16)> {
+        let mut resize_plans = Vec::new();
+        ui.scope_builder(egui::UiBuilder::new().max_rect(body_rect), |ui| {
+            let origin = (
+                body_rect.min.x - area.min.x,
+                body_rect.min.y - area.min.y,
+            );
+            if let (Some(state), Some(host)) = (state, &self.term_host) {
+                let entry = self.panes.entry(slot).or_insert_with(PaneSlot::fresh);
+                let (cell_w, cell_h) = self.settings.cell_metrics();
+                let grid = desired_grid(
+                    body_rect.width(),
+                    body_rect.height(),
+                    cell_w,
+                    cell_h,
+                );
+                if entry.key.is_some() && entry.view.is_none() {
+                    match TermView::with_scrollback(
+                        host,
+                        grid.0 as usize,
+                        grid.1 as usize,
+                        cell_w,
+                        cell_h,
+                        origin,
+                        self.settings.scrollback_lines.max(100) as usize,
+                    ) {
+                        Ok(mut view) => {
+                            let pending: Vec<Vec<u8>> = entry.pending.drain(..).collect();
+                            for bytes in pending {
+                                view.feed(&bytes);
+                            }
+                            entry.view = Some(view);
+                            entry.last_grid = Some(grid);
+                        }
+                        Err(error) => {
+                            self.last_error = Some(format!("term view: {error}"));
+                        }
+                    }
+                }
+                if let Some(view) = &mut entry.view {
+                    // Follow the allocation live (CHG-168): the view
+                    // tracks every change; the PTY resize debounces
+                    // to settled geometry (CHG-171) so a drag never
+                    // storms ConPTY through destructive tiny grids.
+                    if entry.last_grid != Some(grid) {
+                        view.resize(grid.0 as usize, grid.1 as usize);
+                        entry.last_grid = Some(grid);
+                        entry.grid_settled_at = Some(std::time::Instant::now());
+                    }
+                    if entry.sent_grid != entry.last_grid
+                        && entry.grid_settled_at.is_some_and(|at| {
+                            at.elapsed() >= std::time::Duration::from_millis(150)
+                        })
+                    {
+                        if let Some(key) = entry.key {
+                            resize_plans.push((key, grid.0, grid.1));
+                        }
+                        entry.sent_grid = entry.last_grid;
+                    }
+                    view.set_origin(host, origin.0, origin.1);
+                    view.tick();
+                    view.show(ui, host, state);
+                } else {
+                    ui.label(crate::i18n::t("app.pane_connecting"));
+                }
+            } else {
+                ui.label(crate::i18n::t("app.render_unavailable"));
+            }
+        });
+        resize_plans
+    }
+
+    /// Terminal-frame postlude (CHG-178): close the frame, dispatch PTY
+    /// resizes, route keyboard/IME events to the focused pane.
+    fn term_postlude(&mut self, ui: &mut egui::Ui, resize_plans: Vec<(PaneKey, u16, u16)>) {
+        if let Some(host) = &self.term_host {
+            host.borrow_mut().end_frame();
+        }
+        for (pane, cols, rows) in resize_plans {
+            let id = self.fresh_id();
+            self.dispatch(HostCommand::Resize { id, pane, cols, rows });
+        }
+        let events: Vec<egui::Event> = ui.ctx().input(|i| i.events.clone());
+        let mut stdin_bytes: Vec<u8> = Vec::new();
+        let mut target: Option<PaneKey> = None;
+        if let Some(entry) = self.panes.get_mut(&self.focused) {
+            if let Some(view) = &mut entry.view {
+                stdin_bytes = view.process_events(&events);
+                target = entry.key;
+            }
+        }
+        if !stdin_bytes.is_empty() {
+            if let Some(pane) = target {
+                let id = self.fresh_id();
+                self.dispatch(HostCommand::WriteStdin {
+                    id,
+                    pane,
+                    bytes: stdin_bytes,
+                });
+            }
+        }
+    }
+
+    /// Fold background service outcomes (git / search) into view state.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn poll_services(&mut self) {
+        if let Some(git) = &mut self.git {
+            if let Some(snapshot) = git.poll() {
+                self.git_snapshot = Some(snapshot);
+            }
+            // A finished mutation refreshes the repo view (CHG-174).
+            if let Some(result) = git.poll_mutation() {
+                match result {
+                    Ok(()) => git.refresh(),
+                    Err(error) => self.last_error = Some(format!("git: {error}")),
+                }
+            }
+        }
+        if let Some(service) = &mut self.search_service {
+            if let Some(outcome) = service.poll() {
+                self.search_view.ingest(outcome);
+            }
+        }
+    }
+
+    /// Mobile shell (CHG-178): top bar with the compact pane switcher,
+    /// one full-screen section, bottom navigation. Single-column
+    /// semantics — dock, side panels and split chrome stay hidden.
+    fn draw_mobile_shell(
+        &mut self,
+        ui: &mut egui::Ui,
+        state: Option<&egui_wgpu::RenderState>,
+    ) {
+        #[cfg(not(target_arch = "wasm32"))]
+        self.poll_services();
+
+        let mut focus_pane: Option<usize> = None;
+        let mut new_terminal = false;
+        let mut section = self.mobile_section;
+        // Top bar: workspace name + pane chips (the old mobile TopBar).
+        egui::Panel::top("mobile_top").show_inside(ui, |ui| {
+            ui.set_min_height(crate::mobile::TOUCH_MIN);
+            ui.horizontal(|ui| {
+                let name = self
+                    .manager
+                    .entries
+                    .get(self.manager.active)
+                    .map(|entry| entry.name.clone())
+                    .unwrap_or_default();
+                ui.label(egui::RichText::new(name).strong());
+                ui.separator();
+                let slots: Vec<usize> = {
+                    let mut slots: Vec<usize> = self.panes.keys().copied().collect();
+                    slots.sort_unstable();
+                    slots
+                };
+                for slot in slots {
+                    let label = format!("⋯ {}", slot + 1);
+                    if ui.selectable_label(self.focused == slot, label).clicked() {
+                        focus_pane = Some(slot);
+                    }
+                }
+                if ui.button("+").clicked() {
+                    new_terminal = true;
+                }
+            });
+        });
+        // Bottom navigation (touch-sized).
+        egui::Panel::bottom("mobile_nav").show_inside(ui, |ui| {
+            ui.set_min_height(crate::mobile::NAV_HEIGHT);
+            ui.horizontal(|ui| {
+                for nav in crate::mobile::MobileSection::all() {
+                    let button = egui::Button::new(crate::i18n::t(nav.nav_key()))
+                        .min_size(egui::vec2(crate::mobile::NAV_HEIGHT, crate::mobile::TOUCH_MIN));
+                    if ui.add(button).clicked() {
+                        section = nav;
+                    }
+                }
+            });
+        });
+        // Settings renders as the modal it already is; snap back to the
+        // last real section underneath.
+        if section == crate::mobile::MobileSection::Settings {
+            self.settings_panel.open = true;
+        } else {
+            self.mobile_section = section;
+        }
+        if let Some(slot) = focus_pane {
+            self.focus(slot);
+        }
+        if new_terminal {
+            self.split_and_spawn(Axis::Horizontal);
+        }
+
+        // Content region.
+        egui::CentralPanel::default().show_inside(ui, |ui| {
+            match self.mobile_section {
+                crate::mobile::MobileSection::Terminal => {
+                    let area = ui.max_rect();
+                    self.term_prelude(state, area);
+                    let plans = self.draw_pane_body(ui, self.focused, area, area, state);
+                    self.term_postlude(ui, plans);
+                }
+                #[cfg(not(target_arch = "wasm32"))]
+                crate::mobile::MobileSection::Explorer => {
+                    if let Some(service) = &mut self.explorer_service {
+                        while let Some((path, append, result)) = service.poll() {
+                            match result {
+                                Ok(page) => self.explorer.ingest(&path, page, append),
+                                Err(error) => self.explorer.error = Some(error),
+                            }
+                        }
+                    }
+                    let root = self.explorer_root();
+                    let mut requests = Vec::new();
+                    let mut opened = None;
+                    egui::ScrollArea::vertical().show(ui, |ui| {
+                        let (open, fetches) =
+                            crate::explorer::draw(ui, &root, &mut self.explorer);
+                        opened = open;
+                        requests = fetches;
+                    });
+                    for request in requests {
+                        if let Some(service) = &mut self.explorer_service {
+                            service.fetch(request);
+                        }
+                    }
+                    if let Some(path) = opened {
+                        self.open_editor_path(path);
+                    }
+                }
+                #[cfg(not(target_arch = "wasm32"))]
+                crate::mobile::MobileSection::Git => {
+                    let actions = egui::ScrollArea::vertical()
+                        .show(ui, |ui| {
+                            GitService::draw(
+                                ui,
+                                self.git_snapshot.as_ref(),
+                                &mut self.git_panel_state,
+                            )
+                        })
+                        .inner;
+                    for action in actions {
+                        if let Some(git) = &mut self.git {
+                            if !git.mutate(&action) {
+                                git.refresh();
+                            }
+                        }
+                    }
+                }
+                #[cfg(not(target_arch = "wasm32"))]
+                crate::mobile::MobileSection::Search => {
+                    egui::ScrollArea::vertical().show(ui, |ui| {
+                        let root = self.explorer_root();
+                        let service = self.search_service.as_mut().expect("search service");
+                        let opened = crate::search_view::draw(
+                            ui,
+                            &mut self.search_view,
+                            service,
+                            &root,
+                        );
+                        for path in opened {
+                            self.open_editor_path(path);
+                        }
+                    });
+                }
+                // Settings opens as the modal above; any residual view of
+                // the section shows the terminal underneath.
+                crate::mobile::MobileSection::Settings => {
+                    let area = ui.max_rect();
+                    self.term_prelude(state, area);
+                    let plans = self.draw_pane_body(ui, self.focused, area, area, state);
+                    self.term_postlude(ui, plans);
+                }
+                #[cfg(target_arch = "wasm32")]
+                _ => {
+                    ui.label(crate::i18n::t("mobile.section_pending"));
+                }
+            }
+        });
+
+        // Settings modal + debounced persistence (shared with desktop).
+        if self.settings_panel.draw(ui.ctx(), &mut self.settings) {
+            self.settings_dirty_at = Some(std::time::Instant::now());
+            self.apply_settings_to_terminal();
+        }
+        self.flush_settings();
+    }
+
     fn request_spawn(&mut self, slot: usize) {
         let id = self.fresh_id();
         // The spawn cwd must live inside the kernel's FS root (the user's
@@ -813,6 +1138,15 @@ impl eframe::App for RidgeApp {
         }
         let state = frame.wgpu_render_state();
 
+        // Responsive shell (CHG-178): phone widths get the mobile layout
+        // (bottom nav + single column); desktop keeps the dock.
+        if crate::mobile::layout_mode(ui.max_rect().width())
+            == crate::mobile::LayoutMode::Mobile
+        {
+            self.draw_mobile_shell(ui, state);
+            return;
+        }
+
         // Workspace chrome (CHG-169/172): the custom headless titlebar
         // hosts the workspace tab strip and the window controls.
         let mut ws_actions: Vec<WorkspaceAction> = Vec::new();
@@ -1029,18 +1363,7 @@ impl eframe::App for RidgeApp {
         }
         #[cfg(not(target_arch = "wasm32"))]
         {
-            if let Some(git) = &mut self.git {
-                if let Some(snapshot) = git.poll() {
-                    self.git_snapshot = Some(snapshot);
-                }
-                // A finished mutation refreshes the repo view (CHG-174).
-                if let Some(result) = git.poll_mutation() {
-                    match result {
-                        Ok(()) => git.refresh(),
-                        Err(error) => self.last_error = Some(format!("git: {error}")),
-                    }
-                }
-            }
+            self.poll_services();
             if self.show_git {
                 let actions = egui::Panel::right("git_panel")
                     .show_inside(ui, |ui| {
@@ -1058,14 +1381,10 @@ impl eframe::App for RidgeApp {
             }
         }
 
-        // Global search surface (CHG-175): outcome folding plus the panel.
+        // Global search surface (CHG-175): the panel (outcomes fold in
+        // poll_services).
         #[cfg(not(target_arch = "wasm32"))]
         {
-            if let Some(service) = &mut self.search_service {
-                if let Some(outcome) = service.poll() {
-                    self.search_view.ingest(outcome);
-                }
-            }
             if self.show_search_panel {
                 let root = self.explorer_root();
                 let opened = egui::Panel::right("search_panel")
@@ -1381,22 +1700,7 @@ impl eframe::App for RidgeApp {
             let rects = self.layout.rects(split_rect);
             // Shared presentation host: one GpuContext + one frame store for
             // the whole workspace area (CHG-158). One begin/end per frame.
-            if let Some(state) = &state {
-                if self.term_host.is_none() {
-                    match TermHost::new(state, area.width(), area.height(), 1.0) {
-                        Ok(host) => self.term_host = Some(host),
-                        Err(error) => self.last_error = Some(format!("term host: {error}")),
-                    }
-                }
-                if let Some(host) = &self.term_host {
-                    let mut host = host.borrow_mut();
-                    let (w, h) = host.size();
-                    if (w - area.width()).abs() > 1.0 || (h - area.height()).abs() > 1.0 {
-                        host.resize(area.width(), area.height());
-                    }
-                    host.begin_frame();
-                }
-            }
+            self.term_prelude(state, area);
             let mut resize_plans: Vec<(PaneKey, u16, u16)> = Vec::new();
             for (slot, rect) in rects {
                 let egui_rect = egui::Rect::from_min_max(
@@ -1543,101 +1847,11 @@ impl eframe::App for RidgeApp {
                     Some(crate::titlebar::PaneMenuAction::ClosePane) => self.finish_close(slot),
                     None => {}
                 }
-                ui.scope_builder(egui::UiBuilder::new().max_rect(body_rect), |ui| {
-                    let origin = (
-                        body_rect.min.x - area.min.x,
-                        body_rect.min.y - area.min.y,
-                    );
-                    if let (Some(state), Some(host)) = (&state, &self.term_host) {
-                        let entry = self.panes.entry(slot).or_insert_with(PaneSlot::fresh);
-                        let (cell_w, cell_h) = self.settings.cell_metrics();
-                        let grid = desired_grid(
-                            body_rect.width(),
-                            body_rect.height(),
-                            cell_w,
-                            cell_h,
-                        );
-                        if entry.key.is_some() && entry.view.is_none() {
-                            match TermView::with_scrollback(
-                                host,
-                                grid.0 as usize,
-                                grid.1 as usize,
-                                cell_w,
-                                cell_h,
-                                origin,
-                                self.settings.scrollback_lines.max(100) as usize,
-                            ) {
-                                Ok(mut view) => {
-                                    let pending: Vec<Vec<u8>> = entry.pending.drain(..).collect();
-                                    for bytes in pending {
-                                        view.feed(&bytes);
-                                    }
-                                    entry.view = Some(view);
-                                    entry.last_grid = Some(grid);
-                                }
-                                Err(error) => {
-                                    self.last_error = Some(format!("term view: {error}"));
-                                }
-                            }
-                        }
-                        if let Some(view) = &mut entry.view {
-                            // Follow the allocation live (CHG-168): the view
-                            // tracks every change; the PTY resize debounces
-                            // to settled geometry (CHG-171) so a drag never
-                            // storms ConPTY through destructive tiny grids.
-                            if entry.last_grid != Some(grid) {
-                                view.resize(grid.0 as usize, grid.1 as usize);
-                                entry.last_grid = Some(grid);
-                                entry.grid_settled_at = Some(std::time::Instant::now());
-                            }
-                            if entry.sent_grid != entry.last_grid
-                                && entry.grid_settled_at.is_some_and(|at| {
-                                    at.elapsed() >= std::time::Duration::from_millis(150)
-                                })
-                            {
-                                if let Some(key) = entry.key {
-                                    resize_plans.push((key, grid.0, grid.1));
-                                }
-                                entry.sent_grid = entry.last_grid;
-                            }
-                            view.set_origin(host, origin.0, origin.1);
-                            view.tick();
-                            view.show(ui, host, state);
-                        } else {
-                            ui.label(crate::i18n::t("app.pane_connecting"));
-                        }
-                    } else {
-                        ui.label(crate::i18n::t("app.render_unavailable"));
-                    }
-                });
+                // Terminal body (CHG-178: shared with the mobile shell).
+                resize_plans.extend(self.draw_pane_body(ui, slot, body_rect, area, state));
             }
 
-            if let Some(host) = &self.term_host {
-                host.borrow_mut().end_frame();
-            }
-            for (pane, cols, rows) in resize_plans {
-                let id = self.fresh_id();
-                self.dispatch(HostCommand::Resize { id, pane, cols, rows });
-            }
-            let events: Vec<egui::Event> = ui.ctx().input(|i| i.events.clone());
-            let mut stdin_bytes: Vec<u8> = Vec::new();
-            let mut target: Option<PaneKey> = None;
-            if let Some(entry) = self.panes.get_mut(&self.focused) {
-                if let Some(view) = &mut entry.view {
-                    stdin_bytes = view.process_events(&events);
-                    target = entry.key;
-                }
-            }
-            if !stdin_bytes.is_empty() {
-                if let Some(pane) = target {
-                    let id = self.fresh_id();
-                    self.dispatch(HostCommand::WriteStdin {
-                        id,
-                        pane,
-                        bytes: stdin_bytes,
-                    });
-                }
-            }
+            self.term_postlude(ui, resize_plans);
         });
 
         ui.ctx()

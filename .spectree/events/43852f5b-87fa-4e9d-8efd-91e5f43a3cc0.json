@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "43852f5b-87fa-4e9d-8efd-91e5f43a3cc0",
+  "at": "2026-11-21T10:53:46.141Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-178",
+  "buildId": "BUILD-1f804505561c",
+  "data": {
+    "previousBuildId": "BUILD-fa367214c4f7",
+    "testEvidence": {
+      "buildId": "BUILD-fa367214c4f7",
+      "workspaceHash": "ca29b2c37021e4e53acaae1f02e6d03eff33a5f5cc33493ae4def5c27ce6f4c6",
+      "verifiedAt": "2026-11-21T10:53:23.790Z",
+      "eventId": "547c5f88-a4be-464d-a0ae-e80a44791925"
+    },
+    "absorbed": [
+      "changes/CHG-178.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/i18n_catalog.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/mobile.rs",
+      "packages/ridge-gui/tests/mobile_layout.rs",
+      "specs/l4-mobile-layout.md"
+    ],
+    "activated": [
+      "L4-MOBILE-LAYOUT"
+    ],
+    "archived": []
+  }
+}
