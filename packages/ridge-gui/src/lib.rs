@@ -30,6 +30,8 @@ pub mod search_view;
 pub mod markdown_view;
 pub mod mermaid_view;
 pub mod input;
+pub mod i18n;
+pub mod i18n_catalog;
 pub mod search_bar;
 pub mod selection;
 pub mod settings;

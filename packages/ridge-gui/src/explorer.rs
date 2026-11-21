@@ -231,7 +231,7 @@ pub fn draw(
     let mut opened = None;
     let mut fetches = Vec::new();
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new("EXPLORER").size(11.0).weak());
+        ui.label(egui::RichText::new(crate::i18n::t("explorer.title")).size(11.0).weak());
     });
     ui.separator();
     if !state.pages.contains_key(root) && !state.expanded.contains(root) {
@@ -277,7 +277,7 @@ pub fn draw(
                 // The tauri-era row context menu (CHG-172).
                 response.context_menu(|ui| {
                     for (label, action) in crate::titlebar::explorer_menu_items(row.is_dir) {
-                        if ui.button(*label).clicked() {
+                        if ui.button(crate::i18n::t(label)).clicked() {
                             match action {
                                 crate::titlebar::ExplorerMenuAction::Open => {
                                     if !row.is_dir {
@@ -297,7 +297,7 @@ pub fn draw(
         if state.has_more.values().any(|more| *more) {
             for (path, more) in &state.has_more {
                 if *more {
-                    if ui.small_button("load more…").clicked() {
+                    if ui.small_button(crate::i18n::t("explorer.load_more")).clicked() {
                         if let Some(request) = state.more(path) {
                             fetches.push(request);
                         }

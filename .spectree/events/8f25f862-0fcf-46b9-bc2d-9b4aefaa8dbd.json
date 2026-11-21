@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "8f25f862-0fcf-46b9-bc2d-9b4aefaa8dbd",
+  "at": "2026-11-21T10:03:41.191Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-176",
+  "data": {
+    "title": "Interface internationalization with language switch",
+    "implementation": "REQUIRED"
+  }
+}

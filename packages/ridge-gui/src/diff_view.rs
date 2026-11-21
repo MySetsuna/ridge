@@ -161,9 +161,9 @@ impl DiffService {
 /// Render a file diff line-by-line (colored gutters, monospace text).
 pub fn render(ui: &mut eframe::egui::Ui, diff: &FileDiff) {
     use eframe::egui;
-    ui.heading(format!("diff: {}", diff.path));
+    ui.heading(crate::i18n::t_fmt("diff.title_fmt", &[("path", &diff.path)]));
     if diff.hunks.is_empty() {
-        ui.label("no changes");
+        ui.label(crate::i18n::t("diff.no_changes"));
         return;
     }
     for hunk in &diff.hunks {

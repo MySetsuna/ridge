@@ -78,18 +78,27 @@ impl SearchViewState {
         self.busy = false;
         match outcome {
             SearchOutcome::Text { results, bad_globs } => {
-                self.status = Some(format!("{} matches", results.len()));
+                self.status = Some(crate::i18n::t_fmt(
+                    "search.matches_fmt",
+                    &[("count", &results.len().to_string())],
+                ));
                 self.results = results;
                 self.bad_globs = bad_globs;
             }
             SearchOutcome::Filenames(filenames) => {
-                self.status = Some(format!("{} files", filenames.len()));
+                self.status = Some(crate::i18n::t_fmt(
+                    "search.files_fmt",
+                    &[("count", &filenames.len().to_string())],
+                ));
                 self.filenames = filenames;
             }
             SearchOutcome::Replaced(stats) => {
-                self.status = Some(format!(
-                    "replaced {} in {} files",
-                    stats.replacements, stats.files_modified
+                self.status = Some(crate::i18n::t_fmt(
+                    "search.replaced_fmt",
+                    &[
+                        ("replacements", &stats.replacements.to_string()),
+                        ("files", &stats.files_modified.to_string()),
+                    ],
                 ));
                 self.replace_stats = Some(stats);
             }
@@ -115,54 +124,57 @@ pub fn draw(
     let mut opened = Vec::new();
     let mut submit = false;
     let mut run_replace = false;
-    ui.heading("Search");
+    ui.heading(crate::i18n::t("search.title"));
     // Mode: text vs filename (the old searchType tabs).
     ui.horizontal(|ui| {
         if ui
-            .selectable_label(!state.filename_mode, "text")
+            .selectable_label(!state.filename_mode, crate::i18n::t("search.mode_text"))
             .clicked()
         {
             state.filename_mode = false;
         }
-        if ui.selectable_label(state.filename_mode, "filename").clicked() {
+        if ui
+            .selectable_label(state.filename_mode, crate::i18n::t("search.mode_filename"))
+            .clicked()
+        {
             state.filename_mode = true;
         }
     });
     // Query box + the three VS Code toggles.
     ui.horizontal(|ui| {
-        ui.label("find:");
+        ui.label(crate::i18n::t("search.find"));
         let response = ui.add(
             egui::TextEdit::singleline(&mut state.query)
                 .desired_width(220.0)
-                .hint_text("search text"),
+                .hint_text(crate::i18n::t("search.find_hint")),
         );
         if response.lost_focus()
             && ui.input(|input| input.key_pressed(egui::Key::Enter))
         {
             submit = true;
         }
-        if ui.button("search").clicked() {
+        if ui.button(crate::i18n::t("search.run")).clicked() {
             submit = true;
         }
     });
     ui.horizontal(|ui| {
         if ui
             .selectable_label(state.case_sensitive, "Aa")
-            .on_hover_text("match case")
+            .on_hover_text(crate::i18n::t("search.match_case"))
             .clicked()
         {
             state.case_sensitive = !state.case_sensitive;
         }
         if ui
             .selectable_label(state.use_regex, ".*")
-            .on_hover_text("use regular expression")
+            .on_hover_text(crate::i18n::t("search.use_regex"))
             .clicked()
         {
             state.use_regex = !state.use_regex;
         }
         if ui
             .selectable_label(state.whole_word, "ab")
-            .on_hover_text("match whole word")
+            .on_hover_text(crate::i18n::t("search.whole_word"))
             .clicked()
         {
             state.whole_word = !state.whole_word;
@@ -171,29 +183,35 @@ pub fn draw(
     if !state.filename_mode {
         // Replace box + action (the old replace mode).
         ui.horizontal(|ui| {
-            ui.label("replace:");
+            ui.label(crate::i18n::t("search.replace"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.replace)
                     .desired_width(200.0)
-                    .hint_text("replace with"),
+                    .hint_text(crate::i18n::t("search.replace_hint")),
             );
             let can_replace = !state.checked.is_empty() && !state.query.is_empty();
             if ui
-                .add_enabled(can_replace, egui::Button::new("replace checked"))
+                .add_enabled(
+                    can_replace,
+                    egui::Button::new(crate::i18n::t("search.replace_checked")),
+                )
                 .clicked()
             {
                 run_replace = true;
             }
         });
         // Globs with invalid-pattern decoration.
-        for (label, field) in [("include:", "include"), ("exclude:", "exclude")] {
+        for (label, field) in [
+            ("search.include", "include"),
+            ("search.exclude", "exclude"),
+        ] {
             ui.horizontal(|ui| {
                 let text = if field == "include" {
                     &mut state.include
                 } else {
                     &mut state.exclude
                 };
-                ui.label(label);
+                ui.label(crate::i18n::t(label));
                 let response = ui.add(
                     egui::TextEdit::singleline(text)
                         .desired_width(200.0)
@@ -207,22 +225,31 @@ pub fn draw(
         for glob in &state.bad_globs {
             ui.colored_label(
                 egui::Color32::LIGHT_RED,
-                format!("invalid {} glob `{}`: {}", glob.field, glob.pattern, glob.error),
+                crate::i18n::t_fmt(
+                    "search.invalid_glob_fmt",
+                    &[
+                        ("field", &glob.field),
+                        ("pattern", &glob.pattern),
+                        ("error", &glob.error),
+                    ],
+                ),
             );
         }
     }
     if state.busy {
-        ui.label("searching…");
+        ui.label(crate::i18n::t("search.searching"));
     }
     if let Some(status) = &state.status {
         ui.label(status.clone());
     }
     if let Some(stats) = &state.replace_stats {
-        ui.label(format!(
-            "replace: {} replacements in {} files ({} errors)",
-            stats.replacements,
-            stats.files_modified,
-            stats.errors.len()
+        ui.label(crate::i18n::t_fmt(
+            "search.replace_stats_fmt",
+            &[
+                ("replacements", &stats.replacements.to_string()),
+                ("files", &stats.files_modified.to_string()),
+                ("errors", &stats.errors.len().to_string()),
+            ],
         ));
     }
     ui.separator();
@@ -294,7 +321,7 @@ pub fn draw(
     if submit {
         state.busy = true;
         state.replace_stats = None;
-        state.status = Some("searching…".to_string());
+        state.status = Some(crate::i18n::t("search.searching").to_string());
         if state.filename_mode {
             service.filename_search(root, &state.query);
         } else {
@@ -303,7 +330,7 @@ pub fn draw(
     }
     if run_replace {
         state.busy = true;
-        state.status = Some("replacing…".to_string());
+        state.status = Some(crate::i18n::t("search.replacing").to_string());
         let files: Vec<String> = state.checked.iter().cloned().collect();
         service.replace(
             root,

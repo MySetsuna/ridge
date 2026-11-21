@@ -358,7 +358,10 @@ pub fn draw_editor_body_sized(
             .layouter(&mut layouter),
     );
     if deleted > 0 {
-        ui.small(format!("−{deleted} line(s) dropped vs disk"));
+        ui.small(crate::i18n::t_fmt(
+            "editor.dropped_fmt",
+            &[("deleted", &deleted.to_string())],
+        ));
     }
     response
 }
@@ -374,12 +377,12 @@ pub struct FindReplace {
 /// Draw the find/replace bar; returns true when "replace all" was pressed.
 pub fn draw_find_replace(ui: &mut eframe::egui::Ui, state: &mut FindReplace) -> bool {
     ui.horizontal(|ui| {
-        ui.label("find:");
+        ui.label(crate::i18n::t("editor.find"));
         ui.text_edit_singleline(&mut state.find);
-        ui.label("replace:");
+        ui.label(crate::i18n::t("editor.replace"));
         ui.text_edit_singleline(&mut state.replace);
-        ui.checkbox(&mut state.case_sensitive, "case");
-        ui.button("replace all").clicked()
+        ui.checkbox(&mut state.case_sensitive, crate::i18n::t("editor.case"));
+        ui.button(crate::i18n::t("editor.replace_all")).clicked()
     })
     .inner
 }

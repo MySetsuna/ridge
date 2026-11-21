@@ -67,13 +67,13 @@ pub const EMPTY_ROSTER_LABEL: &str = "no members registered (all workspaces)";
 /// Render the read-only roster: leader marker, member name/role/pane, and
 /// protocol binding details for any identity a member has committed.
 pub fn draw(ui: &mut eframe::egui::Ui, view: Option<&RosterView>) {
-    ui.heading("Commune");
+    ui.heading(crate::i18n::t("commune.title"));
     let Some(view) = view else {
-        ui.label("loading…");
+        ui.label(crate::i18n::t("common.loading"));
         return;
     };
     if view.roster.is_empty() {
-        ui.label(EMPTY_ROSTER_LABEL);
+        ui.label(crate::i18n::t("commune.empty_roster"));
         return;
     }
     for member in &view.roster {
@@ -272,41 +272,48 @@ pub fn draw_approval(
     on_toggle_hitl: &mut bool,
     on_dismiss: &mut Option<String>,
 ) {
-    ui.heading("任务 / 审批");
+    ui.heading(crate::i18n::t("commune.tasks"));
     let Some(view) = view else {
-        ui.label("loading…");
+        ui.label(crate::i18n::t("common.loading"));
         return;
     };
     if let Some(error) = &view.error {
         ui.colored_label(eframe::egui::Color32::LIGHT_RED, error);
     }
     ui.horizontal(|ui| {
-        ui.label("HITL:");
+        ui.label(crate::i18n::t("commune.hitl"));
         let mut enabled = view.hitl_enabled.unwrap_or(false);
-        if ui.checkbox(&mut enabled, "human-in-the-loop").changed() {
+        if ui
+            .checkbox(&mut enabled, crate::i18n::t("commune.hitl_toggle"))
+            .changed()
+        {
             *on_toggle_hitl = true;
         }
         ui.label(format!(
-            "decisions: {}",
+            "{}: {}",
+            crate::i18n::t("commune.decisions"),
             view.decisions.len()
         ));
     });
     if view.decisions.is_empty() {
-        ui.small("no pending approval decisions");
+        ui.small(crate::i18n::t("commune.no_pending"));
     } else {
         for decision in view.decisions.iter().take(16) {
             ui.monospace(format!("{decision}"));
         }
     }
     ui.separator();
-    ui.label(format!("execution rejections ({})", view.rejections.len()));
+    ui.label(crate::i18n::t_fmt(
+        "commune.rejections_fmt",
+        &[("count", &view.rejections.len().to_string())],
+    ));
     if view.rejections.is_empty() {
-        ui.small("no execution rejections");
+        ui.small(crate::i18n::t("commune.no_rejections"));
     } else {
         for rejection in &view.rejections {
             ui.horizontal_wrapped(|ui| {
                 ui.monospace(format!("{rejection}"));
-                if ui.small_button("dismiss").clicked() {
+                if ui.small_button(crate::i18n::t("common.dismiss")).clicked() {
                     if let Some(id) = rejection.get("id").and_then(|v| v.as_str()) {
                         *on_dismiss = Some(id.to_string());
                     }
@@ -316,6 +323,6 @@ pub fn draw_approval(
     }
     if let Some(health) = &view.health {
         ui.separator();
-        ui.small(format!("orchestration health: {health}"));
+        ui.small(crate::i18n::t_fmt("commune.health_fmt", &[("health", &health.to_string())]));
     }
 }

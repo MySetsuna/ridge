@@ -73,7 +73,7 @@ pub fn draw(
                 // The tauri-era tab context menu (CHG-172).
                 response.context_menu(|ui| {
                     for (label, action) in tab_menu_items() {
-                        if ui.button(*label).clicked() {
+                        if ui.button(crate::i18n::t(label)).clicked() {
                             match action {
                                 TabMenuAction::Close => {
                                     actions.push(WorkspaceAction::Close(entry.uid))
@@ -91,7 +91,8 @@ pub fn draw(
                     }
                 });
                 if entry.saved {
-                    ui.small("✓").on_hover_text("saved locally");
+                    ui.small("✓")
+                        .on_hover_text(crate::i18n::t("tabs.saved_tooltip"));
                 }
                 if entry.unread {
                     ui.label(

@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "buildId": "BUILD-18cbda0726e8",
+  "changeId": "CHG-176",
+  "specHash": "2c0a6e5b32c9e2d22e67d3f32f8cb034a4b8ceca73cad69d20471f43924f284f",
+  "workspaceHash": "c7303bdb616a7cf7a29943b7b9c5f7c5fe2df57edc09b11f941c369ad41fa9ee",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-I18N-LANGSWITCH",
+      "checkId": "i18n",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "i18n",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "双语目录键集/占位符对齐与 t/t_fmt 语义回归",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L4-I18N-LANGSWITCH",
+      "checkId": "titlebar",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "titlebar",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "菜单键契约回归（标签改 i18n 键后精确断言）",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-21T10:25:14.327Z",
+  "diagnostics": [],
+  "eventId": "04104cf0-8ab9-402c-b51f-ebee7d9e76ea"
+}

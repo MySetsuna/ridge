@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "aecfda07-0d4f-41c9-8ff6-70295a0afee3",
+  "at": "2026-11-21T10:25:35.202Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-176",
+  "buildId": "BUILD-556c594df1ff",
+  "data": {
+    "previousBuildId": "BUILD-18cbda0726e8",
+    "testEvidence": {
+      "buildId": "BUILD-18cbda0726e8",
+      "workspaceHash": "c7303bdb616a7cf7a29943b7b9c5f7c5fe2df57edc09b11f941c369ad41fa9ee",
+      "verifiedAt": "2026-11-21T10:25:14.327Z",
+      "eventId": "04104cf0-8ab9-402c-b51f-ebee7d9e76ea"
+    },
+    "absorbed": [
+      "changes/CHG-176.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/commune_panel.rs",
+      "packages/ridge-gui/src/custom_theme_modal.rs",
+      "packages/ridge-gui/src/diff_view.rs",
+      "packages/ridge-gui/src/editor.rs",
+      "packages/ridge-gui/src/explorer.rs",
+      "packages/ridge-gui/src/git_panel.rs",
+      "packages/ridge-gui/src/i18n.rs",
+      "packages/ridge-gui/src/i18n_catalog.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/quick_open.rs",
+      "packages/ridge-gui/src/search_view.rs",
+      "packages/ridge-gui/src/settings.rs",
+      "packages/ridge-gui/src/settings_panel.rs",
+      "packages/ridge-gui/src/titlebar.rs",
+      "packages/ridge-gui/src/workspace_sidebar.rs",
+      "packages/ridge-gui/src/workspace_tabs.rs",
+      "packages/ridge-gui/tests/i18n.rs",
+      "packages/ridge-gui/tests/search_view.rs",
+      "packages/ridge-gui/tests/titlebar.rs",
+      "specs/l4-i18n-langswitch.md"
+    ],
+    "activated": [
+      "L4-I18N-LANGSWITCH"
+    ],
+    "archived": []
+  }
+}

@@ -91,7 +91,7 @@ impl QuickOpenState {
 pub fn draw(ui: &mut egui::Ui, state: &mut QuickOpenState) -> Option<String> {
     let mut chosen = None;
     let matches = fuzzy_filter(&state.query, &state.candidates);
-    egui::Window::new("quick open")
+    egui::Window::new(crate::i18n::t("quick.title"))
         .collapsible(false)
         .resizable(false)
         .anchor(egui::Align2::CENTER_TOP, [0.0, 80.0])
@@ -99,7 +99,7 @@ pub fn draw(ui: &mut egui::Ui, state: &mut QuickOpenState) -> Option<String> {
             let response = ui.add(
                 egui::TextEdit::singleline(&mut state.query)
                     .desired_width(360.0)
-                    .hint_text("type to filter files…"),
+                    .hint_text(crate::i18n::t("quick.hint")),
             );
             response.request_focus();
             if let Some(path) = state.handle_keys(ui, &matches) {

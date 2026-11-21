@@ -13,18 +13,20 @@ use crate::custom_theme_modal::CustomThemeModal;
 use crate::settings::{Settings, ThemeChoice};
 use crate::theme_model::{theme_cards, ThemeCard};
 
+const SECTIONS: &[(Section, &str)] = &[
+    (Section::Appearance, "settings.sec_appearance"),
+    (Section::Language, "settings.sec_language"),
+    (Section::Font, "settings.sec_font"),
+    (Section::Terminal, "settings.sec_terminal"),
+];
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Section {
     Appearance,
+    Language,
     Font,
     Terminal,
 }
-
-const SECTIONS: &[(Section, &str)] = &[
-    (Section::Appearance, "Appearance"),
-    (Section::Font, "Font"),
-    (Section::Terminal, "Terminal"),
-];
 
 pub struct SettingsPanel {
     pub open: bool,
@@ -62,7 +64,7 @@ impl SettingsPanel {
         }
         if self.open {
             let mut open = self.open;
-            egui::Window::new("Settings")
+            egui::Window::new(crate::i18n::t("settings.title"))
                 .id(egui::Id::new("settings-center"))
                 .open(&mut open)
                 .collapsible(false)
@@ -87,13 +89,13 @@ impl SettingsPanel {
 
     fn draw_nav(&mut self, ui: &mut egui::Ui) {
         ui.add_space(4.0);
-        ui.label(egui::RichText::new("Settings").strong().size(13.0));
+        ui.label(egui::RichText::new(crate::i18n::t("settings.title")).strong().size(13.0));
         ui.add_space(8.0);
         for (section, label) in SECTIONS {
             let selected = self.section == *section;
             let response = ui.add(
                 egui::Label::new(
-                    egui::RichText::new(*label)
+                    egui::RichText::new(crate::i18n::t(label))
                         .size(12.0)
                         .color(if selected {
                             ui.visuals().selection.bg_fill
@@ -115,15 +117,39 @@ impl SettingsPanel {
         let title = SECTIONS
             .iter()
             .find(|(section, _)| *section == self.section)
-            .map(|(_, label)| *label)
-            .unwrap_or("Settings");
+            .map(|(_, label)| crate::i18n::t(label))
+            .unwrap_or_else(|| crate::i18n::t("settings.title"));
         ui.label(egui::RichText::new(title).strong().size(13.0));
         ui.add_space(8.0);
         match self.section {
             Section::Appearance => changed |= self.draw_appearance(ui, settings),
+            Section::Language => changed |= self.draw_language(ui, settings),
             Section::Font => changed |= self.draw_font(ui, settings),
             Section::Terminal => changed |= self.draw_terminal(ui, settings),
         }
+        changed
+    }
+
+    // ── Language: the tauri-era LangSwitch ───────────────────────────────
+
+    fn draw_language(&mut self, ui: &mut egui::Ui, settings: &mut Settings) -> bool {
+        let mut changed = false;
+        ui.label(crate::i18n::t("settings.lang_title"));
+        ui.small(crate::i18n::t("settings.lang_desc"));
+        ui.add_space(6.0);
+        ui.horizontal(|ui| {
+            for (label, locale) in [
+                ("settings.lang_zh", crate::i18n::Locale::Zh),
+                ("settings.lang_en", crate::i18n::Locale::En),
+            ] {
+                let selected = crate::i18n::locale() == locale;
+                if ui.selectable_label(selected, crate::i18n::t(label)).clicked() {
+                    crate::i18n::set_locale(locale);
+                    settings.lang = locale.as_str().to_string();
+                    changed = true;
+                }
+            }
+        });
         changed
     }
 
@@ -131,8 +157,8 @@ impl SettingsPanel {
 
     fn draw_appearance(&mut self, ui: &mut egui::Ui, settings: &mut Settings) -> bool {
         let mut changed = false;
-        ui.label("Theme");
-        ui.small("Click a card to apply. Custom themes can be edited or deleted.");
+        ui.label(crate::i18n::t("settings.theme_title"));
+        ui.small(crate::i18n::t("settings.theme_desc"));
         ui.add_space(6.0);
         let cards = theme_cards(&settings.theme, &settings.custom_themes);
         let mut edit_request: Option<String> = None;
@@ -151,7 +177,7 @@ impl SettingsPanel {
         // The "new theme" card (the old dashed ＋ card).
         let new_card = ui.add(
             egui::Label::new(
-                egui::RichText::new("＋ New theme")
+                egui::RichText::new(format!("＋ {}", crate::i18n::t("settings.new_theme")))
                     .size(12.0)
                     .color(ui.visuals().hyperlink_color),
             )
@@ -171,8 +197,11 @@ impl SettingsPanel {
         if let Some(id) = self.confirm_delete.clone() {
             ui.add_space(8.0);
             ui.horizontal(|ui| {
-                ui.label(format!("Delete theme “{id}”?"));
-                if ui.button("Delete").clicked() {
+                ui.label(crate::i18n::t_fmt(
+                    "settings.delete_confirm_fmt",
+                    &[("name", &id)],
+                ));
+                if ui.button(crate::i18n::t("common.delete")).clicked() {
                     settings.custom_themes.retain(|t| t.id != id);
                     if settings.theme.custom_id() == Some(id.as_str()) {
                         settings.theme = ThemeChoice::Dark;
@@ -180,7 +209,7 @@ impl SettingsPanel {
                     self.confirm_delete = None;
                     changed = true;
                 }
-                if ui.button("Cancel").clicked() {
+                if ui.button(crate::i18n::t("common.cancel")).clicked() {
                     self.confirm_delete = None;
                 }
             });
@@ -236,7 +265,7 @@ impl SettingsPanel {
                     ui.label(egui::RichText::new(&card.label).size(11.0));
                     if card.selected {
                         ui.label(
-                            egui::RichText::new("IN USE")
+                            egui::RichText::new(crate::i18n::t("settings.in_use"))
                                 .size(9.0)
                                 .strong()
                                 .color(ui.visuals().selection.bg_fill),
@@ -264,8 +293,8 @@ impl SettingsPanel {
 
     fn draw_font(&mut self, ui: &mut egui::Ui, settings: &mut Settings) -> bool {
         let mut changed = false;
-        ui.label("Terminal font size");
-        ui.small("Applies to every pane immediately; the grid reflows.");
+        ui.label(crate::i18n::t("settings.term_font_size"));
+        ui.small(crate::i18n::t("settings.term_font_size_desc"));
         ui.horizontal(|ui| {
             let mut size = settings.term_font_size as f32;
             if ui
@@ -278,7 +307,7 @@ impl SettingsPanel {
             ui.label(format!("{} px", settings.term_font_size));
         });
         ui.add_space(12.0);
-        ui.label("Editor font size");
+        ui.label(crate::i18n::t("settings.editor_font_size"));
         ui.horizontal(|ui| {
             let mut size = settings.editor_font_size as f32;
             if ui
@@ -291,8 +320,8 @@ impl SettingsPanel {
             ui.label(format!("{} px", settings.editor_font_size));
         });
         ui.add_space(12.0);
-        ui.label("Scrollback lines");
-        ui.small("History budget per pane; applies to newly opened panes.");
+        ui.label(crate::i18n::t("settings.scrollback"));
+        ui.small(crate::i18n::t("settings.scrollback_desc"));
         ui.horizontal(|ui| {
             let mut lines = settings.scrollback_lines as f32;
             if ui
@@ -306,7 +335,11 @@ impl SettingsPanel {
                 settings.scrollback_lines = lines.round() as u32;
                 changed = true;
             }
-            ui.label(format!("{} lines", settings.scrollback_lines));
+            ui.label(format!(
+                "{} {}",
+                settings.scrollback_lines,
+                crate::i18n::t("settings.lines")
+            ));
         });
         changed
     }
@@ -315,9 +348,9 @@ impl SettingsPanel {
 
     fn draw_terminal(&mut self, ui: &mut egui::Ui, settings: &mut Settings) -> bool {
         let mut changed = false;
-        ui.label("Default cwd");
-        ui.small("Where new panes start. Empty = the desktop working directory.");
-        ui.small("Must be absolute and inside the workspace sandbox root.");
+        ui.label(crate::i18n::t("settings.default_cwd"));
+        ui.small(crate::i18n::t("settings.default_cwd_desc"));
+        ui.small(crate::i18n::t("settings.default_cwd_note"));
         if ui
             .add(
                 egui::TextEdit::singleline(&mut settings.default_cwd)

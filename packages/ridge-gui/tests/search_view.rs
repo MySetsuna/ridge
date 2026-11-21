@@ -258,7 +258,8 @@ fn search_and_replace_round_trip_through_the_kernel() {
     };
     assert_eq!(text_results(&mut service, &root_str, &after).len(), 2);
 
-    // The view model folds outcomes into a status line.
+    // The view model folds outcomes into a status line (locale-pinned).
+    ridge_gui::i18n::set_locale(ridge_gui::i18n::Locale::En);
     let mut view = SearchViewState::default();
     view.ingest(SearchOutcome::Text {
         results: vec![hit("a.txt", 1)],

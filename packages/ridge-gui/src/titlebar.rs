@@ -35,29 +35,32 @@ pub enum TabMenuAction {
     CloseOthers,
 }
 
+/// Pane header context menu: `(i18n key, action)`.
 pub fn pane_menu_items() -> &'static [(&'static str, PaneMenuAction)] {
     &[
-        ("split right", PaneMenuAction::SplitRight),
-        ("split down", PaneMenuAction::SplitDown),
-        ("close pane", PaneMenuAction::ClosePane),
+        ("menu.split_right", PaneMenuAction::SplitRight),
+        ("menu.split_down", PaneMenuAction::SplitDown),
+        ("menu.close_pane", PaneMenuAction::ClosePane),
     ]
 }
 
+/// Explorer row context menu: `(i18n key, action)`.
 pub fn explorer_menu_items(is_dir: bool) -> &'static [(&'static str, ExplorerMenuAction)] {
     if is_dir {
-        &[("copy path", ExplorerMenuAction::CopyPath)]
+        &[("menu.copy_path", ExplorerMenuAction::CopyPath)]
     } else {
         &[
-            ("open", ExplorerMenuAction::Open),
-            ("copy path", ExplorerMenuAction::CopyPath),
+            ("menu.open", ExplorerMenuAction::Open),
+            ("menu.copy_path", ExplorerMenuAction::CopyPath),
         ]
     }
 }
 
+/// Workspace tab context menu: `(i18n key, action)`.
 pub fn tab_menu_items() -> &'static [(&'static str, TabMenuAction)] {
     &[
-        ("close", TabMenuAction::Close),
-        ("close others", TabMenuAction::CloseOthers),
+        ("menu.close", TabMenuAction::Close),
+        ("menu.close_others", TabMenuAction::CloseOthers),
     ]
 }
 

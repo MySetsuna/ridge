@@ -17,7 +17,7 @@ pub fn draw(
 ) -> Vec<WorkspaceAction> {
     let mut actions = Vec::new();
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new("WORKSPACES").size(11.0).weak());
+        ui.label(egui::RichText::new(crate::i18n::t("ws.title")).size(11.0).weak());
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if ui.button("＋").clicked() {
                 actions.push(WorkspaceAction::New);
@@ -28,7 +28,7 @@ pub fn draw(
     if manager.entries.is_empty() {
         ui.vertical_centered(|ui| {
             ui.add_space(24.0);
-            ui.label("no workspaces yet");
+            ui.label(crate::i18n::t("ws.empty"));
         });
         return actions;
     }
@@ -66,8 +66,8 @@ pub fn draw(
                 state.rename_edit = Some((index, entry.name.clone()));
             }
             if ui
-                .small_button("save")
-                .on_hover_text("save workspace locally")
+                .small_button(crate::i18n::t("common.save"))
+                .on_hover_text(crate::i18n::t("ws.save_tooltip"))
                 .clicked()
             {
                 actions.push(WorkspaceAction::Save(index));

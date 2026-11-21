@@ -16,6 +16,17 @@ use crate::theme_model::{
     ANSI_COLOR_KEYS, CORE_COLOR_GROUPS,
 };
 
+/// Cataloged color name with the English map as fallback.
+fn color_name(key: &str) -> String {
+    let catalog_key = format!("color.{key}");
+    let translated = crate::i18n::t(&catalog_key);
+    if translated == catalog_key {
+        color_label(key).to_string()
+    } else {
+        translated.to_string()
+    }
+}
+
 pub struct CustomThemeModal {
     pub open: bool,
     /// `Some(id)` = edit existing, `None` = create new.
@@ -86,9 +97,9 @@ impl CustomThemeModal {
         let mut cancel = false;
         let mut delete = false;
         let title = if self.editing.is_some() {
-            "Edit theme"
+            crate::i18n::t("theme.edit_title")
         } else {
-            "New theme"
+            crate::i18n::t("theme.new_title")
         };
         let mut open = self.open;
         egui::Window::new(title)
@@ -102,15 +113,17 @@ impl CustomThemeModal {
                 let can_save = form_valid(&self.form);
                 ui.horizontal(|ui| {
                     if ui
-                        .add_enabled(can_save, egui::Button::new("Save"))
+                        .add_enabled(can_save, egui::Button::new(crate::i18n::t("common.save")))
                         .clicked()
                     {
                         save = true;
                     }
-                    if ui.button("Cancel").clicked() {
+                    if ui.button(crate::i18n::t("common.cancel")).clicked() {
                         cancel = true;
                     }
-                    if self.editing.is_some() && ui.button("Delete theme").clicked() {
+                    if self.editing.is_some()
+                        && ui.button(crate::i18n::t("theme.delete")).clicked()
+                    {
                         delete = true;
                     }
                 });
@@ -140,7 +153,7 @@ impl CustomThemeModal {
     /// Upsert the form into the catalog and activate it.
     fn commit(&mut self, settings: &mut Settings) -> bool {
         if !form_valid(&self.form) {
-            self.error = Some("a theme needs a name".to_string());
+            self.error = Some(crate::i18n::t("theme.name_required").to_string());
             return false;
         }
         let id = match &self.editing {
@@ -180,16 +193,19 @@ impl CustomThemeModal {
 
     fn draw_form(&mut self, ui: &mut egui::Ui) {
         egui::ScrollArea::vertical().show(ui, |ui| {
-            ui.label("Name");
+            ui.label(crate::i18n::t("theme.name"));
             ui.add(
                 egui::TextEdit::singleline(&mut self.form.label)
                     .desired_width(220.0)
-                    .hint_text("My theme"),
+                    .hint_text(crate::i18n::t("theme.name_hint")),
             );
             ui.add_space(6.0);
-            ui.label("Base");
+            ui.label(crate::i18n::t("theme.base"));
             ui.horizontal(|ui| {
-                for (label, kind) in [("Dark", ThemeKind::Dark), ("Light", ThemeKind::Light)] {
+                for (label, kind) in [
+                    (crate::i18n::t("theme.dark"), ThemeKind::Dark),
+                    (crate::i18n::t("theme.light"), ThemeKind::Light),
+                ] {
                     let selected = self.form.kind == kind;
                     if ui.selectable_label(selected, label).clicked() {
                         self.form.kind = kind;
@@ -197,18 +213,25 @@ impl CustomThemeModal {
                 }
             });
             ui.add_space(6.0);
-            ui.label("Based on");
+            ui.label(crate::i18n::t("theme.based_on"));
             ui.horizontal(|ui| {
-                if ui.button("Dark").clicked() {
+                if ui.button(crate::i18n::t("theme.dark")).clicked() {
                     self.reseed(ThemeKind::Dark, &crate::theme_model::default_dark_colors());
                 }
-                if ui.button("Light").clicked() {
+                if ui.button(crate::i18n::t("theme.light")).clicked() {
                     self.reseed(ThemeKind::Light, &crate::theme_model::default_light_colors());
                 }
             });
             ui.add_space(10.0);
             for (group, keys) in CORE_COLOR_GROUPS {
-                ui.label(egui::RichText::new(*group).strong().size(12.0));
+                ui.label(
+                    egui::RichText::new(crate::i18n::t(&format!(
+                        "grp.{}",
+                        group.to_ascii_lowercase()
+                    )))
+                    .strong()
+                    .size(12.0),
+                );
                 for key in *keys {
                     self.color_row(ui, key);
                 }
@@ -217,11 +240,11 @@ impl CustomThemeModal {
             if ui
                 .selectable_label(
                     self.show_ansi,
-                    if self.show_ansi {
-                        "▾ ANSI colors (advanced)"
-                    } else {
-                        "▸ ANSI colors (advanced)"
-                    },
+                    format!(
+                        "{} {}",
+                        if self.show_ansi { "▾" } else { "▸" },
+                        crate::i18n::t("theme.ansi")
+                    ),
                 )
                 .clicked()
             {
@@ -243,7 +266,7 @@ impl CustomThemeModal {
 
     fn color_row(&mut self, ui: &mut egui::Ui, key: &str) {
         ui.horizontal(|ui| {
-            ui.add(egui::Label::new(color_label(key)).selectable(false));
+            ui.add(egui::Label::new(color_name(key)).selectable(false));
             ui.with_layout(
                 egui::Layout::right_to_left(egui::Align::Center),
                 |ui| {
@@ -326,7 +349,7 @@ impl CustomThemeModal {
         let bg = color("bg", egui::Color32::from_gray(0x16));
         let term_bg = color("term-bg", egui::Color32::from_gray(0x0a));
         let fg = color("fg", egui::Color32::from_gray(0xd0));
-        ui.label(egui::RichText::new("Preview").strong().size(12.0));
+        ui.label(egui::RichText::new(crate::i18n::t("theme.preview")).strong().size(12.0));
         ui.add_space(4.0);
         let frame = egui::Frame::new()
             .fill(bg)

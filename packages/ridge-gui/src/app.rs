@@ -168,6 +168,7 @@ impl RidgeApp {
             std::env::temp_dir().display().to_string(),
         ));
         let (store, settings) = shared_settings();
+        crate::i18n::set_locale_from_str(&settings.lang);
         // Crash recovery (CHG-168): reopen whatever the last crash left.
         let recovery = crate::editor_recovery::RecoveryStore::new(
             settings_dir().join("editor-recovery.json"),
@@ -260,6 +261,7 @@ impl RidgeApp {
         let mut panes = HashMap::new();
         panes.insert(0, PaneSlot::fresh());
         let (store, settings) = shared_settings();
+        crate::i18n::set_locale_from_str(&settings.lang);
         Self {
             link,
             next_cmd: 1,
@@ -892,20 +894,20 @@ impl eframe::App for RidgeApp {
             ui.horizontal(|ui| {
                 ui.label(&self.status);
                 ui.separator();
-                if ui.button("split →").clicked() {
+                if ui.button(crate::i18n::t("app.split_right")).clicked() {
                     self.split_and_spawn(Axis::Horizontal);
                 }
-                if ui.button("split ↓").clicked() {
+                if ui.button(crate::i18n::t("app.split_down")).clicked() {
                     self.split_and_spawn(Axis::Vertical);
                 }
-                if ui.button("close pane").clicked() {
+                if ui.button(crate::i18n::t("menu.close_pane")).clicked() {
                     self.close_focused();
                 }
-                if ui.button("ws").clicked() {
+                if ui.button(crate::i18n::t("app.workspaces")).clicked() {
                     self.show_ws_sidebar = !self.show_ws_sidebar;
                 }
                 #[cfg(not(target_arch = "wasm32"))]
-                if ui.button("expl").clicked() {
+                if ui.button(crate::i18n::t("app.explorer")).clicked() {
                     self.show_explorer = !self.show_explorer;
                 }
                 if ui.button("^p").clicked() {
@@ -916,7 +918,7 @@ impl eframe::App for RidgeApp {
                     }
                 }
                 ui.separator();
-                if ui.button("git").clicked() {
+                if ui.button(crate::i18n::t("app.git")).clicked() {
                     self.show_git = !self.show_git;
                     #[cfg(not(target_arch = "wasm32"))]
                     if self.show_git {
@@ -926,12 +928,12 @@ impl eframe::App for RidgeApp {
                     }
                 }
                 #[cfg(not(target_arch = "wasm32"))]
-                if self.show_git && ui.button("refresh").clicked() {
+                if self.show_git && ui.button(crate::i18n::t("common.refresh")).clicked() {
                     if let Some(git) = &mut self.git {
                         git.refresh();
                     }
                 }
-                if ui.button("search").clicked() {
+                if ui.button(crate::i18n::t("app.search")).clicked() {
                     self.show_search_panel = !self.show_search_panel;
                 }
                 if ui.input_mut(|input| {
@@ -939,16 +941,16 @@ impl eframe::App for RidgeApp {
                 }) {
                     self.show_search = !self.show_search;
                 }
-                if ui.button("md").clicked() {
+                if ui.button(crate::i18n::t("app.md")).clicked() {
                     self.show_md = !self.show_md;
                 }
-                if ui.button("ed").clicked() {
+                if ui.button(crate::i18n::t("app.ed")).clicked() {
                     self.show_ed = !self.show_ed;
                 }
-                if ui.button("diff").clicked() {
+                if ui.button(crate::i18n::t("app.diff")).clicked() {
                     self.show_diff = !self.show_diff;
                 }
-                if ui.button("commune").clicked() {
+                if ui.button(crate::i18n::t("app.commune")).clicked() {
                     self.show_commune = !self.show_commune;
                     #[cfg(not(target_arch = "wasm32"))]
                     {
@@ -980,7 +982,7 @@ impl eframe::App for RidgeApp {
                         }
                     }
                 }
-                if ui.button("⚙ settings").clicked() {
+                if ui.button(crate::i18n::t("app.settings")).clicked() {
                     self.settings_panel.open = true;
                 }
             });
@@ -997,7 +999,7 @@ impl eframe::App for RidgeApp {
         if self.show_search {
             egui::Panel::top("search_bar").show_inside(ui, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label("find:");
+                    ui.label(crate::i18n::t("editor.find"));
                     let response = ui.text_edit_singleline(&mut self.search_edit);
                     if response.changed() {
                         self.search.query = self.search_edit.clone();
@@ -1008,13 +1010,16 @@ impl eframe::App for RidgeApp {
                             }
                         }
                     }
-                    if ui.button("prev").clicked() {
+                    if ui.button(crate::i18n::t("app.prev")).clicked() {
                         self.search_step(false);
                     }
-                    if ui.button("next").clicked() {
+                    if ui.button(crate::i18n::t("app.next")).clicked() {
                         self.search_step(true);
                     }
-                    ui.label(format!("{} matches", self.search.match_count()));
+                    ui.label(crate::i18n::t_fmt(
+                        "search.matches_fmt",
+                        &[("count", &self.search.match_count().to_string())],
+                    ));
                 });
             });
         }
@@ -1080,9 +1085,9 @@ impl eframe::App for RidgeApp {
         if self.show_md {
             egui::Panel::right("md_panel").show_inside(ui, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label("file:");
+                    ui.label(crate::i18n::t("app.file"));
                     ui.text_edit_singleline(&mut self.md_path);
-                    if ui.button("load").clicked() {
+                    if ui.button(crate::i18n::t("app.load")).clicked() {
                         let path = self.md_path.clone();
                         let (tx, rx) = std::sync::mpsc::channel();
                         self.md_rx = Some(rx);
@@ -1117,7 +1122,7 @@ impl eframe::App for RidgeApp {
                 }
             }
             egui::Panel::right("commune_panel").show_inside(ui, |ui| {
-                if ui.button("refresh").clicked() {
+                    if ui.button(crate::i18n::t("common.refresh")).clicked() {
                     if let Some(service) = &mut self.commune {
                         service.refresh();
                     }
@@ -1205,10 +1210,10 @@ impl eframe::App for RidgeApp {
         if self.show_ed {
             egui::Panel::right("ed_panel").show_inside(ui, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label("file:");
+                    ui.label(crate::i18n::t("app.file"));
                     ui.text_edit_singleline(&mut self.ed_path);
                     #[cfg(not(target_arch = "wasm32"))]
-                    if ui.button("open").clicked() {
+                    if ui.button(crate::i18n::t("app.open")).clicked() {
                         if self.editor.is_none() {
                             self.editor = Some(EditorService::new(self.git_endpoint.clone()));
                         }
@@ -1239,7 +1244,7 @@ impl eframe::App for RidgeApp {
                             }
                         }
                     }
-                    if ui.button("diff active").clicked() {
+                    if ui.button(crate::i18n::t("app.diff_active")).clicked() {
                         if let Some(path) = self.tabs.active_path() {
                             self.diff_path = path.to_string();
                             self.show_diff = true;
@@ -1321,12 +1326,12 @@ impl eframe::App for RidgeApp {
         if self.show_diff {
             egui::Panel::right("diff_panel").show_inside(ui, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label("file:");
+                    ui.label(crate::i18n::t("app.file"));
                     ui.text_edit_singleline(&mut self.diff_path);
                     if ui.selectable_label(self.diff_staged, "staged").clicked() {
                         self.diff_staged = !self.diff_staged;
                     }
-                    if ui.button("fetch").clicked() {
+                    if ui.button(crate::i18n::t("app.fetch")).clicked() {
                         if self.diff.is_none() {
                             self.diff = Some(DiffService::new(self.git_endpoint.clone()));
                         }
@@ -1437,7 +1442,7 @@ impl eframe::App for RidgeApp {
                         // The tauri-era pane chrome menu (CHG-172).
                         response.context_menu(|ui| {
                             for (label, action) in crate::titlebar::pane_menu_items() {
-                                if ui.button(*label).clicked() {
+                                if ui.button(crate::i18n::t(label)).clicked() {
                                     header_menu = Some(*action);
                                     ui.close();
                                 }
@@ -1527,10 +1532,10 @@ impl eframe::App for RidgeApp {
                             view.tick();
                             view.show(ui, host, state);
                         } else {
-                            ui.label("(pane connecting…)");
+                            ui.label(crate::i18n::t("app.pane_connecting"));
                         }
                     } else {
-                        ui.label("wgpu render state unavailable");
+                        ui.label(crate::i18n::t("app.render_unavailable"));
                     }
                 });
             }

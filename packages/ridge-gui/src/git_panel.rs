@@ -197,12 +197,12 @@ impl GitService {
         state: &mut GitPanelState,
     ) -> Vec<GitAction> {
         let mut actions = Vec::new();
-        ui.heading("Git");
-        if ui.small_button("refresh").clicked() {
+        ui.heading(crate::i18n::t("git.title"));
+        if ui.small_button(crate::i18n::t("git.refresh")).clicked() {
             actions.push(GitAction::Refresh);
         }
         let Some(snapshot) = snapshot else {
-            ui.label("loading…");
+            ui.label(crate::i18n::t("git.loading"));
             return actions;
         };
         if let Some(error) = &snapshot.error {
@@ -210,30 +210,35 @@ impl GitService {
         }
         if let Some(status) = &snapshot.status {
             if !status.is_git_repo {
-                ui.label("not a git repository");
+                ui.label(crate::i18n::t("git.not_repo"));
                 return actions;
             }
-            ui.label(format!(
-                "branch: {} (ahead {} / behind {})",
-                status.current_branch.as_deref().unwrap_or("(detached)"),
-                status.ahead,
-                status.behind
+            ui.label(crate::i18n::t_fmt(
+                "git.branch_fmt",
+                &[
+                    (
+                        "branch",
+                        status.current_branch.as_deref().unwrap_or("(detached)"),
+                    ),
+                    ("ahead", &status.ahead.to_string()),
+                    ("behind", &status.behind.to_string()),
+                ],
             ));
             ui.separator();
             // Commit box (the old SourceControl commit row).
             ui.horizontal(|ui| {
-                ui.label("message:");
+                ui.label(crate::i18n::t("git.message"));
                 ui.add(
                     egui::TextEdit::multiline(&mut state.commit_message)
                         .desired_rows(2)
                         .desired_width(240.0)
-                        .hint_text("commit message"),
+                        .hint_text(crate::i18n::t("git.message_hint")),
                 );
             });
             ui.horizontal(|ui| {
                 let can_commit = !state.commit_message.trim().is_empty() || state.amend;
                 if ui
-                    .add_enabled(can_commit, egui::Button::new("commit"))
+                    .add_enabled(can_commit, egui::Button::new(crate::i18n::t("git.commit")))
                     .clicked()
                 {
                     actions.push(GitAction::Commit {
@@ -243,18 +248,18 @@ impl GitService {
                     state.commit_message.clear();
                     state.amend = false;
                 }
-                ui.checkbox(&mut state.amend, "amend");
+                ui.checkbox(&mut state.amend, crate::i18n::t("git.amend"));
             });
             ui.separator();
             for (title, files, stage) in [
-                ("changes", &status.changes, true),
-                ("untracked", &status.untracked, true),
-                ("staged", &status.staged, false),
+                ("git.changes", &status.changes, true),
+                ("git.untracked", &status.untracked, true),
+                ("git.staged", &status.staged, false),
             ] {
                 if files.is_empty() {
                     continue;
                 }
-                ui.label(format!("{title} ({})", files.len()));
+                ui.label(format!("{} ({})", crate::i18n::t(title), files.len()));
                 for file in files.iter().take(64) {
                     ui.horizontal(|ui| {
                         ui.monospace(&file.path);
@@ -275,23 +280,34 @@ impl GitService {
                     });
                 }
                 if files.len() > 64 {
-                    ui.label(format!("  … {} more", files.len() - 64));
+                    ui.label(crate::i18n::t_fmt(
+                        "common.more_fmt",
+                        &[("count", &(files.len() - 64).to_string())],
+                    ));
                 }
                 ui.add_space(4.0);
             }
         }
         if let Some(summary) = &snapshot.diff_summary {
             ui.separator();
-            ui.label(format!("diff: +{} / -{}", summary.added, summary.removed));
+            ui.label(crate::i18n::t_fmt(
+                "git.diff_fmt",
+                &[
+                    ("added", &summary.added.to_string()),
+                    ("removed", &summary.removed.to_string()),
+                ],
+            ));
         }
         if let Some(branches) = &snapshot.branches {
             ui.separator();
-            ui.label("branches");
+            ui.label(crate::i18n::t("git.branches"));
             for branch in branches.iter().filter(|branch| !branch.is_remote) {
                 ui.horizontal(|ui| {
                     let marker = if branch.is_current { "* " } else { "  " };
                     ui.monospace(format!("{marker}{}", branch.name));
-                    if !branch.is_current && ui.small_button("checkout").clicked() {
+                    if !branch.is_current
+                        && ui.small_button(crate::i18n::t("git.checkout")).clicked()
+                    {
                         actions.push(GitAction::Checkout(branch.name.clone()));
                     }
                 });
@@ -300,14 +316,22 @@ impl GitService {
         if let Some(stashes) = &snapshot.stashes {
             if !stashes.is_empty() {
                 ui.separator();
-                ui.label(format!("stashes: {}", stashes.len()));
+                ui.label(format!(
+                    "{}: {}",
+                    crate::i18n::t("git.stashes"),
+                    stashes.len()
+                ));
             }
         }
         // History: the tauri-era lane graph; commit rows overlay the dot
         // rows so text stays dot-aligned.
         if let Some(commits) = &snapshot.commits {
             ui.separator();
-            ui.label(format!("history ({})", commits.len()));
+            ui.label(format!(
+                "{} ({})",
+                crate::i18n::t("git.history"),
+                commits.len()
+            ));
             let layout = git_graph::layout_graph(
                 &graph_commits(commits),
                 GraphOptions::default(),

@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "id": "04104cf0-8ab9-402c-b51f-ebee7d9e76ea",
+  "at": "2026-11-21T10:25:14.333Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-176",
+  "buildId": "BUILD-18cbda0726e8",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-18cbda0726e8",
+    "changeId": "CHG-176",
+    "specHash": "2c0a6e5b32c9e2d22e67d3f32f8cb034a4b8ceca73cad69d20471f43924f284f",
+    "workspaceHash": "c7303bdb616a7cf7a29943b7b9c5f7c5fe2df57edc09b11f941c369ad41fa9ee",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-I18N-LANGSWITCH",
+        "checkId": "i18n",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "i18n",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "双语目录键集/占位符对齐与 t/t_fmt 语义回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-I18N-LANGSWITCH",
+        "checkId": "titlebar",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "titlebar",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "菜单键契约回归（标签改 i18n 键后精确断言）",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-21T10:25:14.327Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "930cd29af39575e895b732eb28510e5df7ea82e2e045883cab3335d411600297",
+        "after": "728f36befb5c8da69c890370645b7d07f6aefcd1893b392261674ac70acb1df7"
+      },
+      {
+        "path": "packages/ridge-gui/src/commune_panel.rs",
+        "before": "53e726c44e6fa434f0f63c23912503d79b7baee5e0136eb297bd77dcf36c1882",
+        "after": "28389e8650847a2dee155bcedd9b3183fb9840cfdf724b54a47180041038c161"
+      },
+      {
+        "path": "packages/ridge-gui/src/custom_theme_modal.rs",
+        "before": "74dc1a68f7d654a1cd2d4546858e28d12811442dabe36e6f2db386b75f5b4183",
+        "after": "834e16153c092864d3024a609b74cbc4b522c2461bce0f6cc72f649bb8bbddcd"
+      },
+      {
+        "path": "packages/ridge-gui/src/diff_view.rs",
+        "before": "04c3165858a0d4073f36bb57086d23538e32d1c8cf249b3f20c224ed8ac7b8ac",
+        "after": "cd61602f25b45d4930407670d0d8df0776c5b6ab61b3983dbb48e077960836b9"
+      },
+      {
+        "path": "packages/ridge-gui/src/editor.rs",
+        "before": "45c63486e2e42f9a71a9afb866476793f6701741315ea4d661608b809a625f18",
+        "after": "5648511654abd92d75d338c0ece4202130003ce71acc5fd4084cf08bb990347f"
+      },
+      {
+        "path": "packages/ridge-gui/src/explorer.rs",
+        "before": "cae6d3aa581aa65f22b201bff8528e8d0b131d7b69f886cfc43e9994117955fc",
+        "after": "19325e7e2115d33ac43998e2730f2fc13a5e64abe7911622e92ea17504371be2"
+      },
+      {
+        "path": "packages/ridge-gui/src/git_panel.rs",
+        "before": "24c5bdab70f0bf41cec3b3b0f5d331d547e29d1259e3d5992b1b70db2082e997",
+        "after": "dadcca7b3e725c60ab0a73ac2550c8cba8e371a6ef3a65cf3cbcfa74575a1e91"
+      },
+      {
+        "path": "packages/ridge-gui/src/i18n.rs",
+        "before": null,
+        "after": "cda5fb3b08b9eb4e8d4fc60a41d81b946acf038aeeda99382375dbde5504c49d"
+      },
+      {
+        "path": "packages/ridge-gui/src/i18n_catalog.rs",
+        "before": null,
+        "after": "7f89c2fd706aad828d05058ad14d25b73ed699c33a4faa90b2ba57548a2f31f0"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "0a886d02ad9d9d2cc32f92ac8103da2c9b2f68095615c2f3d1a67ce70a6458df",
+        "after": "ef7a31296b448985e4253f5ce56daa72ed8944079bcf128ddf2b8b855ce7152c"
+      },
+      {
+        "path": "packages/ridge-gui/src/quick_open.rs",
+        "before": "9af5c89e8b134897a498ec77c7a30f7e52d81c51426dd1448f7d44e1acca8d1e",
+        "after": "bcd4563235fd1936f9117f27685aef7aefaedf80e1f3b18a1bc9291e9fa8b1ce"
+      },
+      {
+        "path": "packages/ridge-gui/src/search_view.rs",
+        "before": "06d2df1348104233f27ebf5c1fc0041a73d3cf00f7d24e1108e4c39718579967",
+        "after": "36684fd9b614b6bbb327c8caad065f2db4b06709bf52dc61ff2e68f5127f381c"
+      },
+      {
+        "path": "packages/ridge-gui/src/settings.rs",
+        "before": "006acf2993814cb17d6907594c9cee440decce2af1b17995d9100f796151edf7",
+        "after": "5468e7c74720fcbf510435363e07a681ae0627a97c3e98a22983f025986140c1"
+      },
+      {
+        "path": "packages/ridge-gui/src/settings_panel.rs",
+        "before": "ee028f0966a2d552c5af6d85c278c8709d7ddd0b2a0ba755573f7dffddbfda09",
+        "after": "64c1d05e8a6b6f172b18822104025a838ae6024e13fa2f39cd57bfc8c54b4b7a"
+      },
+      {
+        "path": "packages/ridge-gui/src/titlebar.rs",
+        "before": "99142a1820e1d217fd12b44effe9ec0380a448a6ceed3e5efb708c5bb052f6ba",
+        "after": "0fa67a6bf5c70a1495df85d01c9247f63fd783797a942e2e44127db07208a0e1"
+      },
+      {
+        "path": "packages/ridge-gui/src/workspace_sidebar.rs",
+        "before": "cbbaa66a7704d935d5b20422179fde414c54eaedc2fcbb95652b6aae7ca37380",
+        "after": "1496f7439e99c581fc256acb22c696724dcbce726e3b9724151c874b7b609f32"
+      },
+      {
+        "path": "packages/ridge-gui/src/workspace_tabs.rs",
+        "before": "8985aa352703fd6791b84e638f4934d464b935a368d9cfbfdb7c5e324ae7a378",
+        "after": "89d2f2e9bf1fcb586b2105c09b603279f999dabe4f4f0b05c9ff4ee9af5bf23d"
+      },
+      {
+        "path": "packages/ridge-gui/tests/i18n.rs",
+        "before": null,
+        "after": "7f103291b709c0f02fb58b48b935b7dc320d364da0309854d493d6a7925c80f2"
+      },
+      {
+        "path": "packages/ridge-gui/tests/search_view.rs",
+        "before": "8933bb1921442287446316145e327a49b8c8f5188df9452d596fd4f825b14bb0",
+        "after": "7eedf8fff5dc119ef214eca1a470fdef97202fd879d500be5b8e099a7ad02995"
+      },
+      {
+        "path": "packages/ridge-gui/tests/titlebar.rs",
+        "before": "07b6fa2219ceb211b8c69679da9a0136531498f1c3fe1321908e509d3029921f",
+        "after": "47edc7e563806897da38095280e55b76c29cc6adf7a8c9ea76ea5c2119f1d0e6"
+      },
+      {
+        "path": "specs/l4-i18n-langswitch.md",
+        "before": "0308f4dbf80f10f101b344cca2f062db14ddc99506c249b2d22c8581c06cb817",
+        "after": "fb20a756130ee0c69833d97fb5ca519314726b0ddc68b93b8acbece6b6a5d951"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/04104cf0-8ab9-402c-b51f-ebee7d9e76ea.log"
+  }
+}
