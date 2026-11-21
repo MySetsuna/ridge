@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "id": "538292f4-0403-46d7-af41-6bb32040f6e6",
+  "at": "2026-11-21T11:58:31.820Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-183",
+  "buildId": "BUILD-2e900e065c5c",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-2e900e065c5c",
+    "changeId": "CHG-183",
+    "specHash": "fa6701299f85a193d31e5e3c717960f90d21ecdb490eb64b090206432ba87870",
+    "workspaceHash": "beb483efdafc06a482bac948cadc94c34e68f1b00c3a582493b76c9bb3321915",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-TERM-PROTOCOL-FOCUS",
+        "checkId": "input_protocol",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "input_protocol",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "鼠标上报/焦点事件/焦面遍历纯模型回归",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L4-TERM-PROTOCOL-FOCUS",
+        "checkId": "shape_glyph",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "shape_glyph",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "多字号字形整形回归（盒线连续/大字号不裁切）",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-21T11:58:31.819Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "Cargo.lock",
+        "before": "6ea9397298781c9788184bc423f116b88de89bd873f6dba106ee6a7cba94ceaf",
+        "after": "d1c94a856bfa552b6e234930d1d8258ba46d0a3a9b1fcd3b2ec24be381aef877"
+      },
+      {
+        "path": "Cargo.toml",
+        "before": "921ed5110746acde3be9339ce928d81e48eae709f9b7def060543d1c70ff8e02",
+        "after": "4ba5788b6cd708010486602590a02609cdd13794cc42bc32b4381ff16f2ee9e4"
+      },
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "597f84baf30f66c3585a6bc2fc4fdcfb0e1e83cbf2e3ca9a66b38250ed97e4f2",
+        "after": "c1f6d4b8d3a1c8e100c1900a034071c6249e5c32d744fef8597bf88440bede55"
+      },
+      {
+        "path": "packages/ridge-gui/src/input.rs",
+        "before": "3a215e0c3c3cf67f9fa2e66b7b7b09acad7e53ef4cb243b21e60576b962e46f9",
+        "after": "03144186cc3370879f2285bb698877d85e082a3a818e7a9a817fb48877891b0e"
+      },
+      {
+        "path": "packages/ridge-gui/src/term_view.rs",
+        "before": "19f787b1e164158088ccb6343c8fe7a24186c5c6547881ccd27e56ce4fb6f63b",
+        "after": "df8ffcb582c8fbb5672d9ce488de43df8b60925570a9fe400e5ff917fbce16a3"
+      },
+      {
+        "path": "packages/ridge-gui/src/workspace.rs",
+        "before": "a400a2fd99099aed70772762eaa3960f24d371b5d5f3c7a2ef392e76625711b7",
+        "after": "b594b90ef68db05eedf407b4b676bcc6d181924c022904e2df86b5c31b796d76"
+      },
+      {
+        "path": "packages/ridge-gui/tests/input_protocol.rs",
+        "before": null,
+        "after": "a784c78426cedf6efddc538b7bac5385090d394cdbecb348425367478f09c07f"
+      },
+      {
+        "path": "packages/ridge-gui/tests/shape_glyph.rs",
+        "before": null,
+        "after": "207d947225245767e6d2b84036c559e0a73a179a1f80d7fd484a13a0c568b174"
+      },
+      {
+        "path": "specs/l4-term-protocol-focus.md",
+        "before": "053d08dd6350ac315c32665c8fa82a39bdb662bd93f333ab255b34d7541f9623",
+        "after": "c2d93ca21898d4b8f1ab2fb055506e1698b06a585a9571fd7c5410be740328ca"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/538292f4-0403-46d7-af41-6bb32040f6e6.log"
+  }
+}

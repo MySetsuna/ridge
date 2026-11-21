@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "54e77d58-a4fa-4f21-b875-5380dca41133",
+  "at": "2026-11-21T11:43:00.653Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-183",
+  "data": {
+    "title": "Terminal protocol parity and pane focus management",
+    "implementation": "REQUIRED"
+  }
+}

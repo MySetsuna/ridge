@@ -44,6 +44,15 @@ const RECENT_LINES: usize = 200;
 pub const CELL_W: f32 = 8.0;
 pub const CELL_H: f32 = 16.0;
 
+/// One frame's pane dispatches (CHG-183): PTY resizes plus gesture bytes
+/// destined for the pane under the pointer (mouse reporting is never
+/// restricted to the keyboard-focused pane).
+#[derive(Default)]
+pub struct PaneFramePlan {
+    pub resizes: Vec<(PaneKey, u16, u16)>,
+    pub stdin: Vec<(PaneKey, Vec<u8>)>,
+}
+
 /// Cell grid that fits a pane allocation (CHG-168): the PTY and the view
 /// follow the rendered rect, clamped to a usable minimum.
 pub fn desired_grid(width: f32, height: f32, cell_w: f32, cell_h: f32) -> (u16, u16) {
@@ -80,6 +89,12 @@ pub struct RidgeApp {
     drag_pane: Option<usize>,
     /// Active mobile-shell section (CHG-178).
     mobile_section: crate::mobile::MobileSection,
+    /// Focus protocol state (CHG-183): (pane, in?) of the last emission.
+    focus_state: Option<(usize, bool)>,
+    /// Zoomed pane (CHG-183): double-clicked header = single-pane view.
+    zoom_pane: Option<usize>,
+    /// Last frame's pane rects (keyboard traversal geometry).
+    last_rects: Vec<(usize, crate::workspace::Rect)>,
     #[cfg(not(target_arch = "wasm32"))]
     search_service: Option<SearchService>,
     #[cfg(not(target_arch = "wasm32"))]
@@ -230,6 +245,9 @@ impl RidgeApp {
             pending_host_remove: None,
             drag_pane: None,
             mobile_section: crate::mobile::MobileSection::Terminal,
+            focus_state: None,
+            zoom_pane: None,
+            last_rects: Vec::new(),
             store,
             settings,
             settings_panel: SettingsPanel::new(),
@@ -313,6 +331,9 @@ impl RidgeApp {
             toasts: Toasts::default(),
             drag_pane: None,
             mobile_section: crate::mobile::MobileSection::Terminal,
+            focus_state: None,
+            zoom_pane: None,
+            last_rects: Vec::new(),
             store,
             settings,
             settings_panel: SettingsPanel::new(),
@@ -621,8 +642,9 @@ impl RidgeApp {
     }
 
     /// One pane's terminal body (CHG-168/171/178): view creation, live
-    /// grid-follow with the debounced PTY resize, origin tracking and the
-    /// frame-store crop. Returns the PTY resize plans to dispatch.
+    /// grid-follow with the debounced PTY resize, origin tracking, the
+    /// frame-store crop and pointer-gesture routing (CHG-183). Returns the
+    /// frame's dispatch plans (PTY resizes + gesture bytes).
     fn draw_pane_body(
         &mut self,
         ui: &mut egui::Ui,
@@ -630,8 +652,8 @@ impl RidgeApp {
         body_rect: egui::Rect,
         area: egui::Rect,
         state: Option<&egui_wgpu::RenderState>,
-    ) -> Vec<(PaneKey, u16, u16)> {
-        let mut resize_plans = Vec::new();
+    ) -> PaneFramePlan {
+        let mut plan = PaneFramePlan::default();
         ui.scope_builder(egui::UiBuilder::new().max_rect(body_rect), |ui| {
             let origin = (
                 body_rect.min.x - area.min.x,
@@ -685,13 +707,100 @@ impl RidgeApp {
                         })
                     {
                         if let Some(key) = entry.key {
-                            resize_plans.push((key, grid.0, grid.1));
+                            plan.resizes.push((key, grid.0, grid.1));
                         }
                         entry.sent_grid = entry.last_grid;
                     }
                     view.set_origin(host, origin.0, origin.1);
                     view.tick();
-                    view.show(ui, host, state);
+                    let response = view.show(ui, host, state);
+                    // Pointer gestures (CHG-183): PTY mouse reporting when
+                    // the app claims the mouse — else local wheel paging and
+                    // drag selection with clipboard copy.
+                    let claimed = view.claims_mouse();
+                    let pointer_pos = ui
+                        .input(|input| input.pointer.hover_pos())
+                        .filter(|pos| body_rect.contains(*pos))
+                        .map(|pos| (pos.x - body_rect.min.x, pos.y - body_rect.min.y));
+                    if claimed {
+                        let snapshot = crate::input::PointerSnapshot {
+                            pos: pointer_pos,
+                            delta: ui.input(|input| {
+                                let d = input.pointer.delta();
+                                (d.x, d.y)
+                            }),
+                            pressed: ui.input(|input| {
+                                [
+                                    input.pointer.button_pressed(egui::PointerButton::Primary),
+                                    input.pointer.button_pressed(egui::PointerButton::Middle),
+                                    input.pointer.button_pressed(egui::PointerButton::Secondary),
+                                ]
+                            }),
+                            released: ui.input(|input| {
+                                [
+                                    input.pointer.button_released(egui::PointerButton::Primary),
+                                    input.pointer.button_released(egui::PointerButton::Middle),
+                                    input.pointer.button_released(egui::PointerButton::Secondary),
+                                ]
+                            }),
+                            held: ui.input(|input| {
+                                if input.pointer.button_down(egui::PointerButton::Primary) {
+                                    Some(0)
+                                } else if input.pointer.button_down(egui::PointerButton::Middle) {
+                                    Some(1)
+                                } else if input.pointer.button_down(egui::PointerButton::Secondary) {
+                                    Some(2)
+                                } else {
+                                    None
+                                }
+                            }),
+                            wheel: ui.input(|input| {
+                                input.smooth_scroll_delta.y
+                            }),
+                            shift: ui.input(|input| input.modifiers.shift),
+                            ctrl: ui.input(|input| input.modifiers.ctrl),
+                            alt: ui.input(|input| input.modifiers.alt),
+                        };
+                        for gesture in crate::input::report_gestures(&snapshot) {
+                            if let Some(bytes) = view.mouse_input(&gesture) {
+                                if !bytes.is_empty() {
+                                    if let Some(key) = entry.key {
+                                        plan.stdin.push((key, bytes));
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        if pointer_pos.is_some() {
+                            let wheel = ui.input(|input| {
+                                input.smooth_scroll_delta.y
+                            });
+                            if wheel.abs() > 0.5 {
+                                view.scroll_wheel(-wheel);
+                            }
+                        }
+                        let local = ui.input(|input| {
+                            input
+                                .pointer
+                                .interact_pos()
+                                .map(|pos| (pos.x - body_rect.min.x, pos.y - body_rect.min.y))
+                        });
+                        if response.drag_started() {
+                            if let Some((x, y)) = local {
+                                view.selection_begin(x, y);
+                            }
+                        }
+                        if response.dragged() {
+                            if let Some((x, y)) = local {
+                                view.selection_drag(x, y);
+                            }
+                        }
+                        if response.drag_stopped() {
+                            if let Some(text) = view.selection_finish() {
+                                ui.ctx().copy_text(text);
+                            }
+                        }
+                    }
                 } else {
                     ui.label(crate::i18n::t("app.pane_connecting"));
                 }
@@ -699,18 +808,25 @@ impl RidgeApp {
                 ui.label(crate::i18n::t("app.render_unavailable"));
             }
         });
-        resize_plans
+        plan
     }
 
-    /// Terminal-frame postlude (CHG-178): close the frame, dispatch PTY
-    /// resizes, route keyboard/IME events to the focused pane.
-    fn term_postlude(&mut self, ui: &mut egui::Ui, resize_plans: Vec<(PaneKey, u16, u16)>) {
+    /// Terminal-frame postlude (CHG-178/183): close the frame, dispatch PTY
+    /// resizes and gesture bytes, route keyboard/IME events to the focused
+    /// pane.
+    fn term_postlude(&mut self, ui: &mut egui::Ui, plan: PaneFramePlan) {
         if let Some(host) = &self.term_host {
             host.borrow_mut().end_frame();
         }
-        for (pane, cols, rows) in resize_plans {
+        for (pane, cols, rows) in plan.resizes {
             let id = self.fresh_id();
             self.dispatch(HostCommand::Resize { id, pane, cols, rows });
+        }
+        for (pane, bytes) in plan.stdin {
+            if !bytes.is_empty() {
+                let id = self.fresh_id();
+                self.dispatch(HostCommand::WriteStdin { id, pane, bytes });
+            }
         }
         let events: Vec<egui::Event> = ui.ctx().input(|i| i.events.clone());
         let mut stdin_bytes: Vec<u8> = Vec::new();
@@ -961,6 +1077,45 @@ impl RidgeApp {
         self.flush_settings();
     }
 
+    /// Focus protocol (CHG-183): `?1004` sequences on pane/window focus
+    /// transitions — out to the losing pane, in to the gaining one.
+    fn sync_focus_events(&mut self, window_focused: bool) {
+        let target = self.focused;
+        let mut sends: Vec<(usize, bool)> = Vec::new();
+        match self.focus_state {
+            Some((pane, true)) => {
+                if !window_focused || pane != target {
+                    sends.push((pane, false));
+                }
+                if window_focused && pane != target {
+                    sends.push((target, true));
+                }
+            }
+            Some((pane, false)) => {
+                if window_focused {
+                    sends.push((target, true));
+                }
+            }
+            None => {
+                if window_focused {
+                    sends.push((target, true));
+                }
+            }
+        }
+        self.focus_state = Some((target, window_focused));
+        for (slot, focused) in sends {
+            let message = self.panes.get(&slot).and_then(|entry| {
+                let key = entry.key?;
+                let bytes = entry.view.as_ref()?.focus_seq(focused)?;
+                Some((key, bytes))
+            });
+            if let Some((pane, bytes)) = message {
+                let id = self.fresh_id();
+                self.dispatch(HostCommand::WriteStdin { id, pane, bytes });
+            }
+        }
+    }
+
     fn request_spawn(&mut self, slot: usize) {
         let id = self.fresh_id();
         // The spawn cwd must live inside the kernel's FS root (the user's
@@ -1178,6 +1333,9 @@ impl eframe::App for RidgeApp {
         #[cfg(not(target_arch = "wasm32"))]
         self.maybe_snapshot_recovery();
         self.drain_events();
+        // Focus protocol (CHG-183): ?1004 sequences on focus transitions.
+        let window_focused = ui.ctx().input(|input| input.focused);
+        self.sync_focus_events(window_focused);
         // Theme chrome follows the persisted choice (dark / light / custom,
         // CHG-173).
         ui.ctx().set_visuals(self.settings.visuals());
@@ -1202,6 +1360,22 @@ impl eframe::App for RidgeApp {
                             _ => {}
                         }
                     }
+                }
+            }
+        }
+        // Pane keyboard traversal (CHG-183): Ctrl+Shift+arrows move focus
+        // to the geometric neighbor.
+        for (key, dir) in [
+            (egui::Key::ArrowLeft, crate::workspace::NavDir::Left),
+            (egui::Key::ArrowRight, crate::workspace::NavDir::Right),
+            (egui::Key::ArrowUp, crate::workspace::NavDir::Up),
+            (egui::Key::ArrowDown, crate::workspace::NavDir::Down),
+        ] {
+            if ui.input_mut(|input| {
+                input.consume_key(egui::Modifiers::CTRL | egui::Modifiers::SHIFT, key)
+            }) {
+                if let Some(next) = crate::workspace::neighbor(&self.last_rects, self.focused, dir) {
+                    self.focus(next);
                 }
             }
         }
@@ -1814,19 +1988,27 @@ impl eframe::App for RidgeApp {
                 h: area.height(),
             };
 
-            if let Some(pos) = ui.input(|i| i.pointer.interact_pos()) {
-                if ui.input(|i| i.pointer.primary_down()) {
-                    if let Some((path, _)) = self.layout.splitter_at(split_rect, pos.x, pos.y) {
-                        self.layout.drag_splitter(&path, split_rect, pos.x, pos.y);
+            if self.zoom_pane.is_none() {
+                if let Some(pos) = ui.input(|i| i.pointer.interact_pos()) {
+                    if ui.input(|i| i.pointer.primary_down()) {
+                        if let Some((path, _)) = self.layout.splitter_at(split_rect, pos.x, pos.y) {
+                            self.layout.drag_splitter(&path, split_rect, pos.x, pos.y);
+                        }
                     }
                 }
             }
 
-            let rects = self.layout.rects(split_rect);
+            // Zoom (CHG-183) renders the zoomed pane alone; otherwise the
+            // full split tree.
+            let rects = match self.zoom_pane {
+                Some(zoomed) => vec![(zoomed, split_rect)],
+                None => self.layout.rects(split_rect),
+            };
+            self.last_rects = rects.clone();
             // Shared presentation host: one GpuContext + one frame store for
             // the whole workspace area (CHG-158). One begin/end per frame.
             self.term_prelude(state, area);
-            let mut resize_plans: Vec<(PaneKey, u16, u16)> = Vec::new();
+            let mut frame_plan = PaneFramePlan::default();
             for (slot, rect) in rects {
                 let egui_rect = egui::Rect::from_min_max(
                     egui::pos2(rect.x, rect.y),
@@ -1902,6 +2084,15 @@ impl eframe::App for RidgeApp {
                         if response.drag_started() {
                             self.drag_pane = Some(slot);
                         }
+                        // Pane zoom (CHG-183): double-click toggles the
+                        // single-pane view.
+                        if response.double_clicked() {
+                            self.zoom_pane = if self.zoom_pane == Some(slot) {
+                                None
+                            } else {
+                                Some(slot)
+                            };
+                        }
                         // Pane git pill (CHG-177): branch + diff summary
                         // with a checkout dropdown.
                         #[cfg(not(target_arch = "wasm32"))]
@@ -1973,10 +2164,12 @@ impl eframe::App for RidgeApp {
                     None => {}
                 }
                 // Terminal body (CHG-178: shared with the mobile shell).
-                resize_plans.extend(self.draw_pane_body(ui, slot, body_rect, area, state));
+                let pane_plan = self.draw_pane_body(ui, slot, body_rect, area, state);
+                frame_plan.resizes.extend(pane_plan.resizes);
+                frame_plan.stdin.extend(pane_plan.stdin);
             }
 
-            self.term_postlude(ui, resize_plans);
+            self.term_postlude(ui, frame_plan);
         });
 
         ui.ctx()

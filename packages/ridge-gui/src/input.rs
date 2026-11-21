@@ -59,7 +59,7 @@ impl TouchModes {
         self.mode = TouchMode::Scroll;
     }
 }
-use ridge_term::input::{encode, wrap_paste, KeyEvent};
+use ridge_term::input::{encode, encode_mouse, wrap_paste, KeyEvent};
 use ridge_term::term::modes::Modes;
 
 /// What a single egui event means for the PTY stream.
@@ -219,4 +219,138 @@ fn letter_name(key: egui::Key) -> Option<&'static str> {
             24 => "y",
             _ => "z",
         })
+}
+
+// ── PTY mouse reporting + focus events (CHG-183) ──────────────────────
+
+/// One mouse gesture at pane-local CSS px (the report seam).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MouseGesture {
+    /// 0 left, 1 middle, 2 right, 64 wheel up, 65 wheel down.
+    pub button: u8,
+    /// 0 press, 1 release, 2 motion.
+    pub action: u8,
+    pub x: f32,
+    pub y: f32,
+    pub shift: bool,
+    pub ctrl: bool,
+    pub alt: bool,
+}
+
+/// Outcome of routing one gesture.
+#[derive(Debug, PartialEq)]
+pub enum MouseOutcome {
+    /// The terminal claims the mouse: these bytes go to the PTY (an empty
+    /// vector means the encoder suppressed the event — x10 releases).
+    Bytes(Vec<u8>),
+    /// Unclaimed: the UI keeps selection / history-scroll semantics.
+    Local,
+}
+
+/// Does any mouse-reporting mode claim pointer events?
+pub fn mouse_claimed(modes: &Modes) -> bool {
+    modes.mouse_x10
+        || modes.mouse_normal
+        || modes.mouse_button_event
+        || modes.mouse_any_event
+}
+
+/// Route one gesture: claimed modes encode to PTY bytes through the core
+/// `encode_mouse` (SGR / urxvt / UTF-8 / X10); unclaimed keeps local
+/// semantics. Cell coordinates reuse the selection grid mapping.
+pub fn mouse_route(
+    gesture: &MouseGesture,
+    modes: &Modes,
+    cell_w: f32,
+    cell_h: f32,
+    rows: usize,
+    cols: usize,
+) -> MouseOutcome {
+    if !mouse_claimed(modes) {
+        return MouseOutcome::Local;
+    }
+    let pos = crate::selection::SelectionState::cell_at(
+        gesture.x, gesture.y, cell_w, cell_h, rows, cols,
+    );
+    let input = ridge_term::input::MouseInput {
+        btn: gesture.button,
+        row: pos.row,
+        col: pos.col,
+        action: gesture.action,
+        shift: gesture.shift,
+        ctrl: gesture.ctrl,
+        alt: gesture.alt,
+    };
+    MouseOutcome::Bytes(encode_mouse(input, modes))
+}
+
+/// VT focus sequences (`?1004`): `CSI I` on focus-in, `CSI O` on
+/// focus-out — the contract documented on `modes.mouse_focus`.
+pub fn focus_bytes(modes: &Modes, focused: bool) -> Option<Vec<u8>> {
+    if modes.mouse_focus {
+        Some(if focused {
+            b"\x1b[I".to_vec()
+        } else {
+            b"\x1b[O".to_vec()
+        })
+    } else {
+        None
+    }
+}
+
+/// Snapshot of one frame's pointer state for report routing (pure seam:
+/// the GUI fills this from egui input; tests construct it directly).
+#[derive(Clone, Debug, PartialEq)]
+pub struct PointerSnapshot {
+    /// Pane-local CSS position; `None` = pointer outside the pane.
+    pub pos: Option<(f32, f32)>,
+    /// Pointer delta this frame (CSS px).
+    pub delta: (f32, f32),
+    /// Pressed this frame: left, middle, right.
+    pub pressed: [bool; 3],
+    /// Released this frame: left, middle, right.
+    pub released: [bool; 3],
+    /// Currently held button code (0/1/2), if any.
+    pub held: Option<u8>,
+    /// Wheel delta (positive = up).
+    pub wheel: f32,
+    pub shift: bool,
+    pub ctrl: bool,
+    pub alt: bool,
+}
+
+/// Derive this frame's reportable gestures: wheel, presses, motion, then
+/// releases (natural VT ordering). Motion carries the held button — or 3
+/// (hover) so `?1003` any-event apps see pointer travel.
+pub fn report_gestures(snapshot: &PointerSnapshot) -> Vec<MouseGesture> {
+    let mut out = Vec::new();
+    let Some((x, y)) = snapshot.pos else {
+        return out;
+    };
+    let gesture = |button: u8, action: u8| MouseGesture {
+        button,
+        action,
+        x,
+        y,
+        shift: snapshot.shift,
+        ctrl: snapshot.ctrl,
+        alt: snapshot.alt,
+    };
+    if snapshot.wheel.abs() > 0.5 {
+        out.push(gesture(if snapshot.wheel > 0.0 { 64 } else { 65 }, 0));
+    }
+    for (index, code) in [(0usize, 0u8), (1, 1), (2, 2)] {
+        if snapshot.pressed[index] {
+            out.push(gesture(code, 0));
+        }
+    }
+    if snapshot.delta.0.abs() > 0.5 || snapshot.delta.1.abs() > 0.5 {
+        out.push(gesture(snapshot.held.unwrap_or(3), 2));
+    }
+    for (index, code) in [(0usize, 0u8), (1, 1), (2, 2)] {
+        if snapshot.released[index] {
+            out.push(gesture(code, 1));
+        }
+    }
+    out
 }

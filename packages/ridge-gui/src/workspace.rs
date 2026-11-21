@@ -59,6 +59,45 @@ pub fn zone_for(rect: Rect, x: f32, y: f32) -> DropZone {
     }
 }
 
+/// Direction for pane keyboard traversal (CHG-183).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum NavDir {
+    Left,
+    Right,
+    Up,
+    Down,
+}
+
+/// Geometric neighbor for keyboard pane traversal: the pane whose center
+/// lies in `dir` from the source center, preferring the closest one along
+/// the direction axis (ties break on off-axis distance).
+pub fn neighbor(rects: &[(usize, Rect)], from: usize, dir: NavDir) -> Option<usize> {
+    let source = rects.iter().find(|(slot, _)| *slot == from)?.1;
+    let (sx, sy) = (source.x + source.w * 0.5, source.y + source.h * 0.5);
+    let mut best: Option<(usize, f32)> = None;
+    for (slot, rect) in rects {
+        if *slot == from {
+            continue;
+        }
+        let (cx, cy) = (rect.x + rect.w * 0.5, rect.y + rect.h * 0.5);
+        let (dx, dy) = (cx - sx, cy - sy);
+        let (axis, off) = match dir {
+            NavDir::Left => (-dx, dy.abs()),
+            NavDir::Right => (dx, dy.abs()),
+            NavDir::Up => (-dy, dx.abs()),
+            NavDir::Down => (dy, dx.abs()),
+        };
+        if axis <= 0.5 {
+            continue;
+        }
+        let score = axis + off * 0.5;
+        if best.is_none_or(|(_, best_score)| score < best_score) {
+            best = Some((*slot, score));
+        }
+    }
+    best.map(|(slot, _)| slot)
+}
+
 /// The highlight band of a drop zone inside `rect` (Center = whole pane).
 pub fn zone_band(rect: Rect, zone: DropZone) -> Rect {
     match zone {

@@ -459,6 +459,35 @@ impl TermView {
         )
     }
 
+    /// Does the app claim the pointer (PTY mouse reporting, CHG-183)?
+    pub fn claims_mouse(&self) -> bool {
+        crate::input::mouse_claimed(self.terminal.modes())
+    }
+
+    /// One gesture at pane-local CSS px → PTY bytes when claimed; `None`
+    /// keeps local selection / history-scroll semantics.
+    pub fn mouse_input(&mut self, gesture: &crate::input::MouseGesture) -> Option<Vec<u8>> {
+        match crate::input::mouse_route(
+            gesture,
+            self.terminal.modes(),
+            self.metrics.cell_w,
+            self.metrics.cell_h,
+            self.terminal.rows(),
+            self.terminal.cols(),
+        ) {
+            crate::input::MouseOutcome::Bytes(bytes) => {
+                self.dirty = true;
+                Some(bytes)
+            }
+            crate::input::MouseOutcome::Local => None,
+        }
+    }
+
+    /// Focus sequence for `?1004` (focus in/out).
+    pub fn focus_seq(&self, focused: bool) -> Option<Vec<u8>> {
+        crate::input::focus_bytes(self.terminal.modes(), focused)
+    }
+
     pub fn terminal(&self) -> &Terminal {
         &self.terminal
     }

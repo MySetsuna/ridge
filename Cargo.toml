@@ -12,7 +12,6 @@
 [workspace]
 resolver = "2"
 members = [
-    "src-tauri",
     "packages/ridge-client",
     "packages/ridge-core",
     "packages/ridge-cli",

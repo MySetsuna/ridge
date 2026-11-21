@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "3b7599de-9cb6-4c36-8b87-fdadf5e2dd25",
+  "at": "2026-11-21T11:58:59.515Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-183",
+  "buildId": "BUILD-bfbb170f175d",
+  "data": {
+    "previousBuildId": "BUILD-2e900e065c5c",
+    "testEvidence": {
+      "buildId": "BUILD-2e900e065c5c",
+      "workspaceHash": "beb483efdafc06a482bac948cadc94c34e68f1b00c3a582493b76c9bb3321915",
+      "verifiedAt": "2026-11-21T11:58:31.819Z",
+      "eventId": "538292f4-0403-46d7-af41-6bb32040f6e6"
+    },
+    "absorbed": [
+      "Cargo.lock",
+      "Cargo.toml",
+      "changes/CHG-183.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/input.rs",
+      "packages/ridge-gui/src/term_view.rs",
+      "packages/ridge-gui/src/workspace.rs",
+      "packages/ridge-gui/tests/input_protocol.rs",
+      "packages/ridge-gui/tests/shape_glyph.rs",
+      "specs/l4-term-protocol-focus.md"
+    ],
+    "activated": [
+      "L4-TERM-PROTOCOL-FOCUS"
+    ],
+    "archived": []
+  }
+}
