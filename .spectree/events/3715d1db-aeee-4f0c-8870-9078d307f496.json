@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "3715d1db-aeee-4f0c-8870-9078d307f496",
+  "at": "2026-11-22T09:16:53.761Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-200",
+  "buildId": "BUILD-38065fc39acb",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-38065fc39acb",
+    "changeId": "CHG-200",
+    "specHash": "4ad0d9cb8340b35d9f77d8783ddfae5f5304fdae1780fd69aeedc48450443f1f",
+    "workspaceHash": "6d3bb81a59542bdc3c9b2f54dba4dd21dadf7fe5af9ebbe90a224b0a8acdf25f",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-FIELD-DEFECT-FIXES",
+        "checkId": "field_fixes",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "settings_center",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "根解析/主题映射纯测回归（含既有全套）",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-22T09:16:53.759Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "cef3262911604f2e7994bd6b409149f9aa50c884166cce77f5a730ecff8c7d3b",
+        "after": "f74128a03ae62cf6f303b05f87f5b60688e9595a7217233872a82b8ca8dcadb1"
+      },
+      {
+        "path": "packages/ridge-gui/src/main.rs",
+        "before": "c4273043a01559f451f757af4b490cfa160a391ea6da5fa33d797c23679e01c3",
+        "after": "272a73f2fb76bdc57939000d67c7c04a61bcaed468999e665e7ba98187dcc2bd"
+      },
+      {
+        "path": "packages/ridge-gui/tests/settings_center.rs",
+        "before": "698a65f8e6dc21f9b9a334a35d50bd17c59f9a6bb057af47f0fcd18bb0a9e7fd",
+        "after": "723c3ee567c1136a3be9b25aa005b959f8d5de11ac0def9fbe1eb947d91a92ed"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/3715d1db-aeee-4f0c-8870-9078d307f496.log"
+  }
+}

@@ -1,20 +1,25 @@
 {
   "version": 1,
-  "changeId": "CHG-199",
-  "specHash": "ef44c4e1f2373bc4cbc1496496775a7d91291c67226b74458155c7faacb48ebc",
+  "changeId": "CHG-200",
+  "specHash": "c5bd983e100553de928bb0f638a943d99707fe4b2cfde3b28657b2985ceefac5",
   "units": [
     {
-      "id": "L4-PARITY-REFRESH",
+      "id": "L4-FIELD-DEFECT-FIXES",
       "level": "L4",
-      "nodeHash": "c840be7305947925472228ba85703690078f0ee7234b5fc314fdf1bb3ff8cbde",
+      "nodeHash": "c0ca2c863b256d31d105f304d114f300de4c58ad2017ce54a843eb35fd94a6d0",
       "codeTargets": [
-        "artifacts/ui-parity-report.md"
+        "packages/ridge-gui/src/main.rs",
+        "packages/ridge-gui/src/app.rs",
+        "packages/ridge-gui/tests/settings_center.rs",
+        "packages/ridge-gui/tests/desktop_parity.rs"
       ],
-      "testTargets": [],
+      "testTargets": [
+        "packages/ridge-gui/tests/settings_center.rs"
+      ],
       "status": "LOCKED",
       "acceptanceChecks": [
         {
-          "id": "final_regression",
+          "id": "field_fixes",
           "command": [
             "cargo",
             "+stable",
@@ -22,16 +27,21 @@
             "--locked",
             "-p",
             "ridge-gui",
+            "--test",
+            "settings_center",
             "--",
             "--test-threads=1"
           ],
-          "description": "全量对照回归（各表面证据套件全绿）"
+          "description": "根解析/主题映射纯测回归（含既有全套）"
         }
       ]
     }
   ],
   "allowedPaths": [
-    "artifacts/ui-parity-report.md"
+    "packages/ridge-gui/src/app.rs",
+    "packages/ridge-gui/src/main.rs",
+    "packages/ridge-gui/tests/desktop_parity.rs",
+    "packages/ridge-gui/tests/settings_center.rs"
   ],
   "testCommand": [
     "npm",
@@ -938,6 +948,7 @@
     "changes/CHG-197.md": "27100f74bad8fb5b65ec984f138d4cace32656c142097a072f9eec6e14ad22e6",
     "changes/CHG-198.md": "770866c9105f0da15f1cc27049acdd162ab733ea0fe9ba22c60fed12e105be95",
     "changes/CHG-199.md": "de6ab39389d884e8739a7517cc5049e177242b33ac190e6767b39ca27d8e9d69",
+    "changes/CHG-200.md": "c20c3cfe8dd35a5b4d1f7f0d6983a1c2baf15b75aef85eea88f8565fce263bac",
     "docs/architecture/00-overview.md": "95d0242c14da5b42a124758a4fe5b25990828d7e819501234794bc1d6fe6858d",
     "docs/architecture/10-kernel.md": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511",
     "docs/architecture/20-rtp1-wire.md": "a91f506ecad8642b056d989751e66a54aba5b0af16e9a60d6455a7161ca0a202",
@@ -1118,7 +1129,7 @@
     "packages/ridge-core/src/workspace/mode.rs": "c9fa4739511c4abcb2667e77a9de9d68e62690e662ed6585cd4f2359c176c4f6",
     "packages/ridge-core/src/workspace/pane_tree.rs": "598e17f6c797ee65794b9dabace3b6f16536f3d21d6a5974d5f920007022c0b4",
     "packages/ridge-gui/Cargo.toml": "9fa885ca194017dff609edfaf981e34be76f7c9caccb8c9f52e4fc2e3eaf3aec",
-    "packages/ridge-gui/src/app.rs": "cef3262911604f2e7994bd6b409149f9aa50c884166cce77f5a730ecff8c7d3b",
+    "packages/ridge-gui/src/app.rs": "f74128a03ae62cf6f303b05f87f5b60688e9595a7217233872a82b8ca8dcadb1",
     "packages/ridge-gui/src/commune_history.rs": "10394ce25a780fba9568756e389d5348c64d38f593ae79e874922f60824d6ed7",
     "packages/ridge-gui/src/commune_panel.rs": "28389e8650847a2dee155bcedd9b3183fb9840cfdf724b54a47180041038c161",
     "packages/ridge-gui/src/commune_topology.rs": "3a7441fa37b63e33f60609b4209561990313334fc51fed8c8474d150d214e3cf",
@@ -1139,7 +1150,7 @@
     "packages/ridge-gui/src/i18n.rs": "cda5fb3b08b9eb4e8d4fc60a41d81b946acf038aeeda99382375dbde5504c49d",
     "packages/ridge-gui/src/input.rs": "77e8879417ba7e805aabe943c0de4174545249de7b41aa6c8d4c05288e1f055c",
     "packages/ridge-gui/src/lib.rs": "f56aa16bb7f692ddb1c69dcb6671c7c21be9e4a53f5096ac0cac115e75ddb6a7",
-    "packages/ridge-gui/src/main.rs": "c4273043a01559f451f757af4b490cfa160a391ea6da5fa33d797c23679e01c3",
+    "packages/ridge-gui/src/main.rs": "272a73f2fb76bdc57939000d67c7c04a61bcaed468999e665e7ba98187dcc2bd",
     "packages/ridge-gui/src/markdown_view.rs": "d0ee574aff4a5a8843555359926b8cbd57902b1527fdeb4efbe20d6dc0d46360",
     "packages/ridge-gui/src/mermaid_view.rs": "b5dfca22e9eeb4d3c4b86c1e9e44025597ad9ed3d31153e18d19395a9b42697d",
     "packages/ridge-gui/src/mobile.rs": "86b7997b5e7f2fca7d297a7f8f394018f05fe1d49dbed137191c3706f5ab379f",
@@ -1165,7 +1176,7 @@
     "packages/ridge-gui/tests/acceptance_matrix2.rs": "f0f590e32656eafbcda64c85c3731c41ad62c42b42597d414a3a826551685d11",
     "packages/ridge-gui/tests/commune_approval.rs": "d7a39e75a49cbd0316f699c351ea17a8a00f5d5f4809b7889001f72be420d1e3",
     "packages/ridge-gui/tests/commune_panel.rs": "858a643b60bd1116395a835124b0386049d9c8f010ca4eb8bf9440ebe204ab12",
-    "packages/ridge-gui/tests/desktop_parity.rs": "0ae4c73bc7f842ac7946d69242e3a796d8391d8954cda8fe7608fce9a54c937b",
+    "packages/ridge-gui/tests/desktop_parity.rs": "c39b4dc5287979a4e3e492ac74a3b160e4a58a50b4b54b6527303cc14a8d8267",
     "packages/ridge-gui/tests/dialog_toast.rs": "f38adcb2d6fcc4ecc86c2303b9c97280488c95b8646f1aeb066a136e6084e97f",
     "packages/ridge-gui/tests/diff_engine.rs": "6c0fd1b97ff7ac2d4d545f7a7e4a00d360deb3ead5547552d6888eb1e8981b58",
     "packages/ridge-gui/tests/diff_view.rs": "7081039f8f04a167fc6ca639630a54dea57d5d957a623ffbe099b6054ddcceab",
@@ -1191,7 +1202,7 @@
     "packages/ridge-gui/tests/search_highlight.rs": "42985ccc08ddf34f17534e04c1d98a47760d4df68f86fd10e134110208909535",
     "packages/ridge-gui/tests/search_view.rs": "7eedf8fff5dc119ef214eca1a470fdef97202fd879d500be5b8e099a7ad02995",
     "packages/ridge-gui/tests/selection_roundtrip.rs": "acfa10f11ce6038bb87106550842b355cf8dd987f591ea52b354c0da9c99004d",
-    "packages/ridge-gui/tests/settings_center.rs": "698a65f8e6dc21f9b9a334a35d50bd17c59f9a6bb057af47f0fcd18bb0a9e7fd",
+    "packages/ridge-gui/tests/settings_center.rs": "723c3ee567c1136a3be9b25aa005b959f8d5de11ac0def9fbe1eb947d91a92ed",
     "packages/ridge-gui/tests/settings_store.rs": "b2b7e05155c5f6081c45fc8a6479664fbf013da1a7e5b166673a0e912957518e",
     "packages/ridge-gui/tests/shape_glyph.rs": "207d947225245767e6d2b84036c559e0a73a179a1f80d7fd484a13a0c568b174",
     "packages/ridge-gui/tests/term_events.rs": "def0c79e9e9afc3ec064386c3b2a50eb6a7c2aa9ca4810b18af35c45c829fc2c",
@@ -1807,6 +1818,7 @@
     "specs/l4-explorer-read-recovery.md": "ef88c83f6ddd0decf4f68bb83a4540d3571c2e7b2575a22b52d2678acb851db8",
     "specs/l4-explorer-replication.md": "52e327590ab852797c4c190fbd826e8e5051a8cff4ec39bd292da719a686aca7",
     "specs/l4-explorer-two.md": "6696285c9ee536a0e2856e6d2d549aa907be82edf08a74b412e0626c92dd8350",
+    "specs/l4-field-defect-fixes.md": "4a1d59148880bba724a4cde550492e334023f982919dc3c63b9bcc1c8316bea7",
     "specs/l4-frameless-chrome.md": "d9049ef2e456b98221194530079b127cc319fb3a86502c73ee909392fde0db0b",
     "specs/l4-git-full-two.md": "7cc1a403eafb5c382fff6857163840822246e298ffb22f41d5244b92e8b3a0c0",
     "specs/l4-git-graph-scm.md": "98c11db8b1c307d46849525b406061efc93cbbba52a4fd29b0d2e71c89f992ac",
@@ -2888,6 +2900,6 @@
     "vitest.config.ts": "7c7bf962b409bc6d06aa015e9364b2b735a5471d380a6e9b612b3edc6cfb4126",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-10750d001746",
-  "manifestHash": "10750d001746b5e2c1e798084794b070be14f35fe60e22ed004bf576a959513e"
+  "buildId": "BUILD-552b0924eaae",
+  "manifestHash": "552b0924eaaeb4c380a5b073c2ff40acd15f7aac2f7727a0560a2430ae30a237"
 }

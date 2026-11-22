@@ -206,3 +206,18 @@ fn spawn_cwd_prefers_the_default_only_inside_the_root() {
     // Relative paths are never trusted.
     assert_eq!(settings("sub").spawn_cwd(current, root), current);
 }
+
+#[test]
+fn resolve_fs_root_prefers_the_configured_workspace() {
+    use ridge_gui::app::resolve_fs_root;
+    // Configured absolute + existing wins (the old default-cwd duty).
+    let existing = std::env::current_dir().expect("cwd").display().to_string();
+    assert_eq!(resolve_fs_root(&existing, "/fallback"), existing);
+    // Garbage / relative / missing paths fall back to the working dir.
+    assert_eq!(resolve_fs_root("", "/fallback"), "/fallback");
+    assert_eq!(resolve_fs_root("relative/path", "/fallback"), "/fallback");
+    assert_eq!(
+        resolve_fs_root(r"Z:\definitely\missing\nowhere", "/fallback"),
+        "/fallback"
+    );
+}

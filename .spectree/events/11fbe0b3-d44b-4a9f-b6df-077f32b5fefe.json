@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "11fbe0b3-d44b-4a9f-b6df-077f32b5fefe",
+  "at": "2026-11-22T09:06:30.091Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-200",
+  "data": {
+    "title": "Field defect fixes: state, theme, git, editor",
+    "implementation": "REQUIRED"
+  }
+}

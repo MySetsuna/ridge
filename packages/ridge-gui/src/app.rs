@@ -233,6 +233,8 @@ pub struct RidgeApp {
     editor_cursor: usize,
     /// Active sidebar section (CHG-187).
     sidebar_section: SidebarSection,
+    /// The resolved workspace root (CHG-200).
+    root: String,
     /// Focus protocol state (CHG-183): (pane, in?) of the last emission.
     focus_state: Option<(usize, bool)>,
     /// Zoomed pane (CHG-183): double-clicked header = single-pane view.
@@ -352,16 +354,13 @@ pub struct RidgeApp {
 
 impl RidgeApp {
     #[cfg(not(target_arch = "wasm32"))]
-    pub fn new(link: HostLink, endpoint: ridge_client::KernelEndpoint) -> Self {
+    pub fn new(link: HostLink, endpoint: ridge_client::KernelEndpoint, root: String) -> Self {
         let mut panes = HashMap::new();
         panes.insert(0, PaneSlot::fresh());
         let git_endpoint = endpoint.clone();
         let search_service = Some(crate::search_service::SearchService::new(endpoint.clone()));
         let hosts_service = Some(HostsService::new(endpoint.clone()));
-        let git = Some(GitService::new(
-            endpoint,
-            std::env::temp_dir().display().to_string(),
-        ));
+        let git = Some(GitService::new(endpoint, root.clone()));
         let (store, settings) = shared_settings();
         crate::i18n::set_locale_from_str(&settings.lang);
         // Crash recovery (CHG-168): reopen whatever the last crash left.
@@ -396,6 +395,7 @@ impl RidgeApp {
             search_view: Default::default(),
             show_search_panel: false,
             hosts_service,
+            root: root.clone(),
             hosts: None,
             hosts_state: HostsPanelState::default(),
             show_hosts: false,
@@ -496,6 +496,7 @@ impl RidgeApp {
             show_hosts: false,
             dialog: DialogState::default(),
             toasts: Toasts::default(),
+            root: String::new(),
             drag_pane: None,
             mobile_section: crate::mobile::MobileSection::Terminal,
             pane_meta: HashMap::new(),
@@ -587,15 +588,15 @@ impl RidgeApp {
     /// directory in the desktop entry — CHG-168/170).
     #[cfg(not(target_arch = "wasm32"))]
     fn explorer_root(&self) -> String {
-        std::env::current_dir()
-            .unwrap_or_else(|_| std::env::temp_dir())
-            .display()
-            .to_string()
+        // CHG-200: the resolved workspace root (never the install dir).
+        self.root.clone()
     }
 
     /// Open a file in the editor (shared by explorer and quick open).
     #[cfg(not(target_arch = "wasm32"))]
     fn open_editor_path(&mut self, path: String) {
+        // CHG-200: opening a file must reveal the editor panel.
+        self.show_ed = true;
         self.ed_path = path;
         if self.editor.is_none() {
             self.editor = Some(EditorService::new(self.git_endpoint.clone()));
@@ -796,7 +797,16 @@ impl RidgeApp {
         if let Some(state) = state {
             if self.term_host.is_none() {
                 match TermHost::new(state, area.width(), area.height(), 1.0) {
-                    Ok(host) => self.term_host = Some(host),
+                    Ok(host) => {
+                        // Theme injection at birth (CHG-200): boot with
+                        // the configured palette/font, not the default.
+                        host.borrow_mut().theme = self.settings.terminal_theme();
+                        host.borrow_mut().set_font(
+                            "Consolas".to_string(),
+                            self.settings.term_font_size as f32,
+                        );
+                        self.term_host = Some(host);
+                    }
                     Err(error) => self.last_error = Some(format!("term host: {error}")),
                 }
             }
@@ -1170,7 +1180,13 @@ impl RidgeApp {
                 BodyAction::ClosePane => self.finish_close(slot),
             }
         }
-        let events: Vec<egui::Event> = ui.ctx().input(|i| i.events.clone());
+        // Input isolation (CHG-200): while a text edit holds keyboard
+        // focus the events belong to the edit, never the PTY.
+        let events: Vec<egui::Event> = if ui.ctx().egui_wants_keyboard_input() {
+            Vec::new()
+        } else {
+            ui.ctx().input(|i| i.events.clone())
+        };
         let mut stdin_bytes: Vec<u8> = Vec::new();
         let mut target: Option<PaneKey> = None;
         if let Some(entry) = self.panes.get_mut(&self.focused) {
@@ -2088,7 +2104,25 @@ impl RidgeApp {
 
 use ridge_client::ids::CommandId;
 
-fn settings_dir() -> std::path::PathBuf {
+/// The workspace root (CHG-200): the configured default cwd when it is
+/// absolute and exists, else the desktop working directory.
+pub fn resolve_fs_root(default_cwd: &str, current_dir: &str) -> String {
+    let configured = default_cwd.trim();
+    if !configured.is_empty() {
+        let path = std::path::Path::new(configured);
+        if path.is_absolute() && path.exists() {
+            return configured.to_string();
+        }
+    }
+    current_dir.to_string()
+}
+
+/// Load the persisted settings (boot seam, CHG-200).
+pub fn load_settings() -> Settings {
+    shared_settings().1
+}
+
+pub fn settings_dir() -> std::path::PathBuf {
     std::env::var("LOCALAPPDATA")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|_| std::env::temp_dir())
@@ -2873,34 +2907,54 @@ impl eframe::App for RidgeApp {
                             .title
                             .clone()
                             .unwrap_or_else(|| workspace_title.clone());
+                        // Header-wide grab (CHG-200): the whole strip
+                        // drags the pane — buttons/labels consume their
+                        // own clicks first (the titlebar pattern).
+                        let grab = ui.interact(
+                            header_rect,
+                            ui.id().with(("pane-grab", slot)),
+                            egui::Sense::click_and_drag(),
+                        );
+                        if grab.drag_started() {
+                            self.drag_pane = Some(slot);
+                        }
                         let response = ui.add(
                             egui::Label::new(
                                 egui::RichText::new(&proc_name)
                                     .size(crate::ui_kit::TEXT_SM)
                                     .color(proc_color),
                             )
-                            .sense(egui::Sense::click_and_drag()),
+                            .sense(egui::Sense::click()),
                         );
-                        // Dock drag source (CHG-177).
-                        if response.drag_started() {
-                            self.drag_pane = Some(slot);
-                        }
                         if let Some(cwd) = &meta.cwd {
                             ui.label(
                                 egui::RichText::new(" · ")
                                     .size(crate::ui_kit::TEXT_SM)
                                     .color(sep_color),
                             );
-                            let cwd_response = ui.add(
-                                egui::Label::new(
-                                    egui::RichText::new(cwd)
-                                        .size(crate::ui_kit::TEXT_SM)
-                                        .color(cwd_color),
-                                )
-                                .sense(egui::Sense::click_and_drag()),
+                            ui.label(
+                                egui::RichText::new(cwd)
+                                    .size(crate::ui_kit::TEXT_SM)
+                                    .color(cwd_color),
                             );
-                            if cwd_response.drag_started() {
-                                self.drag_pane = Some(slot);
+                        }
+                        // Working-tree chip (CHG-200): the old diff-pill
+                        // tag rides the header again.
+                        #[cfg(not(target_arch = "wasm32"))]
+                        if let Some(snapshot) = &self.git_snapshot {
+                            if let Some(status) = &snapshot.status {
+                                if status.is_git_repo {
+                                    let files = status.staged.len()
+                                        + status.changes.len()
+                                        + status.untracked.len();
+                                    if files > 0 {
+                                        crate::ui_kit::pill(
+                                            ui,
+                                            &format!("±{files}"),
+                                            ui.visuals().selection.bg_fill,
+                                        );
+                                    }
+                                }
                             }
                         }
                         // Pane zoom (CHG-183): double-click toggles the

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-224b6b417ae7",
+  "changeId": "CHG-200",
+  "specHash": "68213d3334f538daf79e144a0b96612eb2f98b2eaf220f09ed121206c6cc85d1",
+  "workspaceHash": "a83504819aab9bff867afea33e7274768136039d4fca15231972b728a9a2597e",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-FIELD-DEFECT-FIXES",
+      "checkId": "field_fixes",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "settings_center",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "根解析/主题映射纯测回归（含既有全套）",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-22T09:19:56.783Z",
+  "diagnostics": [],
+  "eventId": "951f39f2-1dc4-400e-9451-410bcdc47bcd"
+}

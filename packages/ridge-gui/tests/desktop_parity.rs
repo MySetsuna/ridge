@@ -76,7 +76,11 @@ fn kernel_guard_outlives_the_builder_scope() {
     // Simulate the window-builder closure: its captures drop at the end of
     // the block; only what the app keeps survives.
     let mut app = {
-        let mut app = ridge_gui::RidgeApp::new(link, endpoint.clone());
+        let mut app = ridge_gui::RidgeApp::new(
+            link,
+            endpoint.clone(),
+            std::env::temp_dir().display().to_string(),
+        );
         app.keep_alive(Box::new(kernel));
         app
     };

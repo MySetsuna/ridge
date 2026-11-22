@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "id": "951f39f2-1dc4-400e-9451-410bcdc47bcd",
+  "at": "2026-11-22T09:19:56.785Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-200",
+  "buildId": "BUILD-224b6b417ae7",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-224b6b417ae7",
+    "changeId": "CHG-200",
+    "specHash": "68213d3334f538daf79e144a0b96612eb2f98b2eaf220f09ed121206c6cc85d1",
+    "workspaceHash": "a83504819aab9bff867afea33e7274768136039d4fca15231972b728a9a2597e",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-FIELD-DEFECT-FIXES",
+        "checkId": "field_fixes",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "settings_center",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "根解析/主题映射纯测回归（含既有全套）",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-22T09:19:56.783Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "cef3262911604f2e7994bd6b409149f9aa50c884166cce77f5a730ecff8c7d3b",
+        "after": "f74128a03ae62cf6f303b05f87f5b60688e9595a7217233872a82b8ca8dcadb1"
+      },
+      {
+        "path": "packages/ridge-gui/src/main.rs",
+        "before": "c4273043a01559f451f757af4b490cfa160a391ea6da5fa33d797c23679e01c3",
+        "after": "272a73f2fb76bdc57939000d67c7c04a61bcaed468999e665e7ba98187dcc2bd"
+      },
+      {
+        "path": "packages/ridge-gui/tests/desktop_parity.rs",
+        "before": "0ae4c73bc7f842ac7946d69242e3a796d8391d8954cda8fe7608fce9a54c937b",
+        "after": "c39b4dc5287979a4e3e492ac74a3b160e4a58a50b4b54b6527303cc14a8d8267"
+      },
+      {
+        "path": "packages/ridge-gui/tests/settings_center.rs",
+        "before": "698a65f8e6dc21f9b9a334a35d50bd17c59f9a6bb057af47f0fcd18bb0a9e7fd",
+        "after": "723c3ee567c1136a3be9b25aa005b959f8d5de11ac0def9fbe1eb947d91a92ed"
+      },
+      {
+        "path": "specs/l4-field-defect-fixes.md",
+        "before": "bb00b342d5830fdb8e4c9a8e56a10ed654d89c386a8226a2141e407e068d7baf",
+        "after": "89ff9514c79fe0882d34312000b00ffeb73fac9ebf2abbf220c7d67575ec8ff3"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/951f39f2-1dc4-400e-9451-410bcdc47bcd.log"
+  }
+}

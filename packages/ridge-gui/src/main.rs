@@ -58,9 +58,19 @@ fn run_gui() -> ExitCode {
     // kernel FS root or every pane is rejected as outside the sandbox).
     // Shared-runtime discovery/attach replaces this in the runtime-
     // continuity rounds; detach semantics are already the default.
-    let data_dir =
-        std::env::temp_dir().join(format!("ridge-gui-skeleton-{}", uuid::Uuid::new_v4()));
-    let fs_root = std::env::current_dir().unwrap_or_else(|_| std::env::temp_dir());
+    // CHG-200: stable kernel state dir (random temp lost all state per
+    // launch) and the resolved workspace root (default cwd wins).
+    let data_dir = ridge_gui::app::settings_dir().join("data");
+    let current = std::env::current_dir()
+        .unwrap_or_else(|_| std::env::temp_dir())
+        .display()
+        .to_string();
+    let settings = ridge_gui::app::load_settings();
+    let fs_root = std::path::PathBuf::from(ridge_gui::app::resolve_fs_root(
+        &settings.default_cwd,
+        &current,
+    ));
+    let root_str = fs_root.display().to_string();
     let kernel = match ridge_client::probe::boot_inprocess_roots(data_dir, fs_root) {
         Ok(kernel) => kernel,
         Err(error) => {
@@ -89,7 +99,11 @@ fn run_gui() -> ExitCode {
         "Ridge",
         options,
         Box::new(move |_cc| {
-            let mut app = ridge_gui::RidgeApp::new(link, kernel.endpoint.clone());
+            let mut app = ridge_gui::RidgeApp::new(
+                link,
+                kernel.endpoint.clone(),
+                root_str.clone(),
+            );
             // The window-builder closure is dropped right after this call;
             // the kernel guard must live inside the app or every pane dies.
             app.keep_alive(Box::new(kernel));
