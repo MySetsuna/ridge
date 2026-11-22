@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "fd2a21d2-4c8f-4a87-bb84-21c4124ebfc9",
+  "at": "2026-11-22T06:04:53.643Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-198",
+  "data": {
+    "title": "Wasm HostLink transport slice",
+    "implementation": "REQUIRED"
+  }
+}

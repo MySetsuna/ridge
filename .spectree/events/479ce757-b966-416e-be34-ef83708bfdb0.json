@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "479ce757-b966-416e-be34-ef83708bfdb0",
+  "at": "2026-11-22T06:07:57.802Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-198",
+  "buildId": "BUILD-513cbe22550a",
+  "data": {
+    "previousBuildId": "BUILD-047066ffd817",
+    "testEvidence": {
+      "buildId": "BUILD-047066ffd817",
+      "workspaceHash": "e0d2332d85c01ee3e34ef1904e6d118ed99fd64794dd1b42223c08b5bd715b62",
+      "verifiedAt": "2026-11-22T06:07:48.754Z",
+      "eventId": "a8a75fcd-83c1-4da4-87de-4df8ef382572"
+    },
+    "absorbed": [
+      "changes/CHG-198.md",
+      "packages/ridge-gui/src/web.rs",
+      "packages/ridge-gui/tests/web_target.rs",
+      "specs/l4-wasm-hostlink.md"
+    ],
+    "activated": [
+      "L4-WASM-HOSTLINK"
+    ],
+    "archived": []
+  }
+}

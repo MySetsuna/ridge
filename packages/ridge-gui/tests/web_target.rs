@@ -73,6 +73,12 @@ fn entry_gating_keeps_native_paths_out_of_wasm() {
     // and the native probe never enters the wasm build.
     assert!(main_rs.contains("#[cfg(target_arch = \"wasm32\")]"), "wasm branch exists");
     assert!(web_rs.contains("DisconnectedLink"), "honest disconnected start");
+    // CHG-198: the wasm HostLink slice wires the real fetch transport
+    // when a kernel URL is present, and keeps the disconnected fallback.
+    assert!(web_rs.contains("FetchKernelTransport"), "fetch transport wired");
+    assert!(web_rs.contains("CoopLink"), "recovery link wrapper wired");
+    assert!(web_rs.contains("link_params_from"), "query parsing present");
+    assert!(web_rs.contains("?kernel="), "documented query contract");
     assert!(
         client_lib.contains("#[cfg(not(target_arch = \"wasm32\"))]\npub mod probe;"),
         "probe stays native-only"

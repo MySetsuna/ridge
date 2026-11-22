@@ -20,14 +20,29 @@ pub fn start() {
         let Ok(canvas) = element.dyn_into::<web_sys::HtmlCanvasElement>() else {
             return;
         };
+        // CHG-198: the wasm HostLink slice - ?kernel=<url>&token=<tok>
+        // builds the real fetch transport; anything else stays honestly
+        // disconnected.
+        let link_params = window
+            .location()
+            .search()
+            .ok()
+            .and_then(|search| link_params_from(&search));
         let runner = eframe::WebRunner::new();
         let start = runner.start(
             canvas,
             options,
-            Box::new(|_cc| {
-                Ok(Box::new(crate::RidgeApp::new(Box::new(
-                    ridge_client::DisconnectedLink,
-                ))) as Box<dyn eframe::App>)
+            Box::new(move |_cc| {
+                let link: Box<dyn ridge_client::transport::LinkPort> = match &link_params {
+                    Some((base, token)) => Box::new(ridge_client::transport::CoopLink::new(
+                        ridge_client::transport::FetchKernelTransport {
+                            base: base.clone(),
+                            token: token.clone(),
+                        },
+                    )),
+                    None => Box::new(ridge_client::DisconnectedLink),
+                };
+                Ok(Box::new(crate::RidgeApp::new(link)) as Box<dyn eframe::App>)
             }),
         );
         if let Err(error) = start.await {
@@ -36,6 +51,27 @@ pub fn start() {
     });
 }
 
+
+/// Parse the kernel endpoint and token out of the page query
+/// (`?kernel=<url>&token=<tok>`, CHG-198).
+pub fn link_params_from(search: &str) -> Option<(String, String)> {
+    let mut base = None;
+    let mut token = String::new();
+    for pair in search.trim_start_matches('?').split('&') {
+        let mut parts = pair.splitn(2, '=');
+        let key = parts.next().unwrap_or_default();
+        let value = parts.next().unwrap_or_default();
+        if value.is_empty() {
+            continue;
+        }
+        match key {
+            "kernel" => base = Some(value.to_string()),
+            "token" => token = value.to_string(),
+            _ => {}
+        }
+    }
+    Some((base?, token))
+}
 
 /// Tiny liveness export for the offline shell probe (CHG-166): proves the
 /// wasm bundle runs from the cached shell with no network at all.

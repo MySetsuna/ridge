@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "a8a75fcd-83c1-4da4-87de-4df8ef382572",
+  "at": "2026-11-22T06:07:48.755Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-198",
+  "buildId": "BUILD-047066ffd817",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-047066ffd817",
+    "changeId": "CHG-198",
+    "specHash": "201f5c91f8fc3b21dc55f48472dd23eb4efa2f1b3e7e3ead3c2e0913f5d538e9",
+    "workspaceHash": "e0d2332d85c01ee3e34ef1904e6d118ed99fd64794dd1b42223c08b5bd715b62",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-WASM-HOSTLINK",
+        "checkId": "wasm_hostlink",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "web_target",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "PWA 壳/入口门控断言 + 传输接线文件级断言",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-22T06:07:48.754Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/web.rs",
+        "before": "d74fdaa0bd6fe877d9bc91eae17857d0a6679e11128a567c6afdf7d6f0d211a8",
+        "after": "3d43ef551ead1c1d96803a47dc849eef2d580b66de52afb2eed59b27d1a329a1"
+      },
+      {
+        "path": "packages/ridge-gui/tests/web_target.rs",
+        "before": "790143d052b87925b6c3bff5f5295bab387e1674f1fec82df04dd2aac8cc4dd8",
+        "after": "dd83f9547aa34d23a259b3a57ae065f3a5ae21c9e0b1bbdf1ed9d341bfe38db3"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/a8a75fcd-83c1-4da4-87de-4df8ef382572.log"
+  }
+}
