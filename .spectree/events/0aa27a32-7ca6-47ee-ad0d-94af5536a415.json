@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "0aa27a32-7ca6-47ee-ad0d-94af5536a415",
+  "at": "2026-11-22T05:32:05.998Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-195",
+  "data": {
+    "title": "Explorer second pass: keyboard, multi-select, drag-drop",
+    "implementation": "REQUIRED"
+  }
+}

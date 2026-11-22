@@ -263,6 +263,9 @@ pub struct RidgeApp {
     /// Destructive git action waiting on the confirm dialog (CHG-194).
     #[cfg(not(target_arch = "wasm32"))]
     pending_git_action: Option<GitAction>,
+    /// Files riding an explorer drag (CHG-195).
+    #[cfg(not(target_arch = "wasm32"))]
+    file_drag: Option<crate::explorer_ops::DragPayload>,
     store: SettingsStore,
     settings: Settings,
     settings_panel: SettingsPanel,
@@ -395,6 +398,7 @@ impl RidgeApp {
             pending_host_remove: None,
             pending_explorer_delete: None,
             pending_git_action: None,
+            file_drag: None,
             drag_pane: None,
             mobile_section: crate::mobile::MobileSection::Terminal,
             pane_meta: HashMap::new(),
@@ -899,6 +903,23 @@ impl RidgeApp {
                         .input(|input| input.pointer.hover_pos())
                         .filter(|pos| body_rect.contains(*pos))
                         .map(|pos| (pos.x - body_rect.min.x, pos.y - body_rect.min.y));
+                    // File drag & drop (CHG-195): release over the body
+                    // pastes the dragged paths into this pane.
+                    #[cfg(not(target_arch = "wasm32"))]
+                    if let Some(payload) = self.file_drag.clone() {
+                        if pointer_pos.is_some()
+                            && ui.input(|input| input.pointer.any_released())
+                        {
+                            let bytes = crate::explorer_ops::paste_bytes(
+                                &payload,
+                                view.terminal().modes().bracketed_paste,
+                            );
+                            if let Some(key) = entry.key {
+                                plan.stdin.push((key, bytes));
+                            }
+                            self.file_drag = None;
+                        }
+                    }
                     if claimed {
                         let snapshot = crate::input::PointerSnapshot {
                             pos: pointer_pos,
@@ -1443,6 +1464,14 @@ impl RidgeApp {
         self.flush_settings();
     }
 
+    /// A drag released outside a pane cancels it (CHG-195).
+    #[cfg(not(target_arch = "wasm32"))]
+    fn clear_dead_drags(&mut self, ui: &egui::Ui) {
+        if self.file_drag.is_some() && ui.input(|input| input.pointer.any_released()) {
+            self.file_drag = None;
+        }
+    }
+
     /// Copy-relative path of a pane cwd (CHG-189): root-relative on
     /// desktop, basename where no root exists (the web build).
     fn cwd_relative(&self, cwd: &str) -> String {
@@ -1750,6 +1779,9 @@ impl RidgeApp {
                     if let Some(service) = &mut self.explorer_service {
                         service.act(&fs_action);
                     }
+                }
+                crate::explorer::ExplorerAction::Drag(payload) => {
+                    self.file_drag = Some(payload);
                 }
                 crate::explorer::ExplorerAction::ConfirmDelete(path) => {
                     self.pending_explorer_delete = Some(path.clone());
@@ -2920,6 +2952,8 @@ impl eframe::App for RidgeApp {
 
         ui.ctx()
             .request_repaint_after(std::time::Duration::from_millis(200));
+        #[cfg(not(target_arch = "wasm32"))]
+        self.clear_dead_drags(ui);
     }
 
     fn on_exit(&mut self) {

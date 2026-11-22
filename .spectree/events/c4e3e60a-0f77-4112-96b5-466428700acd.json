@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "id": "c4e3e60a-0f77-4112-96b5-466428700acd",
+  "at": "2026-11-22T05:46:59.707Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-195",
+  "buildId": "BUILD-3e599b95b5c0",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-3e599b95b5c0",
+    "changeId": "CHG-195",
+    "specHash": "3a959b50ee16c988b3f624052d827e9b4fcb9e93f35c90d46a2b4a82407fd75c",
+    "workspaceHash": "ee7a648445edda0d615af25d84a106a61847c647ff01065d33f94b29b26a7165",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-EXPLORER-TWO",
+        "checkId": "explorer_two",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "explorer",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "导航/多选/拖放负载纯测 + 既有真内核回路",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-22T05:46:59.706Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "af84bd4daaaaa92dd75ffcc009d7e3743a096243f6f29bce12e1e8de96acefe8",
+        "after": "b7a7c8f13b07a6c15c0401a4623a18181c76656cee0e690c94c958580586810a"
+      },
+      {
+        "path": "packages/ridge-gui/src/explorer.rs",
+        "before": "4694aaf82db7eb92ced6e5ed7f8f049aca201a7440ccf119be4dea9ee54fa455",
+        "after": "780fc47f0b9f0e53430b4de0866dd0b646b0f862ee8627b13fcc605f61eead90"
+      },
+      {
+        "path": "packages/ridge-gui/src/explorer_ops.rs",
+        "before": null,
+        "after": "2a30f7375bd9233247ae23d998ffdc9ab8ab23ffeb93fb5f8bd79cbb799c9031"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "a768166df8e5069d5e76d7e8b1de898d8d426cac4eaa39ad0781b35e3415969a",
+        "after": "f56aa16bb7f692ddb1c69dcb6671c7c21be9e4a53f5096ac0cac115e75ddb6a7"
+      },
+      {
+        "path": "packages/ridge-gui/tests/explorer.rs",
+        "before": "57fe2d14c7ef9f9fcd8c15f11267a0c2ae40fcec17ca9a8108df1328cf670892",
+        "after": "bcd59312cfbd93230a960afc8187e5f02b2f35104ebdf389890018a4e68e0ef3"
+      },
+      {
+        "path": "specs/l4-explorer-two.md",
+        "before": "2dfdb3287570f0cd33202595cd30f9da01059c1a3969b055d4486ae5521b3f1e",
+        "after": "5aedde6ac5fb277d36457284485cf90d590a8048e2b1e616f2602111598f6a81"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/c4e3e60a-0f77-4112-96b5-466428700acd.log"
+  }
+}

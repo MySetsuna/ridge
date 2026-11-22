@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-3e599b95b5c0",
+  "changeId": "CHG-195",
+  "specHash": "3a959b50ee16c988b3f624052d827e9b4fcb9e93f35c90d46a2b4a82407fd75c",
+  "workspaceHash": "ee7a648445edda0d615af25d84a106a61847c647ff01065d33f94b29b26a7165",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-EXPLORER-TWO",
+      "checkId": "explorer_two",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "explorer",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "导航/多选/拖放负载纯测 + 既有真内核回路",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-22T05:46:59.706Z",
+  "diagnostics": [],
+  "eventId": "c4e3e60a-0f77-4112-96b5-466428700acd"
+}

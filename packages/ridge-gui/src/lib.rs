@@ -20,6 +20,8 @@ pub mod editor_recovery;
 pub mod editor_tabs;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod explorer;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod explorer_ops;
 pub mod quick_open;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod git_panel;

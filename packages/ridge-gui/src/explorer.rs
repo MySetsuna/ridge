@@ -108,6 +108,10 @@ pub struct ExplorerState {
     pub editing: Option<InlineEdit>,
     /// Cut/copy clipboard: (path, cut?).
     pub clipboard: Option<(String, bool)>,
+    /// Keyboard cursor + multi-select (CHG-195).
+    pub select: crate::explorer_ops::SelectState,
+    /// Files riding the current row drag (CHG-195).
+    pub dragging: Option<Vec<String>>,
 }
 
 /// A pending background fetch (the view hands these to the service).
@@ -371,6 +375,41 @@ pub fn draw(
         if rows.is_empty() {
             crate::ui_kit::empty_state(ui, crate::i18n::t("explorer.empty"));
         }
+        let paths: Vec<String> = rows.iter().map(|row| row.row.path.clone()).collect();
+        // Root keyboard coordinator (CHG-195): arrows/Home/End walk the
+        // rows while the tree holds focus; Enter activates.
+        let mut activate_cursor = false;
+        if state.select.focused {
+            let count = rows.len();
+            if ui
+                .input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::ArrowDown))
+            {
+                state.select.move_by(count, true);
+            }
+            if ui
+                .input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::ArrowUp))
+            {
+                state.select.move_by(count, false);
+            }
+            if ui
+                .input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::Home))
+            {
+                state.select.move_edge(count, false);
+            }
+            if ui
+                .input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::End))
+            {
+                state.select.move_edge(count, true);
+            }
+            if ui
+                .input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::Enter))
+            {
+                activate_cursor = true;
+            }
+        }
+        // Drag payload + folder drop target (CHG-195).
+
+        let mut drop_dir: Option<String> = None;
         // Inline create slot: after the anchor's last descendant.
         let mut create_at = None;
         if let Some(edit) = &state.editing {
@@ -440,7 +479,17 @@ pub fn draw(
                     ui.add(egui::Label::new(text).selectable(false));
                 });
             });
+            if state.select.cursor == Some(index) {
+                ui.painter().rect_filled(
+                    rect,
+                    crate::ui_kit::RADIUS_SM,
+                    ui.visuals().selection.bg_fill.gamma_multiply(0.30),
+                );
+            }
             if response.clicked() {
+                state.select.focused = true;
+                let (ctrl, shift) = ui.input(|input| (input.modifiers.ctrl, input.modifiers.shift));
+                state.select.click(index, &row.path, ctrl, shift, &paths);
                 if row.is_dir {
                     if let Some(request) = state.toggle(&row.path) {
                         actions.push(ExplorerAction::Fetch(request));
@@ -448,6 +497,31 @@ pub fn draw(
                 } else {
                     actions.push(ExplorerAction::Open(row.path.clone()));
                 }
+            }
+            if activate_cursor && state.select.cursor == Some(index) {
+                if row.is_dir {
+                    if let Some(request) = state.toggle(&row.path) {
+                        actions.push(ExplorerAction::Fetch(request));
+                    }
+                } else {
+                    actions.push(ExplorerAction::Open(row.path.clone()));
+                }
+            }
+            // Drag source (CHG-195): the selection rides together.
+            if response.dragged() {
+                let drag_paths = if state.select.selected.contains(&row.path) {
+                    state.select.selected.iter().cloned().collect()
+                } else {
+                    vec![row.path.clone()]
+                };
+                state.dragging = Some(drag_paths.clone());
+                actions.push(ExplorerAction::Drag(
+                    crate::explorer_ops::DragPayload { paths: drag_paths },
+                ));
+            }
+            // Drop target (CHG-195): hover a folder during a drag.
+            if row.is_dir && response.hovered() {
+                drop_dir = Some(row.path.clone());
             }
             // The tauri-era row context menus (CHG-172/188).
             response.context_menu(|ui| {
@@ -521,6 +595,19 @@ pub fn draw(
         if create_at == Some(rows.len()) {
             draw_inline_edit(ui, &mut actions, state);
         }
+        // Drop on a folder row moves the dragged paths (CHG-195).
+        if ui.input(|input| input.pointer.any_released()) {
+            if let (Some(paths), Some(dir)) = (state.dragging.clone(), drop_dir) {
+                for from in &paths {
+                    let name = from.rsplit_once(['/', '\\']).map(|(_, n)| n).unwrap_or(from);
+                    actions.push(ExplorerAction::Fs(FsAction::Move {
+                        from: from.clone(),
+                        to: join_child(&dir, name),
+                    }));
+                }
+            }
+            state.dragging = None;
+        }
         if state.has_more.values().any(|more| *more) {
             for (path, more) in &state.has_more {
                 if *more {
@@ -538,105 +625,9 @@ pub fn draw(
     });
     actions
 }
-// ── File operations (CHG-188) ─────────────────────────────────────────
+// ── File operations live in explorer_ops (CHG-195 split) ──────────
 
-/// File-operation intents over the typed fs command surface (the old
-/// Explorer's create/rename/delete/cut/paste). Never raw git/fs argv.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum FsAction {
-    CreateFile { parent: String, name: String },
-    CreateDir { parent: String, name: String },
-    Rename { from: String, to: String },
-    Delete { path: String },
-    Copy { from: String, to: String },
-    Move { from: String, to: String },
-}
-
-/// Join a child name under a directory (separator follows the parent).
-pub fn join_child(parent: &str, name: &str) -> String {
-    let sep = if parent.contains('\\') && !parent.contains('/') {
-        '\\'
-    } else {
-        '/'
-    };
-    format!("{}{}{}", parent.trim_end_matches(['/', '\\']), sep, name)
-}
-
-/// The WS-command pair for one action (pure; the dispatch contract).
-pub fn fs_request(action: &FsAction) -> (&'static str, serde_json::Value) {
-    match action {
-        FsAction::CreateFile { parent, name } => (
-            "create_file",
-            serde_json::json!({ "path": join_child(parent, name) }),
-        ),
-        FsAction::CreateDir { parent, name } => (
-            "create_directory",
-            serde_json::json!({ "path": join_child(parent, name) }),
-        ),
-        FsAction::Rename { from, to } => (
-            "rename_path",
-            serde_json::json!({ "from": from, "to": to }),
-        ),
-        FsAction::Delete { path } => {
-            ("delete_path", serde_json::json!({ "path": path }))
-        }
-        FsAction::Copy { from, to } => (
-            "copy_path",
-            serde_json::json!({ "from": from, "to": to, "overwrite": false }),
-        ),
-        FsAction::Move { from, to } => {
-            ("move_path", serde_json::json!({ "from": from, "to": to }))
-        }
-    }
-}
-
-/// Inline create/rename editing (the old inline input row).
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct InlineEdit {
-    /// Parent directory (create) or the row's own path (rename).
-    pub anchor: String,
-    /// `Some(original)` = rename mode.
-    pub rename_from: Option<String>,
-    pub is_dir: bool,
-    pub draft: String,
-}
-
-impl InlineEdit {
-    /// A draft is committable when it names something without path
-    /// separators.
-    pub fn committable(&self) -> bool {
-        let name = self.draft.trim();
-        !name.is_empty() && !name.contains('/') && !name.contains('\\')
-    }
-
-    /// The action a commit produces.
-    pub fn action(&self) -> Option<FsAction> {
-        if !self.committable() {
-            return None;
-        }
-        let name = self.draft.trim();
-        match &self.rename_from {
-            Some(from) => {
-                let parent = from.rsplit_once(['/', '\\']).map(|(p, _)| p)?;
-                Some(FsAction::Rename {
-                    from: from.clone(),
-                    to: join_child(parent, name),
-                })
-            }
-            None => Some(if self.is_dir {
-                FsAction::CreateDir {
-                    parent: self.anchor.clone(),
-                    name: name.to_string(),
-                }
-            } else {
-                FsAction::CreateFile {
-                    parent: self.anchor.clone(),
-                    name: name.to_string(),
-                }
-            }),
-        }
-    }
-}
+pub use crate::explorer_ops::{fs_request, join_child, FsAction, InlineEdit};
 
 /// What one interaction with the tree asks the app to do.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -648,4 +639,6 @@ pub enum ExplorerAction {
     SearchInFolder(String),
     /// Destructive: the app confirms before issuing `Fs(Delete)`.
     ConfirmDelete(String),
+    /// A drag payload in flight (CHG-195).
+    Drag(crate::explorer_ops::DragPayload),
 }

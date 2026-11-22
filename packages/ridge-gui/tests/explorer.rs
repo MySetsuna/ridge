@@ -288,3 +288,60 @@ fn wait_fs(service: &mut ridge_gui::explorer::ExplorerService) -> Result<(), Str
         std::thread::sleep(std::time::Duration::from_millis(25));
     }
 }
+
+// ── Keyboard / multi-select / drag-drop (CHG-195) ─────────────────────
+
+use ridge_gui::explorer_ops::{drop_action, paste_bytes, DragPayload, DropAction, SelectState};
+
+#[test]
+fn select_state_handles_modifiers_and_keyboard() {
+    let rows = vec!["a".to_string(), "b".to_string(), "c".to_string(), "d".to_string()];
+    let mut select = SelectState::default();
+    // Plain click: exclusive selection + cursor.
+    select.click(1, "b", false, false, &rows);
+    assert_eq!(select.selected.len(), 1);
+    assert!(select.selected.contains("b"));
+    assert_eq!(select.cursor, Some(1));
+    // Ctrl click toggles.
+    select.click(2, "c", true, false, &rows);
+    assert_eq!(select.selected.len(), 2);
+    select.click(2, "c", true, false, &rows);
+    assert_eq!(select.selected.len(), 1);
+    // Shift click ranges from the anchor.
+    select.click(3, "d", false, true, &rows);
+    assert!(select.selected.contains("c") && select.selected.contains("d"), "range from anchor 2");
+    // Keyboard walk + edges.
+    select.move_by(4, true);
+    assert_eq!(select.cursor, Some(3), "clamped at the end");
+    select.move_by(4, false);
+    assert_eq!(select.cursor, Some(2));
+    select.move_edge(4, true);
+    assert_eq!(select.cursor, Some(3));
+    select.move_edge(4, false);
+    assert_eq!(select.cursor, Some(0));
+}
+
+#[test]
+fn drop_actions_resolve_folder_move_and_pane_paste() {
+    let payload = DragPayload {
+        paths: vec!["/a/x.txt".into(), "/a/y.txt".into()],
+    };
+    // Drop on a folder moves each dragged path into it.
+    match drop_action(&payload, Some("/a/dir")) {
+        Some(DropAction::Move { from, to_dir }) => {
+            assert_eq!(from.len(), 2);
+            assert_eq!(to_dir, "/a/dir");
+        }
+        other => panic!("expected move, got {other:?}"),
+    }
+    // Drop on a pane pastes the absolute paths (space-joined, bracketed).
+    match drop_action(&payload, None) {
+        Some(DropAction::Paste(paths)) => assert_eq!(paths.len(), 2),
+        other => panic!("expected paste, got {other:?}"),
+    }
+    let bytes = paste_bytes(&payload, true);
+    assert_eq!(bytes, "\x1b[200~/a/x.txt /a/y.txt\x1b[201~".as_bytes());
+    // Empty payloads drop nothing.
+    let empty = DragPayload { paths: Vec::new() };
+    assert_eq!(drop_action(&empty, Some("/a")), None);
+}

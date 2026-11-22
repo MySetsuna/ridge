@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "91c16d9b-fc99-4ec2-b881-ce5423782f92",
+  "at": "2026-11-22T05:42:37.246Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-195",
+  "buildId": "BUILD-591bc3b51a30",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-591bc3b51a30",
+    "changeId": "CHG-195",
+    "specHash": "ddb3b72473c8760982725918576133b1d3ea9f4f4edf29bb1e386c38cfbffe91",
+    "workspaceHash": "0a80357d80be9acc2c0580c8885fe487cfe8af6adcbeb0ed10bb9bc6c9fe5d87",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "NOT_RUN",
+    "acceptanceStatus": "NOT_RUN",
+    "acceptanceResults": [],
+    "valid": false,
+    "verifiedAt": "2026-11-22T05:42:37.244Z",
+    "diagnostics": [
+      {
+        "code": "POLICY_E_UNAUTHORIZED_DIFF",
+        "severity": "ERROR",
+        "message": "changed path is outside locked targets: packages/ridge-gui/src/lib.rs",
+        "path": "packages/ridge-gui/src/lib.rs"
+      }
+    ],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "af84bd4daaaaa92dd75ffcc009d7e3743a096243f6f29bce12e1e8de96acefe8",
+        "after": "e244e7fe73c3557cdb262d67dfb43b5cc7a43bdb15c673f34bcd2bfda8574049"
+      },
+      {
+        "path": "packages/ridge-gui/src/explorer.rs",
+        "before": "4694aaf82db7eb92ced6e5ed7f8f049aca201a7440ccf119be4dea9ee54fa455",
+        "after": "780fc47f0b9f0e53430b4de0866dd0b646b0f862ee8627b13fcc605f61eead90"
+      },
+      {
+        "path": "packages/ridge-gui/src/explorer_ops.rs",
+        "before": null,
+        "after": "2a30f7375bd9233247ae23d998ffdc9ab8ab23ffeb93fb5f8bd79cbb799c9031"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "a768166df8e5069d5e76d7e8b1de898d8d426cac4eaa39ad0781b35e3415969a",
+        "after": "f56aa16bb7f692ddb1c69dcb6671c7c21be9e4a53f5096ac0cac115e75ddb6a7"
+      },
+      {
+        "path": "packages/ridge-gui/tests/explorer.rs",
+        "before": "57fe2d14c7ef9f9fcd8c15f11267a0c2ae40fcec17ca9a8108df1328cf670892",
+        "after": "bcd59312cfbd93230a960afc8187e5f02b2f35104ebdf389890018a4e68e0ef3"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/91c16d9b-fc99-4ec2-b881-ce5423782f92.log"
+  }
+}
