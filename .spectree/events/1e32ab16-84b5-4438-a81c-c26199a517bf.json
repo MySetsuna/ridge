@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "1e32ab16-84b5-4438-a81c-c26199a517bf",
+  "at": "2026-11-22T10:46:28.301Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-202",
+  "data": {
+    "title": "ridge-cloud access: account and devices",
+    "implementation": "REQUIRED"
+  }
+}

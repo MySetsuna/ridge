@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "7c231a1c-a2cf-444a-a7e6-9dd9806e5dee",
+  "at": "2026-11-22T10:56:26.266Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-202",
+  "buildId": "BUILD-ec02a4cb2bdb",
+  "data": {
+    "previousBuildId": "BUILD-d8c7eb1c5358",
+    "testEvidence": {
+      "buildId": "BUILD-d8c7eb1c5358",
+      "workspaceHash": "a8ec7391a436e0e665f24a0b14e8f9ba5bce101aa9b623dfcdc3cdc291ab43f1",
+      "verifiedAt": "2026-11-22T10:55:56.774Z",
+      "eventId": "80185516-5a89-44a5-af58-2b63fdb02499"
+    },
+    "absorbed": [
+      "changes/CHG-202.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/cloud_panel.rs",
+      "packages/ridge-gui/src/i18n_catalog.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/tests/multi_host.rs",
+      "specs/l4-ridge-cloud-access.md"
+    ],
+    "activated": [
+      "L4-RIDGE-CLOUD-ACCESS"
+    ],
+    "archived": []
+  }
+}

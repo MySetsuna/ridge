@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "3aa328b3-1cc1-4c6f-baa9-c0572e2d1911",
+  "at": "2026-11-22T10:54:52.601Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-202",
+  "buildId": "BUILD-73344acbe249",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-73344acbe249",
+    "changeId": "CHG-202",
+    "specHash": "878ab75a4ec9f329da98be6ef5bcf0e1744b220acb391edee2f636712d215943",
+    "workspaceHash": "83f0bf54c9923b5e915d498834ee73c9fb0f6e112feea3fc8997add5e2ef8e58",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "NOT_RUN",
+    "acceptanceStatus": "NOT_RUN",
+    "acceptanceResults": [],
+    "valid": false,
+    "verifiedAt": "2026-11-22T10:54:52.593Z",
+    "diagnostics": [
+      {
+        "code": "POLICY_E_UNAUTHORIZED_DIFF",
+        "severity": "ERROR",
+        "message": "changed path is outside locked targets: packages/ridge-gui/src/lib.rs",
+        "path": "packages/ridge-gui/src/lib.rs"
+      }
+    ],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "e1a3c459ceaa176c093e87351a315ec8c203de0df1e01af50556510877015017",
+        "after": "638de04f97684c710a11074165460cfeaca46d321d780353144604a35a7b2e55"
+      },
+      {
+        "path": "packages/ridge-gui/src/cloud_panel.rs",
+        "before": null,
+        "after": "281fdb8198f82df639489c276e72abdf4c2c092fc2646f8ee20aef59ca8b28ab"
+      },
+      {
+        "path": "packages/ridge-gui/src/i18n_catalog.rs",
+        "before": "991737f2b97716f2442246876ab37c4ebd02f85a1b956a10919b2e9c64569427",
+        "after": "1bfaab9634ea2c50b606d4abb19a6703adff399d595c1f455574742d854f7e38"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "f56aa16bb7f692ddb1c69dcb6671c7c21be9e4a53f5096ac0cac115e75ddb6a7",
+        "after": "25f52e283fb617090421be0f2d14bf1bc680de12a3457ff300634224f11101c5"
+      },
+      {
+        "path": "packages/ridge-gui/tests/multi_host.rs",
+        "before": "bd48e4fb5e94c484550e056ef4e9e22c61f00f34e3cd7f333fa72270fecf0e78",
+        "after": "0341301fc0cb6f86fd933429d308ce7065e9828341cece7833bd005add260309"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/3aa328b3-1cc1-4c6f-baa9-c0572e2d1911.log"
+  }
+}

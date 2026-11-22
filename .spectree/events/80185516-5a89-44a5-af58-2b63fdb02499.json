@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "id": "80185516-5a89-44a5-af58-2b63fdb02499",
+  "at": "2026-11-22T10:55:56.775Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-202",
+  "buildId": "BUILD-d8c7eb1c5358",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-d8c7eb1c5358",
+    "changeId": "CHG-202",
+    "specHash": "3822d7677d1a4fd5b613ddcc60beec1726d638513f58c4961d8d482238d4830f",
+    "workspaceHash": "a8ec7391a436e0e665f24a0b14e8f9ba5bce101aa9b623dfcdc3cdc291ab43f1",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-RIDGE-CLOUD-ACCESS",
+        "checkId": "ridge_cloud",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "multi_host",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "云请求契约/响应解析纯测 + 内核 cloud_http 边界真回路",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-22T10:55:56.774Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "e1a3c459ceaa176c093e87351a315ec8c203de0df1e01af50556510877015017",
+        "after": "638de04f97684c710a11074165460cfeaca46d321d780353144604a35a7b2e55"
+      },
+      {
+        "path": "packages/ridge-gui/src/cloud_panel.rs",
+        "before": null,
+        "after": "281fdb8198f82df639489c276e72abdf4c2c092fc2646f8ee20aef59ca8b28ab"
+      },
+      {
+        "path": "packages/ridge-gui/src/i18n_catalog.rs",
+        "before": "991737f2b97716f2442246876ab37c4ebd02f85a1b956a10919b2e9c64569427",
+        "after": "1bfaab9634ea2c50b606d4abb19a6703adff399d595c1f455574742d854f7e38"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "f56aa16bb7f692ddb1c69dcb6671c7c21be9e4a53f5096ac0cac115e75ddb6a7",
+        "after": "25f52e283fb617090421be0f2d14bf1bc680de12a3457ff300634224f11101c5"
+      },
+      {
+        "path": "packages/ridge-gui/tests/multi_host.rs",
+        "before": "bd48e4fb5e94c484550e056ef4e9e22c61f00f34e3cd7f333fa72270fecf0e78",
+        "after": "0341301fc0cb6f86fd933429d308ce7065e9828341cece7833bd005add260309"
+      },
+      {
+        "path": "specs/l4-ridge-cloud-access.md",
+        "before": "91bb5b8f741c308a1a9664d2d6068c2a5c00ee3f8e19adff9714afc376689046",
+        "after": "b82bcfb62ecd1198b6994dc7b546c14df109567467e0fdf00d7d131afbc05258"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/80185516-5a89-44a5-af58-2b63fdb02499.log"
+  }
+}

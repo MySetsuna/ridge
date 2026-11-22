@@ -268,6 +268,13 @@ pub struct RidgeApp {
     /// Files riding an explorer drag (CHG-195).
     #[cfg(not(target_arch = "wasm32"))]
     file_drag: Option<crate::explorer_ops::DragPayload>,
+    /// ridge-cloud account + devices (CHG-202).
+    #[cfg(not(target_arch = "wasm32"))]
+    cloud_state: crate::cloud_panel::CloudState,
+    #[cfg(not(target_arch = "wasm32"))]
+    cloud_service: Option<crate::cloud_panel::CloudService>,
+    #[cfg(not(target_arch = "wasm32"))]
+    cloud_pending: Option<&'static str>,
     /// Attach awaiting a dock region pick (CHG-196).
     #[cfg(not(target_arch = "wasm32"))]
     dock_pick: Option<(String, String)>,
@@ -360,7 +367,7 @@ impl RidgeApp {
         let git_endpoint = endpoint.clone();
         let search_service = Some(crate::search_service::SearchService::new(endpoint.clone()));
         let hosts_service = Some(HostsService::new(endpoint.clone()));
-        let git = Some(GitService::new(endpoint, root.clone()));
+        let git = Some(GitService::new(endpoint.clone(), root.clone()));
         let (store, settings) = shared_settings();
         crate::i18n::set_locale_from_str(&settings.lang);
         // Crash recovery (CHG-168): reopen whatever the last crash left.
@@ -405,6 +412,12 @@ impl RidgeApp {
             pending_explorer_delete: None,
             pending_git_action: None,
             file_drag: None,
+            cloud_state: crate::cloud_panel::CloudState {
+                token: crate::cloud_panel::load_token(),
+                ..Default::default()
+            },
+            cloud_service: Some(crate::cloud_panel::CloudService::new(endpoint)),
+            cloud_pending: None,
             dock_pick: None,
             commune_history_seen: 0,
             drag_pane: None,
@@ -1241,6 +1254,45 @@ impl RidgeApp {
                 self.search_view.ingest(outcome);
             }
         }
+        let cloud_result = self.cloud_service.as_mut().and_then(|s| s.poll());
+        if let Some(result) = cloud_result {
+            let pending = self.cloud_pending.take();
+            match result {
+                Ok(value) => {
+                    let body = value.as_str().unwrap_or_default().to_string();
+                    match pending {
+                        Some("login") => match crate::cloud_panel::parse_auth(&body) {
+                            Ok((token, account)) => {
+                                crate::cloud_panel::save_token(&token);
+                                self.cloud_state.token = Some(token);
+                                self.cloud_state.account = Some(account);
+                                self.cloud_state.status =
+                                    Some(crate::i18n::t("cloud.logged_in").to_string());
+                                self.cloud_state.password.clear();
+                                if let Some(token) = self.cloud_state.token.clone() {
+                                    if let Some(service) = &mut self.cloud_service {
+                                        service
+                                            .call(crate::cloud_panel::devices_request(&token));
+                                        self.cloud_pending = Some("devices");
+                                    }
+                                }
+                            }
+                            Err(error) => self.cloud_state.status = Some(error),
+                        },
+                        Some("devices") => {
+                            self.cloud_state.devices =
+                                crate::cloud_panel::parse_devices(&body);
+                        }
+                        Some("checkin") => {
+                            self.cloud_state.status =
+                                Some(crate::i18n::t("cloud.checked_in").to_string());
+                        }
+                        _ => {}
+                    }
+                }
+                Err(error) => self.cloud_state.status = Some(error),
+            }
+        }
         if let Some(service) = &mut self.hosts_service {
             if let Some(result) = service.poll() {
                 match result {
@@ -1656,6 +1708,60 @@ impl RidgeApp {
             SidebarSection::Hosts => {
                 #[cfg(not(target_arch = "wasm32"))]
                 {
+                    // ridge-cloud account + devices (CHG-202).
+                    if self.cloud_state.token.is_some()
+                        && self.cloud_state.devices.is_empty()
+                        && self.cloud_pending.is_none()
+                    {
+                        self.cloud_pending = Some("devices");
+                        if let Some(token) = self.cloud_state.token.clone() {
+                            if let Some(service) = &mut self.cloud_service {
+                                service.call(crate::cloud_panel::devices_request(&token));
+                            }
+                        }
+                    }
+                    for action in crate::cloud_panel::draw(ui, &mut self.cloud_state) {
+                        match action {
+                            crate::cloud_panel::CloudAction::Login { email, password } => {
+                                if let Some(service) = &mut self.cloud_service {
+                                    service.call(crate::cloud_panel::login_request(
+                                        &email, &password,
+                                    ));
+                                    self.cloud_pending = Some("login");
+                                }
+                            }
+                            crate::cloud_panel::CloudAction::Logout => {
+                                crate::cloud_panel::clear_token();
+                                self.cloud_state = Default::default();
+                            }
+                            crate::cloud_panel::CloudAction::Checkin => {
+                                if let Some(token) = self.cloud_state.token.clone() {
+                                    if let Some(service) = &mut self.cloud_service {
+                                        service.call(crate::cloud_panel::checkin_request(&token));
+                                        self.cloud_pending = Some("checkin");
+                                    }
+                                }
+                            }
+                            crate::cloud_panel::CloudAction::RefreshDevices => {
+                                if let Some(token) = self.cloud_state.token.clone() {
+                                    if let Some(service) = &mut self.cloud_service {
+                                        service.call(crate::cloud_panel::devices_request(&token));
+                                        self.cloud_pending = Some("devices");
+                                    }
+                                }
+                            }
+                            crate::cloud_panel::CloudAction::AddDevice { id, name } => {
+                                if let Some(service) = &mut self.hosts_service {
+                                    service.act(&HostsAction::Upsert {
+                                        label: name,
+                                        addr: format!("{id}.9527127.xyz"),
+                                        id: id.clone(),
+                                        rdg: false,
+                                    });
+                                }
+                            }
+                        }
+                    }
                     let actions =
                         crate::hosts_panel::draw(ui, self.hosts.as_ref(), &mut self.hosts_state);
                     for action in actions {

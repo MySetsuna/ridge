@@ -53,6 +53,8 @@ pub mod ui_kit;
 pub mod pane_pills;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod hosts_panel;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod cloud_panel;
 pub mod workspace_manager;
 pub mod workspace_sidebar;
 pub mod workspace_tabs;
