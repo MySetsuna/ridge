@@ -266,6 +266,9 @@ pub struct RidgeApp {
     /// Files riding an explorer drag (CHG-195).
     #[cfg(not(target_arch = "wasm32"))]
     file_drag: Option<crate::explorer_ops::DragPayload>,
+    /// Attach awaiting a dock region pick (CHG-196).
+    #[cfg(not(target_arch = "wasm32"))]
+    dock_pick: Option<(String, String)>,
     store: SettingsStore,
     settings: Settings,
     settings_panel: SettingsPanel,
@@ -399,6 +402,7 @@ impl RidgeApp {
             pending_explorer_delete: None,
             pending_git_action: None,
             file_drag: None,
+            dock_pick: None,
             drag_pane: None,
             mobile_section: crate::mobile::MobileSection::Terminal,
             pane_meta: HashMap::new(),
@@ -1626,6 +1630,9 @@ impl RidgeApp {
                                     &[("name", &id)],
                                 ));
                             }
+                            HostsAction::Attach { host_id, session_id } => {
+                                self.dock_pick = Some((host_id, session_id));
+                            }
                             other => {
                                 if let Some(service) = &mut self.hosts_service {
                                     if !service.act(&other) {
@@ -1861,11 +1868,14 @@ impl RidgeApp {
             .push_back((self.manager.current_uid(), slot, workspace));
     }
 
-    fn split_and_spawn(&mut self, axis: Axis) {
+    fn split_and_spawn(&mut self, axis: Axis) -> Option<usize> {
         if let Some(slot) = self.layout.split(self.focused, axis) {
             self.panes.insert(slot, PaneSlot::fresh());
             self.focus(slot);
             self.request_spawn(slot);
+            Some(slot)
+        } else {
+            None
         }
     }
 
@@ -2074,8 +2084,8 @@ impl eframe::App for RidgeApp {
                 if let Some((modifiers, key)) = parse_hotkey(&label) {
                     if ui.input_mut(|input| input.consume_key(modifiers, key)) {
                         match action {
-                            "split_horizontal" => self.split_and_spawn(Axis::Horizontal),
-                            "split_vertical" => self.split_and_spawn(Axis::Vertical),
+                            "split_horizontal" => { self.split_and_spawn(Axis::Horizontal); }
+                            "split_vertical" => { self.split_and_spawn(Axis::Vertical); }
                             "close_pane" => self.close_focused(),
                             "toggle_git" => self.open_sidebar(SidebarSection::Git),
                             "toggle_search" => self.open_sidebar(SidebarSection::Search),
@@ -2219,6 +2229,39 @@ impl eframe::App for RidgeApp {
                         }
                     }
                 }
+            }
+        }
+
+        // Dock region picker (CHG-196): the attach flow's second step.
+        #[cfg(not(target_arch = "wasm32"))]
+        if self.dock_pick.is_some() {
+            crate::ui_kit::dim_backdrop(ui.ctx(), egui::Id::new("dock-pick-backdrop"));
+            let mut outcome = None;
+            egui::Window::new(crate::i18n::t("hosts.dock_pick"))
+                .id(egui::Id::new("dock-pick"))
+                .collapsible(false)
+                .resizable(false)
+                .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
+                .show(ui.ctx(), |ui| {
+                    outcome = crate::hosts_panel::draw_dock_picker(ui);
+                });
+            match outcome {
+                Some(Ok(region)) => {
+                    let (host_id, session_id) = self.dock_pick.take().expect("pick pending");
+                    if let Some(service) = &mut self.hosts_service {
+                        service.act(&HostsAction::Attach { host_id, session_id });
+                    }
+                    // The attached pane docks at the picked region with
+                    // the move_pane geometry.
+                    let prev = self.focused;
+                    let axis = crate::hosts_panel::region_axis(region);
+                    if let Some(slot) = self.split_and_spawn(axis) {
+                        self.layout.move_pane(slot, prev, crate::hosts_panel::region_zone(region));
+                        self.focus(slot);
+                    }
+                }
+                Some(Err(())) => self.dock_pick = None,
+                None => {}
             }
         }
 

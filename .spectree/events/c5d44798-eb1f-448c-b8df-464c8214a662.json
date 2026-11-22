@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "id": "c5d44798-eb1f-448c-b8df-464c8214a662",
+  "at": "2026-11-22T05:53:31.794Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-196",
+  "buildId": "BUILD-59dd91cd5353",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-59dd91cd5353",
+    "changeId": "CHG-196",
+    "specHash": "eeff0466aa949d2746a48e3623f074e5407301520104db285f00c93db16da75c",
+    "workspaceHash": "1f66f28713bf16dbe13f2829b4bde9b8f3a16d94ad1b28f68d8ff50efb43ac11",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-DOCK-ATTACH",
+        "checkId": "dock_attach",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "multi_host",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "落区模型/接入流纯测 + 既有注册表真回路",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-22T05:53:31.793Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "b7a7c8f13b07a6c15c0401a4623a18181c76656cee0e690c94c958580586810a",
+        "after": "68c56add709f83e36da48a64371b6958b275596f46e3a7f550ec59c9fe09d10c"
+      },
+      {
+        "path": "packages/ridge-gui/src/hosts_panel.rs",
+        "before": "76cdbcae0127dfc62221b988980855d4d402221952cbaf7654d4a4a5455d87ad",
+        "after": "48ceb1fb715de3e9de3a6589d7db7eb23b476c806e96007ff607900deb178444"
+      },
+      {
+        "path": "packages/ridge-gui/src/i18n_catalog.rs",
+        "before": "c52408fb524ae7e2762bb8d7cff7d2b2bbaf5025afdeb0d142deffd152eb3e09",
+        "after": "4a36919f9a9590597d111a97e1f42b10f4c9e68ecf2228dacba4d1fd65fd2298"
+      },
+      {
+        "path": "packages/ridge-gui/tests/multi_host.rs",
+        "before": "993438d9c0fe2351943b5129678df5fc806ff11b30cac0934989f252776aba47",
+        "after": "bd48e4fb5e94c484550e056ef4e9e22c61f00f34e3cd7f333fa72270fecf0e78"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/c5d44798-eb1f-448c-b8df-464c8214a662.log"
+  }
+}

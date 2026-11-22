@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "id": "23884ddd-5bd6-4528-a65d-8e563cb7a6d3",
+  "at": "2026-11-22T05:53:54.283Z",
+  "type": "approval_derived",
+  "source": "local_operation",
+  "changeId": "CHG-196",
+  "data": {
+    "changeId": "CHG-196",
+    "specHash": "9d2885234c25408c25daf9592cd079e2517fb039834bb72e87ae53d77c257069",
+    "approvedAt": "2026-11-22T05:53:54.281Z",
+    "source": "completion_derived",
+    "actor": "unattributed",
+    "derivedFrom": {
+      "buildId": "BUILD-59dd91cd5353",
+      "specHash": "eeff0466aa949d2746a48e3623f074e5407301520104db285f00c93db16da75c"
+    },
+    "attributionVerified": false
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "92e5ce1d-707d-428a-88fb-b4f918c8c2a2",
+  "at": "2026-11-22T05:53:54.303Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-196",
+  "buildId": "BUILD-21e2c77f9d8c",
+  "data": {
+    "previousBuildId": "BUILD-59dd91cd5353",
+    "testEvidence": {
+      "buildId": "BUILD-59dd91cd5353",
+      "workspaceHash": "1f66f28713bf16dbe13f2829b4bde9b8f3a16d94ad1b28f68d8ff50efb43ac11",
+      "verifiedAt": "2026-11-22T05:53:31.793Z",
+      "eventId": "c5d44798-eb1f-448c-b8df-464c8214a662"
+    },
+    "absorbed": [
+      "changes/CHG-196.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/hosts_panel.rs",
+      "packages/ridge-gui/src/i18n_catalog.rs",
+      "packages/ridge-gui/tests/multi_host.rs",
+      "specs/l4-dock-attach.md"
+    ],
+    "activated": [
+      "L4-DOCK-ATTACH"
+    ],
+    "archived": []
+  }
+}

@@ -68,6 +68,11 @@ pub const ZH: &[(&str, &str)] = &[
     ("hosts.status_connected", "已连接"),
     ("hosts.status_disconnected", "未连接"),
     ("hosts.status_error", "错误"),
+    ("hosts.dock_pick", "选择接入位置"),
+    ("hosts.dock_left", "靠左"),
+    ("hosts.dock_right", "靠右"),
+    ("hosts.dock_top", "靠上"),
+    ("hosts.dock_bottom", "靠下"),
     // ── dialogs / toasts ──
     ("dialog.title", "提示"),
     ("dialog.ok", "确定"),
@@ -336,6 +341,11 @@ pub const EN: &[(&str, &str)] = &[
     ("hosts.status_connected", "connected"),
     ("hosts.status_disconnected", "disconnected"),
     ("hosts.status_error", "error"),
+    ("hosts.dock_pick", "Pick a dock region"),
+    ("hosts.dock_left", "Left"),
+    ("hosts.dock_right", "Right"),
+    ("hosts.dock_top", "Top"),
+    ("hosts.dock_bottom", "Bottom"),
     // ── dialogs / toasts ──
     ("dialog.title", "Ridge"),
     ("dialog.ok", "OK"),

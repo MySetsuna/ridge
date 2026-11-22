@@ -319,3 +319,63 @@ pub fn draw(
     }
     actions
 }
+
+// ── Dock region picker (CHG-196) ──────────────────────────────────────
+
+/// The dock directions an attached session can land in (the old
+/// DockRegionPicker).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum DockRegion {
+    Left,
+    Right,
+    Top,
+    Bottom,
+}
+
+/// The picker's regions in display order with their i18n keys.
+pub fn dock_regions() -> [(DockRegion, &'static str); 4] {
+    [
+        (DockRegion::Left, "hosts.dock_left"),
+        (DockRegion::Right, "hosts.dock_right"),
+        (DockRegion::Top, "hosts.dock_top"),
+        (DockRegion::Bottom, "hosts.dock_bottom"),
+    ]
+}
+
+/// The dock-drop zone a region maps to (the move_pane geometry).
+pub fn region_zone(region: DockRegion) -> crate::workspace::DropZone {
+    match region {
+        DockRegion::Left => crate::workspace::DropZone::Left,
+        DockRegion::Right => crate::workspace::DropZone::Right,
+        DockRegion::Top => crate::workspace::DropZone::Top,
+        DockRegion::Bottom => crate::workspace::DropZone::Bottom,
+    }
+}
+
+/// The split axis a region implies (left/right split horizontally).
+pub fn region_axis(region: DockRegion) -> crate::workspace::Axis {
+    match region {
+        DockRegion::Left | DockRegion::Right => crate::workspace::Axis::Horizontal,
+        DockRegion::Top | DockRegion::Bottom => crate::workspace::Axis::Vertical,
+    }
+}
+
+/// Draw the region picker; returns the chosen region or `false` cancels
+/// (None = still open).
+pub fn draw_dock_picker(ui: &mut egui::Ui) -> Option<Result<DockRegion, ()>> {
+    let mut outcome = None;
+    ui.label(t("hosts.dock_pick"));
+    ui.add_space(8.0);
+    for (region, key) in dock_regions() {
+        let button = egui::Button::new(t(key))
+            .min_size(egui::vec2(120.0, crate::mobile::TOUCH_MIN));
+        if ui.add(button).clicked() {
+            outcome = Some(Ok(region));
+        }
+    }
+    ui.add_space(6.0);
+    if ui.button(t("common.cancel")).clicked() {
+        outcome = Some(Err(()));
+    }
+    outcome
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "34284163-20f6-429f-b272-d39e239f50ed",
+  "at": "2026-11-22T05:47:56.000Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-196",
+  "data": {
+    "title": "Hosts attach flow with dock region picker",
+    "implementation": "REQUIRED"
+  }
+}

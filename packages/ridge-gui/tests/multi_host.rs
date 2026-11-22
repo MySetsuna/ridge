@@ -108,3 +108,34 @@ fn registry_round_trips_through_the_kernel() {
         "removed host must leave the registry: {hosts:?}"
     );
 }
+
+// ── Dock region picker (CHG-196) ──────────────────────────────────────
+
+#[test]
+fn dock_regions_map_to_split_geometry() {
+    use ridge_gui::hosts_panel::{dock_regions, region_axis, region_zone, DockRegion};
+    use ridge_gui::workspace::{Axis, DropZone};
+    let regions: Vec<DockRegion> = dock_regions().iter().map(|(r, _)| *r).collect();
+    assert_eq!(
+        regions,
+        vec![
+            DockRegion::Left,
+            DockRegion::Right,
+            DockRegion::Top,
+            DockRegion::Bottom,
+        ]
+    );
+    // Every label resolves in both locales.
+    for (_, key) in dock_regions() {
+        for locale in [ridge_gui::i18n::Locale::Zh, ridge_gui::i18n::Locale::En] {
+            ridge_gui::i18n::set_locale(locale);
+            assert_ne!(ridge_gui::i18n::t(key), key, "{key} under {locale:?}");
+        }
+    }
+    assert_eq!(region_zone(DockRegion::Left), DropZone::Left);
+    assert_eq!(region_zone(DockRegion::Bottom), DropZone::Bottom);
+    assert_eq!(region_axis(DockRegion::Left), Axis::Horizontal);
+    assert_eq!(region_axis(DockRegion::Right), Axis::Horizontal);
+    assert_eq!(region_axis(DockRegion::Top), Axis::Vertical);
+    assert_eq!(region_axis(DockRegion::Bottom), Axis::Vertical);
+}

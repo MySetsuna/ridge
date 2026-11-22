@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-59dd91cd5353",
+  "changeId": "CHG-196",
+  "specHash": "eeff0466aa949d2746a48e3623f074e5407301520104db285f00c93db16da75c",
+  "workspaceHash": "1f66f28713bf16dbe13f2829b4bde9b8f3a16d94ad1b28f68d8ff50efb43ac11",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-DOCK-ATTACH",
+      "checkId": "dock_attach",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "multi_host",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "落区模型/接入流纯测 + 既有注册表真回路",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-22T05:53:31.793Z",
+  "diagnostics": [],
+  "eventId": "c5d44798-eb1f-448c-b8df-464c8214a662"
+}
