@@ -24,6 +24,7 @@ pub mod quick_open;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod git_panel;
 pub mod git_graph;
+pub mod git_menus;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod search_service;
 #[cfg(not(target_arch = "wasm32"))]

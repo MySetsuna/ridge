@@ -40,6 +40,22 @@ pub enum GitAction {
     Checkout(String),
     /// Detached checkout of a commit (the old commit-menu item).
     CheckoutDetached(String),
+    /// Inline branch creation (Checkout{create}).
+    CreateBranch { name: String, base: Option<String> },
+    /// Tag creation (the old commit-menu item).
+    CreateTag { name: String, hash: Option<String> },
+    CherryPick(String),
+    Revert(String),
+    Reset { hash: String, mode: String },
+    /// Discard working-tree changes in these paths (destructive: the app
+    /// confirms first).
+    Discard(Vec<String>),
+    /// Delete untracked files (destructive: the app confirms first).
+    CleanUntracked(Vec<String>),
+    StashPush,
+    StashApply(String),
+    StashPop(String),
+    StashDrop(String),
     Fetch,
     Pull,
     Push,
@@ -78,6 +94,64 @@ pub fn mutate_request(action: &GitAction, repo_root: &str) -> Option<Value> {
             "repo_root": repo_root,
             "branch": hash,
         })),
+        GitAction::CreateBranch { name, base } => Some(json!({
+            "operation": "checkout",
+            "repo_root": repo_root,
+            "branch": name,
+            "create": true,
+            "base": base,
+        })),
+        GitAction::CreateTag { name, hash } => Some(json!({
+            "operation": "create_tag",
+            "repo_root": repo_root,
+            "name": name,
+            "hash": hash,
+        })),
+        GitAction::CherryPick(hash) => Some(json!({
+            "operation": "cherry_pick",
+            "repo_root": repo_root,
+            "hash": hash,
+        })),
+        GitAction::Revert(hash) => Some(json!({
+            "operation": "revert",
+            "repo_root": repo_root,
+            "hash": hash,
+        })),
+        GitAction::Reset { hash, mode } => Some(json!({
+            "operation": "reset",
+            "repo_root": repo_root,
+            "hash": hash,
+            "mode": mode,
+        })),
+        GitAction::Discard(paths) => Some(json!({
+            "operation": "discard",
+            "repo_root": repo_root,
+            "paths": paths,
+        })),
+        GitAction::CleanUntracked(paths) => Some(json!({
+            "operation": "clean_untracked",
+            "repo_root": repo_root,
+            "paths": paths,
+        })),
+        GitAction::StashPush => Some(json!({
+            "operation": "stash_push",
+            "repo_root": repo_root,
+        })),
+        GitAction::StashApply(reference) => Some(json!({
+            "operation": "stash_apply",
+            "repo_root": repo_root,
+            "reference": reference,
+        })),
+        GitAction::StashPop(reference) => Some(json!({
+            "operation": "stash_pop",
+            "repo_root": repo_root,
+            "reference": reference,
+        })),
+        GitAction::StashDrop(reference) => Some(json!({
+            "operation": "stash_drop",
+            "repo_root": repo_root,
+            "reference": reference,
+        })),
         GitAction::Fetch => Some(json!({ "operation": "fetch", "repo_root": repo_root })),
         GitAction::Pull => Some(json!({ "operation": "pull", "repo_root": repo_root })),
         GitAction::Push => Some(json!({ "operation": "push", "repo_root": repo_root })),
@@ -97,11 +171,14 @@ pub fn graph_commits(commits: &[CommitNode]) -> Vec<GraphCommit> {
         .collect()
 }
 
-/// Panel editing state (the commit box).
+/// Panel editing state (the commit box + CHG-194 prompts and find).
 #[derive(Default)]
 pub struct GitPanelState {
     pub commit_message: String,
     pub amend: bool,
+    pub prompt: Option<crate::git_menus::PromptKind>,
+    pub prompt_draft: String,
+    pub find: crate::git_menus::FindState,
 }
 
 pub struct GitService {
@@ -278,7 +355,42 @@ impl GitService {
                 if files.is_empty() {
                     continue;
                 }
-                ui.label(format!("{} ({})", crate::i18n::t(title), files.len()));
+                // Group header with the old batch actions (CHG-194).
+                let items: &[_] = if title == "git.staged" {
+                    crate::git_menus::staged_header_items()
+                } else if title == "git.changes" {
+                    crate::git_menus::changes_header_items()
+                } else {
+                    crate::git_menus::untracked_header_items()
+                };
+                ui.horizontal(|ui| {
+                    ui.label(format!("{} ({})", crate::i18n::t(title), files.len()));
+                    ui.with_layout(
+                        egui::Layout::right_to_left(egui::Align::Center),
+                        |ui| {
+                            for (key, batch) in items {
+                                if ui.small_button(crate::i18n::t(key)).clicked() {
+                                    let paths: Vec<String> =
+                                        files.iter().map(|f| f.path.clone()).collect();
+                                    actions.push(match batch {
+                                        crate::git_menus::GroupAction::StageAll => {
+                                            GitAction::Stage(paths)
+                                        }
+                                        crate::git_menus::GroupAction::UnstageAll => {
+                                            GitAction::Unstage(paths)
+                                        }
+                                        crate::git_menus::GroupAction::DiscardAll => {
+                                            GitAction::Discard(paths)
+                                        }
+                                        crate::git_menus::GroupAction::DeleteUntracked => {
+                                            GitAction::CleanUntracked(paths)
+                                        }
+                                    });
+                                }
+                            }
+                        },
+                    );
+                });
                 for file in files.iter().take(64) {
                     // CHG-185: hover rows + icon stage/unstage.
                     let (rect, response) = crate::ui_kit::hover_row(ui);
@@ -288,6 +400,7 @@ impl GitService {
                         GitAction::Unstage(vec![file.path.clone()])
                     };
                     let mut clicked = response.clicked();
+                    let mut destructive: Option<GitAction> = None;
                     ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
                         ui.horizontal(|ui| {
                             ui.label(
@@ -298,6 +411,25 @@ impl GitService {
                             ui.with_layout(
                                 egui::Layout::right_to_left(egui::Align::Center),
                                 |ui| {
+                                    // Destructive per-file ops (CHG-194).
+                                    if title == "git.changes"
+                                        && ui
+                                            .small_button(crate::i18n::t("git.discard"))
+                                            .clicked()
+                                    {
+                                        destructive = Some(GitAction::Discard(vec![
+                                            file.path.clone(),
+                                        ]));
+                                    }
+                                    if title == "git.untracked"
+                                        && ui
+                                            .small_button(crate::i18n::t("git.delete"))
+                                            .clicked()
+                                    {
+                                        destructive = Some(GitAction::CleanUntracked(vec![
+                                            file.path.clone(),
+                                        ]));
+                                    }
                                     let icon = if stage {
                                         crate::ui_kit::Icon::Plus
                                     } else {
@@ -322,6 +454,9 @@ impl GitService {
                         });
                     });
                     if clicked {
+                        actions.push(action);
+                    }
+                    if let Some(action) = destructive {
                         actions.push(action);
                     }
                 }
@@ -390,31 +525,177 @@ impl GitService {
                     actions.push(GitAction::Checkout(branch.name.clone()));
                 }
             }
-        }
-        if let Some(stashes) = &snapshot.stashes {
-            if !stashes.is_empty() {
-                ui.separator();
-                ui.label(format!(
-                    "{}: {}",
-                    crate::i18n::t("git.stashes"),
-                    stashes.len()
-                ));
+            // Inline branch creation (CHG-194).
+            if state.prompt.is_none()
+                && ui
+                    .button(crate::i18n::t("git.new_branch"))
+                    .clicked()
+            {
+                state.prompt = Some(crate::git_menus::PromptKind::NewBranch);
+                state.prompt_draft.clear();
             }
         }
-        // History: the tauri-era lane graph; commit rows overlay the dot
-        // rows so text stays dot-aligned.
+        // Inline ref prompt (new branch / new tag): Enter commits, Esc
+        // cancels (CHG-194).
+        if state.prompt.is_some() {
+            let mut commit_prompt = false;
+            let mut cancel_prompt = false;
+            ui.horizontal(|ui| {
+                let response = ui.add(
+                    egui::TextEdit::singleline(&mut state.prompt_draft)
+                        .desired_width(180.0)
+                        .font(egui::TextStyle::Small)
+                        .hint_text(crate::i18n::t("git.ref_hint")),
+                );
+                response.request_focus();
+                if response.lost_focus()
+                    && ui.input(|input| input.key_pressed(egui::Key::Enter))
+                {
+                    commit_prompt = true;
+                }
+                if ui.input(|input| input.key_pressed(egui::Key::Escape)) {
+                    cancel_prompt = true;
+                }
+            });
+            if commit_prompt
+                && crate::git_menus::valid_ref_name(&state.prompt_draft)
+            {
+                let name = state.prompt_draft.trim().to_string();
+                match state.prompt.clone() {
+                    Some(crate::git_menus::PromptKind::NewBranch) => {
+                        actions.push(GitAction::CreateBranch { name, base: None });
+                    }
+                    Some(crate::git_menus::PromptKind::NewTag(hash)) => {
+                        actions.push(GitAction::CreateTag { name, hash: Some(hash) });
+                    }
+                    None => {}
+                }
+                state.prompt = None;
+                state.prompt_draft.clear();
+            } else if cancel_prompt {
+                state.prompt = None;
+                state.prompt_draft.clear();
+            }
+        }
+        // Stash list + push (CHG-194): the old stash surface.
+        if let Some(stashes) = &snapshot.stashes {
+            ui.separator();
+            ui.horizontal(|ui| {
+                ui.label(format!("{} ({})", crate::i18n::t("git.stashes"), stashes.len()));
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.small_button(crate::i18n::t("git.stash_push")).clicked() {
+                        actions.push(GitAction::StashPush);
+                    }
+                });
+            });
+            for stash in stashes.iter().take(16) {
+                let (rect, response) = crate::ui_kit::hover_row(ui);
+                let mut picked: Option<GitAction> = None;
+                ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+                    ui.horizontal(|ui| {
+                        ui.label(
+                            egui::RichText::new(&stash.message)
+                                .size(crate::ui_kit::TEXT_SM),
+                        );
+                        ui.with_layout(
+                            egui::Layout::right_to_left(egui::Align::Center),
+                            |ui| {
+                                for (key, action) in crate::git_menus::stash_menu_items() {
+                                    if ui.small_button(crate::i18n::t(key)).clicked() {
+                                        picked = Some(match action {
+                                            crate::git_menus::StashAction::Apply => {
+                                                GitAction::StashApply(stash.reference.clone())
+                                            }
+                                            crate::git_menus::StashAction::Pop => {
+                                                GitAction::StashPop(stash.reference.clone())
+                                            }
+                                            crate::git_menus::StashAction::Drop => {
+                                                GitAction::StashDrop(stash.reference.clone())
+                                            }
+                                        });
+                                    }
+                                }
+                            },
+                        );
+                    });
+                });
+                let _ = response;
+                if let Some(action) = picked {
+                    actions.push(action);
+                }
+            }
+        }
+        // History: the tauri-era lane graph with the find bar (CHG-189/194).
         if let Some(commits) = &snapshot.commits {
             ui.separator();
-            ui.label(format!(
-                "{} ({})",
-                crate::i18n::t("git.history"),
-                commits.len()
-            ));
-            let layout = git_graph::layout_graph(
-                &graph_commits(commits),
-                GraphOptions::default(),
-                None,
-            );
+            ui.horizontal(|ui| {
+                ui.label(format!(
+                    "{} ({})",
+                    crate::i18n::t("git.history"),
+                    commits.len()
+                ));
+                let response = ui.add(
+                    egui::TextEdit::singleline(&mut state.find.query)
+                        .desired_width(140.0)
+                        .font(egui::TextStyle::Small)
+                        .hint_text(crate::i18n::t("git.find_hint")),
+                );
+                if response.changed() {
+                    state.find.active = 0;
+                }
+                let pairs: Vec<(String, String)> = commits
+                    .iter()
+                    .map(|c| (c.subject.clone(), c.hash.clone()))
+                    .collect();
+                let matches = state.find.matches(&pairs);
+                if !state.find.query.trim().is_empty() {
+                    if matches.is_empty() {
+                        ui.label(
+                            egui::RichText::new(crate::i18n::t("git.no_match"))
+                                .size(crate::ui_kit::TEXT_XS)
+                                .weak(),
+                        );
+                    } else {
+                        let active = state.find.active.min(matches.len() - 1);
+                        ui.label(
+                            egui::RichText::new(format!("{}/{}", active + 1, matches.len()))
+                                .size(crate::ui_kit::TEXT_XS)
+                                .weak(),
+                        );
+                        if ui.small_button("\u{25b4}").clicked() {
+                            state.find.prev(matches.len());
+                        }
+                        if ui.small_button("\u{25be}").clicked() {
+                            state.find.next(matches.len());
+                        }
+                    }
+                    if ui.small_button("x").clicked() {
+                        state.find.query.clear();
+                        state.find.active = 0;
+                    }
+                }
+            });
+            // Filtered render (find narrows the graph to the matches).
+            let pairs: Vec<(String, String)> = commits
+                .iter()
+                .map(|c| (c.subject.clone(), c.hash.clone()))
+                .collect();
+            let matches = state.find.matches(&pairs);
+            let visible: Vec<CommitNode> = if state.find.query.trim().is_empty() {
+                commits.clone()
+            } else {
+                matches.iter().filter_map(|i| commits.get(*i).cloned()).collect()
+            };
+            let active_hash = if state.find.query.trim().is_empty() {
+                None
+            } else {
+                matches
+                    .get(state.find.active.min(matches.len().saturating_sub(1)))
+                    .and_then(|i| commits.get(*i))
+                    .map(|c| c.hash.clone())
+            };
+            let layout =
+                git_graph::layout_graph(&graph_commits(&visible), GraphOptions::default(), None);
             let (graph_rect, graph_response) = ui.allocate_exact_size(
                 egui::vec2(ui.available_width().max(layout.width), layout.total_height),
                 egui::Sense::hover(),
@@ -435,7 +716,7 @@ impl GitService {
                     }
                 }
             });
-            for (index, commit) in commits.iter().enumerate() {
+            for (index, commit) in visible.iter().enumerate() {
                 let Some(dot) = layout.dots.get(index) else {
                     continue;
                 };
@@ -449,55 +730,117 @@ impl GitService {
                         graph_rect.min.y + dot.cy + layout.row_height * 0.5,
                     ),
                 );
+                if active_hash.as_deref() == Some(commit.hash.as_str()) {
+                    ui.painter().rect_filled(
+                        row_rect,
+                        crate::ui_kit::RADIUS_SM,
+                        ui.visuals().selection.bg_fill.gamma_multiply(0.35),
+                    );
+                }
                 ui.scope_builder(
                     egui::UiBuilder::new().max_rect(row_rect),
                     |ui| {
                         ui.horizontal(|ui| {
                             ui.label(
                                 egui::RichText::new(commit.subject.as_str())
-                                    .size(11.0)
+                                    .size(crate::ui_kit::TEXT_SM)
                                     .strong(),
                             );
                             let date = commit.date.split(' ').next().unwrap_or(&commit.date);
                             ui.label(
-                                egui::RichText::new(format!("{} · {}", commit.author, date))
-                                    .size(10.0)
+                                egui::RichText::new(format!("{} \u{b7} {}", commit.author, date))
+                                    .size(crate::ui_kit::TEXT_XS)
                                     .weak(),
                             );
                             for decoration in &commit.refs {
                                 ui.label(
                                     egui::RichText::new(decoration)
-                                        .size(9.0)
+                                        .size(crate::ui_kit::TEXT_XS - 1.0)
                                         .color(ui.visuals().hyperlink_color),
                                 );
                             }
                         });
                     },
                 );
-                // Commit-row context menu (CHG-189).
+                // Commit-row context menu (CHG-189/194): the old SCM menu.
                 let row_response = ui.interact(
                     row_rect,
                     ui.id().with(("commit-row", index)),
                     egui::Sense::click(),
                 );
                 row_response.context_menu(|ui| {
-                    let short: String = commit.hash.chars().take(7).collect();
-                    if ui.button(crate::i18n::t("menu.copy_hash")).clicked() {
-                        ui.ctx().copy_text(short);
-                        ui.close();
-                    }
-                    if ui.button(crate::i18n::t("menu.copy_hash_full")).clicked() {
-                        ui.ctx().copy_text(commit.hash.clone());
-                        ui.close();
-                    }
-                    ui.separator();
-                    if ui.button(crate::i18n::t("menu.checkout_detached")).clicked() {
-                        actions.push(GitAction::CheckoutDetached(commit.hash.clone()));
-                        ui.close();
+                    for (key, action) in crate::git_menus::commit_menu_items() {
+                        if ui.button(crate::i18n::t(key)).clicked() {
+                            match action {
+                                crate::git_menus::CommitAction::CopyShort => {
+                                    let short: String =
+                                        commit.hash.chars().take(7).collect();
+                                    ui.ctx().copy_text(short);
+                                }
+                                crate::git_menus::CommitAction::CopyFull => {
+                                    ui.ctx().copy_text(commit.hash.clone());
+                                }
+                                crate::git_menus::CommitAction::CreateBranch => {
+                                    state.prompt =
+                                        Some(crate::git_menus::PromptKind::NewBranch);
+                                    state.prompt_draft.clear();
+                                }
+                                crate::git_menus::CommitAction::CheckoutDetached => {
+                                    actions.push(GitAction::CheckoutDetached(commit.hash.clone()));
+                                }
+                                crate::git_menus::CommitAction::CherryPick => {
+                                    actions.push(GitAction::CherryPick(commit.hash.clone()));
+                                }
+                                crate::git_menus::CommitAction::Revert => {
+                                    actions.push(GitAction::Revert(commit.hash.clone()));
+                                }
+                                crate::git_menus::CommitAction::CreateTag => {
+                                    state.prompt = Some(crate::git_menus::PromptKind::NewTag(
+                                        commit.hash.clone(),
+                                    ));
+                                    state.prompt_draft.clear();
+                                }
+                                crate::git_menus::CommitAction::ResetSoft => {
+                                    actions.push(GitAction::Reset {
+                                        hash: commit.hash.clone(),
+                                        mode: "soft".into(),
+                                    });
+                                }
+                                crate::git_menus::CommitAction::ResetMixed => {
+                                    actions.push(GitAction::Reset {
+                                        hash: commit.hash.clone(),
+                                        mode: "mixed".into(),
+                                    });
+                                }
+                                crate::git_menus::CommitAction::ResetHard => {
+                                    actions.push(GitAction::Reset {
+                                        hash: commit.hash.clone(),
+                                        mode: "hard".into(),
+                                    });
+                                }
+                            }
+                            ui.close();
+                        }
                     }
                 });
             }
         }
         actions
+    }
+}
+
+/// Destructive actions get a human label for the confirm dialog.
+pub fn destructive_label(action: &GitAction) -> &'static str {
+    match action {
+        GitAction::Discard(_) => "discard",
+        GitAction::CleanUntracked(_) => "delete untracked",
+        GitAction::Reset { mode, .. } => match mode.as_str() {
+            "soft" => "reset soft",
+            "mixed" => "reset mixed",
+            _ => "reset hard",
+        },
+        GitAction::StashDrop(_) => "drop stash",
+        GitAction::Revert(_) => "revert",
+        _ => "action",
     }
 }

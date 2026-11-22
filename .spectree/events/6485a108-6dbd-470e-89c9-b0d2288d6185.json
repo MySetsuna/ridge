@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "6485a108-6dbd-470e-89c9-b0d2288d6185",
+  "at": "2026-11-22T05:23:02.401Z",
+  "type": "approved",
+  "source": "local_operation",
+  "changeId": "CHG-194",
+  "data": {
+    "changeId": "CHG-194",
+    "specHash": "5b85837914eaee73d932e94122f1070c0718bedaf97e4d72d51f4e96b29dbfcb",
+    "approvedAt": "2026-11-22T05:23:02.398Z",
+    "source": "cli",
+    "actor": "unattributed",
+    "attributionVerified": false
+  }
+}

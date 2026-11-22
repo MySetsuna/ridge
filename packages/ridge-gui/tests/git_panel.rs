@@ -197,3 +197,106 @@ fn git_panel_stages_and_commits_through_the_kernel_mutate_surface() {
         commits.iter().map(|c| &c.subject).collect::<Vec<_>>()
     );
 }
+
+// ── Second-pass contracts (CHG-194) ───────────────────────────────────
+
+use ridge_gui::git_menus::{
+    commit_menu_items, valid_ref_name, CommitAction, FindState,
+};
+use ridge_gui::git_panel::destructive_label;
+
+#[test]
+fn second_pass_mutate_requests_match_the_typed_surface() {
+    let discard = mutate_request(&GitAction::Discard(vec!["a.txt".into()]), "C:\repo").unwrap();
+    assert_eq!(discard["operation"], "discard");
+    assert_eq!(discard["paths"], serde_json::json!(["a.txt"]));
+    let clean = mutate_request(&GitAction::CleanUntracked(vec!["b.txt".into()]), "C:\repo").unwrap();
+    assert_eq!(clean["operation"], "clean_untracked");
+    let branch = mutate_request(
+        &GitAction::CreateBranch { name: "feat".into(), base: None },
+        "C:\repo",
+    )
+    .unwrap();
+    assert_eq!(branch["operation"], "checkout");
+    assert_eq!(branch["create"], true);
+    assert_eq!(branch["branch"], "feat");
+    let tag = mutate_request(
+        &GitAction::CreateTag { name: "v1".into(), hash: Some("abc".into()) },
+        "C:\repo",
+    )
+    .unwrap();
+    assert_eq!(tag["operation"], "create_tag");
+    assert_eq!(tag["hash"], "abc");
+    assert_eq!(
+        mutate_request(&GitAction::CherryPick("abc".into()), "C:\repo").unwrap()["operation"],
+        "cherry_pick"
+    );
+    assert_eq!(
+        mutate_request(&GitAction::Revert("abc".into()), "C:\repo").unwrap()["operation"],
+        "revert"
+    );
+    let reset = mutate_request(
+        &GitAction::Reset { hash: "abc".into(), mode: "hard".into() },
+        "C:\repo",
+    )
+    .unwrap();
+    assert_eq!(reset["operation"], "reset");
+    assert_eq!(reset["mode"], "hard");
+    for (action, op) in [
+        (GitAction::StashPush, "stash_push"),
+        (GitAction::StashApply("stash@{0}".into()), "stash_apply"),
+        (GitAction::StashPop("stash@{0}".into()), "stash_pop"),
+        (GitAction::StashDrop("stash@{0}".into()), "stash_drop"),
+    ] {
+        assert_eq!(mutate_request(&action, "C:\repo").unwrap()["operation"], op);
+    }
+}
+
+#[test]
+fn commit_menu_and_destructive_labels_line_up() {
+    let items: Vec<(&str, CommitAction)> = commit_menu_items().iter().copied().collect();
+    assert_eq!(items.len(), 10);
+    assert_eq!(items[2].1, CommitAction::CreateBranch);
+    assert_eq!(items[9].1, CommitAction::ResetHard);
+    // Destructive ops carry real confirm labels.
+    assert_eq!(
+        destructive_label(&GitAction::Reset { hash: "x".into(), mode: "soft".into() }),
+        "reset soft"
+    );
+    assert_eq!(destructive_label(&GitAction::StashDrop("s".into())), "drop stash");
+    assert_eq!(destructive_label(&GitAction::Stage(vec![])), "action");
+}
+
+#[test]
+fn find_state_filters_and_cycles() {
+    let commits = vec![
+        ("fix login".to_string(), "aaa1111".to_string()),
+        ("add tests".to_string(), "bbb2222".to_string()),
+        ("fix logout".to_string(), "ccc3333".to_string()),
+    ];
+    let mut find = FindState::default();
+    assert!(find.matches(&commits).is_empty(), "no filter = no narrowing");
+    find.query = "fix".into();
+    assert_eq!(find.matches(&commits), vec![0, 2]);
+    find.query = "BBB".into();
+    assert_eq!(find.matches(&commits), vec![1], "case-insensitive, hash too");
+    find.next(3);
+    find.next(3);
+    assert_eq!(find.active, 2);
+    find.prev(3);
+    assert_eq!(find.active, 1);
+    find.query = "zzz".into();
+    assert!(find.matches(&commits).is_empty());
+}
+
+#[test]
+fn ref_names_follow_git_rules() {
+    assert!(valid_ref_name("feature/x"));
+    assert!(valid_ref_name("plain.name"), "bare dots are legal");
+    assert!(valid_ref_name("v1.0.0"));
+    assert!(!valid_ref_name(""));
+    assert!(!valid_ref_name("a b"));
+    assert!(!valid_ref_name("a..b"));
+    assert!(!valid_ref_name("-leading"));
+    assert!(!valid_ref_name("bad~name"));
+}

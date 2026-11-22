@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "661874c0-ac65-4e39-b0c1-987d1a58c28c",
+  "at": "2026-11-22T05:31:23.053Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-194",
+  "buildId": "BUILD-e0ecde996431",
+  "data": {
+    "previousBuildId": "BUILD-f46fc88b0bdc",
+    "testEvidence": {
+      "buildId": "BUILD-f46fc88b0bdc",
+      "workspaceHash": "996c41239ed19728e3f5dfe67da5590c1554b2b05c07a04b76a9bbf8fbdd806c",
+      "verifiedAt": "2026-11-22T05:30:50.795Z",
+      "eventId": "8eb2717f-a60d-4ac4-baf2-758f2888b394"
+    },
+    "absorbed": [
+      "changes/CHG-194.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/git_menus.rs",
+      "packages/ridge-gui/src/git_panel.rs",
+      "packages/ridge-gui/src/i18n_catalog.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/tests/git_panel.rs",
+      "specs/l4-git-full-two.md"
+    ],
+    "activated": [
+      "L4-GIT-FULL-TWO"
+    ],
+    "archived": []
+  }
+}

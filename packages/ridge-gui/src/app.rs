@@ -260,6 +260,9 @@ pub struct RidgeApp {
     /// Explorer deletion waiting on the confirm dialog (CHG-188).
     #[cfg(not(target_arch = "wasm32"))]
     pending_explorer_delete: Option<String>,
+    /// Destructive git action waiting on the confirm dialog (CHG-194).
+    #[cfg(not(target_arch = "wasm32"))]
+    pending_git_action: Option<GitAction>,
     store: SettingsStore,
     settings: Settings,
     settings_panel: SettingsPanel,
@@ -391,6 +394,7 @@ impl RidgeApp {
             toasts: Toasts::default(),
             pending_host_remove: None,
             pending_explorer_delete: None,
+            pending_git_action: None,
             drag_pane: None,
             mobile_section: crate::mobile::MobileSection::Terminal,
             pane_meta: HashMap::new(),
@@ -1551,7 +1555,23 @@ impl RidgeApp {
                         &mut self.git_panel_state,
                     );
                     for action in actions {
-                        if let Some(git) = &mut self.git {
+                        // Destructive ops confirm first (CHG-194).
+                        let destructive = matches!(
+                            action,
+                            GitAction::Discard(_)
+                                | GitAction::CleanUntracked(_)
+                                | GitAction::Reset { .. }
+                                | GitAction::StashDrop(_)
+                                | GitAction::Revert(_)
+                        );
+                        if destructive {
+                            let label = crate::git_panel::destructive_label(&action);
+                            self.pending_git_action = Some(action);
+                            self.dialog.confirm(crate::i18n::t_fmt(
+                                "git.confirm_fmt",
+                                &[("action", label)],
+                            ));
+                        } else if let Some(git) = &mut self.git {
                             if !git.mutate(&action) {
                                 git.refresh();
                             }
@@ -2155,6 +2175,15 @@ impl eframe::App for RidgeApp {
                     if answer {
                         if let Some(service) = &mut self.explorer_service {
                             service.act(&crate::explorer::FsAction::Delete { path });
+                        }
+                    }
+                }
+                if let Some(action) = self.pending_git_action.take() {
+                    if answer {
+                        if let Some(git) = &mut self.git {
+                            if !git.mutate(&action) {
+                                git.refresh();
+                            }
                         }
                     }
                 }

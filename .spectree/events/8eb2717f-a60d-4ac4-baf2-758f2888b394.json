@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "id": "8eb2717f-a60d-4ac4-baf2-758f2888b394",
+  "at": "2026-11-22T05:30:50.797Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-194",
+  "buildId": "BUILD-f46fc88b0bdc",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-f46fc88b0bdc",
+    "changeId": "CHG-194",
+    "specHash": "5b85837914eaee73d932e94122f1070c0718bedaf97e4d72d51f4e96b29dbfcb",
+    "workspaceHash": "996c41239ed19728e3f5dfe67da5590c1554b2b05c07a04b76a9bbf8fbdd806c",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-GIT-FULL-TWO",
+        "checkId": "git_full_two",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "git_panel",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "菜单/查找/新建分支纯契约 + 既有真仓回路",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-22T05:30:50.795Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "c9ec943be990394975f4a092fba06eb83eca41d5b7371e501f2c4bc0c7c46ad4",
+        "after": "af84bd4daaaaa92dd75ffcc009d7e3743a096243f6f29bce12e1e8de96acefe8"
+      },
+      {
+        "path": "packages/ridge-gui/src/git_menus.rs",
+        "before": null,
+        "after": "422e86b39c826023a653a4ff6127502d2b6bf40e939a73ce5de53e714df541dc"
+      },
+      {
+        "path": "packages/ridge-gui/src/git_panel.rs",
+        "before": "0ef8ad8842e29df7cf14753db4bfa770c89d7a78e457cda1ea53844ebaa663c2",
+        "after": "1970b7bf40de8641acb066e3714e232f782de6d4e48a8a5e03655e6aec5d4ac9"
+      },
+      {
+        "path": "packages/ridge-gui/src/i18n_catalog.rs",
+        "before": "8ae3988bb77191c5ea9b121dee6009b913bcc5c80a3d4e5c8dbfd13c0aa7c505",
+        "after": "c52408fb524ae7e2762bb8d7cff7d2b2bbaf5025afdeb0d142deffd152eb3e09"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "6a1ba94a661cd5536508853ec61a695d61a1a67a87a5fadad996493b8fad5f44",
+        "after": "a768166df8e5069d5e76d7e8b1de898d8d426cac4eaa39ad0781b35e3415969a"
+      },
+      {
+        "path": "packages/ridge-gui/tests/git_panel.rs",
+        "before": "0eec6b57c2e77686543976aa44721c5dbea37294a781b07d8f09405fbcbf6d21",
+        "after": "032719498016bd50102253ddf2466a2790d3307a32e513ad05f373e410ea391f"
+      },
+      {
+        "path": "specs/l4-git-full-two.md",
+        "before": "19784dc3e401742d2fbae3c0e1a6b64691e56c82d46dbbaa0514343cf99f2e28",
+        "after": "a93f6fea473d5b2aeada7f6f845e0cc47c0dcf15ac6dd3a8b433bd41e58ccaba"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/8eb2717f-a60d-4ac4-baf2-758f2888b394.log"
+  }
+}

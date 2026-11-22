@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "f67712d6-b4db-4611-baa7-a986cc0bf47f",
+  "at": "2026-11-22T05:16:40.531Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-194",
+  "data": {
+    "title": "Git surface, full second pass",
+    "implementation": "REQUIRED"
+  }
+}

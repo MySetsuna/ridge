@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-f46fc88b0bdc",
+  "changeId": "CHG-194",
+  "specHash": "5b85837914eaee73d932e94122f1070c0718bedaf97e4d72d51f4e96b29dbfcb",
+  "workspaceHash": "996c41239ed19728e3f5dfe67da5590c1554b2b05c07a04b76a9bbf8fbdd806c",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-GIT-FULL-TWO",
+      "checkId": "git_full_two",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "git_panel",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "菜单/查找/新建分支纯契约 + 既有真仓回路",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-22T05:30:50.795Z",
+  "diagnostics": [],
+  "eventId": "8eb2717f-a60d-4ac4-baf2-758f2888b394"
+}
