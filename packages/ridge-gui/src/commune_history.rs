@@ -22,6 +22,11 @@ pub struct HistoryService {
 }
 
 impl HistoryService {
+    /// The workspace this history serves (CHG-197: unread targeting).
+    pub fn workspace_id(&self) -> &str {
+        &self.workspace_id
+    }
+
     pub fn new(endpoint: KernelEndpoint, workspace_id: String) -> Self {
         Self {
             endpoint,
@@ -57,12 +62,32 @@ impl HistoryService {
     }
 }
 
+/// Entries in a history document (CHG-197): the unread signal source.
+pub fn history_count(document: &Result<serde_json::Value, String>) -> usize {
+    let Ok(value) = document else {
+        return 0;
+    };
+    if let Some(items) = value.as_array() {
+        return items.len();
+    }
+    value
+        .get("entries")
+        .and_then(serde_json::Value::as_array)
+        .map(Vec::len)
+        .unwrap_or(0)
+}
+
 /// Draw the memory document: goal, constraints and tasks, or the explicit
 /// empty/refusal state.
 pub fn draw(ui: &mut egui::Ui, view: Option<&HistoryView>) {
-    ui.heading("workspace history");
+    let count = view.map(|v| history_count(&v.document)).unwrap_or(0);
+    ui.heading(format!(
+        "{} ({})",
+        crate::i18n::t("commune.history"),
+        count
+    ));
     let Some(view) = view else {
-        ui.label("loading…");
+        ui.label(crate::i18n::t("common.loading"));
         return;
     };
     match &view.document {
@@ -71,7 +96,7 @@ pub fn draw(ui: &mut egui::Ui, view: Option<&HistoryView>) {
         }
         Ok(document) => {
             if document.as_object().is_some_and(|object| object.is_empty()) {
-                ui.label("no workspace memory recorded (all workspaces)");
+                ui.label(crate::i18n::t("commune.empty_history"));
                 return;
             }
             if let Some(goal) = document["goal"].as_str() {

@@ -269,6 +269,9 @@ pub struct RidgeApp {
     /// Attach awaiting a dock region pick (CHG-196).
     #[cfg(not(target_arch = "wasm32"))]
     dock_pick: Option<(String, String)>,
+    /// Last seen commune history count (CHG-197 unread baseline).
+    #[cfg(not(target_arch = "wasm32"))]
+    commune_history_seen: usize,
     store: SettingsStore,
     settings: Settings,
     settings_panel: SettingsPanel,
@@ -403,6 +406,7 @@ impl RidgeApp {
             pending_git_action: None,
             file_drag: None,
             dock_pick: None,
+            commune_history_seen: 0,
             drag_pane: None,
             mobile_section: crate::mobile::MobileSection::Terminal,
             pane_meta: HashMap::new(),
@@ -1476,6 +1480,23 @@ impl RidgeApp {
         }
     }
 
+    /// Mark the workspace serving  unread (CHG-197).
+    #[cfg(not(target_arch = "wasm32"))]
+    fn mark_workspace_unread(&mut self, workspace_id: &str) {
+        let index = self.manager.entries.iter().position(|entry| {
+            entry.stash.as_ref().map_or(false, |stash| {
+                stash.panes.values().any(|pane| {
+                    pane.key.map_or(false, |key| {
+                        key.workspace.0.to_string() == workspace_id
+                    })
+                })
+            })
+        });
+        if let Some(index) = index {
+            self.manager.mark_unread(index);
+        }
+    }
+
     /// Copy-relative path of a pane cwd (CHG-189): root-relative on
     /// desktop, basename where no root exists (the web build).
     fn cwd_relative(&self, cwd: &str) -> String {
@@ -1701,6 +1722,27 @@ impl RidgeApp {
         if let Some(service) = &mut self.history {
             while let Some(view) = service.poll() {
                 self.history_view = Some(view);
+            }
+        }
+        // Unread badges (CHG-197): history growth while the user is
+        // elsewhere marks the owning workspace tab (the old
+        // communeUnreadWorkspaces semantics).
+        let count = self
+            .history_view
+            .as_ref()
+            .map(|view| crate::commune_history::history_count(&view.document))
+            .unwrap_or(0);
+        if count > self.commune_history_seen {
+            let grew = self.commune_history_seen > 0;
+            self.commune_history_seen = count;
+            if grew && self.sidebar_section != SidebarSection::Agents {
+                let ws_id = self
+                    .history
+                    .as_ref()
+                    .map(|service| service.workspace_id().to_string());
+                if let Some(ws_id) = ws_id {
+                    self.mark_workspace_unread(&ws_id);
+                }
             }
         }
         crate::commune_history::draw(ui, self.history_view.as_ref());

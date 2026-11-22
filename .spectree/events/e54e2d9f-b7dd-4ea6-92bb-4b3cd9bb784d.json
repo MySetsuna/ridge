@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "e54e2d9f-b7dd-4ea6-92bb-4b3cd9bb784d",
+  "at": "2026-11-22T06:02:55.710Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-197",
+  "buildId": "BUILD-9d4629317659",
+  "data": {
+    "previousBuildId": "BUILD-2a040755e517",
+    "testEvidence": {
+      "buildId": "BUILD-2a040755e517",
+      "workspaceHash": "a2e798e6f2f85db8bc1a6e5986a39f56c79b1b168535b123f39a523580e4a11a",
+      "verifiedAt": "2026-11-22T06:02:25.408Z",
+      "eventId": "61c1c624-9be5-413d-954d-830cfe32c936"
+    },
+    "absorbed": [
+      "changes/CHG-197.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/commune_history.rs",
+      "packages/ridge-gui/src/i18n_catalog.rs",
+      "packages/ridge-gui/tests/commune_panel.rs",
+      "specs/l4-commune-two.md"
+    ],
+    "activated": [
+      "L4-COMMUNE-TWO"
+    ],
+    "archived": []
+  }
+}

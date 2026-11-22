@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "fdeb79de-349e-45ee-b9c0-1e6b977464c0",
+  "at": "2026-11-22T05:56:11.093Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-197",
+  "data": {
+    "title": "Commune second pass: unread badges and i18n tail",
+    "implementation": "REQUIRED"
+  }
+}

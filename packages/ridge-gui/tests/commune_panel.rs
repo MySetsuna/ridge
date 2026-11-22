@@ -292,3 +292,16 @@ fn commune_panel_reads_a_real_roster() {
     assert_eq!(identity.pane_id, "pane-42");
     assert_eq!(identity.executable, "claude");
 }
+
+// ── History count / unread signal (CHG-197) ───────────────────────────
+
+#[test]
+fn history_count_reads_arrays_and_entry_lists() {
+    use ridge_gui::commune_history::history_count;
+    let array = Ok(serde_json::json!([{ "a": 1 }, { "b": 2 }, { "c": 3 }]));
+    assert_eq!(history_count(&array), 3);
+    let entries = Ok(serde_json::json!({ "entries": [{ }, { }] }));
+    assert_eq!(history_count(&entries), 2);
+    assert_eq!(history_count(&Ok(serde_json::json!({}))), 0);
+    assert_eq!(history_count(&Err("offline".into())), 0);
+}

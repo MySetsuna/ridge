@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-2a040755e517",
+  "changeId": "CHG-197",
+  "specHash": "ca5ae6d9bb431ce8ab62193c36ec078a1553be8506e5d8dc980775488853b349",
+  "workspaceHash": "a2e798e6f2f85db8bc1a6e5986a39f56c79b1b168535b123f39a523580e4a11a",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-COMMUNE-TWO",
+      "checkId": "commune_two",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "commune_panel",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "历史计数/未读信号纯测 + 既有花名册回路",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-22T06:02:25.408Z",
+  "diagnostics": [],
+  "eventId": "61c1c624-9be5-413d-954d-830cfe32c936"
+}

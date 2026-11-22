@@ -249,6 +249,8 @@ pub const ZH: &[(&str, &str)] = &[
     ("commune.rejections_fmt", "执行拒绝（{count}）"),
     ("commune.no_rejections", "暂无执行拒绝"),
     ("commune.health_fmt", "编排健康度：{health}"),
+    ("commune.history", "历史"),
+    ("commune.empty_history", "暂无工作区记忆（全部工作区）"),
     // ── diff panel ──
     ("diff.title_fmt", "差异：{path}"),
     ("diff.no_changes", "无变更"),
@@ -522,6 +524,8 @@ pub const EN: &[(&str, &str)] = &[
     ("commune.rejections_fmt", "execution rejections ({count})"),
     ("commune.no_rejections", "no execution rejections"),
     ("commune.health_fmt", "orchestration health: {health}"),
+    ("commune.history", "History"),
+    ("commune.empty_history", "no workspace memory recorded (all workspaces)"),
     // ── diff panel ──
     ("diff.title_fmt", "diff: {path}"),
     ("diff.no_changes", "no changes"),

@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "id": "61c1c624-9be5-413d-954d-830cfe32c936",
+  "at": "2026-11-22T06:02:25.409Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-197",
+  "buildId": "BUILD-2a040755e517",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-2a040755e517",
+    "changeId": "CHG-197",
+    "specHash": "ca5ae6d9bb431ce8ab62193c36ec078a1553be8506e5d8dc980775488853b349",
+    "workspaceHash": "a2e798e6f2f85db8bc1a6e5986a39f56c79b1b168535b123f39a523580e4a11a",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-COMMUNE-TWO",
+        "checkId": "commune_two",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "commune_panel",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "历史计数/未读信号纯测 + 既有花名册回路",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-22T06:02:25.408Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "68c56add709f83e36da48a64371b6958b275596f46e3a7f550ec59c9fe09d10c",
+        "after": "cef3262911604f2e7994bd6b409149f9aa50c884166cce77f5a730ecff8c7d3b"
+      },
+      {
+        "path": "packages/ridge-gui/src/commune_history.rs",
+        "before": "f2fbfea77b45dbb4be9ea28c34266183f5fdc2c29819011137d315f8ee4395a4",
+        "after": "10394ce25a780fba9568756e389d5348c64d38f593ae79e874922f60824d6ed7"
+      },
+      {
+        "path": "packages/ridge-gui/src/i18n_catalog.rs",
+        "before": "4a36919f9a9590597d111a97e1f42b10f4c9e68ecf2228dacba4d1fd65fd2298",
+        "after": "991737f2b97716f2442246876ab37c4ebd02f85a1b956a10919b2e9c64569427"
+      },
+      {
+        "path": "packages/ridge-gui/tests/commune_panel.rs",
+        "before": "c7164798e948a723c828fd7d400eb9848651206a51323d06e25bee89b462a3d4",
+        "after": "858a643b60bd1116395a835124b0386049d9c8f010ca4eb8bf9440ebe204ab12"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/61c1c624-9be5-413d-954d-830cfe32c936.log"
+  }
+}
