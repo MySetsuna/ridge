@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-29899439f9e8",
+  "changeId": "CHG-203",
+  "specHash": "21266d84335d00576d8f0bebe0376451afa1e22b6ec4c272312eb54a36db91f5",
+  "workspaceHash": "eaf81d49c5400b23a82667ee551e95d905819542f72417c02b9cd585c8c32ade",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-LUCIDE-ICON-VECTORS",
+      "checkId": "lucide_vectors",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "ui_kit",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "lucide 路径表 19 图标全覆盖 + SVG 展平器（弧/隐式重复/子路径）+ 全图标渲染无故障",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-22T11:23:58.224Z",
+  "diagnostics": [],
+  "eventId": "f5919782-33a8-4f11-8d77-557a94d89a08"
+}

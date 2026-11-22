@@ -252,6 +252,7 @@ pub const ZH: &[(&str, &str)] = &[
     // ── commune panel ──
     ("commune.title", "协同"),
     ("commune.empty_roster", "暂无注册成员（全部工作区）"),
+    ("commune.leader", "队长"),
     ("commune.tasks", "任务 / 审批"),
     ("commune.hitl", "HITL："),
     ("commune.hitl_toggle", "人工审批"),
@@ -538,6 +539,7 @@ pub const EN: &[(&str, &str)] = &[
     // ── commune panel ──
     ("commune.title", "Commune"),
     ("commune.empty_roster", "no members registered (all workspaces)"),
+    ("commune.leader", "leader"),
     ("commune.tasks", "Tasks / Approvals"),
     ("commune.hitl", "HITL:"),
     ("commune.hitl_toggle", "human-in-the-loop"),

@@ -77,13 +77,37 @@ pub fn draw(ui: &mut eframe::egui::Ui, view: Option<&RosterView>) {
         return;
     }
     for member in &view.roster {
+        // CHG-203: one hover-row rhythm; the leader mark is a pill
+        // (never the "★" text glyph), role dims, the pane id anchors
+        // right as a keycap.
         let leader = view.leader_id.as_deref() == Some(member.id.as_str());
-        let marker = if leader { "★ " } else { "" };
-        ui.horizontal_wrapped(|ui| {
-            ui.label(format!(
-                "{marker}{} ({:?}, pane {})",
-                member.name, member.role, member.pane_id
-            ));
+        let (rect, _) = crate::ui_kit::hover_row(ui);
+        ui.scope_builder(eframe::egui::UiBuilder::new().max_rect(rect), |ui| {
+            ui.horizontal(|ui| {
+                if leader {
+                    let _ = crate::ui_kit::pill(
+                        ui,
+                        crate::i18n::t("commune.leader"),
+                        ui.visuals().selection.bg_fill,
+                    );
+                }
+                ui.label(
+                    eframe::egui::RichText::new(&member.name)
+                        .size(crate::ui_kit::TEXT_SM)
+                        .strong(),
+                );
+                ui.label(
+                    eframe::egui::RichText::new(format!("{:?}", member.role))
+                        .size(crate::ui_kit::TEXT_XS)
+                        .weak(),
+                );
+                ui.with_layout(
+                    eframe::egui::Layout::right_to_left(eframe::egui::Align::Center),
+                    |ui| {
+                        let _ = crate::ui_kit::keycap(ui, &format!("pane {}", member.pane_id));
+                    },
+                );
+            });
         });
         for identity in view
             .agent_identities
@@ -96,10 +120,14 @@ pub fn draw(ui: &mut eframe::egui::Ui, view: Option<&RosterView>) {
                 .map(|binding| format!("{binding:?}"))
                 .unwrap_or_else(|| "unbound".to_string());
             ui.indent(identity.session_id.clone(), |ui| {
-                ui.small(format!(
-                    "protocol: {protocol}; session {}; ws {}; cwd {}",
-                    identity.session_id, identity.workspace_id, identity.cwd
-                ));
+                ui.label(
+                    eframe::egui::RichText::new(format!(
+                        "protocol: {protocol}; session {}; ws {}; cwd {}",
+                        identity.session_id, identity.workspace_id, identity.cwd
+                    ))
+                    .size(crate::ui_kit::TEXT_XS)
+                    .weak(),
+                );
             });
         }
     }

@@ -89,3 +89,47 @@ fn every_icon_and_helper_renders() {
         "the render pass actually paints shapes"
     );
 }
+
+#[test]
+fn lucide_paths_parse_for_every_icon() {
+    use ridge_gui::lucide_icons::path_for;
+    use ridge_gui::ui_kit::{lucide_name, parse_svg_path};
+    // Every icon resolves through the lucide table and flattens into
+    // real geometry (CHG-203).
+    for icon in Icon::ALL {
+        let name = lucide_name(icon);
+        let path = path_for(name);
+        assert!(!path.is_empty(), "{name} carries lucide path data");
+        let subpaths = parse_svg_path(path);
+        assert!(!subpaths.is_empty(), "{name} parses to subpaths");
+        for sub in &subpaths {
+            assert!(sub.len() >= 2, "{name} subpaths carry geometry");
+            for (x, y) in sub {
+                assert!(x.is_finite() && y.is_finite(), "{name} stays finite");
+            }
+        }
+    }
+    // Multi-subpath icons split on `|` (search: ring + handle).
+    assert!(parse_svg_path(path_for("search")).len() >= 2);
+    // Implicit lineto repetition ("M18 6 6 18" → one 2-point stroke).
+    let close = parse_svg_path("M18 6 6 18");
+    assert_eq!(close.len(), 1);
+    assert_eq!(close[0].len(), 2);
+    // `|` restarts each source <path> at the origin: the x icon's second
+    // stroke "m6 6 12 12" lands on (6,6)→(18,18), not after the first.
+    let x_icon = parse_svg_path(path_for("x"));
+    assert_eq!(x_icon.len(), 2);
+    assert_eq!(x_icon[1][0], (6.0, 6.0));
+    assert_eq!(x_icon[1][1], (18.0, 18.0));
+    // Arcs (the circle normalization) sample into finite polylines.
+    let ring = parse_svg_path("M5 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0");
+    assert_eq!(ring.len(), 1);
+    assert!(ring[0].len() > 4, "arcs sample into polylines");
+    // Missing separators split numbers: "1.704.706" is two values.
+    let joined = parse_svg_path("M1 1l1.704.706");
+    let (px, py) = joined[0][1];
+    assert!(
+        (px - 2.704).abs() < 1e-6 && (py - 1.706).abs() < 1e-6,
+        "got ({px},{py})"
+    );
+}

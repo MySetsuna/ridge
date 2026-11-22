@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "4e5f3bb9-525c-45b5-8793-123e7a749882",
+  "at": "2026-11-22T11:24:20.401Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-203",
+  "buildId": "BUILD-0cd87a526171",
+  "data": {
+    "previousBuildId": "BUILD-29899439f9e8",
+    "testEvidence": {
+      "buildId": "BUILD-29899439f9e8",
+      "workspaceHash": "eaf81d49c5400b23a82667ee551e95d905819542f72417c02b9cd585c8c32ade",
+      "verifiedAt": "2026-11-22T11:23:58.224Z",
+      "eventId": "f5919782-33a8-4f11-8d77-557a94d89a08"
+    },
+    "absorbed": [
+      "changes/CHG-203.md",
+      "packages/ridge-gui/src/commune_panel.rs",
+      "packages/ridge-gui/src/i18n_catalog.rs",
+      "packages/ridge-gui/src/lib.rs",
+      "packages/ridge-gui/src/lucide_icons.rs",
+      "packages/ridge-gui/src/ui_kit.rs",
+      "packages/ridge-gui/tests/ui_kit.rs",
+      "specs/l4-lucide-icon-vectors.md"
+    ],
+    "activated": [
+      "L4-LUCIDE-ICON-VECTORS"
+    ],
+    "archived": []
+  }
+}

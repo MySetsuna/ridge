@@ -49,6 +49,7 @@ pub mod workspace;
 pub mod mobile;
 pub mod dialog_toast;
 pub mod ui_kit;
+pub mod lucide_icons;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod pane_pills;
 #[cfg(not(target_arch = "wasm32"))]

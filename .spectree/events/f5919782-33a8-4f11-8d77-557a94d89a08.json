@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "id": "f5919782-33a8-4f11-8d77-557a94d89a08",
+  "at": "2026-11-22T11:23:58.226Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-203",
+  "buildId": "BUILD-29899439f9e8",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-29899439f9e8",
+    "changeId": "CHG-203",
+    "specHash": "21266d84335d00576d8f0bebe0376451afa1e22b6ec4c272312eb54a36db91f5",
+    "workspaceHash": "eaf81d49c5400b23a82667ee551e95d905819542f72417c02b9cd585c8c32ade",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-LUCIDE-ICON-VECTORS",
+        "checkId": "lucide_vectors",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "ui_kit",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "lucide 路径表 19 图标全覆盖 + SVG 展平器（弧/隐式重复/子路径）+ 全图标渲染无故障",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-22T11:23:58.224Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/commune_panel.rs",
+        "before": "28389e8650847a2dee155bcedd9b3183fb9840cfdf724b54a47180041038c161",
+        "after": "ad1b920130de3a9fa0759463b0967b525c792d783093ebe5ab325467b8a22e4b"
+      },
+      {
+        "path": "packages/ridge-gui/src/i18n_catalog.rs",
+        "before": "1bfaab9634ea2c50b606d4abb19a6703adff399d595c1f455574742d854f7e38",
+        "after": "bf39a387a9554f777ac49ef554fcf861952eb171a6dcc1e0278268acb3ed2613"
+      },
+      {
+        "path": "packages/ridge-gui/src/lib.rs",
+        "before": "25f52e283fb617090421be0f2d14bf1bc680de12a3457ff300634224f11101c5",
+        "after": "963930253b4031d9969f9d42dbbf01bd44d362a9318a2f3d86119c0af0fcc9ab"
+      },
+      {
+        "path": "packages/ridge-gui/src/lucide_icons.rs",
+        "before": "f1409671a4bd718d056630812c6eb29ec5856365dc159fe28157ea6447a0076a",
+        "after": "908cdb3686670369f11539af678b51c22d891853d5038e316ed457a9de55fc53"
+      },
+      {
+        "path": "packages/ridge-gui/src/ui_kit.rs",
+        "before": "e805a2be52c06a4136f1f3b46fe09298cf649b97f62dcbed4024098efc39cd59",
+        "after": "154503bc597a5e296e91eccd0a04a48430f78feffcf4dfd555dbcf3d7b859654"
+      },
+      {
+        "path": "packages/ridge-gui/tests/ui_kit.rs",
+        "before": "2ab4b46c514303f24164e1eb8c27dc7b3f76a7c10a9ef928656d6f857a8a54e7",
+        "after": "d6dd4cab34ea4ef752dbb0e3f76c51e3f21c1b5d260549b8d5c9e5d1aaa9c7f9"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/f5919782-33a8-4f11-8d77-557a94d89a08.log"
+  }
+}

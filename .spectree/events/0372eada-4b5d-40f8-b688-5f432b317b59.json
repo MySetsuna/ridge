@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "0372eada-4b5d-40f8-b688-5f432b317b59",
+  "at": "2026-11-22T11:04:46.333Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-203",
+  "data": {
+    "title": "Port chrome icons to lucide vectors and polish the commune",
+    "implementation": "REQUIRED"
+  }
+}
