@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "id": "bf65890a-5eb2-4f86-af8d-c15e0db3cf81",
+  "at": "2026-11-22T10:38:03.816Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-201",
+  "buildId": "BUILD-80dc0da72a98",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-80dc0da72a98",
+    "changeId": "CHG-201",
+    "specHash": "acd5312b3fde055b388f3665e6153ee2f9f4b3136a505a392f9dc5a64de3316f",
+    "workspaceHash": "dd071c80fc7a2bbfea6cb0db70d6723d0616d8beceee293b46b8f2b1f3401bd8",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-PAINT-LAYOUT-FIXES",
+        "checkId": "paint_layout",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "workspace_layout",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "零缝几何/命中带/行态纯测回归",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-22T10:38:03.815Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "f74128a03ae62cf6f303b05f87f5b60688e9595a7217233872a82b8ca8dcadb1",
+        "after": "e1a3c459ceaa176c093e87351a315ec8c203de0df1e01af50556510877015017"
+      },
+      {
+        "path": "packages/ridge-gui/src/theme_model.rs",
+        "before": "ef9cde53a45f8b56af9dbf439c241d8b9f29f16152907a6486d1b21de8d05759",
+        "after": "5fd18b8425d97dd6bd11ada09718bb45d244854280842933270f01081dca716f"
+      },
+      {
+        "path": "packages/ridge-gui/src/workspace.rs",
+        "before": "b594b90ef68db05eedf407b4b676bcc6d181924c022904e2df86b5c31b796d76",
+        "after": "01f46a0bde04ff9fd85b716176ad714c3e4e2b6d67f052aa09b3f5511f254168"
+      },
+      {
+        "path": "packages/ridge-gui/tests/workspace_layout.rs",
+        "before": "53cf6dc025aee9683d8bb3e9e35c509070742c9e678e38a61d03a61f5635c6bb",
+        "after": "f90327703ca2703f3c57d10310851221490355a6d65ad9984c9aa6396441dceb"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/bf65890a-5eb2-4f86-af8d-c15e0db3cf81.log"
+  }
+}

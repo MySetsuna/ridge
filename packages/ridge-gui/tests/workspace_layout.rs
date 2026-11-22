@@ -30,8 +30,17 @@ fn split_math_and_dual_pane_ownership() {
     let slot_b = layout.split(0, Axis::Horizontal).expect("split");
     let rects = layout.rects(area);
     assert_eq!(rects.len(), 2);
-    let total_w: f32 = rects.iter().map(|(_, r)| r.w).sum::<f32>() + SPLITTER;
+    // Zero-gap adjacency (CHG-201): widths sum exactly to the area.
+    let total_w: f32 = rects.iter().map(|(_, r)| r.w).sum::<f32>();
     assert!((total_w - area.w).abs() < 1.5, "width must be conserved");
+    let mut sorted = rects.clone();
+    sorted.sort_by(|a, b| a.1.x.partial_cmp(&b.1.x).unwrap());
+    for pair in sorted.windows(2) {
+        assert!(
+            (pair[0].1.x + pair[0].1.w - pair[1].1.x).abs() < 1.5,
+            "panes share their edge — no gap"
+        );
+    }
     // Drag the splitter between them toward the left.
     let (path, first_rect) = layout
         .splitter_at(area, first_rect_edge(&rects), 300.0)

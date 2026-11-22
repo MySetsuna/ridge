@@ -2506,9 +2506,11 @@ impl eframe::App for RidgeApp {
                     .default_size(width)
                     .size_range(20.0..=clamp_sidebar_width(2000.0, viewport_w))
                     .show_inside(ui, |ui| {
-                        egui::ScrollArea::vertical().show(ui, |ui| {
-                            self.draw_sidebar_body(ui);
-                        });
+                        egui::ScrollArea::vertical()
+                            .auto_shrink([false, true])
+                            .show(ui, |ui| {
+                                self.draw_sidebar_body(ui);
+                            });
                     });
                 // Sidebar context menu (CHG-189): switch sections.
                 let mut sidebar_nav: Option<SidebarSection> = None;
@@ -2823,6 +2825,10 @@ impl eframe::App for RidgeApp {
             // the whole workspace area (CHG-158). One begin/end per frame.
             self.term_prelude(state, area);
             let mut frame_plan = PaneFramePlan::default();
+            // Overlays float above the terminal images (CHG-201): collect
+            // here, paint after the pane loop.
+            let mut focus_rect: Option<egui::Rect> = None;
+            let mut drop_rect: Option<egui::Rect> = None;
             for (slot, rect) in rects {
                 let egui_rect = egui::Rect::from_min_max(
                     egui::pos2(rect.x, rect.y),
@@ -2834,12 +2840,7 @@ impl eframe::App for RidgeApp {
                     self.focus(slot);
                 }
                 if self.focused == slot {
-                    ui.painter().rect_stroke(
-                        egui_rect,
-                        0.0,
-                        egui::Stroke::new(1.0, ui.visuals().selection.bg_fill),
-                        egui::StrokeKind::Inside,
-                    );
+                    focus_rect = Some(egui_rect);
                 }
                 // Dock drag & drop (CHG-177): highlight the drop zone
                 // under the pointer; release re-layouts the split tree.
@@ -2848,15 +2849,10 @@ impl eframe::App for RidgeApp {
                     if from != slot && egui_rect.contains(pointer) {
                         let zone = crate::workspace::zone_for(rect, pointer.x, pointer.y);
                         let band = crate::workspace::zone_band(rect, zone);
-                        let band_rect = egui::Rect::from_min_max(
+                        drop_rect = Some(egui::Rect::from_min_max(
                             egui::pos2(band.x, band.y),
                             egui::pos2(band.x + band.w, band.y + band.h),
-                        );
-                        ui.painter().rect_filled(
-                            band_rect,
-                            4.0,
-                            ui.visuals().selection.bg_fill.gamma_multiply(0.35),
-                        );
+                        ));
                         if ui.input(|input| input.pointer.any_released()) {
                             if self.layout.move_pane(from, slot, zone) {
                                 self.drag_pane = None;
@@ -3084,6 +3080,81 @@ impl eframe::App for RidgeApp {
                 frame_plan.resizes.extend(pane_plan.resizes);
                 frame_plan.stdin.extend(pane_plan.stdin);
                 frame_plan.menu.extend(pane_plan.menu);
+                // Splitter bands (CHG-201): real drag widgets on each
+                // pane's inner edges — nested splits resize reliably.
+                if self.zoom_pane.is_none() {
+                    let half = crate::workspace::SPLITTER * 0.5;
+                    let v_band = egui::Rect::from_min_max(
+                        egui::pos2(egui_rect.max.x - half, egui_rect.min.y),
+                        egui::pos2(egui_rect.max.x + half, egui_rect.max.y),
+                    );
+                    let v_resp = ui.interact(
+                        v_band,
+                        ui.id().with(("split-x", slot)),
+                        egui::Sense::drag(),
+                    );
+                    let h_band = egui::Rect::from_min_max(
+                        egui::pos2(egui_rect.min.x, egui_rect.max.y - half),
+                        egui::pos2(egui_rect.max.x, egui_rect.max.y + half),
+                    );
+                    let h_resp = ui.interact(
+                        h_band,
+                        ui.id().with(("split-y", slot)),
+                        egui::Sense::drag(),
+                    );
+                    for resp in [v_resp, h_resp] {
+                        if resp.dragged() {
+                            if let Some(pos) = ui.input(|i| i.pointer.hover_pos()) {
+                                if let Some((path, _)) =
+                                    self.layout.splitter_at(split_rect, pos.x, pos.y)
+                                {
+                                    self.layout.drag_splitter(&path, split_rect, pos.x, pos.y);
+                                }
+                            }
+                        }
+                        if resp.secondary_clicked() {
+                            if let Some(pos) = ui.input(|i| i.pointer.hover_pos()) {
+                                if self.layout.splitter_at(split_rect, pos.x, pos.y).is_some() {
+                                    let spot = egui::Rect::from_center_size(
+                                        pos,
+                                        egui::vec2(28.0, 28.0),
+                                    );
+                                    ui.interact(
+                                        spot,
+                                        ui.id().with(("splitter-menu", slot)),
+                                        egui::Sense::click(),
+                                    )
+                                    .context_menu(|ui| {
+                                        if ui.button(crate::i18n::t("menu.split_right")).clicked() {
+                                            self.split_and_spawn(Axis::Horizontal);
+                                            ui.close();
+                                        }
+                                        if ui.button(crate::i18n::t("menu.split_down")).clicked() {
+                                            self.split_and_spawn(Axis::Vertical);
+                                            ui.close();
+                                        }
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            // Float the chrome above the terminal images (CHG-201).
+            if let Some(rect) = focus_rect {
+                ui.painter().rect_stroke(
+                    rect,
+                    0.0,
+                    egui::Stroke::new(1.0, ui.visuals().selection.bg_fill),
+                    egui::StrokeKind::Inside,
+                );
+            }
+            if let Some(rect) = drop_rect {
+                ui.painter().rect_filled(
+                    rect,
+                    4.0,
+                    ui.visuals().selection.bg_fill.gamma_multiply(0.35),
+                );
             }
 
             self.term_postlude(ui, frame_plan);

@@ -29,7 +29,7 @@ pub struct Layout {
     next_slot: usize,
 }
 
-pub const SPLITTER: f32 = 4.0;
+pub const SPLITTER: f32 = 8.0;
 
 /// Where a dropped pane lands relative to its target (dock drag & drop).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -393,30 +393,32 @@ fn collect_rects(node: &Node, rect: Rect, out: &mut Vec<(usize, Rect)>) {
 fn split_rect(rect: Rect, axis: Axis, ratio: f32) -> (Rect, Rect) {
     let ratio = ratio.clamp(0.05, 0.95);
     match axis {
+        // Zero-gap adjacency (CHG-201): panes share their edge — the
+        // splitter is a hit band, never a visual gap.
         Axis::Horizontal => {
-            let first_w = ((rect.w - SPLITTER) * ratio).round();
+            let first_w = (rect.w * ratio).round();
             (
                 Rect {
                     w: first_w,
                     ..rect
                 },
                 Rect {
-                    x: rect.x + first_w + SPLITTER,
-                    w: (rect.w - first_w - SPLITTER).max(1.0),
+                    x: rect.x + first_w,
+                    w: (rect.w - first_w).max(1.0),
                     ..rect
                 },
             )
         }
         Axis::Vertical => {
-            let first_h = ((rect.h - SPLITTER) * ratio).round();
+            let first_h = (rect.h * ratio).round();
             (
                 Rect {
                     h: first_h,
                     ..rect
                 },
                 Rect {
-                    y: rect.y + first_h + SPLITTER,
-                    h: (rect.h - first_h - SPLITTER).max(1.0),
+                    y: rect.y + first_h,
+                    h: (rect.h - first_h).max(1.0),
                     ..rect
                 },
             )
@@ -440,16 +442,17 @@ fn find_splitter(
             second,
         } => {
             let (a, b) = split_rect(rect, *axis, *ratio);
+            // The hit band straddles the shared edge (CHG-201).
             let band = match axis {
                 Axis::Horizontal => Rect {
-                    x: a.x + a.w,
+                    x: a.x + a.w - SPLITTER * 0.5,
                     y: rect.y,
                     w: SPLITTER,
                     h: rect.h,
                 },
                 Axis::Vertical => Rect {
                     x: rect.x,
-                    y: a.y + a.h,
+                    y: a.y + a.h - SPLITTER * 0.5,
                     w: rect.w,
                     h: SPLITTER,
                 },

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-80dc0da72a98",
+  "changeId": "CHG-201",
+  "specHash": "acd5312b3fde055b388f3665e6153ee2f9f4b3136a505a392f9dc5a64de3316f",
+  "workspaceHash": "dd071c80fc7a2bbfea6cb0db70d6723d0616d8beceee293b46b8f2b1f3401bd8",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-PAINT-LAYOUT-FIXES",
+      "checkId": "paint_layout",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "workspace_layout",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "零缝几何/命中带/行态纯测回归",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-22T10:38:03.815Z",
+  "diagnostics": [],
+  "eventId": "bf65890a-5eb2-4f86-af8d-c15e0db3cf81"
+}

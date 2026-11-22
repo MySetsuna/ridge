@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "f6a2e60c-1af9-42a6-add7-1f64c79cd13e",
+  "at": "2026-11-22T10:42:48.783Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-201",
+  "buildId": "BUILD-aa97209c0472",
+  "data": {
+    "previousBuildId": "BUILD-fe96c1ac0b3e",
+    "testEvidence": {
+      "buildId": "BUILD-fe96c1ac0b3e",
+      "workspaceHash": "4e35c30fe893619a177eea28761c89b76b2cf7b7dab04585b2830efef666ada7",
+      "verifiedAt": "2026-11-22T10:42:18.566Z",
+      "eventId": "4f7c199b-ae30-4b60-baff-a1e58ab88aea"
+    },
+    "absorbed": [
+      "changes/CHG-201.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/theme_model.rs",
+      "packages/ridge-gui/src/workspace.rs",
+      "packages/ridge-gui/tests/settings_center.rs",
+      "packages/ridge-gui/tests/workspace_layout.rs",
+      "specs/l4-paint-layout-fixes.md"
+    ],
+    "activated": [
+      "L4-PAINT-LAYOUT-FIXES"
+    ],
+    "archived": []
+  }
+}

@@ -80,7 +80,7 @@ fn custom_theme_maps_onto_the_terminal_palette() {
     assert_eq!(palette.tui_bg, [0x05, 0x05, 0x05, 0xff], "tui-bg → tuiBackground");
     assert_eq!(palette.palette[1], [0xaa, 0x11, 0x11, 0xff], "ansi-red → red");
     // Keys the theme does not set keep the dark base (partial themes).
-    let base = ridge_term::render::backend::Theme::default_dark();
+    let base = ridge_gui::theme_model::dark_terminal();
     assert_eq!(palette.palette[2], base.palette[2], "untouched ANSI keeps base");
     // Built-ins never route through the custom pipeline.
     assert_eq!(

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "37bf259e-aef7-454f-83a5-c564e02243ac",
+  "at": "2026-11-22T10:31:04.252Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-201",
+  "data": {
+    "title": "Layout and paint order fixes",
+    "implementation": "REQUIRED"
+  }
+}

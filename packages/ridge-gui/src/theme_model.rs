@@ -298,6 +298,17 @@ pub fn default_light_colors() -> BTreeMap<String, String> {
     map
 }
 
+/// The Dark built-in terminal palette: neutral like the chrome (CHG-201)
+/// — the old green-black clashed with the UI surfaces.
+pub fn dark_terminal() -> Theme {
+    let mut theme = Theme::default_dark();
+    theme.bg = [0x0d, 0x11, 0x17, 0xff];
+    theme.fg = [0xd6, 0xd8, 0xdc, 0xff];
+    theme.cursor_text_color = [0x0d, 0x11, 0x17, 0xff];
+    theme.tui_bg = [0x0d, 0x11, 0x17, 0xff];
+    theme
+}
+
 /// The Light terminal palette (was `Settings::terminal_theme`'s Light arm).
 pub fn light_terminal() -> Theme {
     let mut theme = Theme::default_dark();
@@ -403,12 +414,12 @@ pub fn visuals_for(choice: &ThemeChoice, customs: &[CustomTheme]) -> egui::Visua
 /// override seam (`Theme::apply_partial`).
 pub fn terminal_theme_for(choice: &ThemeChoice, customs: &[CustomTheme]) -> Theme {
     match choice {
-        ThemeChoice::Dark => Theme::default_dark(),
+        ThemeChoice::Dark => dark_terminal(),
         ThemeChoice::Light => light_terminal(),
         ThemeChoice::Custom(_) => {
             let (kind, colors) = resolve(choice, customs);
             let mut theme = match kind {
-                ThemeKind::Dark => Theme::default_dark(),
+                ThemeKind::Dark => dark_terminal(),
                 ThemeKind::Light => light_terminal(),
             };
             let mut overrides = BTreeMap::new();

@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "id": "4f7c199b-ae30-4b60-baff-a1e58ab88aea",
+  "at": "2026-11-22T10:42:18.568Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-201",
+  "buildId": "BUILD-fe96c1ac0b3e",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-fe96c1ac0b3e",
+    "changeId": "CHG-201",
+    "specHash": "36e3311eac0b17ca38318633baf5dbef63613af587bace5e2ef5b3dc5b8f2bed",
+    "workspaceHash": "4e35c30fe893619a177eea28761c89b76b2cf7b7dab04585b2830efef666ada7",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-PAINT-LAYOUT-FIXES",
+        "checkId": "paint_layout",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "workspace_layout",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "零缝几何/命中带/行态纯测回归",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-22T10:42:18.566Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "f74128a03ae62cf6f303b05f87f5b60688e9595a7217233872a82b8ca8dcadb1",
+        "after": "e1a3c459ceaa176c093e87351a315ec8c203de0df1e01af50556510877015017"
+      },
+      {
+        "path": "packages/ridge-gui/src/theme_model.rs",
+        "before": "ef9cde53a45f8b56af9dbf439c241d8b9f29f16152907a6486d1b21de8d05759",
+        "after": "5fd18b8425d97dd6bd11ada09718bb45d244854280842933270f01081dca716f"
+      },
+      {
+        "path": "packages/ridge-gui/src/workspace.rs",
+        "before": "b594b90ef68db05eedf407b4b676bcc6d181924c022904e2df86b5c31b796d76",
+        "after": "01f46a0bde04ff9fd85b716176ad714c3e4e2b6d67f052aa09b3f5511f254168"
+      },
+      {
+        "path": "packages/ridge-gui/tests/settings_center.rs",
+        "before": "723c3ee567c1136a3be9b25aa005b959f8d5de11ac0def9fbe1eb947d91a92ed",
+        "after": "2688a79fae3f5dd65824acf5fa68034775ef9ad4e19217bfe71d4c284c168a5d"
+      },
+      {
+        "path": "packages/ridge-gui/tests/workspace_layout.rs",
+        "before": "53cf6dc025aee9683d8bb3e9e35c509070742c9e678e38a61d03a61f5635c6bb",
+        "after": "f90327703ca2703f3c57d10310851221490355a6d65ad9984c9aa6396441dceb"
+      },
+      {
+        "path": "specs/l4-paint-layout-fixes.md",
+        "before": "1c55e570694359b7acbd6358f1cb053c35c5ab210c2f850d69bcd66d2a8c97e3",
+        "after": "a2e7ccad788c5868d9a3a214973895fe361d94542a3e211ea75dc109093472b3"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/4f7c199b-ae30-4b60-baff-a1e58ab88aea.log"
+  }
+}
