@@ -1,23 +1,20 @@
 {
   "version": 1,
-  "changeId": "CHG-198",
-  "specHash": "43d220f707d2928cb14351dfc5f696871dc3078609af66b627ef909e8abaed71",
+  "changeId": "CHG-199",
+  "specHash": "ef44c4e1f2373bc4cbc1496496775a7d91291c67226b74458155c7faacb48ebc",
   "units": [
     {
-      "id": "L4-WASM-HOSTLINK",
+      "id": "L4-PARITY-REFRESH",
       "level": "L4",
-      "nodeHash": "7113107a87f3a2a32e09bbbfc2f661344d172f76b167c8328ab605c9b6e97472",
+      "nodeHash": "c840be7305947925472228ba85703690078f0ee7234b5fc314fdf1bb3ff8cbde",
       "codeTargets": [
-        "packages/ridge-gui/src/web.rs",
-        "packages/ridge-gui/tests/web_target.rs"
+        "artifacts/ui-parity-report.md"
       ],
-      "testTargets": [
-        "packages/ridge-gui/tests/web_target.rs"
-      ],
+      "testTargets": [],
       "status": "LOCKED",
       "acceptanceChecks": [
         {
-          "id": "wasm_hostlink",
+          "id": "final_regression",
           "command": [
             "cargo",
             "+stable",
@@ -25,19 +22,16 @@
             "--locked",
             "-p",
             "ridge-gui",
-            "--test",
-            "web_target",
             "--",
             "--test-threads=1"
           ],
-          "description": "PWA 壳/入口门控断言 + 传输接线文件级断言"
+          "description": "全量对照回归（各表面证据套件全绿）"
         }
       ]
     }
   ],
   "allowedPaths": [
-    "packages/ridge-gui/src/web.rs",
-    "packages/ridge-gui/tests/web_target.rs"
+    "artifacts/ui-parity-report.md"
   ],
   "testCommand": [
     "npm",
@@ -943,6 +937,7 @@
     "changes/CHG-196.md": "a082a1f9757d78d4af4c0764cb37efc4a2b09a21f838157e2cc07ce0e8eab88b",
     "changes/CHG-197.md": "27100f74bad8fb5b65ec984f138d4cace32656c142097a072f9eec6e14ad22e6",
     "changes/CHG-198.md": "770866c9105f0da15f1cc27049acdd162ab733ea0fe9ba22c60fed12e105be95",
+    "changes/CHG-199.md": "de6ab39389d884e8739a7517cc5049e177242b33ac190e6767b39ca27d8e9d69",
     "docs/architecture/00-overview.md": "95d0242c14da5b42a124758a4fe5b25990828d7e819501234794bc1d6fe6858d",
     "docs/architecture/10-kernel.md": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511",
     "docs/architecture/20-rtp1-wire.md": "a91f506ecad8642b056d989751e66a54aba5b0af16e9a60d6455a7161ca0a202",
@@ -1839,6 +1834,7 @@
     "specs/l4-old-stack-archive.md": "3ed996912c02ee9cb2755c5a989a903b06a9614bbaf91be07ef47f10827dfd56",
     "specs/l4-old-stack-parity.md": "8934a8e40a446cd49715653c075101df999546bf047e4b65fb7acce518a01cd8",
     "specs/l4-pane-pills-dock.md": "938297417ec55bcc55a09f6a9c86d46c965219c1e5dd99d8ebb3624c54d46fd0",
+    "specs/l4-parity-refresh.md": "63ddc004bd74631a50bf4137c05e9904d794f3a17bb5400edb973d0f331b491a",
     "specs/l4-perf-baseline.md": "576027381bd77b38e2fc8bf5b92d88a1fcf21793f710234f407ad52ce3ca9aad",
     "specs/l4-perf-latency-bench-entry.md": "86935a5eb9927f52620529e323278781fcf871545b9fc9cec4232c01418d798c",
     "specs/l4-pointer-cancel-release.md": "ea44d6180b4240cfe3875f2df4aacfb577aae0a3e1065bba9cb0b79fe2cb98ed",
@@ -2892,6 +2888,6 @@
     "vitest.config.ts": "7c7bf962b409bc6d06aa015e9364b2b735a5471d380a6e9b612b3edc6cfb4126",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-513cbe22550a",
-  "manifestHash": "513cbe22550a7a6cc889575f2f80ce56a531f22f65e03c7e9577a554d07fdad0"
+  "buildId": "BUILD-10750d001746",
+  "manifestHash": "10750d001746b5e2c1e798084794b070be14f35fe60e22ed004bf576a959513e"
 }

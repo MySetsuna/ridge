@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "75f08a2e-3a12-4d1e-84e3-893de829d07f",
+  "at": "2026-11-22T06:11:16.361Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-199",
+  "buildId": "BUILD-adc5e1a6a353",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-adc5e1a6a353",
+    "changeId": "CHG-199",
+    "specHash": "f0256709b3695f8a7767cf28621f950e0cdbac64f86dcc06dcaf6a9541512595",
+    "workspaceHash": "42332879d713d080063e7fba50786a5124548ed0a2d6130aa48bc65e96fb0af1",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-PARITY-REFRESH",
+        "checkId": "final_regression",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "全量对照回归（各表面证据套件全绿）",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-22T06:11:16.360Z",
+    "diagnostics": [],
+    "fileChanges": [],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/75f08a2e-3a12-4d1e-84e3-893de829d07f.log"
+  }
+}

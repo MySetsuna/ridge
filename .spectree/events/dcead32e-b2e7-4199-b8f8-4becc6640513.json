@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "dcead32e-b2e7-4199-b8f8-4becc6640513",
+  "at": "2026-11-22T06:11:37.484Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-199",
+  "buildId": "BUILD-10750d001746",
+  "data": {
+    "previousBuildId": "BUILD-adc5e1a6a353",
+    "testEvidence": {
+      "buildId": "BUILD-adc5e1a6a353",
+      "workspaceHash": "42332879d713d080063e7fba50786a5124548ed0a2d6130aa48bc65e96fb0af1",
+      "verifiedAt": "2026-11-22T06:11:16.360Z",
+      "eventId": "75f08a2e-3a12-4d1e-84e3-893de829d07f"
+    },
+    "absorbed": [
+      "changes/CHG-199.md",
+      "specs/l4-parity-refresh.md"
+    ],
+    "activated": [
+      "L4-PARITY-REFRESH"
+    ],
+    "archived": []
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "23f925f7-9289-4522-b9a3-89362e37e55e",
+  "at": "2026-11-22T06:08:28.855Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-199",
+  "data": {
+    "title": "Parity matrix refresh and final gate run",
+    "implementation": "REQUIRED"
+  }
+}
