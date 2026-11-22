@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-c0301d614258",
+  "changeId": "CHG-192",
+  "specHash": "a6d9ab712e684ff817bdfa0cd4728898f7684f05c5af5b15554730c2194d804f",
+  "workspaceHash": "565a34fc052ccba873998956f0da51ae8ff4cf3d117612e83ca7c20097333efc",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-VECTOR-ICONS",
+      "checkId": "vector_icons",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "ui_kit",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "矢量字形件与图标覆盖纯测",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-22T02:16:21.618Z",
+  "diagnostics": [],
+  "eventId": "4139833b-dbc3-4e5c-82fa-586ed682fb7b"
+}

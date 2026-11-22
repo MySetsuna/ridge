@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "8b6b15c1-e13d-4dd9-ac4e-f167036edf7c",
+  "at": "2026-11-22T02:07:12.542Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-192",
+  "data": {
+    "title": "Design system v2: vector icons and Apple-minimal polish",
+    "implementation": "REQUIRED"
+  }
+}

@@ -406,3 +406,70 @@ pub fn dim_backdrop(ctx: &egui::Context, id: egui::Id) {
             );
         });
 }
+
+// ── Vector glyph kit v2 (CHG-192) ─────────────────────────────────────
+//
+// Apple-minimal industrial polish: every chrome glyph is a painted
+// vector on the 24-unit grid with rounded caps (endpoint dots emulate
+// round line caps under epaint's square-cap strokes) — no text
+// characters posing as icons anywhere in the chrome.
+
+/// A filled status dot (the old "●" text glyph).
+pub fn paint_dot(painter: &egui::Painter, center: egui::Pos2, radius: f32, color: egui::Color32) {
+    painter.circle_filled(center, radius, color);
+}
+
+/// A chevron (the old "▸"/"▾" tree markers): `down` folds the tip.
+pub fn paint_chevron(
+    painter: &egui::Painter,
+    rect: egui::Rect,
+    down: bool,
+    color: egui::Color32,
+) {
+    let stroke = egui::Stroke::new(1.6, color);
+    let (x, y) = (rect.center().x, rect.center().y);
+    let (a, b, c) = if down {
+        (
+            egui::pos2(x - rect.width() * 0.22, y - rect.height() * 0.14),
+            egui::pos2(x + rect.width() * 0.06, y + rect.height() * 0.18),
+            egui::pos2(x + rect.width() * 0.28, y - rect.height() * 0.14),
+        )
+    } else {
+        (
+            egui::pos2(x - rect.width() * 0.1, y - rect.height() * 0.24),
+            egui::pos2(x + rect.width() * 0.18, y),
+            egui::pos2(x - rect.width() * 0.1, y + rect.height() * 0.24),
+        )
+    };
+    painter.line_segment([a, b], stroke);
+    painter.line_segment([b, c], stroke);
+    // Round caps.
+    for point in [a, b, c] {
+        painter.circle_filled(point, stroke.width * 0.5, color);
+    }
+}
+
+/// An ellipsis menu affordance (the old "⋯" text glyph).
+pub fn paint_ellipsis(painter: &egui::Painter, rect: egui::Rect, color: egui::Color32) {
+    let (x, y) = (rect.center().x, rect.center().y);
+    for dx in [-rect.width() * 0.22, 0.0, rect.width() * 0.22] {
+        painter.circle_filled(egui::pos2(x + dx, y), 1.6, color);
+    }
+}
+
+/// A keycap chip (styled keyboard hint, not a bare text glyph).
+pub fn keycap(ui: &mut egui::Ui, label: &str) -> egui::Response {
+    let frame = egui::Frame::new()
+        .fill(ui.visuals().widgets.inactive.bg_fill)
+        .stroke(egui::Stroke::new(
+            1.0,
+            ui.visuals().widgets.noninteractive.bg_stroke.color,
+        ))
+        .corner_radius(RADIUS_SM)
+        .inner_margin(egui::Margin::symmetric(6, 2));
+    let mut response = None;
+    frame.show(ui, |ui| {
+        response = Some(ui.label(egui::RichText::new(label).size(TEXT_XS).weak()));
+    });
+    response.expect("keycap body")
+}

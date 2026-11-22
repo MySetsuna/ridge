@@ -352,9 +352,21 @@ impl GitService {
                 let mut checkout = false;
                 ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
                     ui.horizontal(|ui| {
-                        let marker = if branch.is_current { "* " } else { "  " };
+                        // Vector current-branch dot (CHG-192).
+                        if branch.is_current {
+                            let (dot_rect, _) = ui
+                                .allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
+                            crate::ui_kit::paint_dot(
+                                ui.painter(),
+                                dot_rect.center(),
+                                3.0,
+                                ui.visuals().selection.bg_fill,
+                            );
+                        } else {
+                            ui.add_space(10.0);
+                        }
                         ui.label(
-                            egui::RichText::new(format!("{marker}{}", branch.name))
+                            egui::RichText::new(&branch.name)
                                 .size(crate::ui_kit::TEXT_SM)
                                 .monospace(),
                         );

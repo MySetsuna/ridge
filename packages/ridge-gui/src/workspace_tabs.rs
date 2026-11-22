@@ -114,16 +114,34 @@ pub fn draw(
                     }
                 });
                 if entry.saved {
-                    ui.small("✓")
-                        .on_hover_text(crate::i18n::t("tabs.saved_tooltip"));
+                    let (mark_rect, _) =
+                        ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
+                    crate::ui_kit::paint_icon(
+                        ui.painter(),
+                        mark_rect,
+                        crate::ui_kit::Icon::Check,
+                        ui.visuals().selection.bg_fill,
+                    );
                 }
                 if entry.unread {
-                    ui.label(
-                        egui::RichText::new("●").size(8.0).color(ui.visuals().selection.bg_fill),
+                    let (dot_rect, _) =
+                        ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
+                    crate::ui_kit::paint_dot(
+                        ui.painter(),
+                        dot_rect.center(),
+                        3.0,
+                        ui.visuals().selection.bg_fill,
                     );
                 }
                 if manager.entries.len() > 1 {
-                    if ui.small_button("×").clicked() {
+                    if crate::ui_kit::icon_button_sized(
+                        ui,
+                        crate::ui_kit::Icon::Close,
+                        crate::i18n::t("menu.close"),
+                        16.0,
+                    )
+                    .clicked()
+                    {
                         actions.push(WorkspaceAction::Close(entry.uid));
                     }
                 }
@@ -148,7 +166,9 @@ pub fn draw(
                 }
             }
         }
-        if ui.button("＋").clicked() {
+        if crate::ui_kit::icon_button(ui, crate::ui_kit::Icon::Plus, crate::i18n::t("app.workspaces"))
+            .clicked()
+        {
             actions.push(WorkspaceAction::New);
         }
     });

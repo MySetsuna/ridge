@@ -1254,8 +1254,33 @@ impl RidgeApp {
                     slots
                 };
                 for slot in slots {
-                    let label = format!("⋯ {}", slot + 1);
-                    if ui.selectable_label(self.focused == slot, label).clicked() {
+                    let (chip_rect, chip_response) = ui.allocate_exact_size(
+                        egui::vec2(52.0, crate::mobile::TOUCH_MIN),
+                        egui::Sense::click(),
+                    );
+                    if self.focused == slot {
+                        ui.painter().rect_filled(
+                            chip_rect,
+                            crate::ui_kit::RADIUS_SM,
+                            ui.visuals().selection.bg_fill.gamma_multiply(0.25),
+                        );
+                    }
+                    crate::ui_kit::paint_ellipsis(
+                        ui.painter(),
+                        egui::Rect::from_min_size(
+                            egui::pos2(chip_rect.min.x + 4.0, chip_rect.min.y + 14.0),
+                            egui::vec2(14.0, 14.0),
+                        ),
+                        ui.visuals().text_color(),
+                    );
+                    ui.painter().text(
+                        egui::pos2(chip_rect.min.x + 24.0, chip_rect.center().y),
+                        egui::Align2::LEFT_CENTER,
+                        format!("{}", slot + 1),
+                        egui::FontId::proportional(crate::ui_kit::TEXT_SM),
+                        ui.visuals().text_color(),
+                    );
+                    if chip_response.clicked() {
                         focus_pane = Some(slot);
                     }
                 }
@@ -2681,7 +2706,9 @@ impl eframe::App for RidgeApp {
                         } else {
                             ui.visuals().selection.bg_fill.gamma_multiply(0.9)
                         };
-                        ui.label(egui::RichText::new("●").size(8.0).color(dot_color));
+                        let (dot_rect, _) =
+                            ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
+                        crate::ui_kit::paint_dot(ui.painter(), dot_rect.center(), 3.0, dot_color);
                         let (proc_color, sep_color, cwd_color) = title_colors_of(&self.settings);
                         let workspace_title = self
                             .manager
@@ -2692,7 +2719,7 @@ impl eframe::App for RidgeApp {
                         let proc_name = meta
                             .title
                             .clone()
-                            .unwrap_or_else(|| format!("⊚ {workspace_title}"));
+                            .unwrap_or_else(|| workspace_title.clone());
                         let response = ui.add(
                             egui::Label::new(
                                 egui::RichText::new(&proc_name)

@@ -133,23 +133,12 @@ pub fn draw(ui: &mut egui::Ui, state: &mut QuickOpenState) -> Option<String> {
                     }
                 }
             });
-            // Key hints (glyph-only, language-neutral).
+            // Key hints as keycap chips (CHG-192, no bare glyph strings).
             ui.horizontal(|ui| {
-                ui.label(
-                    egui::RichText::new("↑ ↓")
-                        .size(crate::ui_kit::TEXT_XS)
-                        .weak(),
-                );
-                ui.label(
-                    egui::RichText::new("⏎")
-                        .size(crate::ui_kit::TEXT_XS)
-                        .weak(),
-                );
-                ui.label(
-                    egui::RichText::new("esc")
-                        .size(crate::ui_kit::TEXT_XS)
-                        .weak(),
-                );
+                crate::ui_kit::keycap(ui, "↑");
+                crate::ui_kit::keycap(ui, "↓");
+                crate::ui_kit::keycap(ui, "⏎");
+                crate::ui_kit::keycap(ui, "esc");
             });
         });
     chosen

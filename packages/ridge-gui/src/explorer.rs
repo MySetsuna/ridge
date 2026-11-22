@@ -408,20 +408,17 @@ pub fn draw(
             ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
                 ui.horizontal(|ui| {
                     ui.add_space(*depth as f32 * 12.0);
-                    let marker = if row.is_dir {
-                        if state.expanded.contains(&row.path) {
-                            "▾"
-                        } else {
-                            "▸"
-                        }
-                    } else {
-                        " "
-                    };
-                    ui.label(
-                        egui::RichText::new(marker)
-                            .size(crate::ui_kit::TEXT_SM)
-                            .weak(),
-                    );
+                    // Vector chevron (CHG-192): no text-glyph markers.
+                    let (chev_rect, _) =
+                        ui.allocate_exact_size(egui::vec2(12.0, 14.0), egui::Sense::hover());
+                    if row.is_dir {
+                        crate::ui_kit::paint_chevron(
+                            ui.painter(),
+                            chev_rect,
+                            state.expanded.contains(&row.path),
+                            ui.visuals().widgets.noninteractive.fg_stroke.color,
+                        );
+                    }
                     let icon = if row.is_dir {
                         crate::ui_kit::Icon::Folder
                     } else {

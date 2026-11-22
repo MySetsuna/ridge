@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "fbe22e11-fb59-4bd2-a31d-95bc3b0a971c",
+  "at": "2026-11-22T02:16:53.396Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-192",
+  "buildId": "BUILD-94a414fe5f1d",
+  "data": {
+    "previousBuildId": "BUILD-c0301d614258",
+    "testEvidence": {
+      "buildId": "BUILD-c0301d614258",
+      "workspaceHash": "565a34fc052ccba873998956f0da51ae8ff4cf3d117612e83ca7c20097333efc",
+      "verifiedAt": "2026-11-22T02:16:21.618Z",
+      "eventId": "4139833b-dbc3-4e5c-82fa-586ed682fb7b"
+    },
+    "absorbed": [
+      "changes/CHG-192.md",
+      "packages/ridge-gui/src/explorer.rs",
+      "packages/ridge-gui/src/git_panel.rs",
+      "packages/ridge-gui/tests/ui_kit.rs",
+      "specs/l4-vector-icons.md"
+    ],
+    "activated": [
+      "L4-VECTOR-ICONS"
+    ],
+    "archived": []
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "4139833b-dbc3-4e5c-82fa-586ed682fb7b",
+  "at": "2026-11-22T02:16:21.621Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-192",
+  "buildId": "BUILD-c0301d614258",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-c0301d614258",
+    "changeId": "CHG-192",
+    "specHash": "a6d9ab712e684ff817bdfa0cd4728898f7684f05c5af5b15554730c2194d804f",
+    "workspaceHash": "565a34fc052ccba873998956f0da51ae8ff4cf3d117612e83ca7c20097333efc",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-VECTOR-ICONS",
+        "checkId": "vector_icons",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "ui_kit",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "矢量字形件与图标覆盖纯测",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-22T02:16:21.618Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/explorer.rs",
+        "before": "4f784661be054314f74febcb457b4c427b339fb031c41dc3c5238ee5ffba952e",
+        "after": "4694aaf82db7eb92ced6e5ed7f8f049aca201a7440ccf119be4dea9ee54fa455"
+      },
+      {
+        "path": "packages/ridge-gui/src/git_panel.rs",
+        "before": "6672bd1faf4f2acf445057d702d4ede6ae10147013a83fc35daa9d105b3a36af",
+        "after": "0ef8ad8842e29df7cf14753db4bfa770c89d7a78e457cda1ea53844ebaa663c2"
+      },
+      {
+        "path": "packages/ridge-gui/tests/ui_kit.rs",
+        "before": "17c644880673306f26702a345420f46cbc0e8e513d4f1c34b132f94a3afd8127",
+        "after": "2ab4b46c514303f24164e1eb8c27dc7b3f76a7c10a9ef928656d6f857a8a54e7"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/4139833b-dbc3-4e5c-82fa-586ed682fb7b.log"
+  }
+}

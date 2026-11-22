@@ -6,9 +6,10 @@
 
 use eframe::egui;
 use ridge_gui::ui_kit::{
-    apply_style, card_frame, dim_backdrop, empty_state, hover_row, icon_button, paint_icon, pill,
-    primary_button, section_label, Icon, GAP_LG, GAP_MD, GAP_SM, GAP_XS, RADIUS, RADIUS_SM, ROW_H,
-    TEXT_LG, TEXT_MD, TEXT_SM, TEXT_XS, TRANSITION_S,
+    apply_style, card_frame, dim_backdrop, empty_state, hover_row, icon_button, keycap,
+    paint_chevron, paint_dot, paint_ellipsis, paint_icon, pill, primary_button, section_label, Icon,
+    GAP_LG, GAP_MD, GAP_SM, GAP_XS, RADIUS, RADIUS_SM, ROW_H, TEXT_LG, TEXT_MD, TEXT_SM, TEXT_XS,
+    TRANSITION_S,
 };
 
 #[test]
@@ -69,6 +70,13 @@ fn every_icon_and_helper_renders() {
             let (rect, response) = hover_row(ui);
             assert_eq!(rect.height(), ROW_H, "hover_row keeps the rhythm");
             assert!(!response.clicked(), "no click in a render pass");
+            // CHG-192 vector glyph kit renders without fault.
+            let (rect, _) = ui.allocate_exact_size(egui::vec2(14.0, 14.0), egui::Sense::hover());
+            paint_dot(ui.painter(), rect.center(), 3.0, egui::Color32::WHITE);
+            paint_chevron(ui.painter(), rect, true, egui::Color32::WHITE);
+            paint_chevron(ui.painter(), rect, false, egui::Color32::WHITE);
+            paint_ellipsis(ui.painter(), rect, egui::Color32::WHITE);
+            let _ = keycap(ui, "esc");
             let _ = card_frame(ui).show(ui, |ui| {
                 ui.label("card");
             });
