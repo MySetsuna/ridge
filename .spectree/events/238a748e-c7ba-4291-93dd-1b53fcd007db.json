@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "238a748e-c7ba-4291-93dd-1b53fcd007db",
+  "at": "2026-11-22T02:22:28.939Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-193",
+  "buildId": "BUILD-f57f0d47089c",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-f57f0d47089c",
+    "changeId": "CHG-193",
+    "specHash": "b50eaf67edc76480d35aecc07a61d275556f5b121b4f3fa64184adeea202736c",
+    "workspaceHash": "f7219f94c81b7cfc5b5e8dc0f9d57711936c7c53c4ed86a1a5962cf107121bda",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-GLYPH-SWEEP-TAIL",
+        "checkId": "glyph_sweep_tail",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "workspace_manager",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "工作区模型回归（钮件替换不得扰模型）",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-11-22T02:22:28.938Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/src/app.rs",
+        "before": "563863d0766e935e6f275999efb06a85e3d1ac4711f166d80b095ccc21fcb350",
+        "after": "c9ec943be990394975f4a092fba06eb83eca41d5b7371e501f2c4bc0c7c46ad4"
+      },
+      {
+        "path": "packages/ridge-gui/src/workspace_sidebar.rs",
+        "before": "1496f7439e99c581fc256acb22c696724dcbce726e3b9724151c874b7b609f32",
+        "after": "eb9ac94ebbc50114c7103d18af4f0dc7f2788d4be599df238d1c1a2e5156aac6"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/238a748e-c7ba-4291-93dd-1b53fcd007db.log"
+  }
+}

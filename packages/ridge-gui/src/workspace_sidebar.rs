@@ -72,7 +72,15 @@ pub fn draw(
             {
                 actions.push(WorkspaceAction::Save(index));
             }
-            if manager.entries.len() > 1 && ui.small_button("×").clicked() {
+            if manager.entries.len() > 1
+                && crate::ui_kit::icon_button_sized(
+                    ui,
+                    crate::ui_kit::Icon::Close,
+                    crate::i18n::t("menu.close"),
+                    16.0,
+                )
+                .clicked()
+            {
                 actions.push(WorkspaceAction::Close(entry.uid));
             }
         });

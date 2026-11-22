@@ -2492,7 +2492,14 @@ impl eframe::App for RidgeApp {
                             self.tabs.switch(index);
                         }
                     }
-                    if ui.small_button("×").clicked() {
+                    if crate::ui_kit::icon_button_sized(
+                        ui,
+                        crate::ui_kit::Icon::Close,
+                        crate::i18n::t("menu.close"),
+                        16.0,
+                    )
+                    .clicked()
+                    {
                         self.tabs.close(self.tabs.active_index());
                     }
                 });

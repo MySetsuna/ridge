@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "buildId": "BUILD-f57f0d47089c",
+  "changeId": "CHG-193",
+  "specHash": "b50eaf67edc76480d35aecc07a61d275556f5b121b4f3fa64184adeea202736c",
+  "workspaceHash": "f7219f94c81b7cfc5b5e8dc0f9d57711936c7c53c4ed86a1a5962cf107121bda",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "PASS",
+  "acceptanceResults": [
+    {
+      "nodeId": "L4-GLYPH-SWEEP-TAIL",
+      "checkId": "glyph_sweep_tail",
+      "command": [
+        "cargo",
+        "+stable",
+        "test",
+        "--locked",
+        "-p",
+        "ridge-gui",
+        "--test",
+        "workspace_manager",
+        "--",
+        "--test-threads=1"
+      ],
+      "description": "工作区模型回归（钮件替换不得扰模型）",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "valid": true,
+  "verifiedAt": "2026-11-22T02:22:28.938Z",
+  "diagnostics": [],
+  "eventId": "238a748e-c7ba-4291-93dd-1b53fcd007db"
+}

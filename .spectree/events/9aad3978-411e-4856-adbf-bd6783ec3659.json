@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "9aad3978-411e-4856-adbf-bd6783ec3659",
+  "at": "2026-11-22T02:17:32.208Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-193",
+  "data": {
+    "title": "Final glyph sweep: remaining close buttons",
+    "implementation": "REQUIRED"
+  }
+}

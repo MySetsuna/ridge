@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "f2aba642-48b5-40b3-a2a1-6766a14a2978",
+  "at": "2026-11-22T02:22:39.460Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-193",
+  "buildId": "BUILD-fb1818aed3f6",
+  "data": {
+    "previousBuildId": "BUILD-f57f0d47089c",
+    "testEvidence": {
+      "buildId": "BUILD-f57f0d47089c",
+      "workspaceHash": "f7219f94c81b7cfc5b5e8dc0f9d57711936c7c53c4ed86a1a5962cf107121bda",
+      "verifiedAt": "2026-11-22T02:22:28.938Z",
+      "eventId": "238a748e-c7ba-4291-93dd-1b53fcd007db"
+    },
+    "absorbed": [
+      "changes/CHG-193.md",
+      "packages/ridge-gui/src/app.rs",
+      "packages/ridge-gui/src/workspace_sidebar.rs",
+      "specs/l4-glyph-sweep-tail.md"
+    ],
+    "activated": [
+      "L4-GLYPH-SWEEP-TAIL"
+    ],
+    "archived": []
+  }
+}
