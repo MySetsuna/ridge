@@ -33,5 +33,9 @@
   },
   "disabledMcpjsonServers": [
     "codegraph"
+  ],
+  "enabledMcpjsonServers": [
+    "ridge",
+    "spectree"
   ]
 }

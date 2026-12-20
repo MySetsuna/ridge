@@ -2,8 +2,8 @@
 id: L4-EDITOR-DIFF-ENGINE
 level: L4
 title: 编辑器与比较器自研
-status: DRAFT
-lifecycle: PLANNED
+status: LOCKED
+lifecycle: ACTIVE
 parent: L3-EGUI-CLIENT-RUNTIME
 code_targets:
   - packages/ridge-gui/src/diff_engine.rs
@@ -11,6 +11,7 @@ code_targets:
   - packages/ridge-gui/src/diff_view.rs
   - packages/ridge-gui/src/lib.rs
   - packages/ridge-gui/tests/diff_engine.rs
+  - packages/ridge-gui/src/app.rs
 test_targets:
   - packages/ridge-gui/tests/diff_engine.rs
 acceptance_checks:

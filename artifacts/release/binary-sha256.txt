@@ -1,2 +1,4 @@
 ff0dbf28838204fda582d4aa38df24b3f135b91b1cd31786a26fe73fb7f6e03b *target/release/ridge.exe
 2da6cb5e438356ecc1189882900a1b66204dcab3dfdce9eb11001f6b3f6b86ab *target/release/ridge-kernel.exe
+19d96019b92b774c3cfbe9f24448a6930373e89fe3436e58b148164b07c6bab6 *artifacts/release/stage/ridge-gui.exe
+ac1656e96fd777a7a3ace83cd7b01e3e32497c0e574596d04efb753993fdd24c *artifacts/release/Ridge-Setup.exe

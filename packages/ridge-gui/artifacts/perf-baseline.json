@@ -1,11 +1,11 @@
 {
-  "feed_1000_lines_per_s": 72288.0,
-  "feed_100_lines_per_s": 58886.0,
-  "feed_5000_lines_per_s": 64064.0,
+  "feed_1000_lines_per_s": 73153.0,
+  "feed_100_lines_per_s": 68908.0,
+  "feed_5000_lines_per_s": 73323.0,
   "frame_1pane_1000ms": 0.11,
-  "frame_1pane_100ms": 0.13,
+  "frame_1pane_100ms": 0.14,
   "frame_1pane_5000ms": 0.11,
   "frame_2pane_1000ms": 0.11,
   "hostlink_spawn_rtt_ms": 41.6,
-  "pipeline_construct_ms": 233.0
+  "pipeline_construct_ms": 235.0
 }
