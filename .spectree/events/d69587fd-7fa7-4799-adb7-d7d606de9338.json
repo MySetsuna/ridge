@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "d69587fd-7fa7-4799-adb7-d7d606de9338",
+  "at": "2026-12-22T17:28:05.124Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-206",
+  "buildId": "BUILD-ed62a6986087",
+  "data": {
+    "previousBuildId": "BUILD-783d8f64cc0d",
+    "testEvidence": {
+      "buildId": "BUILD-783d8f64cc0d",
+      "workspaceHash": "bcb23d2ddec6dea458b1a51058c7ee9c43e5f4dec24593467a5f8501e50473b9",
+      "verifiedAt": "2026-12-22T17:27:26.994Z",
+      "eventId": "af75e5de-3a60-4046-9658-4b6b94d73d65"
+    },
+    "absorbed": [
+      "changes/CHG-206.md",
+      "packages/ridge-gui/tests/structure_health.rs",
+      "specs/l4-ui-foundation-p0.md"
+    ],
+    "activated": [
+      "L4-UI-FOUNDATION-P0"
+    ],
+    "archived": []
+  }
+}

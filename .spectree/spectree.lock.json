@@ -1,115 +1,42 @@
 {
   "version": 1,
-  "changeId": "CHG-204",
-  "specHash": "8a7c3f0b33dbea6f4d9fb01a88dbe37414c9d16ecc2544e314d978d1016d31f7",
+  "changeId": "CHG-206",
+  "specHash": "e6c926cb8b5a545afd73506957a46a630cfaba96f06390e75160374b552d3a27",
   "units": [
     {
-      "id": "L3-ARCHITECTURE-DOCUMENTATION",
-      "level": "L3",
-      "nodeHash": "f33223f1eb2eabb83e67d9df491d763870ea6f78775c0921f05771a7beee072f",
+      "id": "L4-UI-FOUNDATION-P0",
+      "level": "L4",
+      "nodeHash": "c8ea377c9bb908a53fc6586d139e3906ee2fd9fb1340954625d3ae9ddae97b5a",
       "codeTargets": [
-        "README.md",
-        "docs/architecture/README.md",
-        "docs/architecture/00-overview.md",
-        "docs/architecture/10-kernel.md",
-        "docs/architecture/20-rtp1-wire.md",
-        "docs/architecture/30-remote-lifecycle.md",
-        "docs/architecture/40-cli.md",
-        "docs/architecture/50-desktop-tauri.md",
-        "docs/architecture/60-data-flow.md",
-        "docs/architecture/70-runtime-epoch.md",
-        "docs/architecture/80-security.md",
-        "docs/architecture/90-performance.md",
-        "docs/archive/CHG-089/architecture/README.md",
-        "docs/archive/CHG-089/architecture/00-overview.md",
-        "docs/archive/CHG-089/architecture/10-kernel.md",
-        "docs/archive/CHG-089/architecture/20-rtp1-wire.md",
-        "docs/archive/CHG-089/architecture/30-remote-lifecycle.md",
-        "docs/archive/CHG-089/architecture/40-cli.md",
-        "docs/archive/CHG-089/architecture/50-desktop-tauri.md",
-        "docs/archive/CHG-089/architecture/60-data-flow.md",
-        "docs/archive/CHG-089/architecture/70-runtime-epoch.md",
-        "docs/archive/CHG-089/architecture/80-security.md",
-        "docs/archive/CHG-089/architecture/90-performance.md",
-        "docs/architecture/RIDGE-RUNTIME-FOUNDATION-FINAL.md",
-        "docs/architecture/specs/L2-PROTO-001.md",
-        "docs/architecture/specs/L2-REMOTE-001.md",
-        "docs/architecture/specs/L2-TERM-001.md",
-        "docs/architecture/specs/L2-PERF-001.md",
-        "docs/architecture/notes/README.md",
-        ".gitattributes",
-        "docs/architecture/proposals.md",
-        "scripts/check-proposal-archives.mjs",
-        "docs/architecture/95-ui-foundation.md"
+        "packages/ridge-gui/src/app.rs"
       ],
       "testTargets": [
-        "scripts/check-architecture-docs.mjs",
-        "scripts/check-proposal-archives.mjs"
+        "packages/ridge-gui/tests/structure_health.rs"
       ],
       "status": "LOCKED",
       "acceptanceChecks": [
         {
-          "id": "architecture-docs",
+          "id": "structure-health",
           "command": [
-            "node",
-            "scripts/check-architecture-docs.mjs"
+            "cargo",
+            "+stable",
+            "test",
+            "--locked",
+            "-p",
+            "ridge-gui",
+            "--test",
+            "structure_health",
+            "--",
+            "--test-threads=1"
           ],
-          "description": "检查当前导览内部链接、必需契约与入口引用，历史副本明确标识且旧导览按原文归档\r"
-        },
-        {
-          "id": "proposal-archive-consistency",
-          "command": [
-            "node",
-            "scripts/check-proposal-archives.mjs"
-          ],
-          "description": "核对原始旧稿指纹、主仓落地编号、近期归档和活动目录边界"
-        },
-        {
-          "id": "existing-spec-mappings",
-          "command": [
-            "node",
-            "scripts/check-spec-mappings.mjs"
-          ],
-          "description": "回归现有历史源码证据、映射处置与零失效目标"
+          "description": "app.rs 行数与 RidgeApp 字段数基线体检：软阈值告警不阻断，硬上限阻断结构爆炸"
         }
       ]
     }
   ],
   "allowedPaths": [
-    ".gitattributes",
-    "README.md",
-    "docs/architecture/00-overview.md",
-    "docs/architecture/10-kernel.md",
-    "docs/architecture/20-rtp1-wire.md",
-    "docs/architecture/30-remote-lifecycle.md",
-    "docs/architecture/40-cli.md",
-    "docs/architecture/50-desktop-tauri.md",
-    "docs/architecture/60-data-flow.md",
-    "docs/architecture/70-runtime-epoch.md",
-    "docs/architecture/80-security.md",
-    "docs/architecture/90-performance.md",
-    "docs/architecture/95-ui-foundation.md",
-    "docs/architecture/README.md",
-    "docs/architecture/RIDGE-RUNTIME-FOUNDATION-FINAL.md",
-    "docs/architecture/notes/README.md",
-    "docs/architecture/proposals.md",
-    "docs/architecture/specs/L2-PERF-001.md",
-    "docs/architecture/specs/L2-PROTO-001.md",
-    "docs/architecture/specs/L2-REMOTE-001.md",
-    "docs/architecture/specs/L2-TERM-001.md",
-    "docs/archive/CHG-089/architecture/00-overview.md",
-    "docs/archive/CHG-089/architecture/10-kernel.md",
-    "docs/archive/CHG-089/architecture/20-rtp1-wire.md",
-    "docs/archive/CHG-089/architecture/30-remote-lifecycle.md",
-    "docs/archive/CHG-089/architecture/40-cli.md",
-    "docs/archive/CHG-089/architecture/50-desktop-tauri.md",
-    "docs/archive/CHG-089/architecture/60-data-flow.md",
-    "docs/archive/CHG-089/architecture/70-runtime-epoch.md",
-    "docs/archive/CHG-089/architecture/80-security.md",
-    "docs/archive/CHG-089/architecture/90-performance.md",
-    "docs/archive/CHG-089/architecture/README.md",
-    "scripts/check-architecture-docs.mjs",
-    "scripts/check-proposal-archives.mjs"
+    "packages/ridge-gui/src/app.rs",
+    "packages/ridge-gui/tests/structure_health.rs"
   ],
   "testCommand": [
     "npm",
@@ -1022,6 +949,7 @@
     "changes/CHG-203.md": "401b29ead77e3dcf07f5b5ce5609b5265267b159adc0eee287aae52293c71401",
     "changes/CHG-204.md": "82d97db38617e6edc2d8c4e58d0a25f7a9d7269611ae71123aaf90d32f7a0c2d",
     "changes/CHG-205.md": "13cffedae101e4f1c8b9921fc8f039f649ce7f7b1c5e463bd911674788f9e3b4",
+    "changes/CHG-206.md": "0000c552019ee0ffb56a5141905026b2ae39739b7a70b4741618976c526fea88",
     "docs/architecture/00-overview.md": "ec291a67c13d333a1e2466538f84092d03d7263207d3fa13478b2d82c95cf2b1",
     "docs/architecture/10-kernel.md": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511",
     "docs/architecture/20-rtp1-wire.md": "d71a799ae4acacc551e80612b36200b44b024f68bcb3e9bc6c2b827442c0fa5e",
@@ -1281,6 +1209,7 @@
     "packages/ridge-gui/tests/settings_center.rs": "2688a79fae3f5dd65824acf5fa68034775ef9ad4e19217bfe71d4c284c168a5d",
     "packages/ridge-gui/tests/settings_store.rs": "b2b7e05155c5f6081c45fc8a6479664fbf013da1a7e5b166673a0e912957518e",
     "packages/ridge-gui/tests/shape_glyph.rs": "207d947225245767e6d2b84036c559e0a73a179a1f80d7fd484a13a0c568b174",
+    "packages/ridge-gui/tests/structure_health.rs": "3f374bc3e63179274dc68030a42f23aa1cd4835a4f4f11e9803df2a196c03c32",
     "packages/ridge-gui/tests/term_events.rs": "def0c79e9e9afc3ec064386c3b2a50eb6a7c2aa9ca4810b18af35c45c829fc2c",
     "packages/ridge-gui/tests/term_glyph.rs": "9aa4bb685221be849566e7c4d6a124cce6d6bb4b8a4c940419b37c5a7a16f9a8",
     "packages/ridge-gui/tests/terminal_input.rs": "28b43fc3a91cce1fb81939bbc3a0cc17e2e3ccbdd6d0cfd1c7e2e6fad7fc889a",
@@ -1955,6 +1884,7 @@
     "specs/l4-term-vertical-wgpu30.md": "909cb75dab35f8e220fef143cfd31fc8e64d61450eaf9db0f247a8992fd2bf35",
     "specs/l4-terminal-initialization-recovery.md": "cd436eea46d5accd870869e871afd3e0dc690bc4ba3ac45369cf87b067a547fb",
     "specs/l4-terminal-viewport-repaint.md": "aa04bd46b8c685c94f66251b502951e5406e9af83d6eaa3429945984a46eb562",
+    "specs/l4-ui-foundation-p0.md": "6e4f56fb5d57d31a25cc9cb6fddd9a55a432a32957a59b32407599298b59acf3",
     "specs/l4-ui-kit-parity.md": "453a1e38f8d06d8bc5645a5b9edeac578030b08b5027649f07c606fcfce70b89",
     "specs/l4-ui-kit-secondary.md": "ed07649b0eb97eabb6862abc6f6c167465e18552e5bb921c2122e31b46e98151",
     "specs/l4-vector-icons.md": "9f23cdc6fcb027877d5f149de73569d89cae656b21fdbcebc3be4a419fee7580",
@@ -2979,6 +2909,6 @@
     "vitest.config.ts": "7c7bf962b409bc6d06aa015e9364b2b735a5471d380a6e9b612b3edc6cfb4126",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-27079ec4a8bb",
-  "manifestHash": "27079ec4a8bb941f502b1b20972ecaf1b135f1f502891eda3c792b1a5b6e9522"
+  "buildId": "BUILD-ed62a6986087",
+  "manifestHash": "ed62a69860879d3cede5f5e5baf744459f93b6a9263692096b5045f58630ac48"
 }

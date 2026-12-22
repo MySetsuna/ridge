@@ -50,6 +50,7 @@ apps/
 
 # Machine-local runtime state.
 .claude/scheduled_tasks.lock
+.opencode/ralph-loop.state.md
 
 # Generated WASM packages; source stays under each package src/.
 packages/ridge-term-font/pkg/

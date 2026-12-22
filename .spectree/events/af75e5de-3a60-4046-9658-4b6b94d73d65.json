@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "af75e5de-3a60-4046-9658-4b6b94d73d65",
+  "at": "2026-12-22T17:27:26.995Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-206",
+  "buildId": "BUILD-783d8f64cc0d",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-783d8f64cc0d",
+    "changeId": "CHG-206",
+    "specHash": "895d6cb1aabb5f9c64a7681844bfc2ea61f0c319e018b7a0581772830af41663",
+    "workspaceHash": "bcb23d2ddec6dea458b1a51058c7ee9c43e5f4dec24593467a5f8501e50473b9",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L4-UI-FOUNDATION-P0",
+        "checkId": "structure-health",
+        "command": [
+          "cargo",
+          "+stable",
+          "test",
+          "--locked",
+          "-p",
+          "ridge-gui",
+          "--test",
+          "structure_health",
+          "--",
+          "--test-threads=1"
+        ],
+        "description": "app.rs 行数与 RidgeApp 字段数基线体检：软阈值告警不阻断，硬上限阻断结构爆炸",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-12-22T17:27:26.994Z",
+    "diagnostics": [],
+    "fileChanges": [
+      {
+        "path": "packages/ridge-gui/tests/structure_health.rs",
+        "before": null,
+        "after": "3f374bc3e63179274dc68030a42f23aa1cd4835a4f4f11e9803df2a196c03c32"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/af75e5de-3a60-4046-9658-4b6b94d73d65.log"
+  }
+}

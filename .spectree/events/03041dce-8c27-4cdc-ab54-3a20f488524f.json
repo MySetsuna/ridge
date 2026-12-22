@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "03041dce-8c27-4cdc-ab54-3a20f488524f",
+  "at": "2026-12-22T17:19:43.277Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-206",
+  "data": {
+    "title": "UI foundation P0 structure health baseline",
+    "implementation": "REQUIRED"
+  }
+}
