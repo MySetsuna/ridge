@@ -9,37 +9,37 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - packages/remote/src/shared/terminal/clipboardImage.ts
+  - archive/remote-shared/src/shared/terminal/clipboardImage.ts
 test_targets:
-  - packages/remote/src/shared/terminal/clipboardImage.test.ts
-  - packages/remote/src/shared/terminal/dropPaste.test.ts
-  - packages/remote/src/shared/terminal/fontDataService.test.ts
-  - packages/remote/src/shared/terminal/fontStack.test.ts
-  - packages/remote/src/shared/terminal/hostRemountPolicy.test.ts
-  - packages/remote/src/shared/terminal/imeAnchor.test.ts
-  - packages/remote/src/shared/terminal/imeDelta.test.ts
-  - packages/remote/src/shared/terminal/initialPaneFit.test.ts
-  - packages/remote/src/shared/terminal/linkAffordance.test.ts
-  - packages/remote/src/shared/terminal/linkOpenHost.test.ts
-  - packages/remote/src/shared/terminal/linkSpans.test.ts
-  - packages/remote/src/shared/terminal/manager.attach.test.ts
-  - packages/remote/src/shared/terminal/manager.test.ts
-  - packages/remote/src/shared/terminal/mobileCopy.test.ts
-  - packages/remote/src/shared/terminal/mobileTouchScroll.test.ts
-  - packages/remote/src/shared/terminal/mouseForwardPolicy.test.ts
-  - packages/remote/src/shared/terminal/paneDockResolve.test.ts
-  - packages/remote/src/shared/terminal/paneGeometry.test.ts
-  - packages/remote/src/shared/terminal/paneInputGate.test.ts
-  - packages/remote/src/shared/terminal/paneOrigin.test.ts
-  - packages/remote/src/shared/terminal/paneShell.test.ts
-  - packages/remote/src/shared/terminal/ptyBridge.test.ts
-  - packages/remote/src/shared/terminal/sentenceBuffer.test.ts
-  - packages/remote/src/shared/terminal/shellInputSnapshot.test.ts
-  - packages/remote/src/shared/terminal/terminalFeedPolicy.test.ts
-  - packages/remote/src/shared/terminal/terminalFocus.test.ts
-  - packages/remote/src/shared/terminal/terminalMemoryPolicy.test.ts
-  - packages/remote/src/shared/terminal/themeBridge.test.ts
-  - packages/remote/src/shared/terminal/tuiGate.test.ts
+  - archive/remote-shared/src/shared/terminal/clipboardImage.test.ts
+  - archive/remote-shared/src/shared/terminal/dropPaste.test.ts
+  - archive/remote-shared/src/shared/terminal/fontDataService.test.ts
+  - archive/remote-shared/src/shared/terminal/fontStack.test.ts
+  - archive/remote-shared/src/shared/terminal/hostRemountPolicy.test.ts
+  - archive/remote-shared/src/shared/terminal/imeAnchor.test.ts
+  - archive/remote-shared/src/shared/terminal/imeDelta.test.ts
+  - archive/remote-shared/src/shared/terminal/initialPaneFit.test.ts
+  - archive/remote-shared/src/shared/terminal/linkAffordance.test.ts
+  - archive/remote-shared/src/shared/terminal/linkOpenHost.test.ts
+  - archive/remote-shared/src/shared/terminal/linkSpans.test.ts
+  - archive/remote-shared/src/shared/terminal/manager.attach.test.ts
+  - archive/remote-shared/src/shared/terminal/manager.test.ts
+  - archive/remote-shared/src/shared/terminal/mobileCopy.test.ts
+  - archive/remote-shared/src/shared/terminal/mobileTouchScroll.test.ts
+  - archive/remote-shared/src/shared/terminal/mouseForwardPolicy.test.ts
+  - archive/remote-shared/src/shared/terminal/paneDockResolve.test.ts
+  - archive/remote-shared/src/shared/terminal/paneGeometry.test.ts
+  - archive/remote-shared/src/shared/terminal/paneInputGate.test.ts
+  - archive/remote-shared/src/shared/terminal/paneOrigin.test.ts
+  - archive/remote-shared/src/shared/terminal/paneShell.test.ts
+  - archive/remote-shared/src/shared/terminal/ptyBridge.test.ts
+  - archive/remote-shared/src/shared/terminal/sentenceBuffer.test.ts
+  - archive/remote-shared/src/shared/terminal/shellInputSnapshot.test.ts
+  - archive/remote-shared/src/shared/terminal/terminalFeedPolicy.test.ts
+  - archive/remote-shared/src/shared/terminal/terminalFocus.test.ts
+  - archive/remote-shared/src/shared/terminal/terminalMemoryPolicy.test.ts
+  - archive/remote-shared/src/shared/terminal/themeBridge.test.ts
+  - archive/remote-shared/src/shared/terminal/tuiGate.test.ts
 public_interface:
   - "export async function acquireClipboardImagePath(): Promise<string | null>"
   - "export async function imagePathFromClipboardEvent(e: ClipboardEvent):

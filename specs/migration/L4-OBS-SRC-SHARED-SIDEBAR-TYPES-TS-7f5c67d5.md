@@ -9,10 +9,10 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/shared/sidebar/types.ts
+  - archive/spa/src/shared/sidebar/types.ts
 test_targets:
-  - src/shared/sidebar/gitRequestLifecycle.test.ts
-  - src/shared/sidebar/sidebarRequestLifecycle.test.ts
+  - archive/spa/src/shared/sidebar/gitRequestLifecycle.test.ts
+  - archive/spa/src/shared/sidebar/sidebarRequestLifecycle.test.ts
 public_interface:
   - export interface DirListing
   - export interface FileEntry

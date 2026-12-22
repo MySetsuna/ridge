@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "id": "5e6cb05c-18a7-4c04-9784-818fcf0ce771",
+  "at": "2026-12-22T16:03:36.078Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-204",
+  "buildId": "BUILD-f07756a25eac",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-f07756a25eac",
+    "changeId": "CHG-204",
+    "specHash": "78d3b36961476e2e35fe575b0329c8f76e64aec67cf021a2838db3a00763cd89",
+    "workspaceHash": "27582197cccc77062ae46df92a4cffa9c8df61da197cf6aee458676401cb5a53",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "PASS",
+    "acceptanceResults": [
+      {
+        "nodeId": "L3-ARCHITECTURE-DOCUMENTATION",
+        "checkId": "architecture-docs",
+        "command": [
+          "node",
+          "scripts/check-architecture-docs.mjs"
+        ],
+        "description": "检查当前导览内部链接、必需契约与入口引用，历史副本明确标识且旧导览按原文归档\r",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L3-ARCHITECTURE-DOCUMENTATION",
+        "checkId": "proposal-archive-consistency",
+        "command": [
+          "node",
+          "scripts/check-proposal-archives.mjs"
+        ],
+        "description": "核对原始旧稿指纹、主仓落地编号、近期归档和活动目录边界",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L3-ARCHITECTURE-DOCUMENTATION",
+        "checkId": "existing-spec-mappings",
+        "command": [
+          "node",
+          "scripts/check-spec-mappings.mjs"
+        ],
+        "description": "回归现有历史源码证据、映射处置与零失效目标",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "valid": true,
+    "verifiedAt": "2026-12-22T16:03:36.077Z",
+    "diagnostics": [],
+    "fileChanges": [],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/5e6cb05c-18a7-4c04-9784-818fcf0ce771.log"
+  }
+}

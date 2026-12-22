@@ -6,9 +6,9 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-REMOTE-INTERACTION-RELIABILITY
 code_targets:
-  - packages/remote/src/shared/cloud/controllerCloudProvider.ts
+  - archive/remote-shared/src/shared/cloud/controllerCloudProvider.ts
 test_targets:
-  - packages/remote/src/shared/cloud/controllerCloudProvider.test.ts
+  - archive/remote-shared/src/shared/cloud/controllerCloudProvider.test.ts
   - scripts/kernel-cloud-owner-acceptance.mjs
 acceptance_checks:
   - id: host-rejoin-state
@@ -17,7 +17,7 @@ acceptance_checks:
       - exec
       - vitest
       - run
-      - packages/remote/src/shared/cloud/controllerCloudProvider.test.ts
+      - archive/remote-shared/src/shared/cloud/controllerCloudProvider.test.ts
     description: 主机离线使旧 RTC 与加密状态失效，退避后全量重建；旧回调不能污染新连接
   - id: host-rejoin-browser
     command:

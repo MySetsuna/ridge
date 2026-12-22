@@ -9,7 +9,8 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - packages/remote/src/shared/cloud/signaling/fixtures/welcome_controller.json
+  - archive/remote-shared/src/shared/cloud/signaling/fixtures/welcome_controller.json
+test_targets: []
 ---
 
 # welcome_controller.json

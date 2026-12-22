@@ -13,9 +13,9 @@ code_targets:
 test_targets:
   - packages/ridge-remote/tests/ua_fork_serve.rs
   - scripts/quality-helpers.test.mjs
-  - src/lib/stores/gitGuardStats.test.ts
-  - src/lib/stores/processGuardPolicy.test.ts
-  - src/remote/lib/generationGuard.test.ts
+  - archive/spa/src/lib/stores/gitGuardStats.test.ts
+  - archive/spa/src/lib/stores/processGuardPolicy.test.ts
+  - archive/spa/src/remote/lib/generationGuard.test.ts
 verified_by:
   - TEST-OBS-PACKAGES-RIDGE-REMOTE-TESTS-UA-FORK-SERVE-RS-db3d9335
   - TEST-OBS-SCRIPTS-QUALITY-HELPERS-TEST-MJS-5d2356c4

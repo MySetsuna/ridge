@@ -9,11 +9,11 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/i18n/messages/editor.ts
+  - archive/spa/src/lib/i18n/messages/editor.ts
 test_targets:
-  - src/lib/stores/editorWindow.test.ts
-  - src/lib/stores/fileEditor.test.ts
-  - tests/e2e/fileEditor.spec.ts
+  - archive/spa/src/lib/stores/editorWindow.test.ts
+  - archive/spa/src/lib/stores/fileEditor.test.ts
+  - archive/tests/e2e/fileEditor.spec.ts
 verified_by:
   - TEST-OBS-SRC-LIB-STORES-EDITORWINDOW-TEST-TS-965f4022
   - TEST-OBS-SRC-LIB-STORES-FILEEDITOR-TEST-TS-396c0017

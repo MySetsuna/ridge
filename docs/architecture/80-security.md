@@ -6,11 +6,11 @@
 
 [server.rs](../../packages/ridge-kernel/src/server.rs)保护私有控制入口。OS bootstrap 使用私有凭据申请 [local_client.rs](../../packages/ridge-kernel/src/local_client.rs)定义的独立、限时、绑定 origin/device 的 grant。
 
-[runtimeClient.ts](../../src/lib/transport/runtimeClient.ts)核验回环地址、路径、origin 与协议，以 WS 子协议提交 token，凭据仅留内存。服务校验回环 peer、Origin、device、token 和到期状态。本地 grant、LAN 普通会话与 Kernel 私有认证各自隔离。
+[runtimeClient.ts](../../archive/spa/src/lib/transport/runtimeClient.ts)核验回环地址、路径、origin 与协议，以 WS 子协议提交 token，凭据仅留内存。服务校验回环 peer、Origin、device、token 和到期状态。本地 grant、LAN 普通会话与 Kernel 私有认证各自隔离。
 
 ## 授权与失败
 
-[host.rs](../../packages/ridge-kernel/src/host.rs)与 [business.rs](../../packages/ridge-kernel/src/business.rs)校验身份、方法、目标与路径。前端 [remoteAllowlist](../../packages/remote/src/shared/cloud/remoteAllowlist.ts)表达调用集合，服务端 [capability.rs](../../packages/ridge-core/src/capability.rs)及业务校验保证权限。
+[host.rs](../../packages/ridge-kernel/src/host.rs)与 [business.rs](../../packages/ridge-kernel/src/business.rs)校验身份、方法、目标与路径。前端 [remoteAllowlist](../../archive/remote-shared/src/shared/cloud/remoteAllowlist.ts)表达调用集合，服务端 [capability.rs](../../packages/ridge-core/src/capability.rs)及业务校验保证权限。
 
 独立终端初始创建限定 native。LAN/Cloud 客户端提交时拒绝且无新工作区/PTY。TUI 先获有效 grant 并建立 WS，Cloud 显式初始创建还需认证 Host welcome。
 

@@ -9,12 +9,12 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/transport/tauriShim/core.ts
+  - archive/spa/src/lib/transport/tauriShim/core.ts
 test_targets:
-  - src/lib/transport/tauriShim/bridge.test.ts
-  - src/lib/transport/tauriShim/compatibility.test.ts
-  - src/lib/transport/tauriShim/opener.test.ts
-  - src/lib/transport/tauriShim/window.test.ts
+  - archive/spa/src/lib/transport/tauriShim/bridge.test.ts
+  - archive/spa/src/lib/transport/tauriShim/compatibility.test.ts
+  - archive/spa/src/lib/transport/tauriShim/opener.test.ts
+  - archive/spa/src/lib/transport/tauriShim/window.test.ts
 public_interface:
   - export class Channel
   - "export function convertFileSrc(filePath: string, _protocol = 'asset'):

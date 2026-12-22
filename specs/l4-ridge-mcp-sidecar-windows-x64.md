@@ -6,7 +6,7 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-OBS-PACKAGES-RIDGE-MCP-BRIDGE-ec7d0640
 code_targets:
-  - src-tauri/binaries/ridge-mcp-x86_64-pc-windows-msvc.exe
+  - archive/src-tauri/binaries/ridge-mcp-x86_64-pc-windows-msvc.exe
 test_targets:
   - packages/ridge-mcp-bridge/src/main.rs
 ---

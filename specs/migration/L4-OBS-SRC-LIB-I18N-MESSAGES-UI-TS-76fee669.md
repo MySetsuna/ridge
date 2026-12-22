@@ -9,12 +9,12 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/i18n/messages/ui.ts
+  - archive/spa/src/lib/i18n/messages/ui.ts
 test_targets:
-  - packages/remote/src/shared/terminal/tuiGate.test.ts
+  - archive/remote-shared/src/shared/terminal/tuiGate.test.ts
   - scripts/build-ridge-mcp-sidecar.test.mjs
   - scripts/build-ridge.test.mjs
-  - tests/e2e-shell/selection-tui-refresh.spec.ts
+  - archive/tests/e2e-shell/selection-tui-refresh.spec.ts
 verified_by:
   - TEST-OBS-PACKAGES-REMOTE-SRC-SHARED-TERMINAL-TUIGATE-TEST-TS-146c1508
   - TEST-OBS-SCRIPTS-BUILD-RIDGE-MCP-SIDECAR-TEST-MJS-a86f29b5

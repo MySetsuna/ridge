@@ -9,19 +9,19 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/utils/anchorRect.ts
+  - archive/spa/src/lib/utils/anchorRect.ts
 test_targets:
-  - src/lib/utils/anchorRect.test.ts
-  - src/lib/utils/ansi.test.ts
-  - src/lib/utils/linkResolver.test.ts
-  - src/lib/utils/linkTrust.test.ts
-  - src/lib/utils/markdown.test.ts
-  - src/lib/utils/path.test.ts
-  - src/lib/utils/pathToken.test.ts
-  - src/lib/utils/pLimit.test.ts
-  - src/lib/utils/repeatedError.test.ts
-  - src/lib/utils/resizeThrottle.test.ts
-  - src/lib/utils/withTimeout.test.ts
+  - archive/spa/src/lib/utils/anchorRect.test.ts
+  - archive/spa/src/lib/utils/ansi.test.ts
+  - archive/spa/src/lib/utils/linkResolver.test.ts
+  - archive/spa/src/lib/utils/linkTrust.test.ts
+  - archive/spa/src/lib/utils/markdown.test.ts
+  - archive/spa/src/lib/utils/path.test.ts
+  - archive/spa/src/lib/utils/pathToken.test.ts
+  - archive/spa/src/lib/utils/pLimit.test.ts
+  - archive/spa/src/lib/utils/repeatedError.test.ts
+  - archive/spa/src/lib/utils/resizeThrottle.test.ts
+  - archive/spa/src/lib/utils/withTimeout.test.ts
 public_interface:
   - "export function popupStyleFor( anchor: HTMLElement, placement: Placement =
     'bottom-end', gap: number = 4, ): string"

@@ -9,14 +9,14 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src-tauri/src/deep_root.rs
-  - src-tauri/src/kernel_lifecycle.rs
-  - src-tauri/src/lib.rs
-  - src-tauri/src/main.rs
-  - src-tauri/src/reconnect_policy.rs
-  - src-tauri/src/state.rs
-  - src-tauri/src/taskbar.rs
-  - src-tauri/src/tray.rs
+  - archive/src-tauri/src/deep_root.rs
+  - archive/src-tauri/src/kernel_lifecycle.rs
+  - archive/src-tauri/src/lib.rs
+  - archive/src-tauri/src/main.rs
+  - archive/src-tauri/src/reconnect_policy.rs
+  - archive/src-tauri/src/state.rs
+  - archive/src-tauri/src/taskbar.rs
+  - archive/src-tauri/src/tray.rs
 test_targets: []
 ---
 

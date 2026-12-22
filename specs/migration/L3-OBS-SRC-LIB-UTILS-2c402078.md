@@ -9,17 +9,17 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/utils/anchorRect.ts
-  - src/lib/utils/ansi.ts
-  - src/lib/utils/linkResolver.ts
-  - src/lib/utils/linkTrust.ts
-  - src/lib/utils/markdown.ts
-  - src/lib/utils/path.ts
-  - src/lib/utils/pathToken.ts
-  - src/lib/utils/pLimit.ts
-  - src/lib/utils/repeatedError.ts
-  - src/lib/utils/resizeThrottle.ts
-  - src/lib/utils/withTimeout.ts
+  - archive/spa/src/lib/utils/anchorRect.ts
+  - archive/spa/src/lib/utils/ansi.ts
+  - archive/spa/src/lib/utils/linkResolver.ts
+  - archive/spa/src/lib/utils/linkTrust.ts
+  - archive/spa/src/lib/utils/markdown.ts
+  - archive/spa/src/lib/utils/path.ts
+  - archive/spa/src/lib/utils/pathToken.ts
+  - archive/spa/src/lib/utils/pLimit.ts
+  - archive/spa/src/lib/utils/repeatedError.ts
+  - archive/spa/src/lib/utils/resizeThrottle.ts
+  - archive/spa/src/lib/utils/withTimeout.ts
 public_interface:
   - "export async function executeAction(action: LinkAction): Promise<void>"
   - "export async function highlightCodeBlocks(container: HTMLElement):
@@ -74,6 +74,7 @@ public_interface:
   - export type LinkKind
   - export type Placement
   - export type RepeatedErrorLevel
+test_targets: []
 ---
 
 # src/lib/utils module

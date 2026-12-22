@@ -6,14 +6,14 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-REMOTE-INTERACTION-RELIABILITY
 code_targets:
-  - src/remote/App.svelte
-  - src/remote/MainApp.svelte
-  - src/remote/AuthScreen.svelte
-  - src/remote/CloudAuthScreen.svelte
-  - src/remote/lib/PwaUpdateBanner.svelte
+  - archive/spa/src/remote/App.svelte
+  - archive/spa/src/remote/MainApp.svelte
+  - archive/spa/src/remote/AuthScreen.svelte
+  - archive/spa/src/remote/CloudAuthScreen.svelte
+  - archive/spa/src/remote/lib/PwaUpdateBanner.svelte
 test_targets:
-  - src/remote/pwaInstallScope.test.ts
-  - src/remote/lib/pwaUpdate.test.ts
+  - archive/spa/src/remote/pwaInstallScope.test.ts
+  - archive/spa/src/remote/lib/pwaUpdate.test.ts
   - scripts/remote-pwa-gate-e2e.mjs
 acceptance_checks:
   - id: preconnection-sw-update

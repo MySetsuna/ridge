@@ -9,7 +9,8 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 test_targets:
-  - tests/e2e/commune.spec.ts
+  - archive/tests/e2e/commune.spec.ts
+code_targets: []
 ---
 
 Commune E2E uses Playwright's isolated Vite e2e mode and verifies the real rendered Members and History views, with no native Tauri host required.

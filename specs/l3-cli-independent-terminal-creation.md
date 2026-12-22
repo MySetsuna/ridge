@@ -18,11 +18,11 @@ code_targets:
   - packages/ridge-core/src/capability.rs
   - packages/ridge-cli/Cargo.toml
   - Cargo.lock
-  - packages/remote/src/shared/cloud/remoteAllowlist.ts
+  - archive/remote-shared/src/shared/cloud/remoteAllowlist.ts
 test_targets:
   - packages/ridge-cli/tests/cli_terminal_create_e2e.rs
   - packages/ridge-remote/src/auth.rs
-  - packages/remote/src/shared/cloud/remoteAllowlist.test.ts
+  - archive/remote-shared/src/shared/cloud/remoteAllowlist.test.ts
 acceptance_checks:
   - id: cli-terminal-creation-e2e
     command:

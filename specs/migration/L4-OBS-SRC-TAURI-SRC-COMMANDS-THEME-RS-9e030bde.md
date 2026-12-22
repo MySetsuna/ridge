@@ -9,16 +9,16 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src-tauri/src/commands/theme.rs
+  - archive/src-tauri/src/commands/theme.rs
 test_targets:
-  - packages/remote/src/shared/terminal/themeBridge.test.ts
-  - src/lib/components/customTheme.test.ts
-  - src/lib/monaco/ridgeTheme.test.ts
-  - src/lib/stores/themes.slug.test.ts
-  - src/lib/stores/themes.test.ts
-  - src/remote/lib/theme.test.ts
-  - tests/e2e-shell/theme-injection.spec.ts
-  - tests/e2e-shell/theme-rotation.spec.ts
+  - archive/remote-shared/src/shared/terminal/themeBridge.test.ts
+  - archive/spa/src/lib/components/customTheme.test.ts
+  - archive/spa/src/lib/monaco/ridgeTheme.test.ts
+  - archive/spa/src/lib/stores/themes.slug.test.ts
+  - archive/spa/src/lib/stores/themes.test.ts
+  - archive/spa/src/remote/lib/theme.test.ts
+  - archive/tests/e2e-shell/theme-injection.spec.ts
+  - archive/tests/e2e-shell/theme-rotation.spec.ts
 verified_by:
   - TEST-OBS-PACKAGES-REMOTE-SRC-SHARED-TERMINAL-THEMEBRIDGE-TEST-TS-4fb837c0
   - TEST-OBS-SRC-LIB-COMPONENTS-CUSTOMTHEME-TEST-TS-0b73284d

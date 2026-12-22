@@ -9,11 +9,11 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/transport/context.ts
-  - src/lib/transport/index.ts
-  - src/lib/transport/tauri.ts
-  - src/lib/transport/types.ts
-  - src/lib/transport/ws.ts
+  - archive/spa/src/lib/transport/context.ts
+  - archive/spa/src/lib/transport/index.ts
+  - archive/spa/src/lib/transport/tauri.ts
+  - archive/spa/src/lib/transport/types.ts
+  - archive/spa/src/lib/transport/ws.ts
 public_interface:
   - export class TauriDataProvider
   - export class WsDataProvider
@@ -25,6 +25,7 @@ public_interface:
   - export interface GitStatusResult
   - export interface SearchResult
   - export type DataInvoke
+test_targets: []
 ---
 
 # src/lib/transport module

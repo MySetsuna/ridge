@@ -6,17 +6,17 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-COMMUNE-PROTOCOL-MEMBERSHIP
 code_targets:
-  - src/remote/lib/GlobalCommuneRoster.svelte
-  - src/remote/lib/CommuneWorkspaceRoster.svelte
-  - src/remote/lib/CommuneMemberMessage.svelte
-  - src/remote/lib/RemoteSidebar.svelte
-  - src/lib/teammate/HostCommuneGroups.svelte
-  - src/lib/teammate/CommuneGroupTasks.svelte
-  - src/lib/teammate/communeVisual.css
-  - src/lib/teammate/communeUiText.ts
-  - src/lib/i18n/messages/commune.ts
+  - archive/spa/src/remote/lib/GlobalCommuneRoster.svelte
+  - archive/spa/src/remote/lib/CommuneWorkspaceRoster.svelte
+  - archive/spa/src/remote/lib/CommuneMemberMessage.svelte
+  - archive/spa/src/remote/lib/RemoteSidebar.svelte
+  - archive/spa/src/lib/teammate/HostCommuneGroups.svelte
+  - archive/spa/src/lib/teammate/CommuneGroupTasks.svelte
+  - archive/spa/src/lib/teammate/communeVisual.css
+  - archive/spa/src/lib/teammate/communeUiText.ts
+  - archive/spa/src/lib/i18n/messages/commune.ts
   - .stcignore
-  - src/remote/CloudAuthScreen.svelte
+  - archive/spa/src/remote/CloudAuthScreen.svelte
 test_targets:
   - scripts/commune-global-ui-acceptance.mjs
 acceptance_checks: []

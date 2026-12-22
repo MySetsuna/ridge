@@ -16,7 +16,7 @@ code_targets:
   - static/fonts/jetbrainsmono-italic-latin.woff2
   - static/fonts/jetbrainsmono-normal-latin.woff2
   - packages/ridge-cli/src/session_control.rs
-  - src/lib/monaco/workers.ts
+  - archive/spa/src/lib/monaco/workers.ts
 test_targets: []
 ---
 

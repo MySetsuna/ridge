@@ -6,18 +6,18 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-COMMUNE-PROTOCOL-MEMBERSHIP
 code_targets:
-  - packages/remote/src/shared/transport/wsRemote.ts
-  - src/remote/lib/cloudRemote.ts
-  - src/remote/lib/CommuneWorkspaceRoster.svelte
-  - src/remote/lib/CommuneMemberMessage.svelte
-  - src/remote/lib/communeMemberDelivery.ts
-  - src/lib/teammate/communeUiText.ts
+  - archive/remote-shared/src/shared/transport/wsRemote.ts
+  - archive/spa/src/remote/lib/cloudRemote.ts
+  - archive/spa/src/remote/lib/CommuneWorkspaceRoster.svelte
+  - archive/spa/src/remote/lib/CommuneMemberMessage.svelte
+  - archive/spa/src/remote/lib/communeMemberDelivery.ts
+  - archive/spa/src/lib/teammate/communeUiText.ts
 test_targets:
-  - src/remote/lib/communeMemberDelivery.test.ts
-  - src/remote/lib/cloudRemote.test.ts
-  - packages/remote/src/shared/transport/wsRemote.behavior.test.ts
+  - archive/spa/src/remote/lib/communeMemberDelivery.test.ts
+  - archive/spa/src/remote/lib/cloudRemote.test.ts
+  - archive/remote-shared/src/shared/transport/wsRemote.behavior.test.ts
   - scripts/commune-global-ui-acceptance.mjs
-  - src/lib/stores/hosts.connect.test.ts
+  - archive/spa/src/lib/stores/hosts.connect.test.ts
 acceptance_checks: []
 depends_on: []
 ---

@@ -9,12 +9,12 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/hosts/compositionHarness.ts
-  - src/lib/hosts/foreignHistorySession.ts
-  - src/lib/hosts/hostControlSurface.ts
-  - src/lib/hosts/hostForest.ts
-  - src/lib/hosts/hostSessionIsolation.ts
-  - src/lib/hosts/remotePaneBindings.ts
+  - archive/spa/src/lib/hosts/compositionHarness.ts
+  - archive/spa/src/lib/hosts/foreignHistorySession.ts
+  - archive/spa/src/lib/hosts/hostControlSurface.ts
+  - archive/spa/src/lib/hosts/hostForest.ts
+  - archive/spa/src/lib/hosts/hostSessionIsolation.ts
+  - archive/spa/src/lib/hosts/remotePaneBindings.ts
 public_interface:
   - "export async function deleteRemotePane( hostId: string,
     workspaceIdOrRemotePaneId: string, remotePaneIdOrLink: string |
@@ -102,6 +102,7 @@ public_interface:
   - export type HostForestProgressListener
   - export type HostKindUi
   - export type ReconnectPhaseUi
+test_targets: []
 ---
 
 # src/lib/hosts module

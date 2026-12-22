@@ -9,28 +9,28 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/remote/lib/cloudRemote.ts
+  - archive/spa/src/remote/lib/cloudRemote.ts
 test_targets:
-  - src/remote/lib/clipboard.test.ts
-  - src/remote/lib/cloudRemote.test.ts
-  - src/remote/lib/generationGuard.test.ts
-  - src/remote/lib/keyboardOffset.test.ts
-  - src/remote/lib/listenerCleanup.test.ts
-  - src/remote/lib/paneFeedScheduler.test.ts
-  - src/remote/lib/paneLifecycle.test.ts
-  - src/remote/lib/paneSwitchBuffer.test.ts
-  - src/remote/lib/remoteGitActions.test.ts
-  - src/remote/lib/RemoteGitPanel.test.ts
-  - src/remote/lib/remoteQueries.test.ts
-  - src/remote/lib/RemoteSidebar.test.ts
-  - src/remote/lib/scrollbackWorker.test.ts
-  - src/remote/lib/sidebarProvider.test.ts
-  - src/remote/lib/SidebarTeamRoster.test.ts
-  - src/remote/lib/teamRosterScope.test.ts
-  - src/remote/lib/TerminalCanvas.test.ts
-  - src/remote/lib/theme.test.ts
-  - src/remote/lib/treeState.test.ts
-  - src/remote/lib/WorkspaceTree.test.ts
+  - archive/spa/src/remote/lib/clipboard.test.ts
+  - archive/spa/src/remote/lib/cloudRemote.test.ts
+  - archive/spa/src/remote/lib/generationGuard.test.ts
+  - archive/spa/src/remote/lib/keyboardOffset.test.ts
+  - archive/spa/src/remote/lib/listenerCleanup.test.ts
+  - archive/spa/src/remote/lib/paneFeedScheduler.test.ts
+  - archive/spa/src/remote/lib/paneLifecycle.test.ts
+  - archive/spa/src/remote/lib/paneSwitchBuffer.test.ts
+  - archive/spa/src/remote/lib/remoteGitActions.test.ts
+  - archive/spa/src/remote/lib/RemoteGitPanel.test.ts
+  - archive/spa/src/remote/lib/remoteQueries.test.ts
+  - archive/spa/src/remote/lib/RemoteSidebar.test.ts
+  - archive/spa/src/remote/lib/scrollbackWorker.test.ts
+  - archive/spa/src/remote/lib/sidebarProvider.test.ts
+  - archive/spa/src/remote/lib/SidebarTeamRoster.test.ts
+  - archive/spa/src/remote/lib/teamRosterScope.test.ts
+  - archive/spa/src/remote/lib/TerminalCanvas.test.ts
+  - archive/spa/src/remote/lib/theme.test.ts
+  - archive/spa/src/remote/lib/treeState.test.ts
+  - archive/spa/src/remote/lib/WorkspaceTree.test.ts
 public_interface:
   - export class CloudRemoteConnection
 verified_by:

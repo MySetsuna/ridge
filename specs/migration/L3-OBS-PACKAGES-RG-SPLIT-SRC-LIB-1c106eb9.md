@@ -9,13 +9,14 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - packages/rg-split/src/lib/context.ts
-  - packages/rg-split/src/lib/index.ts
-  - packages/rg-split/src/lib/RgPane.svelte
-  - packages/rg-split/src/lib/RgSplit.svelte
-  - packages/rg-split/src/lib/RgSplitter.svelte
+  - archive/rg-split/src/lib/context.ts
+  - archive/rg-split/src/lib/index.ts
+  - archive/rg-split/src/lib/RgPane.svelte
+  - archive/rg-split/src/lib/RgSplit.svelte
+  - archive/rg-split/src/lib/RgSplitter.svelte
 public_interface:
   - export interface RgSplitContext
+test_targets: []
 ---
 
 # packages/rg-split/src/lib module

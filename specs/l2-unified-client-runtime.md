@@ -17,8 +17,8 @@ code_targets:
   - packages/ridge-mcp/**
   - packages/ridge-term/**
   - src-tauri/src/**
-  - src-tauri/Cargo.toml
-  - src-tauri/tauri.conf.json
+  - archive/src-tauri/Cargo.toml
+  - archive/src-tauri/tauri.conf.json
   - src-tauri/capabilities/**
   - src/lib/**
   - src/routes/**
@@ -29,8 +29,8 @@ code_targets:
   - svelte.config.js
   - packages/ridge-term-font/pkg/**
   - packages/ridge-term-render/pkg/**
-  - src-tauri/binaries/ridge-mcp-x86_64-pc-windows-msvc.exe
-  - src-tauri/installer-hooks.nsh
+  - archive/src-tauri/binaries/ridge-mcp-x86_64-pc-windows-msvc.exe
+  - archive/src-tauri/installer-hooks.nsh
 test_targets:
   - packages/ridge-core/**
   - packages/ridge-kernel/**
@@ -38,7 +38,7 @@ test_targets:
   - packages/ridge-remote/**
   - packages/remote/**
   - packages/ridge-acp/**
-  - src/lib/transport/tauriShim/bridge.test.ts
+  - archive/spa/src/lib/transport/tauriShim/bridge.test.ts
 depends_on:
   - L2-AGENT-COMMUNE-EXACT-BINDING
   - L2-PROTO-001

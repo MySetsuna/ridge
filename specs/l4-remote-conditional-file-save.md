@@ -9,23 +9,23 @@ code_targets:
   - packages/ridge-core/src/fs/commands.rs
   - packages/ridge-core/src/dispatch.rs
   - packages/ridge-core/src/capability.rs
-  - packages/remote/src/shared/cloud/remoteAllowlist.ts
-  - src/lib/transport/types.ts
-  - src/lib/transport/ws.ts
-  - src/lib/transport/tauri.ts
-  - src/shared/sidebar/types.ts
-  - src/remote/lib/sidebarProvider.ts
-  - src/remote/lib/FileViewer.svelte
-  - src/lib/i18n/messages/mobile.ts
-  - src/lib/transport/fileContentHash.ts
+  - archive/remote-shared/src/shared/cloud/remoteAllowlist.ts
+  - archive/spa/src/lib/transport/types.ts
+  - archive/spa/src/lib/transport/ws.ts
+  - archive/spa/src/lib/transport/tauri.ts
+  - archive/spa/src/shared/sidebar/types.ts
+  - archive/spa/src/remote/lib/sidebarProvider.ts
+  - archive/spa/src/remote/lib/FileViewer.svelte
+  - archive/spa/src/lib/i18n/messages/mobile.ts
+  - archive/spa/src/lib/transport/fileContentHash.ts
 test_targets:
   - packages/ridge-core/src/dispatch.rs
-  - packages/remote/src/shared/cloud/remoteAllowlist.test.ts
-  - src/lib/transport/ws.test.ts
-  - src/lib/transport/tauri.test.ts
-  - src/remote/lib/sidebarProvider.test.ts
+  - archive/remote-shared/src/shared/cloud/remoteAllowlist.test.ts
+  - archive/spa/src/lib/transport/ws.test.ts
+  - archive/spa/src/lib/transport/tauri.test.ts
+  - archive/spa/src/remote/lib/sidebarProvider.test.ts
   - scripts/remote-tabs-acceptance.mjs
-  - src/lib/stores/hosts.connect.test.ts
+  - archive/spa/src/lib/stores/hosts.connect.test.ts
 acceptance_checks:
   - id: conditional-save-core
     command:

@@ -9,45 +9,45 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - packages/remote/src/shared/cloud/__cloudE2eHarness.ts
-  - packages/remote/src/shared/cloud/__faultRig.ts
-  - packages/remote/src/shared/cloud/apiClient.ts
-  - packages/remote/src/shared/cloud/auth.ts
-  - packages/remote/src/shared/cloud/cloudHostBridge.ts
-  - packages/remote/src/shared/cloud/cloudHostPaneSource.ts
-  - packages/remote/src/shared/cloud/cloudTransportLimits.ts
-  - packages/remote/src/shared/cloud/controllerCloudProvider.ts
-  - packages/remote/src/shared/cloud/controllerIdentity.ts
-  - packages/remote/src/shared/cloud/controllerInstanceId.ts
-  - packages/remote/src/shared/cloud/deviceTrust.ts
-  - packages/remote/src/shared/cloud/e2ee.ts
-  - packages/remote/src/shared/cloud/keyBinding.ts
-  - packages/remote/src/shared/cloud/priorityFrameQueue.ts
-  - packages/remote/src/shared/cloud/remoteAllowlist.ts
-  - packages/remote/src/shared/cloud/ridgeCloudProvider.ts
-  - packages/remote/src/shared/cloud/workspaceScope.ts
-  - packages/remote/src/shared/cloud/controllerIdentity.test.ts
-  - packages/remote/src/shared/cloud/__cloudE2eHarness.test.ts
-  - packages/remote/src/shared/cloud/apiClient.refresh.test.ts
-  - packages/remote/src/shared/cloud/apiClient.test.ts
-  - packages/remote/src/shared/cloud/auth.test.ts
-  - packages/remote/src/shared/cloud/cloudHostBridge.test.ts
-  - packages/remote/src/shared/cloud/cloudHostPaneSource.test.ts
-  - packages/remote/src/shared/cloud/controllerCloudProvider.test.ts
-  - packages/remote/src/shared/cloud/controllerInstanceId.test.ts
-  - packages/remote/src/shared/cloud/deviceTrust.test.ts
-  - packages/remote/src/shared/cloud/e2ee.test.ts
-  - packages/remote/src/shared/cloud/faultInjection.test.ts
-  - packages/remote/src/shared/cloud/keyBinding.test.ts
-  - packages/remote/src/shared/cloud/priorityFrameQueue.test.ts
-  - packages/remote/src/shared/cloud/remoteAllowlist.test.ts
-  - packages/remote/src/shared/cloud/ridgeCloudProvider.test.ts
-  - packages/remote/src/shared/cloud/signaling/conformance.test.ts
-  - packages/remote/src/shared/cloud/signaling/drift.test.ts
-  - packages/remote/src/shared/cloud/weakNetLab.test.ts
-  - packages/remote/src/shared/cloud/workspaceScope.test.ts
+  - archive/remote-shared/src/shared/cloud/__cloudE2eHarness.ts
+  - archive/remote-shared/src/shared/cloud/__faultRig.ts
+  - archive/remote-shared/src/shared/cloud/apiClient.ts
+  - archive/remote-shared/src/shared/cloud/auth.ts
+  - archive/remote-shared/src/shared/cloud/cloudHostBridge.ts
+  - archive/remote-shared/src/shared/cloud/cloudHostPaneSource.ts
+  - archive/remote-shared/src/shared/cloud/cloudTransportLimits.ts
+  - archive/remote-shared/src/shared/cloud/controllerCloudProvider.ts
+  - archive/remote-shared/src/shared/cloud/controllerIdentity.ts
+  - archive/remote-shared/src/shared/cloud/controllerInstanceId.ts
+  - archive/remote-shared/src/shared/cloud/deviceTrust.ts
+  - archive/remote-shared/src/shared/cloud/e2ee.ts
+  - archive/remote-shared/src/shared/cloud/keyBinding.ts
+  - archive/remote-shared/src/shared/cloud/priorityFrameQueue.ts
+  - archive/remote-shared/src/shared/cloud/remoteAllowlist.ts
+  - archive/remote-shared/src/shared/cloud/ridgeCloudProvider.ts
+  - archive/remote-shared/src/shared/cloud/workspaceScope.ts
+  - archive/remote-shared/src/shared/cloud/controllerIdentity.test.ts
+  - archive/remote-shared/src/shared/cloud/__cloudE2eHarness.test.ts
+  - archive/remote-shared/src/shared/cloud/apiClient.refresh.test.ts
+  - archive/remote-shared/src/shared/cloud/apiClient.test.ts
+  - archive/remote-shared/src/shared/cloud/auth.test.ts
+  - archive/remote-shared/src/shared/cloud/cloudHostBridge.test.ts
+  - archive/remote-shared/src/shared/cloud/cloudHostPaneSource.test.ts
+  - archive/remote-shared/src/shared/cloud/controllerCloudProvider.test.ts
+  - archive/remote-shared/src/shared/cloud/controllerInstanceId.test.ts
+  - archive/remote-shared/src/shared/cloud/deviceTrust.test.ts
+  - archive/remote-shared/src/shared/cloud/e2ee.test.ts
+  - archive/remote-shared/src/shared/cloud/faultInjection.test.ts
+  - archive/remote-shared/src/shared/cloud/keyBinding.test.ts
+  - archive/remote-shared/src/shared/cloud/priorityFrameQueue.test.ts
+  - archive/remote-shared/src/shared/cloud/remoteAllowlist.test.ts
+  - archive/remote-shared/src/shared/cloud/ridgeCloudProvider.test.ts
+  - archive/remote-shared/src/shared/cloud/signaling/conformance.test.ts
+  - archive/remote-shared/src/shared/cloud/signaling/drift.test.ts
+  - archive/remote-shared/src/shared/cloud/weakNetLab.test.ts
+  - archive/remote-shared/src/shared/cloud/workspaceScope.test.ts
 test_targets:
-  - packages/remote/src/shared/cloud/controllerIdentity.test.ts
+  - archive/remote-shared/src/shared/cloud/controllerIdentity.test.ts
 public_interface:
   - "export async function activateKey(key: string, username?: string):
     Promise<CloudAuthState>"

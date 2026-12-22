@@ -9,25 +9,25 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - packages/remote/src/shared/transport/capabilityContract.ts
-  - packages/remote/src/shared/transport/cloudChunk.ts
-  - packages/remote/src/shared/transport/cloudMux.ts
-  - packages/remote/src/shared/transport/cloudWebrtcAdapter.ts
-  - packages/remote/src/shared/transport/connectionProvider.ts
-  - packages/remote/src/shared/transport/deviceId.ts
-  - packages/remote/src/shared/transport/jsonRpc.ts
-  - packages/remote/src/shared/transport/lanWsAdapter.ts
-  - packages/remote/src/shared/transport/matrixParity.ts
-  - packages/remote/src/shared/transport/paneRef.ts
-  - packages/remote/src/shared/transport/paneRpcScheduler.ts
-  - packages/remote/src/shared/transport/protocolAdmission.ts
-  - packages/remote/src/shared/transport/random.ts
-  - packages/remote/src/shared/transport/remoteInvokeAdmit.ts
-  - packages/remote/src/shared/transport/remotePerfTrace.ts
-  - packages/remote/src/shared/transport/rpcClient.ts
-  - packages/remote/src/shared/transport/types.ts
-  - packages/remote/src/shared/transport/unknownText.ts
-  - packages/remote/src/shared/transport/wsRemote.ts
+  - archive/remote-shared/src/shared/transport/capabilityContract.ts
+  - archive/remote-shared/src/shared/transport/cloudChunk.ts
+  - archive/remote-shared/src/shared/transport/cloudMux.ts
+  - archive/remote-shared/src/shared/transport/cloudWebrtcAdapter.ts
+  - archive/remote-shared/src/shared/transport/connectionProvider.ts
+  - archive/remote-shared/src/shared/transport/deviceId.ts
+  - archive/remote-shared/src/shared/transport/jsonRpc.ts
+  - archive/remote-shared/src/shared/transport/lanWsAdapter.ts
+  - archive/remote-shared/src/shared/transport/matrixParity.ts
+  - archive/remote-shared/src/shared/transport/paneRef.ts
+  - archive/remote-shared/src/shared/transport/paneRpcScheduler.ts
+  - archive/remote-shared/src/shared/transport/protocolAdmission.ts
+  - archive/remote-shared/src/shared/transport/random.ts
+  - archive/remote-shared/src/shared/transport/remoteInvokeAdmit.ts
+  - archive/remote-shared/src/shared/transport/remotePerfTrace.ts
+  - archive/remote-shared/src/shared/transport/rpcClient.ts
+  - archive/remote-shared/src/shared/transport/types.ts
+  - archive/remote-shared/src/shared/transport/unknownText.ts
+  - archive/remote-shared/src/shared/transport/wsRemote.ts
 public_interface:
   - "export async function remotePerfSamplePeerConnection( pc:
     Pick<RTCPeerConnection, 'getStats'>, ): Promise<void>"
@@ -187,6 +187,7 @@ public_interface:
   - export type TransportState
   - export type Unsubscribe
   - export type WsMessage
+test_targets: []
 ---
 
 # packages/remote/src/shared/transport module

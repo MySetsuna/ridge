@@ -11,27 +11,27 @@ observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0
 code_targets:
   - packages/ridge-core/src/remote.rs
 test_targets:
-  - packages/remote/src/shared/cloud/remoteAllowlist.test.ts
-  - packages/remote/src/shared/teammate/hitlAuditRemote.test.ts
-  - packages/remote/src/shared/transport/remoteInvokeAdmit.test.ts
-  - packages/remote/src/shared/transport/remotePerfTrace.test.ts
-  - packages/remote/src/shared/transport/wsRemote.behavior.test.ts
-  - packages/remote/src/shared/transport/wsRemotePending.test.ts
-  - packages/remote/src/shared/transport/wsRemoteRpcScheduler.test.ts
-  - packages/remote/src/shared/transport/wsRemoteUrl.test.ts
+  - archive/remote-shared/src/shared/cloud/remoteAllowlist.test.ts
+  - archive/remote-shared/src/shared/teammate/hitlAuditRemote.test.ts
+  - archive/remote-shared/src/shared/transport/remoteInvokeAdmit.test.ts
+  - archive/remote-shared/src/shared/transport/remotePerfTrace.test.ts
+  - archive/remote-shared/src/shared/transport/wsRemote.behavior.test.ts
+  - archive/remote-shared/src/shared/transport/wsRemotePending.test.ts
+  - archive/remote-shared/src/shared/transport/wsRemoteRpcScheduler.test.ts
+  - archive/remote-shared/src/shared/transport/wsRemoteUrl.test.ts
   - scripts/lib/remoteArtifactBundle.test.mjs
   - scripts/rdg-remote-e2e.test.ts
   - scripts/remote-createws-test.mjs
   - scripts/remote-runtime-last-error-attribution.test.ts
   - scripts/validate-remote-smoke-evidence.test.mjs
-  - src/lib/hosts/remotePaneBindings.test.ts
-  - src/lib/remote/remoteBootMode.test.ts
-  - src/lib/stores/remoteStatus.test.ts
-  - src/remote/lib/cloudRemote.test.ts
-  - src/remote/lib/remoteGitActions.test.ts
-  - src/remote/lib/RemoteGitPanel.test.ts
-  - src/remote/lib/remoteQueries.test.ts
-  - src/remote/lib/RemoteSidebar.test.ts
+  - archive/spa/src/lib/hosts/remotePaneBindings.test.ts
+  - archive/spa/src/lib/remote/remoteBootMode.test.ts
+  - archive/spa/src/lib/stores/remoteStatus.test.ts
+  - archive/spa/src/remote/lib/cloudRemote.test.ts
+  - archive/spa/src/remote/lib/remoteGitActions.test.ts
+  - archive/spa/src/remote/lib/RemoteGitPanel.test.ts
+  - archive/spa/src/remote/lib/remoteQueries.test.ts
+  - archive/spa/src/remote/lib/RemoteSidebar.test.ts
 verified_by:
   - TEST-OBS-PACKAGES-REMOTE-SRC-SHARED-CLOUD-REMOTEALLOWLIST-TEST-TS-ad14903f
   - TEST-OBS-PACKAGES-REMOTE-SRC-SHARED-TEAMMATE-HITLAUDITREMOTE-TEST-TS-27ed6157

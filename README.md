@@ -62,8 +62,8 @@ Ridge runs business services and PTYs in an independent Kernel process. Desktop 
 | [ridge-remote](packages/ridge-remote/src/lib.rs) | LAN/Cloud transport and authentication adapters |
 | [ridge-term](packages/ridge-term/src/lib.rs) | Terminal semantics and rendering support |
 | [ridge-cli](packages/ridge-cli/src/main.rs) | TUI, dashboard and headless entry points |
-| [src-tauri](src-tauri/src/lib.rs) | Desktop OS shell and Runtime bootstrap |
-| [shared frontend](packages/remote/src/shared/) | RPC, terminal consumption and transport adapters |
+| [ridge-gui](packages/ridge-gui/src/lib.rs) | Desktop OS shell and Runtime bootstrap |
+| [shared client](packages/ridge-client/src/) | RPC, host link and transport adapters |
 
 See [topology](docs/architecture/00-overview.md), [flows](docs/architecture/60-data-flow.md) and [authoritative Runtime contract](specs/l2-unified-client-runtime.md).
 
@@ -196,8 +196,7 @@ pnpm check
 
 - [packages/ridge-kernel](packages/ridge-kernel/) contains independent Runtime services.
 - [packages](packages/) contains reusable Rust crates and shared frontend packages.
-- [src](src/) contains desktop and Remote presentation entry points.
-- [src-tauri](src-tauri/) contains the desktop OS shell.
+- [packages/ridge-gui](packages/ridge-gui/) contains the desktop egui shell and Remote presentation entry points.
 - [specs](specs/) and [changes](changes/) contain SpecTree-controlled contracts and changes.
 - [docs/architecture](docs/architecture/) explains current structure and links historical evidence.
 

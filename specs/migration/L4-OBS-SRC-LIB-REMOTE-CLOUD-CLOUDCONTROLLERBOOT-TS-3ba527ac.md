@@ -9,13 +9,13 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/remote/cloud/cloudControllerBoot.ts
+  - archive/spa/src/lib/remote/cloud/cloudControllerBoot.ts
 test_targets:
-  - src/lib/remote/cloud/cloudControllerBoot.integration.test.ts
-  - src/lib/remote/cloud/cloudControllerBoot.test.ts
-  - src/lib/remote/cloud/cloudHostStore.test.ts
-  - src/lib/remote/cloud/sharedWorkspaceProjection.behavior.test.ts
-  - src/lib/remote/cloud/sharedWorkspaceProjection.test.ts
+  - archive/spa/src/lib/remote/cloud/cloudControllerBoot.integration.test.ts
+  - archive/spa/src/lib/remote/cloud/cloudControllerBoot.test.ts
+  - archive/spa/src/lib/remote/cloud/cloudHostStore.test.ts
+  - archive/spa/src/lib/remote/cloud/sharedWorkspaceProjection.behavior.test.ts
+  - archive/spa/src/lib/remote/cloud/sharedWorkspaceProjection.test.ts
 public_interface:
   - "export async function performTrustHandshake( adapter: CloudWebrtcAdapter,
     timeoutMs = TRUST_GRANT_TIMEOUT_MS, ): Promise<boolean>"

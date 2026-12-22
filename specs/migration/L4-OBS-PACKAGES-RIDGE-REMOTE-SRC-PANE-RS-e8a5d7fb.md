@@ -11,29 +11,29 @@ observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0
 code_targets:
   - packages/ridge-remote/src/pane.rs
 test_targets:
-  - packages/remote/src/shared/cloud/cloudHostPaneSource.test.ts
-  - packages/remote/src/shared/hosts/foreignPaneStatus.test.ts
-  - packages/remote/src/shared/terminal/initialPaneFit.test.ts
-  - packages/remote/src/shared/terminal/paneDockResolve.test.ts
-  - packages/remote/src/shared/terminal/paneGeometry.test.ts
-  - packages/remote/src/shared/terminal/paneInputGate.test.ts
-  - packages/remote/src/shared/terminal/paneOrigin.test.ts
-  - packages/remote/src/shared/terminal/paneShell.test.ts
-  - packages/remote/src/shared/transport/paneRpcScheduler.test.ts
-  - src/lib/actions/paneDockDrag.test.ts
-  - src/lib/components/SettingsPanel.test.ts
-  - src/lib/hosts/remotePaneBindings.test.ts
-  - src/lib/stores/paneGitStatus.test.ts
-  - src/lib/stores/paneTree.coverage.test.ts
-  - src/lib/stores/paneTree.test.ts
-  - src/lib/teammate/agentPaneHighlightSync.test.ts
-  - src/lib/teammate/hitlAuditPanel.test.ts
-  - src/lib/terminal/desktopPaneResize.test.ts
-  - src/lib/terminal/paneSizeSync.test.ts
-  - src/remote/lib/paneFeedScheduler.test.ts
-  - src/remote/lib/paneLifecycle.test.ts
-  - src/remote/lib/paneSwitchBuffer.test.ts
-  - src/remote/lib/RemoteGitPanel.test.ts
+  - archive/remote-shared/src/shared/cloud/cloudHostPaneSource.test.ts
+  - archive/remote-shared/src/shared/hosts/foreignPaneStatus.test.ts
+  - archive/remote-shared/src/shared/terminal/initialPaneFit.test.ts
+  - archive/remote-shared/src/shared/terminal/paneDockResolve.test.ts
+  - archive/remote-shared/src/shared/terminal/paneGeometry.test.ts
+  - archive/remote-shared/src/shared/terminal/paneInputGate.test.ts
+  - archive/remote-shared/src/shared/terminal/paneOrigin.test.ts
+  - archive/remote-shared/src/shared/terminal/paneShell.test.ts
+  - archive/remote-shared/src/shared/transport/paneRpcScheduler.test.ts
+  - archive/spa/src/lib/actions/paneDockDrag.test.ts
+  - archive/spa/src/lib/components/SettingsPanel.test.ts
+  - archive/spa/src/lib/hosts/remotePaneBindings.test.ts
+  - archive/spa/src/lib/stores/paneGitStatus.test.ts
+  - archive/spa/src/lib/stores/paneTree.coverage.test.ts
+  - archive/spa/src/lib/stores/paneTree.test.ts
+  - archive/spa/src/lib/teammate/agentPaneHighlightSync.test.ts
+  - archive/spa/src/lib/teammate/hitlAuditPanel.test.ts
+  - archive/spa/src/lib/terminal/desktopPaneResize.test.ts
+  - archive/spa/src/lib/terminal/paneSizeSync.test.ts
+  - archive/spa/src/remote/lib/paneFeedScheduler.test.ts
+  - archive/spa/src/remote/lib/paneLifecycle.test.ts
+  - archive/spa/src/remote/lib/paneSwitchBuffer.test.ts
+  - archive/spa/src/remote/lib/RemoteGitPanel.test.ts
 verified_by:
   - TEST-OBS-PACKAGES-REMOTE-SRC-SHARED-CLOUD-CLOUDHOSTPANESOURCE-TEST-TS-5698aba6
   - TEST-OBS-PACKAGES-REMOTE-SRC-SHARED-HOSTS-FOREIGNPANESTATUS-TEST-TS-9fbe3344

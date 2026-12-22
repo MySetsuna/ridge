@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "buildId": "BUILD-51c29e93c151",
+  "changeId": "CHG-204",
+  "specHash": "59d523caa20e1602b562a2146038a26b9cbb5027ad44e36cc5e6dd20b092b626",
+  "workspaceHash": "737798fabfbe1d90bbce234420a86b887dbdf8bdf5eab146112b2bb928d22c54",
+  "testCommand": [
+    "npm",
+    "test"
+  ],
+  "testStatus": "PASS",
+  "acceptanceStatus": "FAIL",
+  "acceptanceResults": [
+    {
+      "nodeId": "L3-ARCHITECTURE-DOCUMENTATION",
+      "checkId": "architecture-docs",
+      "command": [
+        "node",
+        "scripts/check-architecture-docs.mjs"
+      ],
+      "description": "检查当前导览内部链接、必需契约与入口引用，历史副本明确标识且旧导览按原文归档\r",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L3-ARCHITECTURE-DOCUMENTATION",
+      "checkId": "proposal-archive-consistency",
+      "command": [
+        "node",
+        "scripts/check-proposal-archives.mjs"
+      ],
+      "description": "核对原始旧稿指纹、主仓落地编号、近期归档和活动目录边界",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "nodeId": "L3-ARCHITECTURE-DOCUMENTATION",
+      "checkId": "existing-spec-mappings",
+      "command": [
+        "node",
+        "scripts/check-spec-mappings.mjs"
+      ],
+      "description": "回归现有历史源码证据、映射处置与零失效目标",
+      "status": "FAIL",
+      "exitCode": 1
+    }
+  ],
+  "valid": false,
+  "verifiedAt": "2026-12-20T20:10:42.553Z",
+  "diagnostics": [
+    {
+      "code": "ACCEPTANCE_E_FAILED",
+      "severity": "ERROR",
+      "message": "existing-spec-mappings: node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\nAssertionError [ERR_ASSERTION]: Missing target L2-AGENT-COMMUNE-EXACT-BINDING src-tauri/src/commands/project.rs\r\n    at file:///C:/code/wind/scripts/check-spec-mappings.mjs:100:14\r\n    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)\r\n    at async node:internal/modules/esm/loader:639:26\r\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\r\n  generatedMessage: false,\r\n  code: 'ERR_ASSERTION',\r\n  actual: false,\r\n  expected: true,\r\n  operator: '==',\r\n  diff: 'simple'\r\n}\r\n\r\nNode.js v25.9.0\r\n",
+      "nodeId": "L3-ARCHITECTURE-DOCUMENTATION"
+    }
+  ],
+  "eventId": "5a40faf8-7435-4909-950a-bb6c82e1bec3"
+}

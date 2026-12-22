@@ -11,9 +11,9 @@ observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0
 code_targets:
   - packages/ridge-core/src/workspace/mode.rs
 test_targets:
-  - src/lib/remote/remoteBootMode.test.ts
-  - src/lib/teammate/agentCommuneModel.test.ts
-  - src/lib/teammate/teammateModel.test.ts
+  - archive/spa/src/lib/remote/remoteBootMode.test.ts
+  - archive/spa/src/lib/teammate/agentCommuneModel.test.ts
+  - archive/spa/src/lib/teammate/teammateModel.test.ts
 verified_by:
   - TEST-OBS-SRC-LIB-REMOTE-REMOTEBOOTMODE-TEST-TS-0c3742d1
   - TEST-OBS-SRC-LIB-TEAMMATE-AGENTCOMMUNEMODEL-TEST-TS-313d1942

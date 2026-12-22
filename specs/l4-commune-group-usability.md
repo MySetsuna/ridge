@@ -6,15 +6,15 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-COMMUNE-PROTOCOL-MEMBERSHIP
 code_targets:
-  - src/lib/teammate/TerminalAgentRow.svelte
-  - src/lib/teammate/HostCommuneGroups.svelte
-  - src/lib/teammate/teammateGroups.svelte.ts
-  - src/lib/teammate/AgentCenterPanel.svelte
-  - src/remote/lib/GlobalCommuneRoster.svelte
-  - src/lib/i18n/messages/commune.ts
-  - src/lib/teammate/communeVisual.css
+  - archive/spa/src/lib/teammate/TerminalAgentRow.svelte
+  - archive/spa/src/lib/teammate/HostCommuneGroups.svelte
+  - archive/spa/src/lib/teammate/teammateGroups.svelte.ts
+  - archive/spa/src/lib/teammate/AgentCenterPanel.svelte
+  - archive/spa/src/remote/lib/GlobalCommuneRoster.svelte
+  - archive/spa/src/lib/i18n/messages/commune.ts
+  - archive/spa/src/lib/teammate/communeVisual.css
 test_targets:
-  - src/lib/teammate/teammateGroups.test.ts
+  - archive/spa/src/lib/teammate/teammateGroups.test.ts
   - scripts/commune-global-ui-acceptance.mjs
 acceptance_checks: []
 depends_on: []

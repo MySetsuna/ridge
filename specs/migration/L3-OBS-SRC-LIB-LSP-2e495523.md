@@ -9,7 +9,7 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/lsp/lspClient.ts
+  - archive/spa/src/lib/lsp/lspClient.ts
 public_interface:
   - "export async function lspDefinition( workspaceRoot: string, path: string,
     line: number, character: number ): Promise<LspTarget[]>"
@@ -36,6 +36,7 @@ public_interface:
   - export interface LspDiagnosticsPayload
   - export interface LspHover
   - export interface LspTarget
+test_targets: []
 ---
 
 # src/lib/lsp module

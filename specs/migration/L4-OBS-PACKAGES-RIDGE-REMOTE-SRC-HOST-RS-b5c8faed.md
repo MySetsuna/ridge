@@ -11,21 +11,21 @@ observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0
 code_targets:
   - packages/ridge-remote/src/host.rs
 test_targets:
-  - packages/remote/src/shared/cloud/cloudHostBridge.test.ts
-  - packages/remote/src/shared/cloud/cloudHostPaneSource.test.ts
-  - packages/remote/src/shared/terminal/hostRemountPolicy.test.ts
-  - packages/remote/src/shared/terminal/linkOpenHost.test.ts
-  - src/lib/actions/hostSessionDrag.test.ts
-  - src/lib/hosts/hostConnectFlow.test.ts
-  - src/lib/hosts/hostControlSurface.test.ts
-  - src/lib/hosts/hostForest.test.ts
-  - src/lib/hosts/hostSessionIsolation.test.ts
-  - src/lib/remote/cloud/cloudHostStore.test.ts
-  - src/lib/stores/hosts.connect.test.ts
-  - src/lib/stores/hosts.refresh.test.ts
-  - src/lib/stores/hostsMutation.test.ts
-  - src/lib/stores/hostsPublic.test.ts
-  - src/lib/terminal/hostPorts.test.ts
+  - archive/remote-shared/src/shared/cloud/cloudHostBridge.test.ts
+  - archive/remote-shared/src/shared/cloud/cloudHostPaneSource.test.ts
+  - archive/remote-shared/src/shared/terminal/hostRemountPolicy.test.ts
+  - archive/remote-shared/src/shared/terminal/linkOpenHost.test.ts
+  - archive/spa/src/lib/actions/hostSessionDrag.test.ts
+  - archive/spa/src/lib/hosts/hostConnectFlow.test.ts
+  - archive/spa/src/lib/hosts/hostControlSurface.test.ts
+  - archive/spa/src/lib/hosts/hostForest.test.ts
+  - archive/spa/src/lib/hosts/hostSessionIsolation.test.ts
+  - archive/spa/src/lib/remote/cloud/cloudHostStore.test.ts
+  - archive/spa/src/lib/stores/hosts.connect.test.ts
+  - archive/spa/src/lib/stores/hosts.refresh.test.ts
+  - archive/spa/src/lib/stores/hostsMutation.test.ts
+  - archive/spa/src/lib/stores/hostsPublic.test.ts
+  - archive/spa/src/lib/terminal/hostPorts.test.ts
 verified_by:
   - TEST-OBS-PACKAGES-REMOTE-SRC-SHARED-CLOUD-CLOUDHOSTBRIDGE-TEST-TS-731be498
   - TEST-OBS-PACKAGES-REMOTE-SRC-SHARED-CLOUD-CLOUDHOSTPANESOURCE-TEST-TS-5698aba6

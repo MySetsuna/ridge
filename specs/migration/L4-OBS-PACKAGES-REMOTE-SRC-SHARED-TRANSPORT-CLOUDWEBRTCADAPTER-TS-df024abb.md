@@ -9,27 +9,27 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - packages/remote/src/shared/transport/cloudWebrtcAdapter.ts
+  - archive/remote-shared/src/shared/transport/cloudWebrtcAdapter.ts
 test_targets:
-  - packages/remote/src/shared/transport/capabilityContract.test.ts
-  - packages/remote/src/shared/transport/cloudChunk.test.ts
-  - packages/remote/src/shared/transport/cloudMux.test.ts
-  - packages/remote/src/shared/transport/cloudWebrtcAdapter.test.ts
-  - packages/remote/src/shared/transport/conformance.test.ts
-  - packages/remote/src/shared/transport/lanWsAdapter.test.ts
-  - packages/remote/src/shared/transport/matrixParity.test.ts
-  - packages/remote/src/shared/transport/paneRpcScheduler.test.ts
-  - packages/remote/src/shared/transport/protocolAdmission.test.ts
-  - packages/remote/src/shared/transport/protocolAdmissionProduct.test.ts
-  - packages/remote/src/shared/transport/random.test.ts
-  - packages/remote/src/shared/transport/remoteInvokeAdmit.test.ts
-  - packages/remote/src/shared/transport/remotePerfTrace.test.ts
-  - packages/remote/src/shared/transport/rpcClient.test.ts
-  - packages/remote/src/shared/transport/unknownText.test.ts
-  - packages/remote/src/shared/transport/wsRemote.behavior.test.ts
-  - packages/remote/src/shared/transport/wsRemotePending.test.ts
-  - packages/remote/src/shared/transport/wsRemoteRpcScheduler.test.ts
-  - packages/remote/src/shared/transport/wsRemoteUrl.test.ts
+  - archive/remote-shared/src/shared/transport/capabilityContract.test.ts
+  - archive/remote-shared/src/shared/transport/cloudChunk.test.ts
+  - archive/remote-shared/src/shared/transport/cloudMux.test.ts
+  - archive/remote-shared/src/shared/transport/cloudWebrtcAdapter.test.ts
+  - archive/remote-shared/src/shared/transport/conformance.test.ts
+  - archive/remote-shared/src/shared/transport/lanWsAdapter.test.ts
+  - archive/remote-shared/src/shared/transport/matrixParity.test.ts
+  - archive/remote-shared/src/shared/transport/paneRpcScheduler.test.ts
+  - archive/remote-shared/src/shared/transport/protocolAdmission.test.ts
+  - archive/remote-shared/src/shared/transport/protocolAdmissionProduct.test.ts
+  - archive/remote-shared/src/shared/transport/random.test.ts
+  - archive/remote-shared/src/shared/transport/remoteInvokeAdmit.test.ts
+  - archive/remote-shared/src/shared/transport/remotePerfTrace.test.ts
+  - archive/remote-shared/src/shared/transport/rpcClient.test.ts
+  - archive/remote-shared/src/shared/transport/unknownText.test.ts
+  - archive/remote-shared/src/shared/transport/wsRemote.behavior.test.ts
+  - archive/remote-shared/src/shared/transport/wsRemotePending.test.ts
+  - archive/remote-shared/src/shared/transport/wsRemoteRpcScheduler.test.ts
+  - archive/remote-shared/src/shared/transport/wsRemoteUrl.test.ts
 public_interface:
   - export class CloudWebrtcAdapter
   - "export function createCloudWebrtcTransport( provider:

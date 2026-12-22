@@ -6,14 +6,14 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-OBS-SRC-LIB-MONACO-c2b128b2
 code_targets:
-  - src/lib/monaco/trustedThemeStyles.ts
-  - src/lib/monaco/ridgeTheme.ts
+  - archive/spa/src/lib/monaco/trustedThemeStyles.ts
+  - archive/spa/src/lib/monaco/ridgeTheme.ts
   - scripts/monaco-trusted-styles.mjs
   - vite.config.js
 test_targets:
   - scripts/monaco-trusted-styles.test.mjs
   - scripts/monaco-csp-e2e.mjs
-  - src/lib/monaco/ridgeTheme.test.ts
+  - archive/spa/src/lib/monaco/ridgeTheme.test.ts
   - scripts/app-csp.test.mjs
 acceptance_checks:
   - id: monaco-csp-browser

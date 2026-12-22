@@ -9,7 +9,7 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/remote/lib/remoteQueries.ts
+  - archive/spa/src/remote/lib/remoteQueries.ts
 public_interface:
   - "export async function confirmedWorkspaceTarget( switchWorkspace:
     (workspaceId: string)"
@@ -59,6 +59,7 @@ verified_by:
   - TEST-OBS-SRC-REMOTE-LIB-THEME-TEST-TS-74f6feb0
   - TEST-OBS-SRC-REMOTE-LIB-TREESTATE-TEST-TS-bcbf35f8
   - TEST-OBS-SRC-REMOTE-LIB-WORKSPACETREE-TEST-TS-9753d5fd
+test_targets: []
 ---
 
 # remoteQueries.ts

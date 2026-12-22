@@ -11,10 +11,10 @@ observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0
 code_targets:
   - packages/ridge-term/src/input.rs
 test_targets:
-  - packages/remote/src/shared/terminal/paneInputGate.test.ts
-  - packages/remote/src/shared/terminal/shellInputSnapshot.test.ts
-  - src/lib/components/inputBufferTracker.test.ts
-  - tests/e2e-shell/input-echo.spec.ts
+  - archive/remote-shared/src/shared/terminal/paneInputGate.test.ts
+  - archive/remote-shared/src/shared/terminal/shellInputSnapshot.test.ts
+  - archive/spa/src/lib/components/inputBufferTracker.test.ts
+  - archive/tests/e2e-shell/input-echo.spec.ts
 verified_by:
   - TEST-OBS-PACKAGES-REMOTE-SRC-SHARED-TERMINAL-PANEINPUTGATE-TEST-TS-06a1530b
   - TEST-OBS-PACKAGES-REMOTE-SRC-SHARED-TERMINAL-SHELLINPUTSNAPSHOT-TEST-TS-9e6558fc

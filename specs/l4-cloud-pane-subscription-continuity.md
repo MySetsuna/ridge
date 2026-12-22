@@ -6,10 +6,10 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-REMOTE-INTERACTION-RELIABILITY
 code_targets:
-  - src/remote/lib/cloudRemote.ts
+  - archive/spa/src/remote/lib/cloudRemote.ts
   - packages/ridge-kernel/src/cloud/connection.rs
 test_targets:
-  - src/remote/lib/cloudRemote.test.ts
+  - archive/spa/src/remote/lib/cloudRemote.test.ts
   - scripts/kernel-cloud-owner-acceptance.mjs
 acceptance_checks:
   - id: cloud-pane-subscription-activation

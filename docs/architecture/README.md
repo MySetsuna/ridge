@@ -16,6 +16,7 @@
 | [身份与代际](70-runtime-epoch.md) | Host、Runtime、pane 与客户端选择 |
 | [安全](80-security.md) | 私有凭据、本地授权与 Remote 权限 |
 | [性能与验证](90-performance.md) | 可执行入口及证据边界 |
+| [UI 基础层地基建议](95-ui-foundation.md) | ridge-gui 工具/点击/resize 现状与 P0–P6 模块化路线（CHG-204，建议非契约） |
 
 ## 权威契约
 

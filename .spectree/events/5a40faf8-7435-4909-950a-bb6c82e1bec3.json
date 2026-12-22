@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "id": "5a40faf8-7435-4909-950a-bb6c82e1bec3",
+  "at": "2026-12-20T20:10:42.554Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-204",
+  "buildId": "BUILD-51c29e93c151",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-51c29e93c151",
+    "changeId": "CHG-204",
+    "specHash": "59d523caa20e1602b562a2146038a26b9cbb5027ad44e36cc5e6dd20b092b626",
+    "workspaceHash": "737798fabfbe1d90bbce234420a86b887dbdf8bdf5eab146112b2bb928d22c54",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "FAIL",
+    "acceptanceResults": [
+      {
+        "nodeId": "L3-ARCHITECTURE-DOCUMENTATION",
+        "checkId": "architecture-docs",
+        "command": [
+          "node",
+          "scripts/check-architecture-docs.mjs"
+        ],
+        "description": "检查当前导览内部链接、必需契约与入口引用，历史副本明确标识且旧导览按原文归档\r",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L3-ARCHITECTURE-DOCUMENTATION",
+        "checkId": "proposal-archive-consistency",
+        "command": [
+          "node",
+          "scripts/check-proposal-archives.mjs"
+        ],
+        "description": "核对原始旧稿指纹、主仓落地编号、近期归档和活动目录边界",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "nodeId": "L3-ARCHITECTURE-DOCUMENTATION",
+        "checkId": "existing-spec-mappings",
+        "command": [
+          "node",
+          "scripts/check-spec-mappings.mjs"
+        ],
+        "description": "回归现有历史源码证据、映射处置与零失效目标",
+        "status": "FAIL",
+        "exitCode": 1
+      }
+    ],
+    "valid": false,
+    "verifiedAt": "2026-12-20T20:10:42.553Z",
+    "diagnostics": [
+      {
+        "code": "ACCEPTANCE_E_FAILED",
+        "severity": "ERROR",
+        "message": "existing-spec-mappings: node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\nAssertionError [ERR_ASSERTION]: Missing target L2-AGENT-COMMUNE-EXACT-BINDING src-tauri/src/commands/project.rs\r\n    at file:///C:/code/wind/scripts/check-spec-mappings.mjs:100:14\r\n    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)\r\n    at async node:internal/modules/esm/loader:639:26\r\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\r\n  generatedMessage: false,\r\n  code: 'ERR_ASSERTION',\r\n  actual: false,\r\n  expected: true,\r\n  operator: '==',\r\n  diff: 'simple'\r\n}\r\n\r\nNode.js v25.9.0\r\n",
+        "nodeId": "L3-ARCHITECTURE-DOCUMENTATION"
+      }
+    ],
+    "fileChanges": [
+      {
+        "path": "README.md",
+        "before": "f5f4f477b3e00feeec90626c8d9e482ef43f54d8f78149c7fbf5278434443f14",
+        "after": "d100aa6fd212081def5c80f5d75cb8ccebfb55ed3dacc436fde2b0260b59ffca"
+      },
+      {
+        "path": "docs/architecture/00-overview.md",
+        "before": "95d0242c14da5b42a124758a4fe5b25990828d7e819501234794bc1d6fe6858d",
+        "after": "ec291a67c13d333a1e2466538f84092d03d7263207d3fa13478b2d82c95cf2b1"
+      },
+      {
+        "path": "docs/architecture/20-rtp1-wire.md",
+        "before": "a91f506ecad8642b056d989751e66a54aba5b0af16e9a60d6455a7161ca0a202",
+        "after": "d71a799ae4acacc551e80612b36200b44b024f68bcb3e9bc6c2b827442c0fa5e"
+      },
+      {
+        "path": "docs/architecture/30-remote-lifecycle.md",
+        "before": "489886f94b571eb063e0a72fe6223f94f8e0a919e348909a41d539499d33abfd",
+        "after": "b8e2102b8586a4a5649b1d14f3f68d5a82b6c021ed1255784a3c5d32013ba1f4"
+      },
+      {
+        "path": "docs/architecture/50-desktop-tauri.md",
+        "before": "d4b159800cf8fb518523ec6b9df4819f08819e2c9cea674d82b7d3b1b05c485a",
+        "after": "f69328c2af42afe4c681cb320439923b591a61c0e46587d3fbd8f67ad55b1049"
+      },
+      {
+        "path": "docs/architecture/60-data-flow.md",
+        "before": "2d4cb0e4ce5995ac931e709727dbc069f8da53592f53ee0ea9797b6396ef7a3b",
+        "after": "078c42a4bfb2e99f7c2bab10030fc4db5b03c8355ba05ee9ea2842bc76ef93e0"
+      },
+      {
+        "path": "docs/architecture/80-security.md",
+        "before": "a893f99bb3dd8ff63e3460a555f893aaf13ee07ec07e253208dc750b95dd2929",
+        "after": "fea6114ba059df8b28c3c6f804c0762f72cfa64e378d9af3ba15400f78de7b1b"
+      },
+      {
+        "path": "docs/architecture/95-ui-foundation.md",
+        "before": null,
+        "after": "92b74d4a8ce99ae9c06e8672b190cf5a09c008c85e84a5daaf536bc01334bf85"
+      },
+      {
+        "path": "docs/architecture/README.md",
+        "before": "ab1e59aa5ee7100be31690c4090d365d01ffd49e320131fe2446fa831fb5035b",
+        "after": "8164f4cf5cfd39379859b385a43da5306049e70880fc991fe87aced77595add4"
+      }
+    ],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/5a40faf8-7435-4909-950a-bb6c82e1bec3.log"
+  }
+}

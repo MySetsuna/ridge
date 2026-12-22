@@ -9,12 +9,13 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/i18n/locale.ts
+  - archive/spa/src/lib/i18n/locale.ts
 public_interface:
   - "export function detectLocale(): Locale"
   - "export function setLocale(next: Locale): void"
   - export type Locale
   - export type Region
+test_targets: []
 ---
 
 # locale.ts

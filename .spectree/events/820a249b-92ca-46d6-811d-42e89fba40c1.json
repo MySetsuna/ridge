@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "820a249b-92ca-46d6-811d-42e89fba40c1",
+  "at": "2026-12-20T17:20:37.777Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-204",
+  "data": {
+    "title": "UI foundation assessment and modular design report",
+    "implementation": "REQUIRED"
+  }
+}

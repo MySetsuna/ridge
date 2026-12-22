@@ -6,9 +6,9 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-OBS-PACKAGES-REMOTE-SRC-SHARED-CLOUD-52c9de8f
 code_targets:
-  - packages/remote/src/shared/cloud/auth.ts
+  - archive/remote-shared/src/shared/cloud/auth.ts
 test_targets:
-  - packages/remote/src/shared/cloud/auth.test.ts
+  - archive/remote-shared/src/shared/cloud/auth.test.ts
 ---
 
 # 认证轮询限流恢复与取消

@@ -9,13 +9,13 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - packages/remote/src/shared/hosts/foreignPaneStatus.ts
+  - archive/remote-shared/src/shared/hosts/foreignPaneStatus.ts
 test_targets:
-  - packages/remote/src/shared/hosts/foreignPaneStatus.test.ts
-  - packages/remote/src/shared/hosts/liveBackpressure.test.ts
-  - packages/remote/src/shared/hosts/livePumpPolicy.test.ts
-  - packages/remote/src/shared/hosts/outboundLifecycle.test.ts
-  - packages/remote/src/shared/hosts/outboundReconnect.test.ts
+  - archive/remote-shared/src/shared/hosts/foreignPaneStatus.test.ts
+  - archive/remote-shared/src/shared/hosts/liveBackpressure.test.ts
+  - archive/remote-shared/src/shared/hosts/livePumpPolicy.test.ts
+  - archive/remote-shared/src/shared/hosts/outboundLifecycle.test.ts
+  - archive/remote-shared/src/shared/hosts/outboundReconnect.test.ts
 public_interface:
   - "export function decideForeignPaneBadge(input: ForeignPaneStatusInput):
     ForeignPaneBadge"

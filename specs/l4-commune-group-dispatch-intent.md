@@ -6,13 +6,13 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-COMMUNE-PROTOCOL-MEMBERSHIP
 code_targets:
-  - src/lib/teammate/communeGroupDispatch.ts
-  - src/lib/teammate/CommuneGroupTasks.svelte
-  - src/lib/teammate/HostCommuneGroups.svelte
-  - src/remote/lib/CommuneWorkspaceRoster.svelte
-  - src/lib/teammate/communeUiText.ts
+  - archive/spa/src/lib/teammate/communeGroupDispatch.ts
+  - archive/spa/src/lib/teammate/CommuneGroupTasks.svelte
+  - archive/spa/src/lib/teammate/HostCommuneGroups.svelte
+  - archive/spa/src/remote/lib/CommuneWorkspaceRoster.svelte
+  - archive/spa/src/lib/teammate/communeUiText.ts
 test_targets:
-  - src/lib/teammate/communeGroupDispatch.test.ts
+  - archive/spa/src/lib/teammate/communeGroupDispatch.test.ts
   - scripts/commune-permission-ui-acceptance.mjs
 acceptance_checks:
   - id: group-intent-kernel-build

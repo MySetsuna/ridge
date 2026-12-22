@@ -9,11 +9,11 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src-tauri/build.rs
+  - archive/src-tauri/build.rs
 test_targets:
   - scripts/build-ridge-mcp-sidecar.test.mjs
   - scripts/build-ridge.test.mjs
-  - src-tauri/tests/win_manifest_boot.rs
+  - archive/src-tauri/tests/win_manifest_boot.rs
 verified_by:
   - TEST-OBS-SCRIPTS-BUILD-RIDGE-MCP-SIDECAR-TEST-MJS-a86f29b5
   - TEST-OBS-SCRIPTS-BUILD-RIDGE-TEST-MJS-86e854f4

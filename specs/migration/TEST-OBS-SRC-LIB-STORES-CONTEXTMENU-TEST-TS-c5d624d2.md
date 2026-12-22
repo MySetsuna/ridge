@@ -9,7 +9,8 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 test_targets:
-  - src/lib/stores/contextMenu.test.ts
+  - archive/spa/src/lib/stores/contextMenu.test.ts
+code_targets: []
 ---
 
 # contextMenu.test.ts

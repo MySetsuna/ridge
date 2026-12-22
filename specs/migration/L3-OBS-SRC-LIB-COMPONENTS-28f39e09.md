@@ -9,40 +9,40 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/components/ContextMenu.svelte
-  - src/lib/components/customTheme.ts
-  - src/lib/components/CustomThemeModal.svelte
-  - src/lib/components/DevIssueDialog.svelte
-  - src/lib/components/DiffEditorModal.svelte
-  - src/lib/components/EditorWindow.svelte
-  - src/lib/components/Explorer.svelte
-  - src/lib/components/explorerPaste.ts
-  - src/lib/components/FileEditor.svelte
-  - src/lib/components/FileTree.svelte
-  - src/lib/components/GitGraph.svelte
-  - src/lib/components/gitGraphLayout.ts
-  - src/lib/components/ImagePreviewOverlay.svelte
-  - src/lib/components/inputBufferTracker.ts
-  - src/lib/components/LangSwitch.svelte
-  - src/lib/components/MarkdownPreview.svelte
-  - src/lib/components/PaneDiffPill.svelte
-  - src/lib/components/PaneGitPill.svelte
-  - src/lib/components/PaneRepoSwitcher.svelte
-  - src/lib/components/PaneShellSwitcher.svelte
-  - src/lib/components/QuickOpen.svelte
-  - src/lib/components/RidgeDialog.svelte
-  - src/lib/components/RidgePane.svelte
-  - src/lib/components/SaveWorkspaceDialog.svelte
-  - src/lib/components/SearchModal.svelte
-  - src/lib/components/SearchSidebar.svelte
-  - src/lib/components/SettingsPanel.svelte
-  - src/lib/components/SidebarPluginRegion.svelte
-  - src/lib/components/SourceControl.svelte
-  - src/lib/components/SplitContainer.svelte
-  - src/lib/components/Toggle.svelte
-  - src/lib/components/WindToast.svelte
-  - src/lib/components/WorkspaceSidebar.svelte
-  - src/lib/components/WorkspaceTabs.svelte
+  - archive/spa/src/lib/components/ContextMenu.svelte
+  - archive/spa/src/lib/components/customTheme.ts
+  - archive/spa/src/lib/components/CustomThemeModal.svelte
+  - archive/spa/src/lib/components/DevIssueDialog.svelte
+  - archive/spa/src/lib/components/DiffEditorModal.svelte
+  - archive/spa/src/lib/components/EditorWindow.svelte
+  - archive/spa/src/lib/components/Explorer.svelte
+  - archive/spa/src/lib/components/explorerPaste.ts
+  - archive/spa/src/lib/components/FileEditor.svelte
+  - archive/spa/src/lib/components/FileTree.svelte
+  - archive/spa/src/lib/components/GitGraph.svelte
+  - archive/spa/src/lib/components/gitGraphLayout.ts
+  - archive/spa/src/lib/components/ImagePreviewOverlay.svelte
+  - archive/spa/src/lib/components/inputBufferTracker.ts
+  - archive/spa/src/lib/components/LangSwitch.svelte
+  - archive/spa/src/lib/components/MarkdownPreview.svelte
+  - archive/spa/src/lib/components/PaneDiffPill.svelte
+  - archive/spa/src/lib/components/PaneGitPill.svelte
+  - archive/spa/src/lib/components/PaneRepoSwitcher.svelte
+  - archive/spa/src/lib/components/PaneShellSwitcher.svelte
+  - archive/spa/src/lib/components/QuickOpen.svelte
+  - archive/spa/src/lib/components/RidgeDialog.svelte
+  - archive/spa/src/lib/components/RidgePane.svelte
+  - archive/spa/src/lib/components/SaveWorkspaceDialog.svelte
+  - archive/spa/src/lib/components/SearchModal.svelte
+  - archive/spa/src/lib/components/SearchSidebar.svelte
+  - archive/spa/src/lib/components/SettingsPanel.svelte
+  - archive/spa/src/lib/components/SidebarPluginRegion.svelte
+  - archive/spa/src/lib/components/SourceControl.svelte
+  - archive/spa/src/lib/components/SplitContainer.svelte
+  - archive/spa/src/lib/components/Toggle.svelte
+  - archive/spa/src/lib/components/WindToast.svelte
+  - archive/spa/src/lib/components/WorkspaceSidebar.svelte
+  - archive/spa/src/lib/components/WorkspaceTabs.svelte
 public_interface:
   - "export function alertDialog(opts: DialogOptions): Promise<void>"
   - "export function buildThemeEntry(f: ThemeFormState): ThemeEntry"
@@ -78,6 +78,7 @@ public_interface:
   - export type ChoiceResult
   - export type ExplorerPasteOutcome
   - export type InputBufferEvent
+test_targets: []
 ---
 
 # src/lib/components module

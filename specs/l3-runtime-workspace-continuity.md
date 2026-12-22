@@ -14,19 +14,19 @@ code_targets:
   - packages/ridge-kernel/src/workspace_files.rs
   - packages/ridge-kernel/src/workspace_autosave.rs
   - packages/ridge-core/src/fs/commands.rs
-  - src/lib/stores/fileExplorer.ts
-  - src/lib/components/FileTree.svelte
-  - src/lib/components/Explorer.svelte
-  - src/lib/stores/paneTree.ts
+  - archive/spa/src/lib/stores/fileExplorer.ts
+  - archive/spa/src/lib/components/FileTree.svelte
+  - archive/spa/src/lib/components/Explorer.svelte
+  - archive/spa/src/lib/stores/paneTree.ts
   - packages/ridge-core/src/workspace/file.rs
 test_targets:
   - packages/ridge-kernel/tests/runtime_workspace_continuity.rs
   - packages/ridge-kernel/tests/common/runtime_fixture.rs
   - packages/ridge-kernel/tests/cwd_runtime.rs
   - packages/ridge-kernel/tests/terminal_lifecycle_runtime.rs
-  - src/lib/stores/fileExplorer.test.ts
-  - src/lib/stores/paneTree.test.ts
-  - src/lib/stores/paneTree.coverage.test.ts
+  - archive/spa/src/lib/stores/fileExplorer.test.ts
+  - archive/spa/src/lib/stores/paneTree.test.ts
+  - archive/spa/src/lib/stores/paneTree.coverage.test.ts
   - packages/ridge-kernel/tests/workspace_file_owner.rs
 ---
 

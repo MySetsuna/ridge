@@ -9,39 +9,39 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - packages/remote/src/shared/terminal/clipboardImage.ts
-  - packages/remote/src/shared/terminal/cssColor.ts
-  - packages/remote/src/shared/terminal/dropPaste.ts
-  - packages/remote/src/shared/terminal/fontDataService.ts
-  - packages/remote/src/shared/terminal/fontStack.ts
-  - packages/remote/src/shared/terminal/hostRemountPolicy.ts
-  - packages/remote/src/shared/terminal/imeAnchor.ts
-  - packages/remote/src/shared/terminal/imeDelta.ts
-  - packages/remote/src/shared/terminal/initialPaneFit.ts
-  - packages/remote/src/shared/terminal/linkAffordance.ts
-  - packages/remote/src/shared/terminal/linkOpenHost.ts
-  - packages/remote/src/shared/terminal/linkSpans.ts
-  - packages/remote/src/shared/terminal/manager.ts
-  - packages/remote/src/shared/terminal/mobileCopy.ts
-  - packages/remote/src/shared/terminal/mobileTouchScroll.ts
-  - packages/remote/src/shared/terminal/mouseForwardPolicy.ts
-  - packages/remote/src/shared/terminal/paneDockResolve.ts
-  - packages/remote/src/shared/terminal/paneGeometry.ts
-  - packages/remote/src/shared/terminal/paneInputGate.ts
-  - packages/remote/src/shared/terminal/paneOrigin.ts
-  - packages/remote/src/shared/terminal/paneShell.ts
-  - packages/remote/src/shared/terminal/perfTrace.ts
-  - packages/remote/src/shared/terminal/ports.ts
-  - packages/remote/src/shared/terminal/ptyBridge.ts
-  - packages/remote/src/shared/terminal/renderTransaction.ts
-  - packages/remote/src/shared/terminal/sentenceBuffer.ts
-  - packages/remote/src/shared/terminal/shellInputSnapshot.ts
-  - packages/remote/src/shared/terminal/terminalFeedPolicy.ts
-  - packages/remote/src/shared/terminal/terminalFocus.ts
-  - packages/remote/src/shared/terminal/terminalMemoryPolicy.ts
-  - packages/remote/src/shared/terminal/themeBridge.ts
-  - packages/remote/src/shared/terminal/tuiGate.ts
-  - packages/remote/src/shared/terminal/types.ts
+  - archive/remote-shared/src/shared/terminal/clipboardImage.ts
+  - archive/remote-shared/src/shared/terminal/cssColor.ts
+  - archive/remote-shared/src/shared/terminal/dropPaste.ts
+  - archive/remote-shared/src/shared/terminal/fontDataService.ts
+  - archive/remote-shared/src/shared/terminal/fontStack.ts
+  - archive/remote-shared/src/shared/terminal/hostRemountPolicy.ts
+  - archive/remote-shared/src/shared/terminal/imeAnchor.ts
+  - archive/remote-shared/src/shared/terminal/imeDelta.ts
+  - archive/remote-shared/src/shared/terminal/initialPaneFit.ts
+  - archive/remote-shared/src/shared/terminal/linkAffordance.ts
+  - archive/remote-shared/src/shared/terminal/linkOpenHost.ts
+  - archive/remote-shared/src/shared/terminal/linkSpans.ts
+  - archive/remote-shared/src/shared/terminal/manager.ts
+  - archive/remote-shared/src/shared/terminal/mobileCopy.ts
+  - archive/remote-shared/src/shared/terminal/mobileTouchScroll.ts
+  - archive/remote-shared/src/shared/terminal/mouseForwardPolicy.ts
+  - archive/remote-shared/src/shared/terminal/paneDockResolve.ts
+  - archive/remote-shared/src/shared/terminal/paneGeometry.ts
+  - archive/remote-shared/src/shared/terminal/paneInputGate.ts
+  - archive/remote-shared/src/shared/terminal/paneOrigin.ts
+  - archive/remote-shared/src/shared/terminal/paneShell.ts
+  - archive/remote-shared/src/shared/terminal/perfTrace.ts
+  - archive/remote-shared/src/shared/terminal/ports.ts
+  - archive/remote-shared/src/shared/terminal/ptyBridge.ts
+  - archive/remote-shared/src/shared/terminal/renderTransaction.ts
+  - archive/remote-shared/src/shared/terminal/sentenceBuffer.ts
+  - archive/remote-shared/src/shared/terminal/shellInputSnapshot.ts
+  - archive/remote-shared/src/shared/terminal/terminalFeedPolicy.ts
+  - archive/remote-shared/src/shared/terminal/terminalFocus.ts
+  - archive/remote-shared/src/shared/terminal/terminalMemoryPolicy.ts
+  - archive/remote-shared/src/shared/terminal/themeBridge.ts
+  - archive/remote-shared/src/shared/terminal/tuiGate.ts
+  - archive/remote-shared/src/shared/terminal/types.ts
 public_interface:
   - "export async function acquireClipboardImagePath(): Promise<string | null>"
   - "export async function changePaneShell(paneId: string, shell: ShellInfo):
@@ -241,6 +241,7 @@ public_interface:
   - export type LinkSpanKind
   - export type PaneOrigin
   - export type TouchScrollDecision
+test_targets: []
 ---
 
 # packages/remote/src/shared/terminal module

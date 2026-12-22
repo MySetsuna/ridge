@@ -12,26 +12,26 @@ code_targets:
   - packages/ridge-kernel/src/app_server.rs
   - packages/ridge-acp/src/**
   - packages/ridge-core/src/process_identity.rs
-  - src/lib/teammate/TerminalAgentRow.svelte
-  - src/lib/teammate/CommuneConnectionDialog.svelte
-  - src/lib/teammate/communeMembership.ts
-  - src/lib/i18n/messages/commune.ts
-  - src/remote/lib/CommuneWorkspaceRoster.svelte
-  - packages/remote/src/shared/transport/wsRemote.ts
+  - archive/spa/src/lib/teammate/TerminalAgentRow.svelte
+  - archive/spa/src/lib/teammate/CommuneConnectionDialog.svelte
+  - archive/spa/src/lib/teammate/communeMembership.ts
+  - archive/spa/src/lib/i18n/messages/commune.ts
+  - archive/spa/src/remote/lib/CommuneWorkspaceRoster.svelte
+  - archive/remote-shared/src/shared/transport/wsRemote.ts
   - packages/ridge-kernel/src/managed_agent.rs
   - packages/ridge-kernel/src/lib.rs
   - packages/ridge-kernel/src/commune_connection.rs
   - packages/ridge-cli/src/main.rs
   - packages/ridge-cli/src/managed_agent.rs
-  - src/lib/teammate/AgentCenterPanel.svelte
+  - archive/spa/src/lib/teammate/AgentCenterPanel.svelte
   - packages/ridge-core/src/commands/shell.rs
   - packages/ridge-kernel/src/commune_history.rs
   - packages/ridge-kernel/src/managed_console.rs
   - packages/ridge-kernel/src/main.rs
   - packages/ridge-kernel/src/domain.rs
   - packages/ridge-cli/src/tui/lan_session.rs
-  - src/lib/teammate/CommuneStartDialog.svelte
-  - src/lib/teammate/communeLaunch.ts
+  - archive/spa/src/lib/teammate/CommuneStartDialog.svelte
+  - archive/spa/src/lib/teammate/communeLaunch.ts
   - packages/ridge-kernel/src/server.rs
   - packages/ridge-kernel/src/pty.rs
   - Cargo.lock
@@ -40,11 +40,11 @@ code_targets:
 test_targets:
   - packages/ridge-kernel/tests/agent_catalog_runtime.rs
   - packages/ridge-kernel/tests/commune_registration.rs
-  - src/lib/teammate/communeMembership.test.ts
+  - archive/spa/src/lib/teammate/communeMembership.test.ts
   - scripts/commune-global-ui-acceptance.mjs
   - packages/ridge-kernel/tests/managed_agent.rs
   - scripts/commune-agent-interop-acceptance.mjs
-  - src/lib/teammate/communeLaunch.test.ts
+  - archive/spa/src/lib/teammate/communeLaunch.test.ts
 acceptance_checks:
   - id: build-standard-stdio-fixture
     command:

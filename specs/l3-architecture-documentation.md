@@ -38,6 +38,7 @@ code_targets:
   - .gitattributes
   - docs/architecture/proposals.md
   - scripts/check-proposal-archives.mjs
+  - docs/architecture/95-ui-foundation.md
 test_targets:
   - scripts/check-architecture-docs.mjs
   - scripts/check-proposal-archives.mjs

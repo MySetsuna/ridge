@@ -9,9 +9,10 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src-tauri/build.rs
-  - src-tauri/Cargo.toml
-  - src-tauri/tauri.conf.json
+  - archive/src-tauri/build.rs
+  - archive/src-tauri/Cargo.toml
+  - archive/src-tauri/tauri.conf.json
+test_targets: []
 ---
 
 # src-tauri module

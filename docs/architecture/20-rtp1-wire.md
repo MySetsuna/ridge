@@ -7,9 +7,9 @@
 PTY 字节在 Kernel 内解析成权威终端语义。Host 将 pane 绑定的 snapshot、delta、历史及控制结果发送给客户端。展示端校验身份、代际与 revision，更新渲染镜像。消息字段、版本、限制与错误查权威 schema 及生成表示。
 
 - [sync-signaling.mjs](../../scripts/sync-signaling.mjs)同步外部 ridge-signaling 契约。
-- [SOURCE_REV](../../packages/remote/src/shared/cloud/signaling/SOURCE_REV)记录当前同步版本。
+- [SOURCE_REV](../../archive/remote-shared/src/shared/cloud/signaling/SOURCE_REV)记录当前同步版本。
 - [Rust 生成表示](../../packages/ridge-term/src/terminal_protocol_generated.rs)由 ridge-term 暴露为 terminal_protocol。
-- [前端生成表示](../../packages/remote/src/shared/cloud/signaling/generated/)供共享传输与消费侧使用。
+- [前端生成表示](../../archive/remote-shared/src/shared/cloud/signaling/generated/)供共享传输与消费侧使用。
 - [producer.rs](../../packages/ridge-term/src/producer.rs)产生语义状态，[pty.rs](../../packages/ridge-kernel/src/pty.rs)接真实 PTY。
 
 本地授权 WS、LAN WSS 与 Cloud WebRTC 承载共同业务/终端语义，各自保留鉴权和传输边界。

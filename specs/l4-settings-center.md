@@ -10,7 +10,6 @@ code_targets:
   - packages/ridge-gui/src/theme_model.rs
   - packages/ridge-gui/src/settings_panel.rs
   - packages/ridge-gui/src/custom_theme_modal.rs
-  - packages/ridge-gui/src/toggle.rs
   - packages/ridge-gui/src/app.rs
   - packages/ridge-gui/src/term_view.rs
   - packages/ridge-gui/src/editor.rs

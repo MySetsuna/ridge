@@ -9,8 +9,8 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/devIssue.ts
-  - src/lib/types.ts
+  - archive/spa/src/lib/devIssue.ts
+  - archive/spa/src/lib/types.ts
 public_interface:
   - "export function clearDevIssue(): void"
   - "export function reportDevIssue(payload: DevIssuePayload): void"
@@ -18,6 +18,7 @@ public_interface:
   - export type DevIssuePayload
   - export type PaneNode
   - export type PaneOrigin
+test_targets: []
 ---
 
 # src/lib module

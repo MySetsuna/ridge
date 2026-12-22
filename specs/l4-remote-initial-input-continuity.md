@@ -6,11 +6,11 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-TERMINAL-VISUAL-INPUT-REPAIR
 code_targets:
-  - src/remote/lib/TerminalCanvas.svelte
-  - src/remote/lib/remoteInput.ts
+  - archive/spa/src/remote/lib/TerminalCanvas.svelte
+  - archive/spa/src/remote/lib/remoteInput.ts
 test_targets:
-  - src/remote/lib/TerminalCanvas.test.ts
-  - src/remote/lib/remoteInput.test.ts
+  - archive/spa/src/remote/lib/TerminalCanvas.test.ts
+  - archive/spa/src/remote/lib/remoteInput.test.ts
   - scripts/remote-startup-input-e2e.mjs
 acceptance_checks:
   - id: initial-input-real-pty

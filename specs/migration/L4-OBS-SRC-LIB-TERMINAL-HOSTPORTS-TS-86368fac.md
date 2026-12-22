@@ -9,14 +9,14 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/terminal/hostPorts.ts
+  - archive/spa/src/lib/terminal/hostPorts.ts
 test_targets:
-  - src/lib/terminal/desktopPaneResize.test.ts
-  - src/lib/terminal/hostPorts.test.ts
-  - src/lib/terminal/paneSizeSync.test.ts
-  - src/lib/terminal/ptyWriteQueue.test.ts
-  - src/lib/terminal/refreshEntrypoints.test.ts
-  - src/lib/terminal/rendererBackend.test.ts
+  - archive/spa/src/lib/terminal/desktopPaneResize.test.ts
+  - archive/spa/src/lib/terminal/hostPorts.test.ts
+  - archive/spa/src/lib/terminal/paneSizeSync.test.ts
+  - archive/spa/src/lib/terminal/ptyWriteQueue.test.ts
+  - archive/spa/src/lib/terminal/refreshEntrypoints.test.ts
+  - archive/spa/src/lib/terminal/rendererBackend.test.ts
 public_interface:
   - "export function makeHostPorts(): HostPorts"
 verified_by:

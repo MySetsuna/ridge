@@ -14,40 +14,40 @@ code_targets:
   - packages/ridge-term/src/term/terminal.rs
   - packages/ridge-term/src/term/parser.rs
   - packages/ridge-term/src/lib.rs
-  - packages/remote/src/shared/terminal/manager.ts
-  - packages/remote/src/shared/terminal/linkSpans.ts
-  - packages/remote/src/shared/terminal/tuiGate.ts
-  - packages/remote/src/shared/terminal/linkOpenHost.ts
-  - src/lib/components/RidgePane.svelte
-  - src/lib/components/FileEditor.svelte
-  - src/lib/components/DiffEditorModal.svelte
-  - src/lib/terminal/ptyWriteQueue.ts
-  - src/app.css
-  - src/remote/lib/FileViewer.svelte
+  - archive/remote-shared/src/shared/terminal/manager.ts
+  - archive/remote-shared/src/shared/terminal/linkSpans.ts
+  - archive/remote-shared/src/shared/terminal/tuiGate.ts
+  - archive/remote-shared/src/shared/terminal/linkOpenHost.ts
+  - archive/spa/src/lib/components/RidgePane.svelte
+  - archive/spa/src/lib/components/FileEditor.svelte
+  - archive/spa/src/lib/components/DiffEditorModal.svelte
+  - archive/spa/src/lib/terminal/ptyWriteQueue.ts
+  - archive/spa/src/app.css
+  - archive/spa/src/remote/lib/FileViewer.svelte
   - packages/ridge-term/src/term/delta.rs
   - packages/ridge-term/src/semantic.rs
   - packages/ridge-term/src/term/modes.rs
-  - src/lib/monaco/ridgeTheme.ts
-  - src/lib/monaco/trustedThemeStyles.ts
+  - archive/spa/src/lib/monaco/ridgeTheme.ts
+  - archive/spa/src/lib/monaco/trustedThemeStyles.ts
   - packages/ridge-term/src/input.rs
   - packages/ridge-term/src/term/cell.rs
   - packages/ridge-term/src/links.rs
-  - packages/remote/src/shared/terminal/linkAffordance.ts
-  - packages/remote/src/shared/terminal/renderTransaction.ts
+  - archive/remote-shared/src/shared/terminal/linkAffordance.ts
+  - archive/remote-shared/src/shared/terminal/renderTransaction.ts
   - packages/ridge-kernel/src/pty.rs
   - packages/ridge-kernel/src/host.rs
 test_targets:
-  - packages/remote/src/shared/terminal/manager.test.ts
-  - packages/remote/src/shared/terminal/manager.attach.test.ts
-  - packages/remote/src/shared/terminal/linkSpans.test.ts
-  - packages/remote/src/shared/terminal/tuiGate.test.ts
-  - src/lib/terminal/ptyWriteQueue.test.ts
-  - src/lib/terminal/rendererBackend.test.ts
-  - tests/e2e/fileEditor.spec.ts
-  - tests/e2e-shell/selection-tui-refresh.spec.ts
-  - tests/e2e-shell/input-echo.spec.ts
+  - archive/remote-shared/src/shared/terminal/manager.test.ts
+  - archive/remote-shared/src/shared/terminal/manager.attach.test.ts
+  - archive/remote-shared/src/shared/terminal/linkSpans.test.ts
+  - archive/remote-shared/src/shared/terminal/tuiGate.test.ts
+  - archive/spa/src/lib/terminal/ptyWriteQueue.test.ts
+  - archive/spa/src/lib/terminal/rendererBackend.test.ts
+  - archive/tests/e2e/fileEditor.spec.ts
+  - archive/tests/e2e-shell/selection-tui-refresh.spec.ts
+  - archive/tests/e2e-shell/input-echo.spec.ts
   - scripts/terminal-five-fixes-e2e.mjs
-  - packages/remote/src/shared/terminal/linkAffordance.test.ts
+  - archive/remote-shared/src/shared/terminal/linkAffordance.test.ts
   - packages/ridge-kernel/tests/snapshot_history_runtime.rs
   - packages/ridge-kernel/tests/terminal_events_runtime.rs
 ---

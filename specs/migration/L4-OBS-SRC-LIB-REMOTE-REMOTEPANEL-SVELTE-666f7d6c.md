@@ -9,15 +9,15 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/remote/RemotePanel.svelte
+  - archive/spa/src/lib/remote/RemotePanel.svelte
 test_targets:
-  - src/lib/remote/cloud/cloudControllerBoot.integration.test.ts
-  - src/lib/remote/cloud/cloudControllerBoot.test.ts
-  - src/lib/remote/cloud/cloudHostStore.test.ts
-  - src/lib/remote/cloud/sharedWorkspaceProjection.behavior.test.ts
-  - src/lib/remote/cloud/sharedWorkspaceProjection.test.ts
-  - src/lib/remote/remoteBootMode.test.ts
-  - src/lib/remote/totpIdentitySync.test.ts
+  - archive/spa/src/lib/remote/cloud/cloudControllerBoot.integration.test.ts
+  - archive/spa/src/lib/remote/cloud/cloudControllerBoot.test.ts
+  - archive/spa/src/lib/remote/cloud/cloudHostStore.test.ts
+  - archive/spa/src/lib/remote/cloud/sharedWorkspaceProjection.behavior.test.ts
+  - archive/spa/src/lib/remote/cloud/sharedWorkspaceProjection.test.ts
+  - archive/spa/src/lib/remote/remoteBootMode.test.ts
+  - archive/spa/src/lib/remote/totpIdentitySync.test.ts
 verified_by:
   - TEST-OBS-SRC-LIB-REMOTE-CLOUD-CLOUDCONTROLLERBOOT-INTEGRATION-TEST-TS-d930e02e
   - TEST-OBS-SRC-LIB-REMOTE-CLOUD-CLOUDCONTROLLERBOOT-TEST-TS-7f1c661a

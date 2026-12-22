@@ -9,15 +9,15 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/hosts/hostForest.ts
+  - archive/spa/src/lib/hosts/hostForest.ts
 test_targets:
-  - src/lib/hosts/compositionHarness.test.ts
-  - src/lib/hosts/foreignHistorySession.test.ts
-  - src/lib/hosts/hostConnectFlow.test.ts
-  - src/lib/hosts/hostControlSurface.test.ts
-  - src/lib/hosts/hostForest.test.ts
-  - src/lib/hosts/hostSessionIsolation.test.ts
-  - src/lib/hosts/remotePaneBindings.test.ts
+  - archive/spa/src/lib/hosts/compositionHarness.test.ts
+  - archive/spa/src/lib/hosts/foreignHistorySession.test.ts
+  - archive/spa/src/lib/hosts/hostConnectFlow.test.ts
+  - archive/spa/src/lib/hosts/hostControlSurface.test.ts
+  - archive/spa/src/lib/hosts/hostForest.test.ts
+  - archive/spa/src/lib/hosts/hostSessionIsolation.test.ts
+  - archive/spa/src/lib/hosts/remotePaneBindings.test.ts
 public_interface:
   - "export async function loadHostForest( sources: readonly HostForestSource[],
     onProgress?: HostForestProgressListener, ): Promise<HostForestResult[]>"

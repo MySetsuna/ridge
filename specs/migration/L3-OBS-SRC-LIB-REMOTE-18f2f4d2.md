@@ -9,13 +9,13 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/remote/MinimizeButton.svelte
-  - src/lib/remote/qrcode.d.ts
-  - src/lib/remote/QrCode.svelte
-  - src/lib/remote/remoteBootMode.ts
-  - src/lib/remote/RemotePanel.svelte
-  - src/lib/remote/totpIdentitySync.ts
-  - src/lib/remote/TreeNodeRow.svelte
+  - archive/spa/src/lib/remote/MinimizeButton.svelte
+  - archive/spa/src/lib/remote/qrcode.d.ts
+  - archive/spa/src/lib/remote/QrCode.svelte
+  - archive/spa/src/lib/remote/remoteBootMode.ts
+  - archive/spa/src/lib/remote/RemotePanel.svelte
+  - archive/spa/src/lib/remote/totpIdentitySync.ts
+  - archive/spa/src/lib/remote/TreeNodeRow.svelte
 public_interface:
   - "export function remoteBootMode( hostname: string, search: string,
     baseDomain: string, ): RemoteBootMode"
@@ -26,6 +26,7 @@ public_interface:
     light?: string }; }, cb?: (error: Error | null)"
   - export interface TreeNode
   - export type RemoteBootMode
+test_targets: []
 ---
 
 # src/lib/remote module

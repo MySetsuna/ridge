@@ -9,16 +9,16 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/components/RidgeDialog.svelte
+  - archive/spa/src/lib/components/RidgeDialog.svelte
 test_targets:
-  - src/lib/components/customTheme.test.ts
-  - src/lib/components/explorerPaste.test.ts
-  - src/lib/components/GitGraph.test.ts
-  - src/lib/components/inputBufferTracker.test.ts
-  - src/lib/components/interactionContracts.test.ts
-  - src/lib/components/SettingsPanel.test.ts
-  - src/lib/components/SidebarLazyMount.test.ts
-  - src/lib/components/SplitContainer.test.ts
+  - archive/spa/src/lib/components/customTheme.test.ts
+  - archive/spa/src/lib/components/explorerPaste.test.ts
+  - archive/spa/src/lib/components/GitGraph.test.ts
+  - archive/spa/src/lib/components/inputBufferTracker.test.ts
+  - archive/spa/src/lib/components/interactionContracts.test.ts
+  - archive/spa/src/lib/components/SettingsPanel.test.ts
+  - archive/spa/src/lib/components/SidebarLazyMount.test.ts
+  - archive/spa/src/lib/components/SplitContainer.test.ts
 public_interface:
   - "export function alertDialog(opts: DialogOptions): Promise<void>"
   - "export function choiceDialog(opts: DialogOptions & { secondaryLabel: string

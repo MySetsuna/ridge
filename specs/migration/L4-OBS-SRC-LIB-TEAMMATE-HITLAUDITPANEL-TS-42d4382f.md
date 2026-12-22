@@ -9,17 +9,17 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/teammate/hitlAuditPanel.ts
+  - archive/spa/src/lib/teammate/hitlAuditPanel.ts
 test_targets:
-  - src/lib/teammate/agentCommuneModel.test.ts
-  - src/lib/teammate/agentPaneHighlightSync.test.ts
-  - src/lib/teammate/hitlAuditFilter.test.ts
-  - src/lib/teammate/hitlAuditPanel.test.ts
-  - src/lib/teammate/memberTasks.test.ts
-  - src/lib/teammate/orchControlPlane.test.ts
-  - src/lib/teammate/teammateGroups.test.ts
-  - src/lib/teammate/teammateModel.test.ts
-  - src/lib/teammate/workspaceMemory.test.ts
+  - archive/spa/src/lib/teammate/agentCommuneModel.test.ts
+  - archive/spa/src/lib/teammate/agentPaneHighlightSync.test.ts
+  - archive/spa/src/lib/teammate/hitlAuditFilter.test.ts
+  - archive/spa/src/lib/teammate/hitlAuditPanel.test.ts
+  - archive/spa/src/lib/teammate/memberTasks.test.ts
+  - archive/spa/src/lib/teammate/orchControlPlane.test.ts
+  - archive/spa/src/lib/teammate/teammateGroups.test.ts
+  - archive/spa/src/lib/teammate/teammateModel.test.ts
+  - archive/spa/src/lib/teammate/workspaceMemory.test.ts
 public_interface:
   - "export function auditPanelTitle(model: HitlAuditPanelModel): string"
   - "export function buildHitlAuditPanel(items: HitlAuditItem[], maxLines = 12):

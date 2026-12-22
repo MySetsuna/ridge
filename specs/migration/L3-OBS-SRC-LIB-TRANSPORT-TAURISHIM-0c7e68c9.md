@@ -9,13 +9,13 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/transport/tauriShim/bridge.ts
-  - src/lib/transport/tauriShim/clipboard.ts
-  - src/lib/transport/tauriShim/core.ts
-  - src/lib/transport/tauriShim/dialog.ts
-  - src/lib/transport/tauriShim/event.ts
-  - src/lib/transport/tauriShim/opener.ts
-  - src/lib/transport/tauriShim/window.ts
+  - archive/spa/src/lib/transport/tauriShim/bridge.ts
+  - archive/spa/src/lib/transport/tauriShim/clipboard.ts
+  - archive/spa/src/lib/transport/tauriShim/core.ts
+  - archive/spa/src/lib/transport/tauriShim/dialog.ts
+  - archive/spa/src/lib/transport/tauriShim/event.ts
+  - archive/spa/src/lib/transport/tauriShim/opener.ts
+  - archive/spa/src/lib/transport/tauriShim/window.ts
 public_interface:
   - "export async function ask(msg: string): Promise<boolean>"
   - "export async function confirm(msg: string): Promise<boolean>"
@@ -48,6 +48,7 @@ public_interface:
   - export type Event
   - export type EventCallback
   - export type UnlistenFn
+test_targets: []
 ---
 
 # src/lib/transport/tauriShim module

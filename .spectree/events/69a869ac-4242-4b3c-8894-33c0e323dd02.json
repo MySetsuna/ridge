@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "69a869ac-4242-4b3c-8894-33c0e323dd02",
+  "at": "2026-12-22T15:16:25.402Z",
+  "type": "approval_revoked",
+  "source": "local_operation",
+  "changeId": "CHG-204",
+  "data": {
+    "specHash": "59d523caa20e1602b562a2146038a26b9cbb5027ad44e36cc5e6dd20b092b626",
+    "reason": "Blocked by pre-existing CHG-182 missing-target debt; standing down lock to run CHG-205 target remap first, will re-approve and re-lock after"
+  }
+}

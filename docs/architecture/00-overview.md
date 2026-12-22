@@ -25,7 +25,7 @@ flowchart TD
 | [ridge-remote](../../packages/ridge-remote/src/lib.rs) | Remote 传输、鉴权与服务适配 |
 | [ridge-term](../../packages/ridge-term/src/lib.rs) | 终端语义生产/消费与展示能力 |
 | [ridge-cli](../../packages/ridge-cli/src/main.rs) | TUI、仪表盘与无图形启动入口 |
-| [桌面 shell](../../src-tauri/src/lib.rs) | OS 集成与受限 Runtime bootstrap |
-| [共享前端](../../packages/remote/src/shared/) | 业务 RPC、终端消费与传输适配 |
+| [桌面 shell](../../archive/src-tauri/src/lib.rs) | OS 集成与受限 Runtime bootstrap |
+| [共享前端](../../archive/remote-shared/src/shared/) | 业务 RPC、终端消费与传输适配 |
 
 客户端退出仅 detach。Runtime 冷启动产生新代际，已终止的 PTY 不因恢复布局而复活。CHG-069 收敛终端语义，CHG-070 迁出桌面业务所有权，CHG-088 统一 CLI 初始创建。旧模块见 [CHG-070 归档](../archive/CHG-070/)，旧导览见[本轮归档](../archive/CHG-089/architecture/00-overview.md)。

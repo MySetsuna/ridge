@@ -9,10 +9,10 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - packages/remote/src/shared/terminal/manager.ts
+  - archive/remote-shared/src/shared/terminal/manager.ts
 test_targets:
-  - packages/remote/src/shared/terminal/manager.test.ts
-  - packages/remote/src/shared/terminal/manager.attach.test.ts
+  - archive/remote-shared/src/shared/terminal/manager.test.ts
+  - archive/remote-shared/src/shared/terminal/manager.attach.test.ts
 public_interface:
   - export class TerminalManager
   - export interface ManagerOptions

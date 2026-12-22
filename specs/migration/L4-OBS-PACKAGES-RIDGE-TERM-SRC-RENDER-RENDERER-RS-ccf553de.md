@@ -11,7 +11,7 @@ observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0
 code_targets:
   - packages/ridge-term/src/render/renderer.rs
 test_targets:
-  - src/lib/terminal/rendererBackend.test.ts
+  - archive/spa/src/lib/terminal/rendererBackend.test.ts
 verified_by:
   - TEST-OBS-SRC-LIB-TERMINAL-RENDERERBACKEND-TEST-TS-3fecf7c5
 ---

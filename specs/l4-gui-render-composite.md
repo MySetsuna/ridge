@@ -15,7 +15,6 @@ code_targets:
   - packages/ridge-gui/src/lib.rs
   - packages/ridge-gui/src/app.rs
   - packages/ridge-gui/src/term_view.rs
-  - packages/ridge-gui/src/term_host.rs
   - packages/ridge-gui/tests/render_composite.rs
 test_targets:
   - packages/ridge-gui/tests/render_composite.rs

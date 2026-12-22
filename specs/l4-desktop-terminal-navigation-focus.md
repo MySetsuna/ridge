@@ -6,10 +6,10 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-REMOTE-INTERACTION-RELIABILITY
 code_targets:
-  - src/routes/+page.svelte
-  - packages/remote/src/shared/terminal/terminalFocus.ts
+  - archive/spa/src/routes/+page.svelte
+  - archive/remote-shared/src/shared/terminal/terminalFocus.ts
 test_targets:
-  - packages/remote/src/shared/terminal/terminalFocus.test.ts
+  - archive/remote-shared/src/shared/terminal/terminalFocus.test.ts
   - scripts/cdp-terminal-focus.mjs
 acceptance_checks:
   - id: terminal-navigation-focus
@@ -18,7 +18,7 @@ acceptance_checks:
       - exec
       - vitest
       - run
-      - packages/remote/src/shared/terminal/terminalFocus.test.ts
+      - archive/remote-shared/src/shared/terminal/terminalFocus.test.ts
     description: 导航完成恢复原选中终端的输入目标，保护用户随后选择的编辑器与其他终端
 ---
 

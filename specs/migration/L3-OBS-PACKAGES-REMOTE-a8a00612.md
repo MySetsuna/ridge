@@ -9,8 +9,9 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - packages/remote/package.json
-  - packages/remote/tsconfig.json
+  - archive/remote-shared/package.json
+  - archive/remote-shared/tsconfig.json
+test_targets: []
 ---
 
 # packages/remote module

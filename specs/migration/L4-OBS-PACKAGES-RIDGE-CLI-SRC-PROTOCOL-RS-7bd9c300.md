@@ -11,8 +11,8 @@ observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0
 code_targets:
   - packages/ridge-cli/src/protocol.rs
 test_targets:
-  - packages/remote/src/shared/transport/protocolAdmission.test.ts
-  - packages/remote/src/shared/transport/protocolAdmissionProduct.test.ts
+  - archive/remote-shared/src/shared/transport/protocolAdmission.test.ts
+  - archive/remote-shared/src/shared/transport/protocolAdmissionProduct.test.ts
   - packages/ridge-term/tests/protocol_smoke.rs
   - scripts/cloud-protocol-ssot.test.ts
 verified_by:

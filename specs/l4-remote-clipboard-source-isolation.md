@@ -6,10 +6,10 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-REMOTE-INTERACTION-RELIABILITY
 code_targets:
-  - packages/remote/src/shared/terminal/clipboardImage.ts
+  - archive/remote-shared/src/shared/terminal/clipboardImage.ts
   - .github/workflows/publish-remote.yml
 test_targets:
-  - packages/remote/src/shared/terminal/clipboardImage.test.ts
+  - archive/remote-shared/src/shared/terminal/clipboardImage.test.ts
 acceptance_checks:
   - id: clipboard-both-builds
     command:
@@ -17,7 +17,7 @@ acceptance_checks:
       - exec
       - vitest
       - run
-      - packages/remote/src/shared/terminal/clipboardImage.test.ts
+      - archive/remote-shared/src/shared/terminal/clipboardImage.test.ts
     description: 真实编译布尔构建标志的原生和 Web 产物，默认命令执行两种来源与失败路径
 ---
 

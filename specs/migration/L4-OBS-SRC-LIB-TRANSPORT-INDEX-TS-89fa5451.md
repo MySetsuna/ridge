@@ -9,14 +9,14 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/transport/index.ts
+  - archive/spa/src/lib/transport/index.ts
 test_targets:
-  - src/lib/transport/tauri.test.ts
-  - src/lib/transport/tauriShim/bridge.test.ts
-  - src/lib/transport/tauriShim/compatibility.test.ts
-  - src/lib/transport/tauriShim/opener.test.ts
-  - src/lib/transport/tauriShim/window.test.ts
-  - src/lib/transport/ws.test.ts
+  - archive/spa/src/lib/transport/tauri.test.ts
+  - archive/spa/src/lib/transport/tauriShim/bridge.test.ts
+  - archive/spa/src/lib/transport/tauriShim/compatibility.test.ts
+  - archive/spa/src/lib/transport/tauriShim/opener.test.ts
+  - archive/spa/src/lib/transport/tauriShim/window.test.ts
+  - archive/spa/src/lib/transport/ws.test.ts
 verified_by:
   - TEST-OBS-SRC-LIB-TRANSPORT-TAURI-TEST-TS-c25dafa7
   - TEST-OBS-SRC-LIB-TRANSPORT-TAURISHIM-BRIDGE-TEST-TS-77e048ec

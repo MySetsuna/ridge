@@ -11,7 +11,7 @@ observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0
 code_targets:
   - packages/ridge-term/src/term/scrollback.rs
 test_targets:
-  - src/remote/lib/scrollbackWorker.test.ts
+  - archive/spa/src/remote/lib/scrollbackWorker.test.ts
 verified_by:
   - TEST-OBS-SRC-REMOTE-LIB-SCROLLBACKWORKER-TEST-TS-a458774b
 ---

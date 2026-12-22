@@ -6,9 +6,9 @@ status: LOCKED
 origin: scaffold
 migration_state: CONFIRMED
 code_targets:
-  - packages/remote/src/shared/cloud/controllerIdentity.test.ts
+  - archive/remote-shared/src/shared/cloud/controllerIdentity.test.ts
 test_targets:
-  - packages/remote/src/shared/cloud/controllerIdentity.test.ts
+  - archive/remote-shared/src/shared/cloud/controllerIdentity.test.ts
 ---
 
 M3 closeout: claim orphan test at L1 so trace coverage reaches 100%.

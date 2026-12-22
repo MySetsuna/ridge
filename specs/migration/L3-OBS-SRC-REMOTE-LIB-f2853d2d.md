@@ -9,31 +9,31 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/remote/lib/clipboard.ts
-  - src/remote/lib/cloudRemote.ts
-  - src/remote/lib/FileViewer.svelte
-  - src/remote/lib/generationGuard.ts
-  - src/remote/lib/keyboardOffset.ts
-  - src/remote/lib/listenerCleanup.ts
-  - src/remote/lib/mobileRemoteUiState.svelte.ts
-  - src/remote/lib/modState.svelte.ts
-  - src/remote/lib/paneFeedScheduler.ts
-  - src/remote/lib/paneLifecycle.ts
-  - src/remote/lib/PaneShellPicker.svelte
-  - src/remote/lib/paneSwitchBuffer.ts
-  - src/remote/lib/remoteGitActions.ts
-  - src/remote/lib/RemoteGitPanel.svelte
-  - src/remote/lib/remoteQueries.ts
-  - src/remote/lib/RemoteSidebar.svelte
-  - src/remote/lib/scrollbackWorker.ts
-  - src/remote/lib/sidebarProvider.ts
-  - src/remote/lib/SidebarTeamRoster.svelte
-  - src/remote/lib/teamRosterScope.ts
-  - src/remote/lib/TerminalCanvas.svelte
-  - src/remote/lib/theme.ts
-  - src/remote/lib/treeState.svelte.ts
-  - src/remote/lib/VirtualKeyboard.svelte
-  - src/remote/lib/WorkspaceTree.svelte
+  - archive/spa/src/remote/lib/clipboard.ts
+  - archive/spa/src/remote/lib/cloudRemote.ts
+  - archive/spa/src/remote/lib/FileViewer.svelte
+  - archive/spa/src/remote/lib/generationGuard.ts
+  - archive/spa/src/remote/lib/keyboardOffset.ts
+  - archive/spa/src/remote/lib/listenerCleanup.ts
+  - archive/spa/src/remote/lib/mobileRemoteUiState.svelte.ts
+  - archive/spa/src/remote/lib/modState.svelte.ts
+  - archive/spa/src/remote/lib/paneFeedScheduler.ts
+  - archive/spa/src/remote/lib/paneLifecycle.ts
+  - archive/spa/src/remote/lib/PaneShellPicker.svelte
+  - archive/spa/src/remote/lib/paneSwitchBuffer.ts
+  - archive/spa/src/remote/lib/remoteGitActions.ts
+  - archive/spa/src/remote/lib/RemoteGitPanel.svelte
+  - archive/spa/src/remote/lib/remoteQueries.ts
+  - archive/spa/src/remote/lib/RemoteSidebar.svelte
+  - archive/spa/src/remote/lib/scrollbackWorker.ts
+  - archive/spa/src/remote/lib/sidebarProvider.ts
+  - archive/spa/src/remote/lib/SidebarTeamRoster.svelte
+  - archive/spa/src/remote/lib/teamRosterScope.ts
+  - archive/spa/src/remote/lib/TerminalCanvas.svelte
+  - archive/spa/src/remote/lib/theme.ts
+  - archive/spa/src/remote/lib/treeState.svelte.ts
+  - archive/spa/src/remote/lib/VirtualKeyboard.svelte
+  - archive/spa/src/remote/lib/WorkspaceTree.svelte
 public_interface:
   - "export async function confirmedWorkspaceTarget( switchWorkspace:
     (workspaceId: string)"
@@ -141,6 +141,7 @@ public_interface:
   - export type ScrollbackWorkerDecoded
   - export type ScrollbackWorkerRequest
   - export type ScrollbackWorkerResult
+test_targets: []
 ---
 
 # src/remote/lib module

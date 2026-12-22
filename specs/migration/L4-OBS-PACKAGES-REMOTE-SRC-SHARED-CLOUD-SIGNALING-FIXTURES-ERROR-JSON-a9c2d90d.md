@@ -9,10 +9,10 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - packages/remote/src/shared/cloud/signaling/fixtures/error.json
+  - archive/remote-shared/src/shared/cloud/signaling/fixtures/error.json
 test_targets:
   - scripts/remote-runtime-last-error-attribution.test.ts
-  - src/lib/utils/repeatedError.test.ts
+  - archive/spa/src/lib/utils/repeatedError.test.ts
 verified_by:
   - TEST-OBS-SCRIPTS-REMOTE-RUNTIME-LAST-ERROR-ATTRIBUTION-TEST-TS-812bdc3e
   - TEST-OBS-SRC-LIB-UTILS-REPEATEDERROR-TEST-TS-16483412

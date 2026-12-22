@@ -11,9 +11,9 @@ observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0
 code_targets:
   - packages/ridge-cli/src/rpc.rs
 test_targets:
-  - packages/remote/src/shared/transport/paneRpcScheduler.test.ts
-  - packages/remote/src/shared/transport/rpcClient.test.ts
-  - packages/remote/src/shared/transport/wsRemoteRpcScheduler.test.ts
+  - archive/remote-shared/src/shared/transport/paneRpcScheduler.test.ts
+  - archive/remote-shared/src/shared/transport/rpcClient.test.ts
+  - archive/remote-shared/src/shared/transport/wsRemoteRpcScheduler.test.ts
 verified_by:
   - TEST-OBS-PACKAGES-REMOTE-SRC-SHARED-TRANSPORT-PANERPCSCHEDULER-TEST-TS-ad772920
   - TEST-OBS-PACKAGES-REMOTE-SRC-SHARED-TRANSPORT-RPCCLIENT-TEST-TS-605f379d

@@ -6,35 +6,35 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-COMMUNE-PROTOCOL-MEMBERSHIP
 code_targets:
-  - src/lib/teammate/AgentCenterPanel.svelte
-  - src/lib/teammate/TerminalAgentRow.svelte
-  - src/lib/teammate/AgentMemberRow.svelte
-  - src/lib/teammate/HostCommuneGroups.svelte
-  - src/lib/teammate/communeMembership.ts
-  - src/lib/teammate/teammateGroups.svelte.ts
-  - src/remote/lib/GlobalCommuneRoster.svelte
-  - src/remote/lib/CommuneWorkspaceRoster.svelte
+  - archive/spa/src/lib/teammate/AgentCenterPanel.svelte
+  - archive/spa/src/lib/teammate/TerminalAgentRow.svelte
+  - archive/spa/src/lib/teammate/AgentMemberRow.svelte
+  - archive/spa/src/lib/teammate/HostCommuneGroups.svelte
+  - archive/spa/src/lib/teammate/communeMembership.ts
+  - archive/spa/src/lib/teammate/teammateGroups.svelte.ts
+  - archive/spa/src/remote/lib/GlobalCommuneRoster.svelte
+  - archive/spa/src/remote/lib/CommuneWorkspaceRoster.svelte
   - packages/ridge-kernel/src/agent_discovery.rs
   - packages/ridge-kernel/src/commune.rs
   - packages/ridge-kernel/src/commune_groups.rs
-  - packages/remote/src/shared/transport/wsRemote.ts
-  - src/lib/teammate/teammateModel.ts
-  - src/lib/teammate/CommuneGroupTasks.svelte
-  - src/lib/teammate/communeGroupDispatch.ts
-  - src/lib/i18n/messages/commune.ts
+  - archive/remote-shared/src/shared/transport/wsRemote.ts
+  - archive/spa/src/lib/teammate/teammateModel.ts
+  - archive/spa/src/lib/teammate/CommuneGroupTasks.svelte
+  - archive/spa/src/lib/teammate/communeGroupDispatch.ts
+  - archive/spa/src/lib/i18n/messages/commune.ts
   - packages/ridge-kernel/src/server.rs
   - packages/ridge-kernel/src/commune_permissions.rs
-  - src/lib/teammate/CommuneConnectionDialog.svelte
+  - archive/spa/src/lib/teammate/CommuneConnectionDialog.svelte
   - packages/ridge-kernel/src/domain.rs
   - packages/ridge-kernel/src/kernel_mcp.rs
   - packages/ridge-core/src/process_identity.rs
 test_targets:
   - packages/ridge-kernel/tests/commune_registration.rs
   - scripts/commune-global-ui-acceptance.mjs
-  - src/lib/teammate/communeMembership.test.ts
-  - src/lib/teammate/teammateGroups.test.ts
+  - archive/spa/src/lib/teammate/communeMembership.test.ts
+  - archive/spa/src/lib/teammate/teammateGroups.test.ts
   - packages/ridge-kernel/tests/agent_catalog_runtime.rs
-  - src/lib/teammate/communeGroupDispatch.test.ts
+  - archive/spa/src/lib/teammate/communeGroupDispatch.test.ts
   - scripts/commune-permission-ui-acceptance.mjs
   - packages/ridge-kernel/src/commune_groups.rs
   - packages/ridge-core/src/process_identity.rs

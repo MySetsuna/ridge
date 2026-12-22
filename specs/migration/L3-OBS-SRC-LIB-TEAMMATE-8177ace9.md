@@ -9,21 +9,21 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/teammate/AgentCenterPanel.svelte
-  - src/lib/teammate/agentCommuneModel.ts
-  - src/lib/teammate/AgentMemberRow.svelte
-  - src/lib/teammate/AgentPaneHighlightSync.svelte
-  - src/lib/teammate/agentPaneHighlightSync.ts
-  - src/lib/teammate/HitlApprovalModal.svelte
-  - src/lib/teammate/hitlAuditFilter.ts
-  - src/lib/teammate/hitlAuditPanel.ts
-  - src/lib/teammate/memberTasks.ts
-  - src/lib/teammate/orchControlPlane.ts
-  - src/lib/teammate/teammateGroups.svelte.ts
-  - src/lib/teammate/TeammateGroupsSection.svelte
-  - src/lib/teammate/teammateModel.ts
-  - src/lib/teammate/teammateSettings.ts
-  - src/lib/teammate/workspaceMemory.ts
+  - archive/spa/src/lib/teammate/AgentCenterPanel.svelte
+  - archive/spa/src/lib/teammate/agentCommuneModel.ts
+  - archive/spa/src/lib/teammate/AgentMemberRow.svelte
+  - archive/spa/src/lib/teammate/AgentPaneHighlightSync.svelte
+  - archive/spa/src/lib/teammate/agentPaneHighlightSync.ts
+  - archive/spa/src/lib/teammate/HitlApprovalModal.svelte
+  - archive/spa/src/lib/teammate/hitlAuditFilter.ts
+  - archive/spa/src/lib/teammate/hitlAuditPanel.ts
+  - archive/spa/src/lib/teammate/memberTasks.ts
+  - archive/spa/src/lib/teammate/orchControlPlane.ts
+  - archive/spa/src/lib/teammate/teammateGroups.svelte.ts
+  - archive/spa/src/lib/teammate/TeammateGroupsSection.svelte
+  - archive/spa/src/lib/teammate/teammateModel.ts
+  - archive/spa/src/lib/teammate/teammateSettings.ts
+  - archive/spa/src/lib/teammate/workspaceMemory.ts
 public_interface:
   - "export async function loadWorkspaceMemory(workspaceId: string | undefined):
     Promise<WorkspaceMemory>"

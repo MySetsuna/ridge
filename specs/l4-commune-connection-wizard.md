@@ -6,10 +6,10 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-COMMUNE-PROTOCOL-MEMBERSHIP
 code_targets:
-  - src/lib/teammate/CommuneConnectionDialog.svelte
-  - src/lib/teammate/communeMembership.ts
+  - archive/spa/src/lib/teammate/CommuneConnectionDialog.svelte
+  - archive/spa/src/lib/teammate/communeMembership.ts
 test_targets:
-  - src/lib/teammate/communeMembership.test.ts
+  - archive/spa/src/lib/teammate/communeMembership.test.ts
   - scripts/commune-permission-ui-acceptance.mjs
 acceptance_checks:
   - id: connection-kernel-build

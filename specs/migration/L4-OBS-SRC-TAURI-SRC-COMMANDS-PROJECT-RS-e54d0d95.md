@@ -9,11 +9,11 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src-tauri/src/commands/project.rs
+  - archive/src-tauri/src/commands/project.rs
 test_targets:
-  - src/lib/remote/cloud/sharedWorkspaceProjection.behavior.test.ts
-  - src/lib/remote/cloud/sharedWorkspaceProjection.test.ts
-  - src/lib/stores/project.test.ts
+  - archive/spa/src/lib/remote/cloud/sharedWorkspaceProjection.behavior.test.ts
+  - archive/spa/src/lib/remote/cloud/sharedWorkspaceProjection.test.ts
+  - archive/spa/src/lib/stores/project.test.ts
 verified_by:
   - TEST-OBS-SRC-LIB-REMOTE-CLOUD-SHAREDWORKSPACEPROJECTION-BEHAVIOR-TEST-TS-69e303c4
   - TEST-OBS-SRC-LIB-REMOTE-CLOUD-SHAREDWORKSPACEPROJECTION-TEST-TS-0dde9c6f

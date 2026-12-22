@@ -8,8 +8,8 @@ parent: L3-REMOTE-INTERACTION-RELIABILITY
 code_targets:
   - package.json
   - Cargo.lock
-  - src-tauri/Cargo.toml
-  - src-tauri/tauri.conf.json
+  - archive/src-tauri/Cargo.toml
+  - archive/src-tauri/tauri.conf.json
 test_targets:
   - scripts/check-release-version.mjs
   - scripts/check-release-version.test.mjs

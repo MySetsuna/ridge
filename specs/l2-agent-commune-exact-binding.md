@@ -6,13 +6,13 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L1-PROJECT-001
 code_targets:
-  - src-tauri/src/commands/project.rs
+  - archive/src-tauri/src/commands/project.rs
   - src-tauri/src/teammate/**
   - src/lib/teammate/**
-  - src/lib/components/SettingsPanel.svelte
-  - src/remote/lib/SidebarTeamRoster.svelte
-  - src/remote/lib/cloudRemote.ts
-  - src/remote/lib/remoteQueries.ts
+  - archive/spa/src/lib/components/SettingsPanel.svelte
+  - archive/spa/src/remote/lib/SidebarTeamRoster.svelte
+  - archive/spa/src/remote/lib/cloudRemote.ts
+  - archive/spa/src/remote/lib/remoteQueries.ts
   - packages/remote/src/**
   - packages/ridge-core/src/capability.rs
   - packages/ridge-mcp/src/server.rs

@@ -11,9 +11,9 @@ observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0
 code_targets:
   - packages/ridge-core/src/commands/settings.rs
 test_targets:
-  - src/lib/components/SettingsPanel.test.ts
-  - src/lib/stores/settings.test.ts
-  - src/lib/stores/termSettings.test.ts
+  - archive/spa/src/lib/components/SettingsPanel.test.ts
+  - archive/spa/src/lib/stores/settings.test.ts
+  - archive/spa/src/lib/stores/termSettings.test.ts
 verified_by:
   - TEST-OBS-SRC-LIB-COMPONENTS-SETTINGSPANEL-TEST-TS-a77c4772
   - TEST-OBS-SRC-LIB-STORES-SETTINGS-TEST-TS-ebb9f869

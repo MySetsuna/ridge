@@ -9,10 +9,10 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - packages/rg-split/examples/src/app.html
+  - archive/rg-split/examples/src/app.html
 test_targets:
   - scripts/app-csp.test.mjs
-  - src/remote/MainApp.test.ts
+  - archive/spa/src/remote/MainApp.test.ts
 verified_by:
   - TEST-OBS-SCRIPTS-APP-CSP-TEST-MJS-8c76d58b
   - TEST-OBS-SRC-REMOTE-MAINAPP-TEST-TS-5cd570fc

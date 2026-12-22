@@ -8,9 +8,9 @@ parent: L3-REMOTE-INTERACTION-RELIABILITY
 code_targets:
   - .github/workflows/publish-remote.yml
   - .github/workflows/release.yml
-  - packages/remote/src/shared/cloud/signaling/SOURCE_REV
+  - archive/remote-shared/src/shared/cloud/signaling/SOURCE_REV
 test_targets:
-  - packages/remote/src/shared/cloud/signaling/drift.test.ts
+  - archive/remote-shared/src/shared/cloud/signaling/drift.test.ts
 acceptance_checks:
   - id: protocol-source-bytes
     command:
@@ -18,7 +18,7 @@ acceptance_checks:
       - exec
       - vitest
       - run
-      - packages/remote/src/shared/cloud/signaling/drift.test.ts
+      - archive/remote-shared/src/shared/cloud/signaling/drift.test.ts
     description: 固定源版本、生成绑定、信令 fixture、终端 fixture 与 Rust codec 逐字节一致，CI 缺源失败
 ---
 

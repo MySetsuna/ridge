@@ -6,19 +6,19 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L2-REMOTE-001
 code_targets:
-  - src/remote/lib/TerminalCanvas.svelte
-  - src/remote/MainApp.svelte
-  - src/remote/lib/paneFeedScheduler.ts
-  - src/remote/lib/remoteInput.ts
-  - src/remote/lib/retryableLazyImport.ts
-  - packages/remote/src/shared/terminal/manager.ts
-  - packages/remote/src/shared/terminal/mouseForwardPolicy.ts
-  - packages/remote/src/shared/transport/paneRpcScheduler.ts
-  - packages/remote/src/shared/transport/wsRemote.ts
-  - packages/remote/src/shared/cloud/priorityFrameQueue.ts
-  - packages/remote/src/shared/cloud/controllerCloudProvider.ts
+  - archive/spa/src/remote/lib/TerminalCanvas.svelte
+  - archive/spa/src/remote/MainApp.svelte
+  - archive/spa/src/remote/lib/paneFeedScheduler.ts
+  - archive/spa/src/remote/lib/remoteInput.ts
+  - archive/spa/src/remote/lib/retryableLazyImport.ts
+  - archive/remote-shared/src/shared/terminal/manager.ts
+  - archive/remote-shared/src/shared/terminal/mouseForwardPolicy.ts
+  - archive/remote-shared/src/shared/transport/paneRpcScheduler.ts
+  - archive/remote-shared/src/shared/transport/wsRemote.ts
+  - archive/remote-shared/src/shared/cloud/priorityFrameQueue.ts
+  - archive/remote-shared/src/shared/cloud/controllerCloudProvider.ts
   - scripts/tauri-dev-cdp.mjs
-  - src/remote/App.svelte
+  - archive/spa/src/remote/App.svelte
   - vite.remote.config.js
   - packages/ridge-term/src/lib.rs
   - packages/ridge-term/src/term/terminal.rs
@@ -34,8 +34,8 @@ code_targets:
   - packages/ridge-term-render/src/lib.rs
   - packages/ridge-term-font/Cargo.toml
   - packages/ridge-term-font/src/lib.rs
-  - packages/remote/src/shared/terminal/wasmRuntime.ts
-  - src-tauri/src/state.rs
+  - archive/remote-shared/src/shared/terminal/wasmRuntime.ts
+  - archive/src-tauri/src/state.rs
   - Cargo.toml
   - Cargo.lock
   - package.json
@@ -46,13 +46,13 @@ code_targets:
   - packages/ridge-remote/src/serve.rs
   - packages/ridge-remote/src/embed_ui.rs
   - packages/ridge-remote/build.rs
-  - packages/remote/src/shared/cloud/cloudHostBridge.ts
-  - packages/remote/src/shared/cloud/cloudHostPaneSource.ts
+  - archive/remote-shared/src/shared/cloud/cloudHostBridge.ts
+  - archive/remote-shared/src/shared/cloud/cloudHostPaneSource.ts
   - scripts/sync-signaling.mjs
-  - src/remote/lib/cloudRemote.ts
-  - src/remote/AuthScreen.svelte
-  - src/remote/lib/remoteSession.ts
-  - src/remote/CloudAuthScreen.svelte
+  - archive/spa/src/remote/lib/cloudRemote.ts
+  - archive/spa/src/remote/AuthScreen.svelte
+  - archive/spa/src/remote/lib/remoteSession.ts
+  - archive/spa/src/remote/CloudAuthScreen.svelte
   - packages/ridge-term/src/term/scrollback.rs
   - packages/ridge-term/src/selection.rs
   - packages/ridge-term/src/search.rs
@@ -60,100 +60,100 @@ code_targets:
   - packages/ridge-term/src/terminal_protocol_generated.rs
   - packages/ridge-cli/src/kernel_host_impl.rs
   - packages/ridge-cli/src/rpc.rs
-  - src-tauri/src/lib.rs
+  - archive/src-tauri/src/lib.rs
   - packages/remote/src/shared/cloud/signaling/generated/**
   - packages/remote/src/shared/cloud/signaling/fixtures/**
-  - packages/remote/src/shared/cloud/signaling/SOURCE_REV
-  - packages/remote/src/shared/transport/rpcClient.ts
+  - archive/remote-shared/src/shared/cloud/signaling/SOURCE_REV
+  - archive/remote-shared/src/shared/transport/rpcClient.ts
   - docs/archive/CHG-069/**
-  - packages/remote/src/shared/cloud/signaling/index.ts
+  - archive/remote-shared/src/shared/cloud/signaling/index.ts
   - packages/ridge-term/src/producer.rs
   - packages/ridge-term/src/term/delta.rs
-  - packages/remote/src/shared/terminal/ptyBridge.ts
+  - archive/remote-shared/src/shared/terminal/ptyBridge.ts
   - packages/ridge-term/src/*.rs
-  - src/lib/hosts/hostForest.ts
+  - archive/spa/src/lib/hosts/hostForest.ts
   - packages/ridge-term-font/src/*.rs
-  - packages/remote/src/shared/terminal/retryableLazyImport.ts
+  - archive/remote-shared/src/shared/terminal/retryableLazyImport.ts
   - packages/ridge-term-font/pkg/**
   - packages/ridge-term/src/term/attr_table.rs
   - packages/ridge-term/src/term/attrs.rs
   - packages/ridge-term-render/src/*.rs
   - packages/ridge-term-render/pkg/**
-  - src/lib/transport/tauriShim/bridge.ts
-  - src/lib/transport/tauriShim/core.ts
-  - packages/remote/src/shared/transport/lanWsAdapter.ts
-  - packages/remote/src/shared/transport/types.ts
-  - packages/remote/src/shared/transport/cloudWebrtcAdapter.ts
-  - src/routes/+layout.svelte
-  - src/lib/hosts/remotePaneBindings.ts
-  - packages/remote/src/shared/transport/cloudMux.ts
-  - src/lib/remote/cloud/cloudHostStore.ts
+  - archive/spa/src/lib/transport/tauriShim/bridge.ts
+  - archive/spa/src/lib/transport/tauriShim/core.ts
+  - archive/remote-shared/src/shared/transport/lanWsAdapter.ts
+  - archive/remote-shared/src/shared/transport/types.ts
+  - archive/remote-shared/src/shared/transport/cloudWebrtcAdapter.ts
+  - archive/spa/src/routes/+layout.svelte
+  - archive/spa/src/lib/hosts/remotePaneBindings.ts
+  - archive/remote-shared/src/shared/transport/cloudMux.ts
+  - archive/spa/src/lib/remote/cloud/cloudHostStore.ts
   - packages/ridge-kernel/src/domain.rs
   - packages/ridge-kernel/src/server.rs
   - packages/ridge-core/src/capability.rs
-  - packages/remote/src/shared/cloud/remoteAllowlist.ts
+  - archive/remote-shared/src/shared/cloud/remoteAllowlist.ts
   - .github/workflows/release.yml
   - .github/workflows/rtp1-kernel-e2e.yml
-  - src/remote/lib/RemoteSidebar.svelte
-  - src/remote/lib/RemoteGitPanel.svelte
-  - src/remote/lib/sidebarProvider.ts
-  - src/remote/lib/remoteQueries.ts
-  - src/remote/lib/mobileRemoteUiState.svelte.ts
-  - src/remote/lib/FileViewer.svelte
-  - src/shared/sidebar/SidebarFileTree.svelte
-  - src/shared/sidebar/SidebarSearch.svelte
-  - src/shared/sidebar/types.ts
-  - src/lib/transport/types.ts
-  - src/lib/transport/ws.ts
-  - src/lib/transport/tauri.ts
+  - archive/spa/src/remote/lib/RemoteSidebar.svelte
+  - archive/spa/src/remote/lib/RemoteGitPanel.svelte
+  - archive/spa/src/remote/lib/sidebarProvider.ts
+  - archive/spa/src/remote/lib/remoteQueries.ts
+  - archive/spa/src/remote/lib/mobileRemoteUiState.svelte.ts
+  - archive/spa/src/remote/lib/FileViewer.svelte
+  - archive/spa/src/shared/sidebar/SidebarFileTree.svelte
+  - archive/spa/src/shared/sidebar/SidebarSearch.svelte
+  - archive/spa/src/shared/sidebar/types.ts
+  - archive/spa/src/lib/transport/types.ts
+  - archive/spa/src/lib/transport/ws.ts
+  - archive/spa/src/lib/transport/tauri.ts
   - packages/ridge-core/src/commands/git.rs
   - packages/ridge-core/src/external_spawn_registry.rs
   - packages/ridge-core/src/commands/theme.rs
 test_targets:
-  - src/remote/lib/TerminalCanvas.test.ts
-  - src/remote/lib/remoteInput.test.ts
-  - src/remote/lib/retryableLazyImport.test.ts
-  - src/remote/lib/paneFeedScheduler.test.ts
-  - packages/remote/src/shared/terminal/manager.attach.test.ts
-  - packages/remote/src/shared/transport/paneRpcScheduler.test.ts
-  - packages/remote/src/shared/transport/wsRemote.behavior.test.ts
+  - archive/spa/src/remote/lib/TerminalCanvas.test.ts
+  - archive/spa/src/remote/lib/remoteInput.test.ts
+  - archive/spa/src/remote/lib/retryableLazyImport.test.ts
+  - archive/spa/src/remote/lib/paneFeedScheduler.test.ts
+  - archive/remote-shared/src/shared/terminal/manager.attach.test.ts
+  - archive/remote-shared/src/shared/transport/paneRpcScheduler.test.ts
+  - archive/remote-shared/src/shared/transport/wsRemote.behavior.test.ts
   - scripts/remote-interaction-acceptance.mjs
   - scripts/tauri-dev-cdp.test.ts
-  - packages/remote/src/shared/terminal/manager.test.ts
-  - packages/remote/src/shared/terminal/wasmRuntime.test.ts
+  - archive/remote-shared/src/shared/terminal/manager.test.ts
+  - archive/remote-shared/src/shared/terminal/wasmRuntime.test.ts
   - scripts/terminal-five-fixes-e2e.mjs
   - scripts/terminal-system-acceptance.mjs
   - packages/ridge-remote/tests/ua_fork_serve.rs
-  - src/remote/lib/cloudRemote.test.ts
-  - src/remote/MainApp.test.ts
-  - packages/remote/src/shared/terminal/managerPerfBaseline.test.ts
-  - src/remote/lib/remoteSession.test.ts
-  - packages/remote/src/shared/cloud/signaling/drift.test.ts
-  - packages/remote/src/shared/cloud/cloudHostBridge.test.ts
-  - packages/remote/src/shared/cloud/cloudHostPaneSource.test.ts
-  - packages/remote/src/shared/transport/conformance.test.ts
-  - packages/remote/src/shared/transport/cloudWebrtcAdapter.test.ts
-  - packages/remote/src/shared/transport/wsRemoteRpcScheduler.test.ts
-  - packages/remote/src/shared/terminal/ptyBridge.test.ts
-  - src/lib/transport/tauriShim/bridge.test.ts
-  - src/lib/transport/tauriShim/compatibility.test.ts
-  - packages/remote/src/shared/transport/lanWsAdapter.test.ts
-  - src/lib/hosts/remotePaneBindings.test.ts
+  - archive/spa/src/remote/lib/cloudRemote.test.ts
+  - archive/spa/src/remote/MainApp.test.ts
+  - archive/remote-shared/src/shared/terminal/managerPerfBaseline.test.ts
+  - archive/spa/src/remote/lib/remoteSession.test.ts
+  - archive/remote-shared/src/shared/cloud/signaling/drift.test.ts
+  - archive/remote-shared/src/shared/cloud/cloudHostBridge.test.ts
+  - archive/remote-shared/src/shared/cloud/cloudHostPaneSource.test.ts
+  - archive/remote-shared/src/shared/transport/conformance.test.ts
+  - archive/remote-shared/src/shared/transport/cloudWebrtcAdapter.test.ts
+  - archive/remote-shared/src/shared/transport/wsRemoteRpcScheduler.test.ts
+  - archive/remote-shared/src/shared/terminal/ptyBridge.test.ts
+  - archive/spa/src/lib/transport/tauriShim/bridge.test.ts
+  - archive/spa/src/lib/transport/tauriShim/compatibility.test.ts
+  - archive/remote-shared/src/shared/transport/lanWsAdapter.test.ts
+  - archive/spa/src/lib/hosts/remotePaneBindings.test.ts
   - scripts/terminal-history-session-acceptance.mjs
-  - packages/remote/src/shared/cloud/ridgeCloudProvider.test.ts
-  - packages/remote/src/shared/cloud/controllerCloudProvider.test.ts
-  - packages/remote/src/shared/transport/cloudMux.test.ts
-  - src/lib/remote/cloud/cloudHostStore.test.ts
-  - packages/remote/src/shared/cloud/weakNetLab.test.ts
-  - packages/remote/src/shared/cloud/faultInjection.test.ts
+  - archive/remote-shared/src/shared/cloud/ridgeCloudProvider.test.ts
+  - archive/remote-shared/src/shared/cloud/controllerCloudProvider.test.ts
+  - archive/remote-shared/src/shared/transport/cloudMux.test.ts
+  - archive/spa/src/lib/remote/cloud/cloudHostStore.test.ts
+  - archive/remote-shared/src/shared/cloud/weakNetLab.test.ts
+  - archive/remote-shared/src/shared/cloud/faultInjection.test.ts
   - scripts/cloud-terminal-system-acceptance.mjs
-  - packages/remote/src/shared/cloud/remoteAllowlist.test.ts
+  - archive/remote-shared/src/shared/cloud/remoteAllowlist.test.ts
   - packages/ridge-kernel/tests/remote_invoke_runtime.rs
-  - src/remote/lib/sidebarProvider.test.ts
-  - src/remote/lib/RemoteGitPanel.test.ts
-  - src/shared/sidebar/sidebarRequestLifecycle.test.ts
-  - src/lib/transport/ws.test.ts
-  - src/lib/transport/tauri.test.ts
+  - archive/spa/src/remote/lib/sidebarProvider.test.ts
+  - archive/spa/src/remote/lib/RemoteGitPanel.test.ts
+  - archive/spa/src/shared/sidebar/sidebarRequestLifecycle.test.ts
+  - archive/spa/src/lib/transport/ws.test.ts
+  - archive/spa/src/lib/transport/tauri.test.ts
   - scripts/remote-tabs-acceptance.mjs
   - packages/ridge-core/src/commands/git.rs
   - packages/ridge-core/src/external_spawn_registry.rs

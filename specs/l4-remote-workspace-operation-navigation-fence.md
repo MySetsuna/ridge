@@ -6,8 +6,8 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-REMOTE-INTERACTION-RELIABILITY
 code_targets:
-  - src/remote/lib/WorkspaceTree.svelte
-  - src/remote/MainApp.svelte
+  - archive/spa/src/remote/lib/WorkspaceTree.svelte
+  - archive/spa/src/remote/MainApp.svelte
 test_targets:
   - scripts/remote-workspace-navigation-acceptance.mjs
 acceptance_checks:

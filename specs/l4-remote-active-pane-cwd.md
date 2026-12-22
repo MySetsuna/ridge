@@ -6,9 +6,9 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-REMOTE-INTERACTION-RELIABILITY
 code_targets:
-  - src/remote/MainApp.svelte
+  - archive/spa/src/remote/MainApp.svelte
 test_targets:
-  - src/remote/MainApp.test.ts
+  - archive/spa/src/remote/MainApp.test.ts
   - scripts/remote-cwd-acceptance.mjs
 acceptance_checks:
   - id: remote-current-pane-cwd

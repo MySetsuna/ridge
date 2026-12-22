@@ -12,9 +12,9 @@ code_targets:
   - packages/remote/**
   - packages/rg-split/**
   - tests/**
-  - wdio.conf.ts
-  - wdio.frame.conf.ts
-  - wdio.perf.conf.ts
+  - archive/wdio.conf.ts
+  - archive/wdio.frame.conf.ts
+  - archive/wdio.perf.conf.ts
   - vitest.config.ts
   - svelte.config.js
   - tsconfig.json

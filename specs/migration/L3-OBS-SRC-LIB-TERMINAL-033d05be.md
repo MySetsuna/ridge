@@ -9,10 +9,10 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/terminal/desktopPaneResize.ts
-  - src/lib/terminal/hostPorts.ts
-  - src/lib/terminal/paneSizeSync.ts
-  - src/lib/terminal/ptyWriteQueue.ts
+  - archive/spa/src/lib/terminal/desktopPaneResize.ts
+  - archive/spa/src/lib/terminal/hostPorts.ts
+  - archive/spa/src/lib/terminal/paneSizeSync.ts
+  - archive/spa/src/lib/terminal/ptyWriteQueue.ts
 public_interface:
   - export class PtyWriteQueueFullError
   - export class PtyWriteQueueRetiredError

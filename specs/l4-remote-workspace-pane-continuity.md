@@ -6,13 +6,13 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-TERMINAL-VISUAL-INPUT-REPAIR
 code_targets:
-  - src/remote/MainApp.svelte
-  - src/remote/lib/cloudRemote.ts
-  - src/remote/lib/mobileRemoteUiState.svelte.ts
+  - archive/spa/src/remote/MainApp.svelte
+  - archive/spa/src/remote/lib/cloudRemote.ts
+  - archive/spa/src/remote/lib/mobileRemoteUiState.svelte.ts
 test_targets:
-  - src/remote/MainApp.test.ts
-  - src/remote/lib/cloudRemote.test.ts
-  - src/remote/lib/mobileRemoteUiState.test.ts
+  - archive/spa/src/remote/MainApp.test.ts
+  - archive/spa/src/remote/lib/cloudRemote.test.ts
+  - archive/spa/src/remote/lib/mobileRemoteUiState.test.ts
 ---
 
 工作区元数据刷新和推送须保持当前终端选择连续。Cloud 工作区适配器保留主机已有的 panes 快照。缺省 panes 表示未提供终端成员信息，消费方使用该工作区已确认的 pane 投影；尚无投影时，同工作区保留当前选择。显式空数组表示该工作区已无终端，须清空选择。不同工作区之间不得沿用旧 pane。有效成员投影到来时保留仍存在的当前 pane，否则选择首项或清空。

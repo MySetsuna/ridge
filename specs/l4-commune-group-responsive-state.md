@@ -6,11 +6,11 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-COMMUNE-PROTOCOL-MEMBERSHIP
 code_targets:
-  - src/lib/teammate/teammateGroups.svelte.ts
-  - src/lib/teammate/HostCommuneGroups.svelte
-  - src/lib/i18n/messages/commune.ts
+  - archive/spa/src/lib/teammate/teammateGroups.svelte.ts
+  - archive/spa/src/lib/teammate/HostCommuneGroups.svelte
+  - archive/spa/src/lib/i18n/messages/commune.ts
 test_targets:
-  - src/lib/teammate/teammateGroups.test.ts
+  - archive/spa/src/lib/teammate/teammateGroups.test.ts
   - scripts/commune-global-ui-acceptance.mjs
 acceptance_checks:
   - id: group-refresh-races

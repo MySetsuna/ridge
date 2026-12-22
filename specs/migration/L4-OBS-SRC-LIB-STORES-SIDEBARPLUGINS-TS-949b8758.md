@@ -9,36 +9,36 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/stores/sidebarPlugins.ts
+  - archive/spa/src/lib/stores/sidebarPlugins.ts
 test_targets:
-  - src/lib/stores/clipboardResolve.test.ts
-  - src/lib/stores/contextMenu.test.ts
-  - src/lib/stores/dockRegionPicker.test.ts
-  - src/lib/stores/editorWindow.test.ts
-  - src/lib/stores/explorerLayout.test.ts
-  - src/lib/stores/fileEditor.test.ts
-  - src/lib/stores/fileExplorer.test.ts
-  - src/lib/stores/fileWatcherSync.test.ts
-  - src/lib/stores/fsEvents.test.ts
-  - src/lib/stores/gitGuardStats.test.ts
-  - src/lib/stores/hosts.connect.test.ts
-  - src/lib/stores/hosts.refresh.test.ts
-  - src/lib/stores/hostsMutation.test.ts
-  - src/lib/stores/hostsPublic.test.ts
-  - src/lib/stores/imagePreviewVersion.test.ts
-  - src/lib/stores/paneGitStatus.test.ts
-  - src/lib/stores/paneTree.coverage.test.ts
-  - src/lib/stores/paneTree.test.ts
-  - src/lib/stores/processGuardPolicy.test.ts
-  - src/lib/stores/project.test.ts
-  - src/lib/stores/remoteStatus.test.ts
-  - src/lib/stores/scmCache.test.ts
-  - src/lib/stores/searchState.test.ts
-  - src/lib/stores/settings.test.ts
-  - src/lib/stores/terminalHistory.test.ts
-  - src/lib/stores/termSettings.test.ts
-  - src/lib/stores/themes.slug.test.ts
-  - src/lib/stores/themes.test.ts
+  - archive/spa/src/lib/stores/clipboardResolve.test.ts
+  - archive/spa/src/lib/stores/contextMenu.test.ts
+  - archive/spa/src/lib/stores/dockRegionPicker.test.ts
+  - archive/spa/src/lib/stores/editorWindow.test.ts
+  - archive/spa/src/lib/stores/explorerLayout.test.ts
+  - archive/spa/src/lib/stores/fileEditor.test.ts
+  - archive/spa/src/lib/stores/fileExplorer.test.ts
+  - archive/spa/src/lib/stores/fileWatcherSync.test.ts
+  - archive/spa/src/lib/stores/fsEvents.test.ts
+  - archive/spa/src/lib/stores/gitGuardStats.test.ts
+  - archive/spa/src/lib/stores/hosts.connect.test.ts
+  - archive/spa/src/lib/stores/hosts.refresh.test.ts
+  - archive/spa/src/lib/stores/hostsMutation.test.ts
+  - archive/spa/src/lib/stores/hostsPublic.test.ts
+  - archive/spa/src/lib/stores/imagePreviewVersion.test.ts
+  - archive/spa/src/lib/stores/paneGitStatus.test.ts
+  - archive/spa/src/lib/stores/paneTree.coverage.test.ts
+  - archive/spa/src/lib/stores/paneTree.test.ts
+  - archive/spa/src/lib/stores/processGuardPolicy.test.ts
+  - archive/spa/src/lib/stores/project.test.ts
+  - archive/spa/src/lib/stores/remoteStatus.test.ts
+  - archive/spa/src/lib/stores/scmCache.test.ts
+  - archive/spa/src/lib/stores/searchState.test.ts
+  - archive/spa/src/lib/stores/settings.test.ts
+  - archive/spa/src/lib/stores/terminalHistory.test.ts
+  - archive/spa/src/lib/stores/termSettings.test.ts
+  - archive/spa/src/lib/stores/themes.slug.test.ts
+  - archive/spa/src/lib/stores/themes.test.ts
 public_interface:
   - "export function registerSidebarPlugin(plugin: SidebarPlugin): void"
   - "export function unregisterSidebarPlugin(id: string): void"

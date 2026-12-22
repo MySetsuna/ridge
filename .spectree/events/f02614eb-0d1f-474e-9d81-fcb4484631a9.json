@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "f02614eb-0d1f-474e-9d81-fcb4484631a9",
+  "at": "2026-12-22T15:59:21.374Z",
+  "type": "completed",
+  "source": "tool_verified",
+  "changeId": "CHG-205",
+  "buildId": "BUILD-9b16af81f354",
+  "data": {
+    "previousBuildId": "BUILD-69712e4ff148",
+    "testEvidence": {
+      "buildId": "BUILD-69712e4ff148",
+      "workspaceHash": "5ff30ea6391fbd21f2e423771e20951c0dd685da92ef8611a57e29eb84a3adfa",
+      "verifiedAt": "2026-12-22T15:59:01.348Z",
+      "eventId": "519d7c54-1857-4d5e-bea9-6f182d13daaf"
+    },
+    "absorbed": [
+      "changes/CHG-205.md"
+    ],
+    "activated": [],
+    "archived": []
+  }
+}

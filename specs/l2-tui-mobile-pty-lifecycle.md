@@ -8,11 +8,11 @@ parent: L1-PROJECT-001
 code_targets:
   - packages/ridge-term/src/**
   - packages/remote/src/**
-  - src/lib/components/RidgePane.svelte
-  - src/lib/components/FileEditor.svelte
-  - src/lib/components/EditorWindow.svelte
+  - archive/spa/src/lib/components/RidgePane.svelte
+  - archive/spa/src/lib/components/FileEditor.svelte
+  - archive/spa/src/lib/components/EditorWindow.svelte
   - src/lib/monaco/**
-  - src/lib/stores/themes.ts
+  - archive/spa/src/lib/stores/themes.ts
   - src/remote/**
   - scripts/verify-remote-pwa-build.mjs
   - package.json

@@ -15,28 +15,28 @@ code_targets:
   - packages/remote/**
   - src/lib/teammate/**
   - src/lib/agent-chat/**
-  - src/lib/components/SettingsPanel.svelte
-  - src/routes/+layout.svelte
+  - archive/spa/src/lib/components/SettingsPanel.svelte
+  - archive/spa/src/routes/+layout.svelte
   - src/remote/**
   - src-tauri/src/teammate/**
   - src-tauri/src/bridge/**
   - src-tauri/src/commands/**
-  - src-tauri/src/state.rs
-  - src-tauri/src/lib.rs
+  - archive/src-tauri/src/state.rs
+  - archive/src-tauri/src/lib.rs
   - docs/archive/**
   - src/lib/i18n/**
-  - src/lib/components/SplitContainer.svelte
+  - archive/spa/src/lib/components/SplitContainer.svelte
 test_targets:
   - packages/ridge-acp/**
   - packages/ridge-mcp/**
   - packages/ridge-kernel/**
   - src/lib/teammate/**
   - packages/remote/**
-  - tests/e2e/commune.spec.ts
-  - src/remote/lib/SidebarTeamRoster.test.ts
+  - archive/tests/e2e/commune.spec.ts
+  - archive/spa/src/remote/lib/SidebarTeamRoster.test.ts
   - scripts/commune-permission-ui-acceptance.mjs
   - scripts/commune-permission-ui-client.mjs
-  - src/lib/components/interactionContracts.test.ts
+  - archive/spa/src/lib/components/interactionContracts.test.ts
   - scripts/commune-global-ui-acceptance.mjs
   - scripts/commune-a2a-sdk-acceptance.py
   - scripts/commune-sdk-acceptance.mjs

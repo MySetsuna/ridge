@@ -11,7 +11,7 @@ observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0
 code_targets:
   - packages/ridge-core/src/totp.rs
 test_targets:
-  - src/lib/remote/totpIdentitySync.test.ts
+  - archive/spa/src/lib/remote/totpIdentitySync.test.ts
 verified_by:
   - TEST-OBS-SRC-LIB-REMOTE-TOTPIDENTITYSYNC-TEST-TS-a0141da8
 ---

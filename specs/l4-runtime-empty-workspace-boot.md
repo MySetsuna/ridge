@@ -6,9 +6,9 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-RUNTIME-WORKSPACE-CONTINUITY
 code_targets:
-  - src/lib/stores/paneTree.ts
+  - archive/spa/src/lib/stores/paneTree.ts
 test_targets:
-  - src/lib/stores/paneTree.coverage.test.ts
+  - archive/spa/src/lib/stores/paneTree.coverage.test.ts
 ---
 
 # 空 Runtime 首次启动与已有工作区恢复

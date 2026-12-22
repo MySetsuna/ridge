@@ -14,15 +14,15 @@ code_targets:
   - packages/ridge-kernel/src/commune.rs
   - packages/ridge-kernel/src/agent_discovery.rs
   - packages/ridge-kernel/src/app_server.rs
-  - src/lib/teammate/CommuneStartDialog.svelte
-  - src/lib/teammate/communeLaunch.ts
-  - src/lib/i18n/messages/commune.ts
+  - archive/spa/src/lib/teammate/CommuneStartDialog.svelte
+  - archive/spa/src/lib/teammate/communeLaunch.ts
+  - archive/spa/src/lib/i18n/messages/commune.ts
 test_targets:
   - packages/ridge-core/src/process_identity.rs
   - packages/ridge-acp/tests/transport_guard.rs
   - packages/ridge-kernel/tests/shared_daemon_binding.rs
   - packages/ridge-kernel/tests/managed_agent.rs
-  - src/lib/teammate/communeLaunch.test.ts
+  - archive/spa/src/lib/teammate/communeLaunch.test.ts
   - scripts/commune-shared-daemon-acceptance.mjs
   - scripts/commune-global-ui-acceptance.mjs
 acceptance_checks:

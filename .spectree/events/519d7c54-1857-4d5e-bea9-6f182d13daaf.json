@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "519d7c54-1857-4d5e-bea9-6f182d13daaf",
+  "at": "2026-12-22T15:59:01.348Z",
+  "type": "verified",
+  "source": "tool_verified",
+  "changeId": "CHG-205",
+  "buildId": "BUILD-69712e4ff148",
+  "data": {
+    "version": 1,
+    "buildId": "BUILD-69712e4ff148",
+    "changeId": "CHG-205",
+    "specHash": "79670a5131d1b3ce2edc295fb5e74cce895b188bbe5a20af61e425f8e10797c9",
+    "workspaceHash": "5ff30ea6391fbd21f2e423771e20951c0dd685da92ef8611a57e29eb84a3adfa",
+    "testCommand": [
+      "npm",
+      "test"
+    ],
+    "testStatus": "PASS",
+    "acceptanceStatus": "NOT_DECLARED",
+    "acceptanceResults": [],
+    "valid": true,
+    "verifiedAt": "2026-12-22T15:59:01.348Z",
+    "diagnostics": [],
+    "fileChanges": [],
+    "outputTruncated": false,
+    "outputRef": ".spectree/events/519d7c54-1857-4d5e-bea9-6f182d13daaf.log"
+  }
+}

@@ -6,9 +6,9 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-TERMINAL-VISUAL-INPUT-REPAIR
 code_targets:
-  - packages/remote/src/shared/terminal/manager.ts
+  - archive/remote-shared/src/shared/terminal/manager.ts
 test_targets:
-  - packages/remote/src/shared/terminal/manager.test.ts
+  - archive/remote-shared/src/shared/terminal/manager.test.ts
 ---
 
 # 共享终端视口结构变更与同帧重绘

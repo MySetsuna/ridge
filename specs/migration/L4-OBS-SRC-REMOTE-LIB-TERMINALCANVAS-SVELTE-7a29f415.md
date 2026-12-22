@@ -9,24 +9,27 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/remote/lib/TerminalCanvas.svelte
+  - archive/spa/src/remote/lib/TerminalCanvas.svelte
 test_targets:
-  - src/remote/lib/TerminalCanvas.test.ts
+  - archive/spa/src/remote/lib/TerminalCanvas.test.ts
 public_interface:
-  - "export function applyRemoteFrameForPane( targetPaneId: string, bytes: Uint8Array, pane: PaneRef, activationId: number, )"
+  - "export function applyRemoteFrameForPane( targetPaneId: string, bytes:
+    Uint8Array, pane: PaneRef, activationId: number, )"
   - "export function applyTheme(theme: Record<string, string>)"
   - "export function claimPaneSize(): Promise<void>"
   - "export function clearPendingFeed(targetPaneId: string)"
   - "export function feedPane(targetPaneId: string, bytes: Uint8Array)"
   - "export function feedUtf8(bytes: Uint8Array)"
-  - "export function fitPaneNow()"
-  - "export function getDims()"
-  - "export function handleVirtualKey(key: string, ctrlKey: boolean, alt: boolean, shift: boolean)"
-  - "export function openSystemKeyboard()"
-  - "export function pasteClipboard()"
+  - export function fitPaneNow()
+  - export function getDims()
+  - "export function handleVirtualKey(key: string, ctrlKey: boolean, alt:
+    boolean, shift: boolean)"
+  - export function openSystemKeyboard()
+  - export function pasteClipboard()
   - "export function pasteText(text: string)"
   - "export function prependScrollback(bytes: Uint8Array)"
-  - "export function prependScrollbackForPane(targetPaneId: string, bytes: Uint8Array)"
+  - "export function prependScrollbackForPane(targetPaneId: string, bytes:
+    Uint8Array)"
   - "export function resizeKernel(rows: number, cols: number)"
 verified_by:
   - TEST-OBS-SRC-REMOTE-LIB-CLIPBOARD-TEST-TS-acf18327

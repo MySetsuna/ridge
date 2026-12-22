@@ -9,11 +9,11 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/actions/overlayScroll.ts
+  - archive/spa/src/lib/actions/overlayScroll.ts
 test_targets:
-  - src/lib/actions/hostSessionDrag.test.ts
-  - src/lib/actions/overlayScroll.test.ts
-  - src/lib/actions/paneDockDrag.test.ts
+  - archive/spa/src/lib/actions/hostSessionDrag.test.ts
+  - archive/spa/src/lib/actions/overlayScroll.test.ts
+  - archive/spa/src/lib/actions/paneDockDrag.test.ts
 public_interface:
   - "export function overlayScroll( node: HTMLElement, params:
     OverlayScrollOptions | undefined = undefined )"

@@ -1754,5 +1754,27 @@
       "buildId": "BUILD-29899439f9e8",
       "specHash": "21266d84335d00576d8f0bebe0376451afa1e22b6ec4c272312eb54a36db91f5"
     }
+  },
+  {
+    "changeId": "CHG-204",
+    "specHash": "8a7c3f0b33dbea6f4d9fb01a88dbe37414c9d16ecc2544e314d978d1016d31f7",
+    "approvedAt": "2026-12-22T16:03:57.769Z",
+    "source": "completion_derived",
+    "actor": "unattributed",
+    "derivedFrom": {
+      "buildId": "BUILD-f07756a25eac",
+      "specHash": "78d3b36961476e2e35fe575b0329c8f76e64aec67cf021a2838db3a00763cd89"
+    }
+  },
+  {
+    "changeId": "CHG-205",
+    "specHash": "78d3b36961476e2e35fe575b0329c8f76e64aec67cf021a2838db3a00763cd89",
+    "approvedAt": "2026-12-22T15:59:21.351Z",
+    "source": "completion_derived",
+    "actor": "unattributed",
+    "derivedFrom": {
+      "buildId": "BUILD-69712e4ff148",
+      "specHash": "79670a5131d1b3ce2edc295fb5e74cce895b188bbe5a20af61e425f8e10797c9"
+    }
   }
 ]

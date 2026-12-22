@@ -9,10 +9,11 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - packages/rg-split/examples/package.json
-  - packages/rg-split/examples/svelte.config.js
-  - packages/rg-split/examples/tsconfig.json
-  - packages/rg-split/examples/vite.config.ts
+  - archive/rg-split/examples/package.json
+  - archive/rg-split/examples/svelte.config.js
+  - archive/rg-split/examples/tsconfig.json
+  - archive/rg-split/examples/vite.config.ts
+test_targets: []
 ---
 
 # packages/rg-split/examples module

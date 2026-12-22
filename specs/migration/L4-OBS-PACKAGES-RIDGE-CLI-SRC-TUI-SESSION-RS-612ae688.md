@@ -11,9 +11,9 @@ observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0
 code_targets:
   - packages/ridge-cli/src/tui/session.rs
 test_targets:
-  - src/lib/actions/hostSessionDrag.test.ts
-  - src/lib/hosts/foreignHistorySession.test.ts
-  - src/lib/hosts/hostSessionIsolation.test.ts
+  - archive/spa/src/lib/actions/hostSessionDrag.test.ts
+  - archive/spa/src/lib/hosts/foreignHistorySession.test.ts
+  - archive/spa/src/lib/hosts/hostSessionIsolation.test.ts
 verified_by:
   - TEST-OBS-SRC-LIB-ACTIONS-HOSTSESSIONDRAG-TEST-TS-fe959003
   - TEST-OBS-SRC-LIB-HOSTS-FOREIGNHISTORYSESSION-TEST-TS-0de097ce

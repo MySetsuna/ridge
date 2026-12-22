@@ -11,10 +11,10 @@ observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0
 code_targets:
   - packages/ridge-core/src/fs/tree.rs
 test_targets:
-  - src/lib/stores/paneTree.coverage.test.ts
-  - src/lib/stores/paneTree.test.ts
-  - src/remote/lib/treeState.test.ts
-  - src/remote/lib/WorkspaceTree.test.ts
+  - archive/spa/src/lib/stores/paneTree.coverage.test.ts
+  - archive/spa/src/lib/stores/paneTree.test.ts
+  - archive/spa/src/remote/lib/treeState.test.ts
+  - archive/spa/src/remote/lib/WorkspaceTree.test.ts
 verified_by:
   - TEST-OBS-SRC-LIB-STORES-PANETREE-COVERAGE-TEST-TS-747ca055
   - TEST-OBS-SRC-LIB-STORES-PANETREE-TEST-TS-8fb828ce

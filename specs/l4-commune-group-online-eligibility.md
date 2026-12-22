@@ -6,7 +6,7 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-COMMUNE-PROTOCOL-MEMBERSHIP
 code_targets:
-  - src/lib/teammate/CommuneGroupTasks.svelte
+  - archive/spa/src/lib/teammate/CommuneGroupTasks.svelte
 test_targets:
   - scripts/commune-permission-ui-acceptance.mjs
 acceptance_checks:

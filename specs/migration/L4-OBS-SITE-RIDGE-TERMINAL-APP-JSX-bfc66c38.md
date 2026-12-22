@@ -12,7 +12,7 @@ code_targets:
   - site/Ridge Terminal/app.jsx
 test_targets:
   - scripts/app-csp.test.mjs
-  - src/remote/MainApp.test.ts
+  - archive/spa/src/remote/MainApp.test.ts
 verified_by:
   - TEST-OBS-SCRIPTS-APP-CSP-TEST-MJS-8c76d58b
   - TEST-OBS-SRC-REMOTE-MAINAPP-TEST-TS-5cd570fc

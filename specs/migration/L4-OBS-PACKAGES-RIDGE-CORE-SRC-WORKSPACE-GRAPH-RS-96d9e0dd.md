@@ -11,7 +11,7 @@ observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0
 code_targets:
   - packages/ridge-core/src/workspace/graph.rs
 test_targets:
-  - src/lib/components/GitGraph.test.ts
+  - archive/spa/src/lib/components/GitGraph.test.ts
 verified_by:
   - TEST-OBS-SRC-LIB-COMPONENTS-GITGRAPH-TEST-TS-69aabbd2
 ---

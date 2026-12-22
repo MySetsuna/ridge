@@ -6,15 +6,15 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-REMOTE-INTERACTION-RELIABILITY
 code_targets:
-  - src/remote/lib/pwaUpdate.ts
-  - src/remote/main.ts
-  - src/remote/MainApp.svelte
-  - src/remote/lib/FileViewer.svelte
-  - src/lib/i18n/messages/mobile.ts
+  - archive/spa/src/remote/lib/pwaUpdate.ts
+  - archive/spa/src/remote/main.ts
+  - archive/spa/src/remote/MainApp.svelte
+  - archive/spa/src/remote/lib/FileViewer.svelte
+  - archive/spa/src/lib/i18n/messages/mobile.ts
 test_targets:
-  - src/remote/lib/pwaUpdate.test.ts
+  - archive/spa/src/remote/lib/pwaUpdate.test.ts
   - scripts/remote-tabs-acceptance.mjs
-  - src/remote/main.test.ts
+  - archive/spa/src/remote/main.test.ts
 acceptance_checks:
   - id: pwa-file-editor-integration
     command:

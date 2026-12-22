@@ -9,11 +9,11 @@ migration_state: CONFIRMED
 confidence: INFERRED
 observed_source_hash: 818be4df993b9bce2ea80f7e8c6e71eff235432927f95f50ff567a75e0538727
 code_targets:
-  - src/lib/actions/autoGrow.ts
-  - src/lib/actions/hostSessionDrag.ts
-  - src/lib/actions/overlayScroll.ts
-  - src/lib/actions/paneDockDrag.ts
-  - src/lib/actions/portal.ts
+  - archive/spa/src/lib/actions/autoGrow.ts
+  - archive/spa/src/lib/actions/hostSessionDrag.ts
+  - archive/spa/src/lib/actions/overlayScroll.ts
+  - archive/spa/src/lib/actions/paneDockDrag.ts
+  - archive/spa/src/lib/actions/portal.ts
 public_interface:
   - "export function autoGrow(node: HTMLTextAreaElement, opts: AutoGrowOpts =
     {})"
@@ -30,6 +30,7 @@ public_interface:
   - export interface OverlayScrollOptions
   - export interface PortalOptions
   - export type OverlayScrollPreset
+test_targets: []
 ---
 
 # src/lib/actions module

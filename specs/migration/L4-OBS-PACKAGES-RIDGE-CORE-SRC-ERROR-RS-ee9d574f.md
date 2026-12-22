@@ -12,7 +12,7 @@ code_targets:
   - packages/ridge-core/src/error.rs
 test_targets:
   - scripts/remote-runtime-last-error-attribution.test.ts
-  - src/lib/utils/repeatedError.test.ts
+  - archive/spa/src/lib/utils/repeatedError.test.ts
 verified_by:
   - TEST-OBS-SCRIPTS-REMOTE-RUNTIME-LAST-ERROR-ATTRIBUTION-TEST-TS-812bdc3e
   - TEST-OBS-SRC-LIB-UTILS-REPEATEDERROR-TEST-TS-16483412

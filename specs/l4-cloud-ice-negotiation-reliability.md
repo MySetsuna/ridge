@@ -6,9 +6,9 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-REMOTE-INTERACTION-RELIABILITY
 code_targets:
-  - packages/remote/src/shared/cloud/controllerCloudProvider.ts
+  - archive/remote-shared/src/shared/cloud/controllerCloudProvider.ts
 test_targets:
-  - packages/remote/src/shared/cloud/controllerCloudProvider.test.ts
+  - archive/remote-shared/src/shared/cloud/controllerCloudProvider.test.ts
   - scripts/kernel-cloud-owner-acceptance.mjs
 acceptance_checks:
   - id: controller-ice-ordering
@@ -17,7 +17,7 @@ acceptance_checks:
       - exec
       - vitest
       - run
-      - packages/remote/src/shared/cloud/controllerCloudProvider.test.ts
+      - archive/remote-shared/src/shared/cloud/controllerCloudProvider.test.ts
     description: 按浏览器限制验证 answer 前和应用中 ICE、队列上限、重连隔离及准确超时阶段
   - id: kernel-browser-rtc
     command:

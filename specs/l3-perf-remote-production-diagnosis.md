@@ -6,17 +6,17 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L2-PERF-001
 code_targets:
-  - packages/remote/src/shared/transport/remotePerfTrace.ts
-  - packages/remote/src/shared/transport/paneRpcScheduler.ts
-  - packages/remote/src/shared/transport/wsRemote.ts
-  - packages/remote/src/shared/cloud/controllerCloudProvider.ts
-  - packages/remote/src/shared/cloud/ridgeCloudProvider.ts
-  - packages/remote/src/shared/cloud/cloudHostBridge.ts
-  - packages/remote/src/shared/cloud/priorityFrameQueue.ts
-  - packages/remote/src/shared/terminal/manager.ts
-  - src/remote/MainApp.svelte
-  - src/remote/lib/paneFeedScheduler.ts
-  - src-tauri/src/state.rs
+  - archive/remote-shared/src/shared/transport/remotePerfTrace.ts
+  - archive/remote-shared/src/shared/transport/paneRpcScheduler.ts
+  - archive/remote-shared/src/shared/transport/wsRemote.ts
+  - archive/remote-shared/src/shared/cloud/controllerCloudProvider.ts
+  - archive/remote-shared/src/shared/cloud/ridgeCloudProvider.ts
+  - archive/remote-shared/src/shared/cloud/cloudHostBridge.ts
+  - archive/remote-shared/src/shared/cloud/priorityFrameQueue.ts
+  - archive/remote-shared/src/shared/terminal/manager.ts
+  - archive/spa/src/remote/MainApp.svelte
+  - archive/spa/src/remote/lib/paneFeedScheduler.ts
+  - archive/src-tauri/src/state.rs
   - packages/ridge-cli/src/kernel_host_impl.rs
   - packages/ridge-kernel/src/pty.rs
   - packages/ridge-kernel/src/client.rs
@@ -27,10 +27,10 @@ code_targets:
   - packages/ridge-kernel/src/domain.rs
   - packages/ridge-kernel/src/cloud/manager.rs
 test_targets:
-  - packages/remote/src/shared/transport/remotePerfTrace.test.ts
-  - packages/remote/src/shared/transport/paneRpcScheduler.test.ts
-  - packages/remote/src/shared/cloud/priorityFrameQueue.test.ts
-  - packages/remote/src/shared/cloud/cloudHostBridge.test.ts
+  - archive/remote-shared/src/shared/transport/remotePerfTrace.test.ts
+  - archive/remote-shared/src/shared/transport/paneRpcScheduler.test.ts
+  - archive/remote-shared/src/shared/cloud/priorityFrameQueue.test.ts
+  - archive/remote-shared/src/shared/cloud/cloudHostBridge.test.ts
   - packages/ridge-kernel/tests/kernel_backend_waterfall.rs
   - packages/ridge-kernel/tests/remote_backpressure.rs
 ---

@@ -6,17 +6,17 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-REMOTE-INTERACTION-RELIABILITY
 code_targets:
-  - src/remote/MainApp.svelte
-  - src/remote/lib/WorkspaceTree.svelte
-  - src/remote/lib/mobileRemoteUiState.svelte.ts
-  - src/remote/lib/cloudRemote.ts
-  - packages/remote/src/shared/transport/wsRemote.ts
-  - src/remote/BottomTabBar.svelte
+  - archive/spa/src/remote/MainApp.svelte
+  - archive/spa/src/remote/lib/WorkspaceTree.svelte
+  - archive/spa/src/remote/lib/mobileRemoteUiState.svelte.ts
+  - archive/spa/src/remote/lib/cloudRemote.ts
+  - archive/remote-shared/src/shared/transport/wsRemote.ts
+  - archive/spa/src/remote/BottomTabBar.svelte
   - scripts/remote-cwd-acceptance.mjs
 test_targets:
-  - src/remote/lib/mobileRemoteUiState.test.ts
-  - src/remote/lib/cloudRemote.test.ts
-  - packages/remote/src/shared/transport/wsRemote.behavior.test.ts
+  - archive/spa/src/remote/lib/mobileRemoteUiState.test.ts
+  - archive/spa/src/remote/lib/cloudRemote.test.ts
+  - archive/remote-shared/src/shared/transport/wsRemote.behavior.test.ts
   - scripts/remote-create-navigation-acceptance.mjs
 acceptance_checks:
   - id: remote-create-navigation

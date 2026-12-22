@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "0d3321c3-11fa-4ab2-8d7f-312c157fab18",
+  "at": "2026-12-20T17:49:17.029Z",
+  "type": "applied",
+  "source": "local_operation",
+  "changeId": "CHG-204",
+  "data": {
+    "added": [],
+    "changed": [
+      "L3-ARCHITECTURE-DOCUMENTATION"
+    ],
+    "retiring": [],
+    "patch": {
+      "changeId": "CHG-204",
+      "nodes": [
+        {
+          "id": "L3-ARCHITECTURE-DOCUMENTATION",
+          "level": "L3",
+          "title": "架构导览、权威契约引用与历史材料边界",
+          "parent": "L2-UNIFIED-CLIENT-RUNTIME",
+          "codeTargets": [
+            "README.md",
+            "docs/architecture/README.md",
+            "docs/architecture/00-overview.md",
+            "docs/architecture/10-kernel.md",
+            "docs/architecture/20-rtp1-wire.md",
+            "docs/architecture/30-remote-lifecycle.md",
+            "docs/architecture/40-cli.md",
+            "docs/architecture/50-desktop-tauri.md",
+            "docs/architecture/60-data-flow.md",
+            "docs/architecture/70-runtime-epoch.md",
+            "docs/architecture/80-security.md",
+            "docs/architecture/90-performance.md",
+            "docs/archive/CHG-089/architecture/README.md",
+            "docs/archive/CHG-089/architecture/00-overview.md",
+            "docs/archive/CHG-089/architecture/10-kernel.md",
+            "docs/archive/CHG-089/architecture/20-rtp1-wire.md",
+            "docs/archive/CHG-089/architecture/30-remote-lifecycle.md",
+            "docs/archive/CHG-089/architecture/40-cli.md",
+            "docs/archive/CHG-089/architecture/50-desktop-tauri.md",
+            "docs/archive/CHG-089/architecture/60-data-flow.md",
+            "docs/archive/CHG-089/architecture/70-runtime-epoch.md",
+            "docs/archive/CHG-089/architecture/80-security.md",
+            "docs/archive/CHG-089/architecture/90-performance.md",
+            "docs/architecture/RIDGE-RUNTIME-FOUNDATION-FINAL.md",
+            "docs/architecture/specs/L2-PROTO-001.md",
+            "docs/architecture/specs/L2-REMOTE-001.md",
+            "docs/architecture/specs/L2-TERM-001.md",
+            "docs/architecture/specs/L2-PERF-001.md",
+            "docs/architecture/notes/README.md",
+            ".gitattributes",
+            "docs/architecture/proposals.md",
+            "scripts/check-proposal-archives.mjs",
+            "docs/architecture/95-ui-foundation.md"
+          ]
+        }
+      ],
+      "remove": []
+    }
+  }
+}

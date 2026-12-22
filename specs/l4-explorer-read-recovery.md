@@ -6,12 +6,12 @@ status: LOCKED
 lifecycle: ACTIVE
 parent: L3-RUNTIME-WORKSPACE-CONTINUITY
 code_targets:
-  - src/lib/stores/fileExplorer.ts
-  - src/lib/components/Explorer.svelte
-  - src/lib/i18n/messages/explorer.ts
+  - archive/spa/src/lib/stores/fileExplorer.ts
+  - archive/spa/src/lib/components/Explorer.svelte
+  - archive/spa/src/lib/i18n/messages/explorer.ts
   - scripts/file-explorer-read-ui-acceptance.mjs
 test_targets:
-  - src/lib/stores/fileExplorer.test.ts
+  - archive/spa/src/lib/stores/fileExplorer.test.ts
   - scripts/file-explorer-read-ui-acceptance.mjs
 acceptance_checks:
   - id: file-tree-read-state
