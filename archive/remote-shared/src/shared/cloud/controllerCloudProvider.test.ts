@@ -1030,7 +1030,8 @@ describe('ControllerCloudProvider WSS relay fallback', () => {
       data: bytesToBase64(wrapSingle(hostSession.seal(hostPlain))),
     });
     expect(received).toEqual([hostPlain]);
-    expect(relaySent(ws, 'relay-ack').at(-1)).toMatchObject({ cid: 'cid-1', ack: 1 });
+    // ack 口径（TCP 式）：已连续收到 seq0(握手)+seq1 → ack=下一个期望 seq=2。
+    expect(relaySent(ws, 'relay-ack').at(-1)).toMatchObject({ cid: 'cid-1', ack: 2 });
     provider.disconnect();
     // disconnect 尽力发 relay-close。
     expect(relaySent(ws, 'relay-close').at(-1)).toMatchObject({ cid: 'cid-1' });
@@ -1066,18 +1067,18 @@ describe('ControllerCloudProvider WSS relay fallback', () => {
     const plainB = new TextEncoder().encode('\x11{"n":"b"}');
     const wireA = wrapSingle(hostSession.seal(plainA));
     const wireB = wrapSingle(hostSession.seal(plainB));
-    // B(seq2) 先到：不交付，累计 ack 仍停在握手 seq0。
+    // B(seq2) 先到：不交付，累计 ack 停在下一个期望 seq=1（仅握手 seq0 已连续收到）。
     ws.deliver({ t: 'relay-data', cid: 'cid-1', seq: 2, data: bytesToBase64(wireB) });
     expect(received).toHaveLength(0);
-    expect(relaySent(ws, 'relay-ack').at(-1)).toMatchObject({ ack: 0 });
-    // A(seq1) 到达：A、B 按序交付，ack=2。
+    expect(relaySent(ws, 'relay-ack').at(-1)).toMatchObject({ ack: 1 });
+    // A(seq1) 到达：A、B 按序交付，下一个期望 seq=3 → ack=3。
     ws.deliver({ t: 'relay-data', cid: 'cid-1', seq: 1, data: bytesToBase64(wireA) });
     expect(received).toEqual([plainA, plainB]);
-    expect(relaySent(ws, 'relay-ack').at(-1)).toMatchObject({ ack: 2 });
+    expect(relaySent(ws, 'relay-ack').at(-1)).toMatchObject({ ack: 3 });
     // A 重复到达（模拟对端重传）：去重不重复交付，重发累计 ack。
     ws.deliver({ t: 'relay-data', cid: 'cid-1', seq: 1, data: bytesToBase64(wireA) });
     expect(received).toHaveLength(2);
-    expect(relaySent(ws, 'relay-ack').at(-1)).toMatchObject({ ack: 2 });
+    expect(relaySent(ws, 'relay-ack').at(-1)).toMatchObject({ ack: 3 });
 
     // 出站：sendFrame 后不 ack，1s 后同 seq 重传；ack 后不再重传。
     provider.sendFrame(new TextEncoder().encode('\x11{"id":9}'));
@@ -1085,9 +1086,14 @@ describe('ControllerCloudProvider WSS relay fallback', () => {
     expect(seqOf()).toBe(1);
     await vi.advanceTimersByTimeAsync(1_300);
     expect(seqOf()).toBe(2);
+    // 部分 ack（口径核对）：ack=1 只释放 seq<1（握手 seq0），seq1 仍未 ack → 继续重传。
     ws.deliver({ t: 'relay-ack', cid: 'cid-1', ack: 1 });
+    await vi.advanceTimersByTimeAsync(1_300);
+    expect(seqOf()).toBe(3);
+    // ack=2（下一个期望 seq）释放 seq1 → 停重传。
+    ws.deliver({ t: 'relay-ack', cid: 'cid-1', ack: 2 });
     await vi.advanceTimersByTimeAsync(2_000);
-    expect(seqOf()).toBe(2);
+    expect(seqOf()).toBe(3);
     provider.disconnect();
   });
 

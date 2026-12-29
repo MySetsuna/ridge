@@ -245,8 +245,9 @@ class WebRtcWire implements Wire {
 
 // ── WSS relay 帧（同信令 WS；不在 SignalMsg SSOT 内，provider 内自解析）──────
 // 三仓一致协议：relay-open{v:1,caps} → relay-open-ack{cid,v,caps}；
-// relay-data{cid,seq,data:base64(E2EE wire)}；relay-ack{cid,ack}（累计 ack：
-// ack=已按序收到的最高 seq）；relay-close{cid,reason}。
+// relay-data{cid,seq,data:base64(E2EE wire)}；relay-ack{cid,ack}（累计 ack，
+// TCP 式口径，与 ridge-next host 一致：ack=下一个期望 seq = 已连续收到的条数；
+// 发送端收到 ack 后释放 seq<ack）；relay-close{cid,reason}。
 type RelayOutFrame =
   | { t: 'relay-open'; v: 1; caps: Record<string, boolean> }
   | { t: 'relay-data'; cid: string; seq: number; data: string }
@@ -366,7 +367,8 @@ class WssRelayWire implements Wire {
   handleAck(cid: string, ack: number): void {
     if (this.closedFlag || cid !== this.cid) return;
     for (const [seq, entry] of this.unacked) {
-      if (seq <= ack) {
+      // ack=下一个期望 seq：只释放 seq<ack（seq===ack 尚未被对端收到）。
+      if (seq < ack) {
         this.unacked.delete(seq);
         this.unackedBytes -= entry.bytes.byteLength;
         this.stats.acked++;
@@ -439,8 +441,10 @@ class WssRelayWire implements Wire {
   }
 
   private sendAck(): void {
-    if (!this.cid || this.expectedSeq === 0) return;
-    this.sendRaw({ t: 'relay-ack', cid: this.cid, ack: this.expectedSeq - 1 });
+    if (!this.cid) return;
+    // ack=expectedSeq（下一个期望 seq）；为 0 表示尚未连续收到任何帧
+    // （乱序首帧到达时也回 ack=0，明确告知对端缺口在 seq0）。
+    this.sendRaw({ t: 'relay-ack', cid: this.cid, ack: this.expectedSeq });
   }
 
   private stopTick(): void {

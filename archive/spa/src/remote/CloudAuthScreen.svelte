@@ -12,6 +12,8 @@
   // This is the SAME asymmetric-E2EE + zero-trust path the desktop browser uses;
   // the mobile now rides it with its own UI.
   import { onMount } from 'svelte';
+  import type { ControllerTransportInfo } from '$lib/remote/cloud/cloudControllerBoot';
+  import type { CloudConnectionState } from '@ridge/remote';
   import { t, tr } from '$lib/i18n';
   import { setTransport } from '$lib/transport';
   import { TauriDataProvider } from '$lib/transport/tauri';
@@ -27,12 +29,29 @@
   // per-tab 计数，防 apex⇄子域死循环。
   const TENANT_BOUNCE_KEY = 'ridge_tenant_login_bounce';
 
-  let phase = $state<'connecting' | 'need-totp' | 'error'>('connecting');
+  // 'bare' = B-lite 裸终端（terminal-bare）：跳过 trust/TOTP 直接渲染
+  // BareTerminal，不构造 CloudRemoteConnection / 不进 MainApp。
+  let phase = $state<'connecting' | 'need-totp' | 'error' | 'bare'>('connecting');
+  let bareState = $state<CloudConnectionState>('connecting');
+  let bareTransport = $state<ControllerTransportInfo | null>(null);
+  let BareTerminalComp = $state<import('svelte').Component<{
+    handle: CloudControllerHandle;
+    connState: CloudConnectionState;
+    transport: ControllerTransportInfo | null;
+    error?: string;
+  }> | null>(null);
+  $effect(() => {
+    if (phase === 'bare' && !BareTerminalComp) {
+      void import('./lib/BareTerminal.svelte').then((m) => {
+        BareTerminalComp = m.default;
+      });
+    }
+  });
   let code = $state('');
   let error = $state('');
   let loading = $state(false);
   let inputEl: HTMLInputElement | undefined = $state();
-  let handle: CloudControllerHandle | null = null;
+  let handle = $state<CloudControllerHandle | null>(null);
   // Set once the TOTP gate passes. While null, the boot's onState drives THIS gate;
   // once set, ongoing provider state (drop / reconnect / error) is forwarded to the
   // live transport so MainApp shows link status + auto-reconnects (this closure
@@ -78,7 +97,29 @@
     }
     phase = 'connecting';
     const callbacks = {
+        onTransport: (info: ControllerTransportInfo) => {
+          bareTransport = info;
+          if (info.mode === 'terminal-bare') {
+            phase = 'bare';
+            error = '';
+            loading = false;
+          }
+        },
         onState: (s: import('@ridge/remote').CloudConnectionState) => {
+          bareState = s;
+          if (phase === 'bare' && handle?.isTerminalBare()) {
+            // bare 形态：只驱动裸终端状态栏/重连，不跑 trust/TOTP/share 门。
+            if (s === 'connected') {
+              try { sessionStorage.removeItem(TENANT_BOUNCE_KEY); } catch { /* ignore */ }
+              error = '';
+              loading = false;
+            }
+            return;
+          }
+          if (phase === 'bare' && s === 'connected') {
+            // 重连落到 mux host：解除 bare，落回既有门控流程。
+            phase = 'connecting';
+          }
           // Post-gate: hand ongoing state to the live transport (drop / reconnect).
           if (cloudConn) { cloudConn.notifyState(s); return; }
           // Pre-gate: this is the initial connect driving the TOTP prompt.
@@ -125,12 +166,16 @@
           // 分级（用户问题 / 设备停用 / 通道）并驱动 MainApp 的 banner + 退回登录逻辑。
           if (cloudConn) { cloudConn.notifyError(msg, code); return; }
           // §fast-fail-B: 信令 WS relay 稳定 error code（§5）→ 用户可读提示（移动端）。
-          phase = 'error';
+          // bare 形态保持裸终端挂载（状态栏显示错误 + 重连），不退回门控页。
+          if (phase !== 'bare') phase = 'error';
           if (code === 'USERNAME_MISMATCH') error = tr('main.remoteGateErrUsernameMismatch');
           else if (code === 'DEVICE_NOT_OWNED') error = tr('main.remoteGateErrDeviceNotOwned');
           else if (code === 'DEVICE_PARKED') error = tr('main.remoteGateErrDeviceParked');
           else if (code === 'NOT_PREMIUM') error = tr('main.remoteGateErrNotPremium');
           else error = msg || tr('main.remoteGateErrCloud');
+          if (bareTransport) {
+            error = `${error}（transport: ${bareTransport.transport} · ${bareTransport.mode}）`;
+          }
         },
       };
 
@@ -243,7 +288,13 @@
   }
 </script>
 
-{#if phase === 'need-totp'}
+{#if phase === 'bare' && handle}
+  {#if BareTerminalComp}
+    <BareTerminalComp {handle} connState={bareState} transport={bareTransport} {error} />
+  {:else}
+    <div class="screen"><p class="sub">{$t('main.remoteGateConnecting')}</p></div>
+  {/if}
+{:else if phase === 'need-totp'}
   <div class="screen">
     <svg class="logo" viewBox="0 0 32 32" fill="none" aria-label="Ridge mark">
       <rect x="2.5" y="2.5" width="27" height="27" rx="6" stroke="#7fb069" stroke-width="2"/>

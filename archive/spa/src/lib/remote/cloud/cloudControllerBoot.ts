@@ -33,7 +33,12 @@ import {
   type CloudConnectionCallbacks,
   type CloudConnectionState,
 } from '@ridge/remote';
-import { ControllerCloudProvider } from '@ridge/remote/shared/cloud/controllerCloudProvider';
+import {
+  ControllerCloudProvider,
+  type ControllerTransportInfo,
+} from '@ridge/remote/shared/cloud/controllerCloudProvider';
+
+export type { ControllerTransportInfo };
 import { snapshot as authSnapshot, cloudAuth, refreshAccess } from '@ridge/remote/shared/cloud/auth';
 import { get } from 'svelte/store';
 import { computeBindTag, bytesToBase64, base64ToBytes } from '@ridge/remote/shared/cloud/e2ee';
@@ -55,6 +60,13 @@ export interface CloudControllerBootParams {
   /** 可选：UI 回调（状态/错误透传），与 provider 的 demux/state 回调组合。 */
   onState?: (state: CloudConnectionState) => void;
   onError?: (message: string, code?: string) => void;
+  /**
+   * 传输形态变化（WebRTC / WSS relay、mux / terminal-bare）。
+   * mode='terminal-bare'（ridge-next 裸终端 host，无 mux/RPC/TOTP）时 UI 应
+   * 跳过 trust/TOTP/workspace 门，直接渲染裸终端（见 BareTerminal）；
+   * 裸字节经 handle.onBareFrame / sendBareInput 进出，不走 adapter demux。
+   */
+  onTransport?: (info: ControllerTransportInfo) => void;
 }
 
 export interface CloudControllerHandle {
@@ -74,6 +86,31 @@ export interface CloudControllerHandle {
    * 未认可则 resolve(false)，继续走 TOTP 流程；超时则 resolve(false)。
    */
   tryTrustGrant(timeoutMs?: number): Promise<boolean>;
+  /** 当前传输形态（transport/mode/caps），provider 原始口径。 */
+  getTransportInfo(): ControllerTransportInfo;
+  /**
+   * 是否处于 terminal-bare 裸终端形态（闩锁口径）：relay-open-ack caps 含
+   * terminal-bare 后置位，断线重连期间保持（provider 重建会把 mode 暂重置
+   * 为 mux），直到某次 connected 证明对端已是 mux 才解除。UI 据此渲染
+   * 裸终端并跳过 trust/TOTP 门。
+   */
+  isTerminalBare(): boolean;
+  /**
+   * 订阅 host → controller 裸终端字节（仅 terminal-bare 形态产生）。
+   * 无订阅者时帧进有界缓冲（见 drainBareFrames），保证组件挂载前的
+   * 首屏输出（提示符等）不丢。返回退订函数。
+   */
+  onBareFrame(cb: (bytes: Uint8Array) => void): () => void;
+  /** 取走并清空无订阅者期间缓冲的裸字节帧（BareTerminal 挂载时回放）。 */
+  drainBareFrames(): Uint8Array[];
+  /**
+   * controller → host 裸终端输入字节（键盘/粘贴）。仅当前 mode 为
+   * terminal-bare 且已 connected 时发出并返回 true；mux 形态拒绝发送
+   * （裸字节打进 mux 通道会污染帧流），返回 false。
+   */
+  sendBareInput(bytes: Uint8Array): boolean;
+  /** 断线/错误态手动唤醒重连（跳过退避）；已连接/连接中无操作。 */
+  reconnect(): void;
   /** 断开并释放（幂等）：close 适配器（→ provider.disconnect）。 */
   disconnect(): void;
 }
@@ -89,6 +126,8 @@ export interface CloudControllerBootOptions {
 const TOTP_VERIFY_TIMEOUT_MS = 20_000;
 /** §7.4 受信握手默认超时（ms）。不参与 TOTP 失败计数，超时退化为正常 TOTP 流程。 */
 const TRUST_GRANT_TIMEOUT_MS = 10_000;
+/** terminal-bare 无订阅者缓冲上限（字节）：超限丢最旧帧，保首屏尾部与最新输出。 */
+const BARE_BUFFER_MAX_BYTES = 4 * 1024 * 1024;
 
 /** 进程内单例句柄：保证幂等（重复 boot 不重复 attach / 不开多条 WebRTC）。 */
 let active: CloudControllerHandle | null = null;
@@ -161,16 +200,57 @@ export function startCloudControllerBoot(
     throw new Error('cloud-controller boot 缺少 hostDevice（目标设备名）');
   }
 
+  // ── terminal-bare（B-lite）状态 ──────────────────────────────────────────
+  // ridge-next host 是裸终端 PTY：无 mux/RPC/TOTP/workspace。relay-open-ack
+  // caps 含 terminal-bare 时 provider 明文即裸字节；此处闩锁该形态、摘除
+  // bridge（否则 RpcClient 的 $/hello/resubscribe 会被当作键盘输入打进 PTY），
+  // 裸字节改走 onBareFrame/sendBareInput。mux 形态行为与既有完全一致。
+  let bareLatched = false;
+  let bridgeAttached = false;
+  const bareListeners = new Set<(bytes: Uint8Array) => void>();
+  const bareBuffer: Uint8Array[] = [];
+  let bareBufferBytes = 0;
+  const emitBareFrame = (bytes: Uint8Array) => {
+    if (bareListeners.size > 0) {
+      for (const cb of bareListeners) {
+        try { cb(bytes); } catch { /* 订阅者异常不拖垮传输层 */ }
+      }
+      return;
+    }
+    bareBuffer.push(bytes);
+    bareBufferBytes += bytes.byteLength;
+    while (bareBufferBytes > BARE_BUFFER_MAX_BYTES && bareBuffer.length > 1) {
+      bareBufferBytes -= bareBuffer.shift()!.byteLength;
+    }
+  };
+  // connected 且证明对端已回到 mux 时的恢复动作（adapter 建好后赋值，见下）。
+  let restoreMuxBridge: (() => void) | null = null;
+
   // 组合 UI 回调 + 适配器的 demux/state 回调（适配器在工厂内自接 onState/onFrame）。
   // provider 引用在工厂回调内赋值，供后续 attachForegroundListeners 使用。
-  let provider!: ControllerCloudProvider;
+  let provider: ControllerCloudProvider | null = null;
   const adapter = createCloudWebrtcTransportWith(params.hostDevice, (adapterCallbacks) => {
     const callbacks: CloudConnectionCallbacks = {
       onState: (s) => {
+        // 重连落到 mux host（或同一 host 升级出 mux）：解除 bare 闩锁并恢复
+        // bridge/RPC，UI 随后按既有 trust/TOTP 门走。bare 重连成功时 mode
+        // 仍为 terminal-bare，不触发此分支，裸终端 UI 保持挂载。
+        if (s === 'connected' && bareLatched && provider?.getTransportInfo().mode === 'mux') {
+          bareLatched = false;
+          restoreMuxBridge?.();
+        }
         params.onState?.(s);
         adapterCallbacks.onState?.(s);
       },
-      onFrame: (b) => adapterCallbacks.onFrame?.(b),
+      onFrame: (b) => {
+        // bare 明文是终端裸字节，绝不能进 adapter 的 mux demux（首字节会被
+        // 当 channel tag 误解析）；mux 帧照旧走 adapter。
+        if (provider?.getTransportInfo().mode === 'terminal-bare') {
+          emitBareFrame(b);
+          return;
+        }
+        adapterCallbacks.onFrame?.(b);
+      },
       onError: (message, code) => params.onError?.(message, code),
     };
     // 传 getter 而非固定字符串：每次 WS/WebRTC (重)连时动态读 cloudAuth store，
@@ -179,12 +259,35 @@ export function startCloudControllerBoot(
       userToken: params.fixedToken ? userToken : () => get(cloudAuth).userToken ?? userToken,
       username,
       baseDomain: undefined,
+      onTransport: (info) => {
+        if (info.mode === 'terminal-bare') {
+          // ack 在握手/connected 之前到达：此刻摘 bridge 还来得及，
+          // connected 边沿的 RPC resubscribe 不会发生。
+          bareLatched = true;
+          if (bridgeAttached) {
+            bridgeAttached = false;
+            targetBridge.detach();
+          }
+        }
+        params.onTransport?.(info);
+      },
     }, callbacks);
     return provider;
   });
 
+  restoreMuxBridge = () => {
+    if (bridgeAttached) return;
+    targetBridge.attach(adapter, { useGlobalWorkspace: options.useGlobalWorkspace });
+    bridgeAttached = true;
+    if (options.installGlobalTransport !== false) {
+      setTransport(new TauriDataProvider((method, args) => targetBridge.invoke(method, args)));
+    }
+  };
+
   // bridge 内部建 L2 RpcClient + D9 $/hello + use-global-workspace（与 LAN boot 一致）。
+  // 若随后协商出 terminal-bare，onTransport 会摘除它（见上）。
   targetBridge.attach(adapter, { useGlobalWorkspace: options.useGlobalWorkspace });
+  bridgeAttached = true;
   // FS/git/search 等 DataProvider 消费者走同一 shimmed invoke（经 bridge → RpcClient）。
   if (options.installGlobalTransport !== false) {
     setTransport(new TauriDataProvider((method, args) => targetBridge.invoke(method, args)));
@@ -217,20 +320,49 @@ export function startCloudControllerBoot(
     // 先刷新 token（单飞：refreshAccess 内部去重，多次唤醒不并发），
     // 再通知 provider 跳过退避、立即重连——此时 _token() getter 已能读到新 token。
     refreshAccess()
-      .then(() => { provider.wakeUp(); })
+      .then(() => { provider?.wakeUp(); })
       .catch((error) => {
         params.onError?.(error instanceof Error ? error.message : String(error));
       });
   });
 
+  const isBareNow = () =>
+    bareLatched || provider?.getTransportInfo().mode === 'terminal-bare';
   const handle: CloudControllerHandle = {
     adapter,
     hostDevice: params.hostDevice,
     verifyTotp(code, timeoutMs = TOTP_VERIFY_TIMEOUT_MS) {
+      // bare host 无 TOTP 门；且 control 帧会被当键盘输入打进 PTY，必须跳过。
+      if (isBareNow()) return Promise.resolve(true);
       return verifyTotpOverControl(adapter, code, timeoutMs);
     },
     tryTrustGrant(timeoutMs = TRUST_GRANT_TIMEOUT_MS) {
+      if (isBareNow()) return Promise.resolve(true);
       return performTrustHandshake(adapter, timeoutMs);
+    },
+    getTransportInfo() {
+      return provider?.getTransportInfo() ?? { transport: 'webrtc', mode: 'mux', caps: [] };
+    },
+    isTerminalBare() {
+      return isBareNow();
+    },
+    onBareFrame(cb) {
+      bareListeners.add(cb);
+      return () => { bareListeners.delete(cb); };
+    },
+    drainBareFrames() {
+      const frames = bareBuffer.splice(0, bareBuffer.length);
+      bareBufferBytes = 0;
+      return frames;
+    },
+    sendBareInput(bytes) {
+      if (!provider || provider.getTransportInfo().mode !== 'terminal-bare') return false;
+      if (provider.getState() !== 'connected' || bytes.byteLength === 0) return false;
+      provider.sendFrame(bytes);
+      return true;
+    },
+    reconnect() {
+      provider?.wakeUp();
     },
     disconnect() {
       if (!isolated) detachForegroundListeners(); // 回收前台监听，防内存泄漏
@@ -238,6 +370,10 @@ export function startCloudControllerBoot(
         clearInterval(refreshTimer);
         refreshTimer = null;
       }
+      bridgeAttached = false;
+      bareListeners.clear();
+      bareBuffer.length = 0;
+      bareBufferBytes = 0;
       targetBridge.detach();
       adapter.close();
       adapter.dispose();
@@ -493,7 +629,7 @@ export function parseCloudControllerHostname(
  */
 export function bootCloudControllerFromUrl(
   search: string,
-  ui?: Pick<CloudControllerBootParams, 'onState' | 'onError'>,
+  ui?: Pick<CloudControllerBootParams, 'onState' | 'onError' | 'onTransport'>,
   hostname?: string,
 ): CloudControllerHandle | null {
   // 1. 先尝试 URL query 参数（显式指定）。
@@ -505,6 +641,7 @@ export function bootCloudControllerFromUrl(
         username: fromQuery.username,
         onState: ui?.onState,
         onError: ui?.onError,
+        onTransport: ui?.onTransport,
       });
     } catch {
       return null;
@@ -521,6 +658,7 @@ export function bootCloudControllerFromUrl(
           username: fromHost.username,
           onState: ui?.onState,
           onError: ui?.onError,
+        onTransport: ui?.onTransport,
         });
       } catch {
         return null;

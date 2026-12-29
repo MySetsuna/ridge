@@ -31,6 +31,15 @@ export const zh: Record<string, string> = {
   totpGateErrInvalid: '验证码无效，请重新输入',
   totpGateErrNetwork: '验证超时或失败，请重试',
 
+  // B-lite 裸终端（terminal-bare：无 mux/RPC/TOTP，跳门直达）
+  bareTitle: '裸终端',
+  bareConnected: '已连接',
+  bareConnecting: '连接中…',
+  bareDisconnected: '已断开',
+  bareError: '连接错误',
+  bareReconnect: '重新连接',
+  bareDisconnect: '断开',
+
   // sidebar nav tooltips
   navFiles: '文件',
   navSearch: '搜索 (Ctrl+Shift+F)',
@@ -141,6 +150,15 @@ export const en: Record<string, string> = {
   totpGateVerify: 'Verify & Control',
   totpGateErrInvalid: 'Invalid code, please try again',
   totpGateErrNetwork: 'Verification timed out or failed, please try again',
+
+  // B-lite bare terminal (terminal-bare: no mux/RPC/TOTP, gate skipped)
+  bareTitle: 'Bare terminal',
+  bareConnected: 'Connected',
+  bareConnecting: 'Connecting…',
+  bareDisconnected: 'Disconnected',
+  bareError: 'Connection error',
+  bareReconnect: 'Reconnect',
+  bareDisconnect: 'Disconnect',
   remoteGateErrInvalidCode: 'Invalid code',
   remoteGateErrNetwork: 'Network error, please try again',
   // Self-signed cert not trusted → same-origin fetch('/verify') is blocked by the

@@ -59,6 +59,26 @@
   const queryClient = new QueryClient({
     defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 0 } },
   });
+  // B-lite 裸终端（terminal-bare）：host 无 mux/RPC/TOTP 时跳过 trust/TOTP/
+  // workspace 门直接渲染 BareTerminal（懒加载，避免 TerminalCanvas/manager
+  // 进桌面首屏 bundle）。bareMode 闩锁：断线重连期间保持，直到 connected
+  // 证明对端已回到 mux 才解除并走既有门控。
+  let bareMode = $state(false);
+  let bareState = $state<import('@ridge/remote').CloudConnectionState>('connecting');
+  let bareTransport = $state<import('$lib/remote/cloud/cloudControllerBoot').ControllerTransportInfo | null>(null);
+  let BareTerminalComp = $state<import('svelte').Component<{
+    handle: import('$lib/remote/cloud/cloudControllerBoot').CloudControllerHandle;
+    connState: import('@ridge/remote').CloudConnectionState;
+    transport: import('$lib/remote/cloud/cloudControllerBoot').ControllerTransportInfo | null;
+    error?: string;
+  }> | null>(null);
+  $effect(() => {
+    if (bareMode && !BareTerminalComp) {
+      void import('../remote/lib/BareTerminal.svelte').then((m) => {
+        BareTerminalComp = m.default;
+      });
+    }
+  });
   let ready = $state(!WEB_REMOTE && !NATIVE_RUNTIME);
   let phase = $state('connecting'); // 'connecting' | 'need-code' | 'need-totp' | 'error'
   let code = $state('');
@@ -181,7 +201,32 @@
     }
     phase = 'connecting';
     const handle = bootCloudControllerFromUrl(location.search, {
+      onTransport: (info) => {
+        bareTransport = info;
+        if (info.mode === 'terminal-bare') {
+          // 裸终端 host：跳过 trust/TOTP/workspace 门，直接 ready 渲染裸终端。
+          bareMode = true;
+          ready = false;
+          errorMsg = '';
+          loading = false;
+        }
+      },
       onState: (s) => {
+        bareState = s;
+        if (bareMode && handle?.isTerminalBare()) {
+          // bare 形态：连接状态只驱动 BareTerminal 状态栏/重连 UI，
+          // 不跑 tryTrustGrant/TOTP（control 帧会被打进 PTY）。
+          if (s === 'connected') {
+            try { sessionStorage.removeItem(TENANT_BOUNCE_KEY); } catch { /* ignore */ }
+            errorMsg = '';
+            loading = false;
+          }
+          return;
+        }
+        if (bareMode && s === 'connected') {
+          // 重连落到 mux host：解除 bare 闩锁，落回既有 trust/TOTP 门。
+          bareMode = false;
+        }
         if (s === 'connected') {
           // §4 云端 TOTP 二次验证：连上（E2EE 完成）后验证通过才标记 ready（驱动桌面 UI）。
           // 接线成功（鉴权 + WebRTC OK）→ 清掉回跳计数，下次刷新从零开始。
@@ -219,12 +264,16 @@
       onError: (msg, code) => {
         // §fast-fail-B: 信令 WS relay 上报稳定 error code（§5）→ 用户可读提示。
         // 未知 code / 无 code 时降级到服务端的 msg（已脱敏），最终兜底显示通用云错误。
-        phase = 'error';
+        if (!bareMode) phase = 'error';
         if (code === 'USERNAME_MISMATCH') errorMsg = tr('main.remoteGateErrUsernameMismatch');
         else if (code === 'DEVICE_NOT_OWNED') errorMsg = tr('main.remoteGateErrDeviceNotOwned');
         else if (code === 'DEVICE_PARKED') errorMsg = tr('main.remoteGateErrDeviceParked');
         else if (code === 'NOT_PREMIUM') errorMsg = tr('main.remoteGateErrNotPremium');
         else errorMsg = msg || tr('main.remoteGateErrCloud');
+        // 错误文案标注 transport，便于区分 WebRTC / WSS relay / 裸终端故障。
+        if (bareTransport) {
+          errorMsg = `${errorMsg}（transport: ${bareTransport.transport} · ${bareTransport.mode}）`;
+        }
       },
     }, location.hostname);
     cloudHandle = handle;
@@ -397,7 +446,7 @@
   let retryConnection = () => {};
 
   // §4 云端 TOTP：boot 句柄（连上后用于经 CONTROL 通道发码验证）。
-  let cloudHandle: import('$lib/remote/cloud/cloudControllerBoot').CloudControllerHandle | null = null;
+  let cloudHandle = $state<import('$lib/remote/cloud/cloudControllerBoot').CloudControllerHandle | null>(null);
 
   // §4 controller 端 TOTP 提交：把 6 位 code 经 CONTROL 通道发给 host 验证；
   // ok → 标记 ready（放行桌面 UI）；fail/超时 → 错误提示 + 允许重试。
@@ -437,7 +486,13 @@
 </script>
 
 <QueryClientProvider client={queryClient}>
-{#if ready}
+{#if bareMode && cloudHandle}
+  {#if BareTerminalComp}
+    <BareTerminalComp handle={cloudHandle} connState={bareState} transport={bareTransport} error={errorMsg} />
+  {:else}
+    <div class="wr-gate"><p class="wr-sub">{$t('main.remoteGateConnecting')}</p></div>
+  {/if}
+{:else if ready}
   <div class="min-h-screen min-h-[100dvh] bg-[var(--rg-bg)] text-[var(--rg-fg)] antialiased">
     {#if editorWindow}
       {#if EditorWindowComp}
