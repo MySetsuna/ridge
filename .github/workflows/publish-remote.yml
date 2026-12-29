@@ -65,7 +65,7 @@ jobs:
         id: signaling_source
         shell: bash
         run: |
-          revision="$(cat packages/remote/src/shared/cloud/signaling/SOURCE_REV)"
+          revision="$(cat archive/remote-shared/src/shared/cloud/signaling/SOURCE_REV)"
           if [[ ! "$revision" =~ ^[0-9a-f]{40}$ ]]; then
             echo "Invalid signaling SOURCE_REV" >&2
             exit 1
@@ -86,7 +86,7 @@ jobs:
         if: ${{ inputs.rollback != true && inputs.no_build != true }}
         run: |
           pnpm exec svelte-kit sync
-          pnpm exec vitest run packages/remote/src/shared/terminal/clipboardImage.test.ts packages/remote/src/shared/cloud/signaling/drift.test.ts
+          pnpm exec vitest run archive/remote-shared/src/shared/terminal/clipboardImage.test.ts archive/remote-shared/src/shared/cloud/signaling/drift.test.ts
 
       - name: Build wasm terminal kernel
         if: ${{ inputs.rollback != true && inputs.no_build != true }}
