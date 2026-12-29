@@ -17,18 +17,13 @@ export function versionSet(rootDir = root) {
     .find((line) => line.trim().startsWith('version = "'))
     ?.trim()
     .slice('version = "'.length, -1);
-  const packageVersion = (path, name) => {
-    const block = read(rootDir, path)
-      .split('[[package]]')
-      .find((candidate) => candidate.split(/\r?\n/).some((line) => line.trim() === `name = "${name}"`));
-    const versionLine = block?.split(/\r?\n/).find((line) => line.trim().startsWith('version = "'));
-    return versionLine?.trim().slice('version = "'.length, -1);
-  };
+  // CHG-182 archived the Tauri app out of the Cargo workspace, so the root
+  // Cargo.lock no longer contains a `ridge` package; the contract covers
+  // the three version sources that still move together.
   return new Map([
     ['package.json', jsonVersion('package.json')],
     ['archive/src-tauri/tauri.conf.json', jsonVersion('archive/src-tauri/tauri.conf.json')],
     ['archive/src-tauri/Cargo.toml', manifestVersion('archive/src-tauri/Cargo.toml')],
-    ['Cargo.lock ridge package', packageVersion('Cargo.lock', 'ridge')],
   ]);
 }
 
