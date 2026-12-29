@@ -19,6 +19,7 @@ import {
   decodeHandshakeFrame,
   deriveSessionKey,
   bytesToBase64,
+  base64ToBytes,
   BYE_REASON_SIGNATURE_INVALID,
   type EphemeralKeyPair,
 } from './e2ee';
@@ -372,7 +373,20 @@ describe('ControllerCloudProvider', () => {
       if (stage === 'datachannel') pc.iceConnectionState = 'connected';
       if (stage === 'handshake') pc.channel!.fireOpen();
       await vi.advanceTimersByTimeAsync(30_000);
-      expect(errors).toHaveBeenLastCalledWith(expect.stringContaining(expected), 'HOST_UNREACHABLE');
+      if (stage === 'no-answer' || stage === 'pending-answer' || stage === 'ice') {
+        // ICE 未连通不再直接报错：12s 先 relay-open 兜底，relay 腿再限期 30s，
+        // ack 始终不来才报可读错误（阶段信息保留在 relay 错误文案里）。
+        expect(ws.sentParsed().filter((m) => m.t === 'relay-open')).toHaveLength(1);
+        expect(provider.getState()).toBe('connecting');
+        expect(provider.getTransportInfo().transport).toBe('wss-relay');
+        await vi.advanceTimersByTimeAsync(30_000);
+        expect(errors).toHaveBeenLastCalledWith(
+          expect.stringContaining('WSS relay 未收到 relay-open-ack'),
+          'HOST_UNREACHABLE',
+        );
+      } else {
+        expect(errors).toHaveBeenLastCalledWith(expect.stringContaining(expected), 'HOST_UNREACHABLE');
+      }
       expect(errors).not.toHaveBeenCalledWith(expect.stringContaining('NAT'), expect.anything());
     } finally {
       provider.disconnect();
@@ -920,6 +934,214 @@ function completeHandshakeFromHost(dc: FakeDataChannel): void {
   const ctrlPub = decodeHandshakeFrame(dc.lastSent());
   handshakeAsHost(ctrlPub, dc);
 }
+
+
+// ── WSS relay 兜底（ICE 零候选/未连通 → 同信令 WS relay-open）──────────────────
+describe('ControllerCloudProvider WSS relay fallback', () => {
+  beforeEach(() => {
+    FakePeerConnection.instances = [];
+    FakeWebSocket.instances = [];
+    installGlobals();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  function relaySent(ws: FakeWebSocket, t: string): Array<Record<string, unknown>> {
+    return ws.sentParsed().filter((m) => m.t === t);
+  }
+
+  /** 驱动到 relay-open 已发出（零候选触发），返回 ws/pc。 */
+  async function connectToRelayOpen(onTransport?: (info: unknown) => void) {
+    const { ControllerCloudProvider } = await loadProvider();
+    const received: Uint8Array[] = [];
+    const errors: Array<[string, string | undefined]> = [];
+    const provider = new ControllerCloudProvider(
+      { ...CONFIG, onTransport: onTransport as never },
+      { onFrame: (b) => received.push(b), onError: (m, c) => errors.push([m, c]) },
+    );
+    await provider.connect(HOST_DEVICE);
+    // microtask flush（fake timers 下 setTimeout 版 flush 会挂死）
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    const pc = FakePeerConnection.instances[0];
+    const ws = FakeWebSocket.instances[0];
+    ws.deliver({ t: 'peer-join', role: 'host' });
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    expect(relaySent(ws, 'relay-open')).toHaveLength(0);
+    // gathering 完成且本地零候选 → 立即 relay-open，不进 error 态。
+    pc.onicecandidate?.({ candidate: null });
+    return { provider, pc, ws, received, errors };
+  }
+
+  /** ack + host 握手（relay-data seq0 双向）推进到 connected，返回 host session。 */
+  function ackAndHandshake(
+    ws: FakeWebSocket,
+    caps: Record<string, boolean> = { 'e2ee-v1': true },
+    cid = 'cid-1',
+  ): { hostSession: E2eeSession } {
+    ws.deliver({ t: 'relay-open-ack', cid, v: 1, caps });
+    const data = relaySent(ws, 'relay-data');
+    expect(data).toHaveLength(1);
+    expect(data[0].seq).toBe(0);
+    expect(data[0].cid).toBe(cid);
+    const handshake = base64ToBytes(data[0].data as string)!;
+    expect(handshake[0]).toBe(0x01);
+    const ctrlPub = decodeHandshakeFrame(handshake);
+    // e2ee-pubkey 信令旁路照旧发出。
+    expect(ws.sentParsed().filter((m) => m.t === 'e2ee-pubkey')).toHaveLength(1);
+    const hostKp = generateEphemeralKeyPair();
+    const hostKey = deriveSessionKey(hostKp.privateKey, hostKp.publicKey, ctrlPub);
+    const hostSession = new E2eeSession(hostKey, DIR_HOST_TO_CONTROLLER);
+    ws.deliver({ t: 'e2ee-pubkey', pubkey: bytesToBase64(hostKp.publicKey) });
+    ws.deliver({
+      t: 'relay-data', cid, seq: 0,
+      data: bytesToBase64(encodeHandshakeFrame(hostKp.publicKey)),
+    });
+    return { hostSession };
+  }
+
+  it('零本地 candidate → 立即 relay-open 兜底，握手与 echo 帧经 relay 往返（mux）', async () => {
+    const { provider, pc, ws, received } = await connectToRelayOpen();
+    const opens = relaySent(ws, 'relay-open');
+    expect(opens).toHaveLength(1);
+    expect(opens[0].v).toBe(1);
+    expect(opens[0].caps).toEqual({ 'terminal-bare': true, 'e2ee-v1': true });
+    expect(provider.getState()).toBe('connecting'); // 不进 error 态
+    expect(provider.getTransportInfo()).toMatchObject({ transport: 'wss-relay', mode: 'mux' });
+    expect(provider.relayCounters.fallbacks).toBe(1);
+    expect(pc.connectionState).toBe('closed'); // WebRTC 已拆
+
+    const { hostSession } = ackAndHandshake(ws);
+    expect(provider.getState()).toBe('connected');
+    expect(provider.getKeyBindingMode()).toBe('enforced');
+
+    // controller → host：mux 明文 seal 后经 relay-data seq1。
+    const ctrlPlain = new TextEncoder().encode('\x11{"jsonrpc":"2.0","id":1}');
+    provider.sendFrame(ctrlPlain);
+    const out = relaySent(ws, 'relay-data').at(-1)!;
+    expect(out.seq).toBe(1);
+    expect(hostSession.open(unwrapSingle(base64ToBytes(out.data as string)!))).toEqual(ctrlPlain);
+
+    // host → controller：relay-data seq1 → onFrame 明文 + 累计 relay-ack。
+    const hostPlain = new TextEncoder().encode('\x11{"jsonrpc":"2.0","method":"$/hello"}');
+    ws.deliver({
+      t: 'relay-data', cid: 'cid-1', seq: 1,
+      data: bytesToBase64(wrapSingle(hostSession.seal(hostPlain))),
+    });
+    expect(received).toEqual([hostPlain]);
+    expect(relaySent(ws, 'relay-ack').at(-1)).toMatchObject({ cid: 'cid-1', ack: 1 });
+    provider.disconnect();
+    // disconnect 尽力发 relay-close。
+    expect(relaySent(ws, 'relay-close').at(-1)).toMatchObject({ cid: 'cid-1' });
+  });
+
+  it('ICE 12s 未连通 → 自动 relay-open；此前不切、正常 WebRTC 路径不受影响', async () => {
+    vi.useFakeTimers();
+    const { ControllerCloudProvider } = await loadProvider();
+    const provider = new ControllerCloudProvider(CONFIG);
+    await provider.connect(HOST_DEVICE);
+    await vi.advanceTimersByTimeAsync(0);
+    const ws = FakeWebSocket.instances[0];
+    ws.deliver({ t: 'peer-join', role: 'host' });
+    await vi.advanceTimersByTimeAsync(0);
+    ws.deliver({ t: 'answer', sdp: 'host-answer' });
+    await vi.advanceTimersByTimeAsync(11_999);
+    expect(relaySent(ws, 'relay-open')).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(relaySent(ws, 'relay-open')).toHaveLength(1);
+    expect(provider.getState()).toBe('connecting');
+    ackAndHandshake(ws);
+    expect(provider.getState()).toBe('connected');
+    provider.disconnect();
+  });
+
+  it('可靠层：入站乱序去重按序交付；出站未 ack 超 1s 重传、ack 后停', async () => {
+    vi.useFakeTimers();
+    const { provider, ws, received } = await connectToRelayOpen();
+    const { hostSession } = ackAndHandshake(ws);
+    expect(provider.getState()).toBe('connected');
+
+    const plainA = new TextEncoder().encode('\x11{"n":"a"}');
+    const plainB = new TextEncoder().encode('\x11{"n":"b"}');
+    const wireA = wrapSingle(hostSession.seal(plainA));
+    const wireB = wrapSingle(hostSession.seal(plainB));
+    // B(seq2) 先到：不交付，累计 ack 仍停在握手 seq0。
+    ws.deliver({ t: 'relay-data', cid: 'cid-1', seq: 2, data: bytesToBase64(wireB) });
+    expect(received).toHaveLength(0);
+    expect(relaySent(ws, 'relay-ack').at(-1)).toMatchObject({ ack: 0 });
+    // A(seq1) 到达：A、B 按序交付，ack=2。
+    ws.deliver({ t: 'relay-data', cid: 'cid-1', seq: 1, data: bytesToBase64(wireA) });
+    expect(received).toEqual([plainA, plainB]);
+    expect(relaySent(ws, 'relay-ack').at(-1)).toMatchObject({ ack: 2 });
+    // A 重复到达（模拟对端重传）：去重不重复交付，重发累计 ack。
+    ws.deliver({ t: 'relay-data', cid: 'cid-1', seq: 1, data: bytesToBase64(wireA) });
+    expect(received).toHaveLength(2);
+    expect(relaySent(ws, 'relay-ack').at(-1)).toMatchObject({ ack: 2 });
+
+    // 出站：sendFrame 后不 ack，1s 后同 seq 重传；ack 后不再重传。
+    provider.sendFrame(new TextEncoder().encode('\x11{"id":9}'));
+    const seqOf = () => relaySent(ws, 'relay-data').filter((m) => m.seq === 1).length;
+    expect(seqOf()).toBe(1);
+    await vi.advanceTimersByTimeAsync(1_300);
+    expect(seqOf()).toBe(2);
+    ws.deliver({ t: 'relay-ack', cid: 'cid-1', ack: 1 });
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(seqOf()).toBe(2);
+    provider.disconnect();
+  });
+
+  it('relay-close unauthorized → error 终态 FORBIDDEN，不重连', async () => {
+    const { provider, ws, errors } = await connectToRelayOpen();
+    ws.deliver({ t: 'relay-close', reason: 'unauthorized' });
+    expect(provider.getState()).toBe('error');
+    expect(errors.at(-1)?.[1]).toBe('FORBIDDEN');
+    provider.disconnect();
+  });
+
+  it('ack caps 含 terminal-bare → 暴露 mode/caps，明文裸字节进出（不做 mux）', async () => {
+    const transports: Array<Record<string, unknown>> = [];
+    const { provider, ws, received } = await connectToRelayOpen((info) =>
+      transports.push(info as Record<string, unknown>),
+    );
+    const { hostSession } = ackAndHandshake(ws, { 'terminal-bare': true, 'e2ee-v1': true });
+    expect(provider.getState()).toBe('connected');
+    expect(provider.getTransportInfo()).toMatchObject({
+      transport: 'wss-relay', mode: 'terminal-bare',
+    });
+    expect(provider.getCaps()).toContain('terminal-bare');
+    expect(transports.at(-1)).toMatchObject({ mode: 'terminal-bare' });
+
+    // 裸字节出：无 mux 前缀，host 解密即原文。
+    const rawOut = new Uint8Array([0x1b, 0x5b, 0x41]); // ESC [ A
+    provider.sendFrame(rawOut);
+    const out = relaySent(ws, 'relay-data').at(-1)!;
+    expect(hostSession.open(unwrapSingle(base64ToBytes(out.data as string)!))).toEqual(rawOut);
+    // 裸字节入：onFrame 原样上抛。
+    const rawIn = new TextEncoder().encode('hello\r\n');
+    ws.deliver({
+      t: 'relay-data', cid: 'cid-1', seq: 1,
+      data: bytesToBase64(wrapSingle(hostSession.seal(rawIn))),
+    });
+    expect(received).toEqual([rawIn]);
+    provider.disconnect();
+  });
+
+  it('relay 已连接后 relay-close（非未授权）→ 退避重连整体重建', async () => {
+    vi.useFakeTimers();
+    const { provider, ws } = await connectToRelayOpen();
+    ackAndHandshake(ws);
+    expect(provider.getState()).toBe('connected');
+    ws.deliver({ t: 'relay-close', cid: 'cid-1', reason: 'host-closed' });
+    expect(provider.getState()).toBe('disconnected');
+    await vi.advanceTimersByTimeAsync(1_400);
+    // 整体重建：新 pc + 新 ws，先试 WebRTC。
+    expect(FakePeerConnection.instances).toHaveLength(2);
+    expect(FakeWebSocket.instances).toHaveLength(2);
+    expect(provider.getTransportInfo().transport).toBe('webrtc');
+    provider.disconnect();
+  });
+});
 
 describe('ControllerCloudProvider additional failure boundaries', () => {
   beforeEach(() => {

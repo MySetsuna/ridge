@@ -1,42 +1,47 @@
 {
   "version": 1,
-  "changeId": "CHG-206",
-  "specHash": "e6c926cb8b5a545afd73506957a46a630cfaba96f06390e75160374b552d3a27",
+  "changeId": "CHG-207",
+  "specHash": "b7a4a2d8395d5a1ee5c4dff0ec1d3ea6be083cf37e29b9a03eeed166a0523e86",
   "units": [
     {
-      "id": "L4-UI-FOUNDATION-P0",
+      "id": "L4-CLOUD-ICE-NEGOTIATION-RELIABILITY",
       "level": "L4",
-      "nodeHash": "c8ea377c9bb908a53fc6586d139e3906ee2fd9fb1340954625d3ae9ddae97b5a",
+      "nodeHash": "bcd72a89afe860c4795c85bb40a58fc6b0635a0a3852ab20d6ccde0c4feb8a3b",
       "codeTargets": [
-        "packages/ridge-gui/src/app.rs"
+        "archive/remote-shared/src/shared/cloud/controllerCloudProvider.ts"
       ],
       "testTargets": [
-        "packages/ridge-gui/tests/structure_health.rs"
+        "archive/remote-shared/src/shared/cloud/controllerCloudProvider.test.ts",
+        "scripts/kernel-cloud-owner-acceptance.mjs"
       ],
       "status": "LOCKED",
       "acceptanceChecks": [
         {
-          "id": "structure-health",
+          "id": "controller-ice-ordering",
           "command": [
-            "cargo",
-            "+stable",
-            "test",
-            "--locked",
-            "-p",
-            "ridge-gui",
-            "--test",
-            "structure_health",
-            "--",
-            "--test-threads=1"
+            "pnpm",
+            "exec",
+            "vitest",
+            "run",
+            "archive/remote-shared/src/shared/cloud/controllerCloudProvider.test.ts"
           ],
-          "description": "app.rs 行数与 RidgeApp 字段数基线体检：软阈值告警不阻断，硬上限阻断结构爆炸"
+          "description": "按浏览器限制验证 answer 前和应用中 ICE、队列上限、重连隔离及准确超时阶段"
+        },
+        {
+          "id": "kernel-browser-rtc",
+          "command": [
+            "node",
+            "scripts/kernel-cloud-owner-acceptance.mjs"
+          ],
+          "description": "实际 Chromium 与 Rust Kernel，经候选先于 answer 的中继调度完成 RTC、加密、鉴权及原终端操作；不冒充公网实测"
         }
       ]
     }
   ],
   "allowedPaths": [
-    "packages/ridge-gui/src/app.rs",
-    "packages/ridge-gui/tests/structure_health.rs"
+    "archive/remote-shared/src/shared/cloud/controllerCloudProvider.test.ts",
+    "archive/remote-shared/src/shared/cloud/controllerCloudProvider.ts",
+    "scripts/kernel-cloud-owner-acceptance.mjs"
   ],
   "testCommand": [
     "npm",
@@ -48,7 +53,6 @@
     ".claude/workflows/rdg-remote-cont.js": "e79907d8e37cfd7b3aed7b0481b376896516e7126492961ae5fc6d245be739bd",
     ".claude/workflows/rdg-remote-unify.js": "7facee49728129a58ff1d4e14424992bc3ce3dc4c76f67ba2b0744f98e62a7f1",
     ".env": "d4ef68e4a9a1d5b79094d3ff7bfa01acca753b5a05623401272a53ff2e47c457",
-    ".env.local": "5e24dd1c2c435d03c9d0bdf277e8039fd24d511666b1d3d740d568d631ad9079",
     ".gitattributes": "7fd0af4a26d9f54ec6c02cec1f948c84848ee46a3cd25e23080422a80a5e9663",
     ".github/workflows/deploy-pages.yml": "68c4c2a838c45ec4927f108a20e46db9cd79543049566530307d5fe556c1d8cb",
     ".github/workflows/publish-remote.yml": "f664af1891aeea987c2accb7f2cfec1ee0768e25004d567c9a35437519e99a5b",
@@ -57,10 +61,7 @@
     ".gitignore": "ca02fc69e48ce2e209f41670b3f12cfa7c88263a1be4fc634212b519193d7b52",
     ".mcp.json": "8a016cf6fb0eae77086d97254c4e34e5ef1c8335aab2076f6e9531085630b533",
     ".npmrc": "03d8c2004616576994a079ab45a218ffe758d646b7197907edcbbf671c2248b1",
-    ".opencode/.gitignore": "663a068e76d264d0bc6740f5450b6c4193c7b41ecf5e0dc222485b8a17404d95",
     ".opencode/opencode.json": "d22a4e077bede638ca180486cb20df967cdae0b7f8f39552cbcd41a2bfc0402a",
-    ".opencode/package-lock.json": "9b1265e028aeef5440f1de140afa559272c820440e587622c96a0f3b49e623bd",
-    ".opencode/package.json": "2d036aa9b15c658f0411aefbd13b9a6cfa0cc1ff5d508dd49fef5a46eda852e3",
     ".vscode/extensions.json": "926925a0d7f8b5e0e9e84667ac901095f7ffdb83afb54de65662d6e4cfb78ad1",
     ".vscode/settings.json": "54224dc29195ac0e0ae6a3ce38d5cd7aeb390357259a37c860a28a3f1087ef71",
     "AGENTS.md": "f79dcdcc868100c55ce91dda383e287ad1283226b7a24de3fed95123864fc0bf",
@@ -79,8 +80,8 @@
     "archive/remote-shared/src/shared/cloud/cloudHostPaneSource.test.ts": "b51991703158b2fb30f7bc6d2331bb3194762ea4ae6a642dc601d07eb0fd4005",
     "archive/remote-shared/src/shared/cloud/cloudHostPaneSource.ts": "09ecaea4d36bf30ebb405af9da99c466ae27340fac17e8914e156b6ca0ff6837",
     "archive/remote-shared/src/shared/cloud/cloudTransportLimits.ts": "70e5198aa56103a84208c8679e42a1dc1203ca122f6cccfa71644e66b21ce2de",
-    "archive/remote-shared/src/shared/cloud/controllerCloudProvider.test.ts": "3d7dafec36902001eb1b82315fd2a093e1e081a64bf23c6744d3a1f050f0ba35",
-    "archive/remote-shared/src/shared/cloud/controllerCloudProvider.ts": "a9c2d8f9a033cc22e6c66083a9f462ef10cd1f431fc50dc31739440ed075cfea",
+    "archive/remote-shared/src/shared/cloud/controllerCloudProvider.test.ts": "ad39b729b4153d1bf87fbb2d77cb5ca466008bce78e5a3608d813191a479baba",
+    "archive/remote-shared/src/shared/cloud/controllerCloudProvider.ts": "e0428dbee0735b60491a588419ce67e4eb9c67f18711b2d5aaebf2de9e952f49",
     "archive/remote-shared/src/shared/cloud/controllerIdentity.test.ts": "ed7dedee46ed14ae7f61a6737102588430da181c3586c0edf7ff42398777e6e4",
     "archive/remote-shared/src/shared/cloud/controllerIdentity.ts": "ffcbb970bbae87b5eeef15a89e43c38a7e703490040561972287de9e8b52867b",
     "archive/remote-shared/src/shared/cloud/controllerInstanceId.test.ts": "3f649a43d49ebe5ef62c3b93fa815f2c30c530234f130fdaddcef9946a5a5ed3",
@@ -301,7 +302,6 @@
     "archive/rg-split/tsconfig.json": "432d7578088afb37ac8fba5c4dce83bd7381e5bff7f5b89eef0edd0c189ab3c6",
     "archive/spa/src/app.css": "8c00edbcb8544e0c644b75b13ceb07bbeb22488dc91e05dcb4ca774459fbe2fc",
     "archive/spa/src/app.html": "b69dad785d8c5c19a7da1146dbf88faa07d24df2de1a1a30c36ea3eb61ebb217",
-    "archive/spa/src/bash.exe.stackdump": "d7d05351f4c92930913b59f54a55dd38da8e99aebdad01705ca1598cb17751ce",
     "archive/spa/src/hooks.server.ts": "076c664cb9f4ef42ade2b16f173cb301b61787525d44ad8670a65a0acd1025c4",
     "archive/spa/src/lib/actions/autoGrow.ts": "20928f8b44609c46fa6b31c8b664bb7df2a69936928dfea4600f1c25b8a0458d",
     "archive/spa/src/lib/actions/hostSessionDrag.test.ts": "8e00b833bb2278788d8c54182432248898f5d5634cef3e40beb5f467a6e8619e",
@@ -657,12 +657,7 @@
     "archive/spa/src/remote/main.ts": "c80e3785691d42b05874c33c0f4e0c61fc1418f5e9323e09fa188664096c6249",
     "archive/spa/src/remote/MainApp.svelte": "27f5d5936a273fe319a1b0736d1a09db8c5e5c6abbccb2dc8f3036f23826bf60",
     "archive/spa/src/remote/MainApp.test.ts": "7e1eeb8e702a7b49279440fdd3e00477f9ac24a6af3c86011fdc6b5cf10a3f82",
-    "archive/spa/src/remote/public/apple-touch-icon.png": "fcf04070e1ae0e72599b39cf3c118a81c57d01dbb98b894b6ba988bda26cc01e",
-    "archive/spa/src/remote/public/favicon.png": "7b0d863efa5a660174ce0242b3b356c70cd952eceda2589da50819aa82cc02ac",
     "archive/spa/src/remote/public/fonts/flags.woff2": "85c0857c03f3bfa9971b5bccdafd4337bade1f76accc74002c0f1de466cf4702",
-    "archive/spa/src/remote/public/icon-192.png": "db4522541aba65360218355d3e01781ed82e1d472dcafa36b5d87207ef5a052b",
-    "archive/spa/src/remote/public/icon-512.png": "ca5aa13cbe7eeb9d078722cf99de19017996e3b8b4f431bd8376b07ee64236a2",
-    "archive/spa/src/remote/public/icon-maskable-512.png": "c72c42d5ee1b48504ea8dbd247cf37f38feedc7458a38339992e07947e3f0132",
     "archive/spa/src/remote/pwaInstallScope.test.ts": "dcdebce9ae5b35764eb73ea27657e7062fb50bc66d9f10c69b14cf7778e791bf",
     "archive/spa/src/remote/queryPolicy.test.ts": "d4629c52d95ff05d08d96a9731f808a903252a6bac00d1ea2ff4b3fc726837a4",
     "archive/spa/src/remote/runtimeMessagingScope.test.ts": "c08564b2efa138f006501463e69828ddc09ec3277b9de8356734038cb659a547",
@@ -678,19 +673,13 @@
     "archive/spa/src/shared/sidebar/sidebarRequestLifecycle.test.ts": "87023b2dfefaf503407489f96938c4cf5495ec11518aef99043b70484eb56a05",
     "archive/spa/src/shared/sidebar/SidebarSearch.svelte": "43093a183a08684b15948ce6bd604631ea3ca15908a3909f0495467ec2199a69",
     "archive/spa/src/shared/sidebar/types.ts": "5f2f712326c2bf1f261ead2fb599b2f7eae43e0a109303b12e26705dbd5af5f8",
-    "archive/src-tauri/.claude/settings.local.json": "58e52d8100982b6a9cdf5438b951168f398ff8e15dae44282e961de09df79ac4",
     "archive/src-tauri/.gitignore": "88707cda7ba4226eda3ffa91d8284f1a0d12b827f06fb9bc48425cc0d4af04af",
-    "archive/src-tauri/bash.exe.stackdump": "d31a8944b18a997f167ef18216625505ded7a4a20dd90b962420a6925b9b779a",
     "archive/src-tauri/binaries/rdg-x86_64-pc-windows-msvc.exe": "fd8f6696721bc53dcd09821fb94df1b660700996538a54da656228fda2071c7f",
     "archive/src-tauri/binaries/ridge-mcp-x86_64-pc-windows-msvc.exe": "0cee49a66858c080c51171c711757d38e48a32238c276e6a9c825a97c16ec798",
     "archive/src-tauri/build.rs": "7c43ad9a51ca872756fdcf7d4234f228000800abb0a5498ccac649699cb438f3",
     "archive/src-tauri/capabilities/default.json": "bdc4f0efda8502ddbf0cd0a8c8486f9fe2564715d923f3035a44c5fd318f76ef",
     "archive/src-tauri/Cargo.lock": "1d8ec61843be943db2f3f4d6bc1b557e6603e05c9f5d0483edd5805ab9c8407b",
     "archive/src-tauri/Cargo.toml": "a485c13f527992b616fbccdce62cafcf38f4051302ff52ce339dded51aa6d346",
-    "archive/src-tauri/gen/schemas/acl-manifests.json": "6e09a8d1446e2640a18c93fdbb0fdabfb913e31af7ca946dd4b171d6796d8283",
-    "archive/src-tauri/gen/schemas/capabilities.json": "ee5989f2da424f6247baacb2e93e445a53d9265f2ab5ad453c738e001f02220d",
-    "archive/src-tauri/gen/schemas/desktop-schema.json": "1d75d79fc208fd9703b312646c8ac6ead58e9acdf90e0af236eb2aeef928c9de",
-    "archive/src-tauri/gen/schemas/windows-schema.json": "1d75d79fc208fd9703b312646c8ac6ead58e9acdf90e0af236eb2aeef928c9de",
     "archive/src-tauri/icons/128x128.png": "65e5c57e1ddfabd977c993a4d2b57fe4d99bb2eeb7c3950a0f9bfd3f47499cb2",
     "archive/src-tauri/icons/128x128@2x.png": "3516a9df3ae93b096a130b8da0f9bc693acdb7fbeedc39563a94c13a58cc736d",
     "archive/src-tauri/icons/32x32.png": "e2ea1b6303e08c018d919ff0adba578743bea7d7ab519c14dc349531fcfe6e32",
@@ -950,6 +939,7 @@
     "changes/CHG-204.md": "82d97db38617e6edc2d8c4e58d0a25f7a9d7269611ae71123aaf90d32f7a0c2d",
     "changes/CHG-205.md": "13cffedae101e4f1c8b9921fc8f039f649ce7f7b1c5e463bd911674788f9e3b4",
     "changes/CHG-206.md": "0000c552019ee0ffb56a5141905026b2ae39739b7a70b4741618976c526fea88",
+    "changes/CHG-207.md": "90b6cd80dec2e9d74cc5ac2b50394d43843cfb68e239796ae9fa2022d46d220d",
     "docs/architecture/00-overview.md": "ec291a67c13d333a1e2466538f84092d03d7263207d3fa13478b2d82c95cf2b1",
     "docs/architecture/10-kernel.md": "8f963a3786b4f5a3d11b9025532dd8cab2040c01e241a7c79ca1f99681ff3511",
     "docs/architecture/20-rtp1-wire.md": "d71a799ae4acacc551e80612b36200b44b024f68bcb3e9bc6c2b827442c0fa5e",
@@ -1078,12 +1068,10 @@
     "packages/ridge-client/tests/host_connection.rs": "50eb05b33c750650d125bcaf7865abf8edd788d0964b181aa3dc5ded72d90b31",
     "packages/ridge-client/tests/reconnect_recovery.rs": "338530e8985b98e874858aa856efadc79ded7e9f49a9215126e48c6bea15580b",
     "packages/ridge-client/tests/transport_coop.rs": "70dd428e80ea2b2957a17fc7db525f67726471b0eb224ce221321f26e8d9af7a",
-    "packages/ridge-core/bash.exe.stackdump": "1fc1ccde43b2fedd708ae5c06a27b0d45c14168c2d22d894fd8d601cc87db030",
     "packages/ridge-core/Cargo.toml": "d1ad81cc98acea296e6caeaa390eff9671190c994eade12bb9cded6b8a623f20",
     "packages/ridge-core/src/capability_matrix_guard.rs": "cdb1a7bc239071e9163beaffd828601c01b7b79257f3e6e7e981b58ec48dbf2e",
     "packages/ridge-core/src/capability.rs": "2b72fd1bd72d5acaab8cbded9b283ced774f29e355b4c2f9114fc3d726f371a0",
     "packages/ridge-core/src/clipboard.rs": "e0773f2964b38420bfe5b89d98103f1bb0b198dd3c7129499c32890a98dd2ddb",
-    "packages/ridge-core/src/commands/bash.exe.stackdump": "dc3611abe239abe369e59795d97af621ae5bb5ee0a686423673a595d91c0fcde",
     "packages/ridge-core/src/commands/git.rs": "0fc22a9da66a86f8e7f9ef114902255384ff5f7ad59cf758ac49b93c281eed43",
     "packages/ridge-core/src/commands/mod.rs": "4b6f9e65b62784d3329e4b07ddd3a13f5293f006237133a5880b99fe3b6e8cf4",
     "packages/ridge-core/src/commands/process.rs": "78d427b48539a18296fa0e815f3ddee60f77c8ec15eec383fbed0239620511c7",
@@ -1423,7 +1411,6 @@
     "packages/ridge-term/src/semantic.rs": "cf90dba48414f33ff4be5c442d90fd73d910655596b757c38372eb09847bdc22",
     "packages/ridge-term/src/term/attr_table.rs": "c50578b1c30b75a3a479995f38c7848f374884ff86d2caa02658094d97ce2209",
     "packages/ridge-term/src/term/attrs.rs": "4ddf1a27d67a68fdbe93649f81ec008f6658cf58c309ee50500824172b837f5e",
-    "packages/ridge-term/src/term/bash.exe.stackdump": "6c0080a50b7b007823a17c0d4f9fc3cd4b2f34d49e93c5f40aaa9d3c0473b969",
     "packages/ridge-term/src/term/cell.rs": "26f82517ca427d71eefa37e38f2efec2413fada09785e7e2ee14d017b1446306",
     "packages/ridge-term/src/term/clock.rs": "2c71ff408ea34177947d033ea18d345506e7f01be43d4ee72c09db4bbbfaaebb",
     "packages/ridge-term/src/term/cursor.rs": "a907d8da86bb80bd944cc99ec0879496b01f80cd8f76cd490a773e755d134a4d",
@@ -2909,6 +2896,6 @@
     "vitest.config.ts": "7c7bf962b409bc6d06aa015e9364b2b735a5471d380a6e9b612b3edc6cfb4126",
     "wind.code-workspace": "60ff87e0f4000f67811667b7c97e0c1c6f70cefb31a1ba651d15b255fe7f7a9b"
   },
-  "buildId": "BUILD-ed62a6986087",
-  "manifestHash": "ed62a69860879d3cede5f5e5baf744459f93b6a9263692096b5045f58630ac48"
+  "buildId": "BUILD-19b76246428b",
+  "manifestHash": "19b76246428b2fdf214a950866b3db8bee9a5f047abbacdc7dd10697b7dea682"
 }

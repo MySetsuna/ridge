@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "c409a2ed-947e-4973-9db5-d82b2338d8d8",
+  "at": "2026-12-29T14:21:53.917Z",
+  "type": "change_created",
+  "source": "local_operation",
+  "changeId": "CHG-207",
+  "data": {
+    "title": "Controller WSS relay fallback when ICE unavailable",
+    "implementation": "REQUIRED"
+  }
+}
