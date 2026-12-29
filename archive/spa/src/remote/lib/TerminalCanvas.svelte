@@ -38,7 +38,7 @@
   // + scrollback preserved across pane switches). All touch / soft-keyboard /
   // IME / selection-as-mouse / copy-pill logic is retargeted from `ctrl.*` to
   // `manager.*(paneId)` / `manager.getKernel(paneId)?.*`.
-  let { paneId: remotePaneId, workspaceId, agentState, agentNeedsAttention = false, terminalStopped = false, onStdin: onPaneStdin, onInputTask: onPaneInputTask, onResize: onPaneResize, onFocus: onPaneFocus, onDrainPending, onDrainSemantic, onSemanticResync, onFirstPaint, onHostClipboard, onNearTop: onPaneNearTop, onRetryScrollback, onKeyboardShift, scrollbackLoading = false, scrollbackError = false, selectionMode = $bindable(false), backendName = $bindable('WebGPU'), hostError = null, sentenceBuffer = false }: {
+  let { paneId: remotePaneId, workspaceId, agentState, agentNeedsAttention = false, terminalStopped = false, onStdin: onPaneStdin, onInputTask: onPaneInputTask, onResize: onPaneResize, onFocus: onPaneFocus, onDrainPending, onDrainSemantic, onSemanticResync, onFirstPaint, onHostClipboard, onNearTop: onPaneNearTop, onRetryScrollback, onKeyboardShift, onAttachError, scrollbackLoading = false, scrollbackError = false, selectionMode = $bindable(false), backendName = $bindable('WebGPU'), hostError = null, sentenceBuffer = false }: {
     paneId: string;
     workspaceId: string;
     terminalStopped?: boolean;
@@ -72,6 +72,8 @@
     onNearTop?: (pane: PaneRef) => void;
     onRetryScrollback?: (pane: PaneRef) => void;
     onKeyboardShift?: (shift: number) => void;
+    /** GPU attach/init failure (e.g. WEBGPU_INIT_FAILED); lets bare-terminal fall back to text rendering. */
+    onAttachError?: (message: string) => void;
     scrollbackLoading?: boolean;
     scrollbackError?: boolean;
     selectionMode?: boolean;
@@ -349,6 +351,7 @@
     } catch (err) {
       if (!alive) return;
       attachError = formatWebgpuInitError(err);
+      onAttachError?.(attachError);
       console.error('[mobile-term] terminal initialization failed', paneId, err);
       return;
     }
@@ -363,6 +366,7 @@
       }
     } catch (err) {
       attachError = formatWebgpuInitError(err);
+      onAttachError?.(attachError);
       console.error('[mobile-term] WebGPU attach/unpark failed', paneId, err);
       return;
     }
