@@ -30,7 +30,7 @@ jobs:
           version: latest
       - name: Build web controller
         working-directory: foundation/apps/ridge-web-controller
-        run: wasm-pack build --target web --release --out-dir pkg
+        run: wasm-pack build --no-opt --target web --release --out-dir pkg
       - name: Assemble and publish
         env:
           RIDGE_ARTIFACT_TOKEN: ${{ secrets.RIDGE_ARTIFACT_TOKEN }}
