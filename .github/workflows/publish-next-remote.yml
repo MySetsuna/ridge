@@ -45,5 +45,5 @@ jobs:
             rm -f "remote-dist/$kind/pkg/package.json" "remote-dist/$kind/pkg/.gitignore"
           done
           node scripts/publish-next-remote.mjs
-          curl --fail --silent --show-error --retry 5 --retry-delay 2 -H 'Cache-Control: no-cache' "https://work-shanghai-jack2.9527127.xyz/?probe=$FOUNDATION_SHA" | grep -q 'Ridge Next Web Controller'
-          echo "verified Ridge Next Web Controller $FOUNDATION_SHA"
+          curl --fail --silent --show-error --retry 5 --retry-delay 2 -H 'Cache-Control: no-cache' "https://work-shanghai-jack2.9527127.xyz/?probe=$FOUNDATION_SHA" | grep -q 'terminal-input'
+          echo "verified terminal-input $FOUNDATION_SHA"
