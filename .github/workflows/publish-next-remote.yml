@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: MySetsuna/zgx
-          ref: 09144063f
+          ref: 09144063fa556483ee681b65a718fa723e00abaa
           path: zgx
           persist-credentials: false
       - uses: actions/setup-node@v4
