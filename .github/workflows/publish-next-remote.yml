@@ -1,0 +1,49 @@
+name: publish-next-remote
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: MySetsuna/ridge-next-foundation
+          path: foundation
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: MySetsuna/zgx
+          ref: 09144063f
+          path: zgx
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: jetli/wasm-pack-action@v0.4.0
+        with:
+          version: latest
+      - name: Build web controller
+        working-directory: foundation/apps/ridge-web-controller
+        run: wasm-pack build --target web --release --out-dir pkg
+      - name: Assemble and publish
+        env:
+          RIDGE_ARTIFACT_TOKEN: ${{ secrets.RIDGE_ARTIFACT_TOKEN }}
+          RIDGE_CLOUD_ARTIFACT_URL: ${{ vars.RIDGE_CLOUD_ARTIFACT_URL }}
+        run: |
+          export FOUNDATION_SHA="$(git -C foundation rev-parse --short HEAD)"
+          echo "foundation $FOUNDATION_SHA"
+          for kind in desktop mobile; do
+            mkdir -p "remote-dist/$kind/pkg"
+            cp foundation/apps/ridge-web-controller/index.html "remote-dist/$kind/"
+            cp -r foundation/apps/ridge-web-controller/pkg/. "remote-dist/$kind/pkg/"
+            rm -f "remote-dist/$kind/pkg/package.json" "remote-dist/$kind/pkg/.gitignore"
+          done
+          node scripts/publish-next-remote.mjs
+          curl --fail --silent --show-error --retry 5 --retry-delay 2 -H 'Cache-Control: no-cache' "https://work-shanghai-jack2.9527127.xyz/?probe=$FOUNDATION_SHA" | grep -q 'Ridge Next Web Controller'
+          echo "verified Ridge Next Web Controller $FOUNDATION_SHA"

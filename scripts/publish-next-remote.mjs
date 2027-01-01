@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { collectFiles, packBundle, buildManifest, writeArtifactMetadata } from './lib/remoteArtifactBundle.mjs';
+const root = process.cwd();
+const dist = path.join(root, 'remote-dist');
+const manifest = buildManifest({ version: '0.1.0-next', gitSha: process.env.FOUNDATION_SHA || 'unknown', builtAt: new Date().toISOString() });
+for (const kind of ['desktop','mobile']) writeArtifactMetadata(path.join(dist,kind), manifest);
+const files = collectFiles(dist, 'remote-app');
+const bundle = packBundle(manifest, files);
+const url = process.env.RIDGE_CLOUD_ARTIFACT_URL;
+const token = process.env.RIDGE_ARTIFACT_TOKEN;
+if (!url || !token) throw new Error('missing artifact url/token');
+const res = await fetch(url, { method:'POST', headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/octet-stream'}, body: bundle });
+const text = await res.text();
+if (!res.ok) throw new Error(`HTTP ${res.status}: ${text}`);
+console.log('published', text);
